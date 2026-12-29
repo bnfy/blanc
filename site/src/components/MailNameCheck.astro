@@ -1,0 +1,129 @@
+---
+import reservations from '../data/mail-reservations.json';
+const api = import.meta.env.PUBLIC_MAIL_API_BASE ?? '';
+const preview = import.meta.env.DEV && !api;
+---
+{reservations.open ? (
+  <form class="name-check" data-api={api} method="post" novalidate>
+    <span id="nameLabel">Try a name</span>
+    <label class="name-field" for="mailName">
+      <input id="mailName" type="text" required maxlength="32" placeholder="mira" autocomplete="off"
+        autocapitalize="off" spellcheck="false" aria-labelledby="nameLabel" aria-describedby="nameEnding checkResult" />
+      <span id="nameEnding">@{reservations.endings[0]}</span>
+    </label>
+    <div class="name-actions">
+      <button type="submit" disabled>Check availability</button>
+      <a href="/mail/reserve" hidden>Continue to reserve</a>
+    </div>
+    <p id="checkResult" role="status">Checking a name doesn’t hold it.</p>
+    {preview && <small>Local preview. Availability is simulated.</small>}
+    <noscript><p>Turn on JavaScript to check a name.</p></noscript>
+  </form>
+) : <p>Reservations are closed. <a href="/mail#pricing">See pricing</a></p>}
+<script>
+  import { validName, nameHint, rememberName } from '../lib/mail-reservation';
+  document.querySelectorAll<HTMLFormElement>('.name-check').forEach(form => {
+    const input = form.querySelector('input')!;
+    const submit = form.querySelector('button')!;
+    const result = form.querySelector('#checkResult')!;
+    const next = form.querySelector('a')!;
+    const ending = form.querySelector('#nameEnding')!.textContent;
+    const preview = import.meta.env.DEV && !form.dataset.api;
+    const api = form.dataset.api + '/mail/api/v1/reservations';
+    const localPart = () => input.value.trim().toLowerCase();
+    const retry = 'We couldn’t check that name just now. Please try again.';
+    let request: AbortController | undefined;
+    let checked = '';
+
+    function reset() {
+      request?.abort();
+      checked = '';
+      result.textContent = 'Checking a name doesn’t hold it.';
+      submit.disabled = false;
+      next.hidden = true;
+      input.removeAttribute('aria-invalid');
+    }
+    reset();
+    input.addEventListener('input', reset);
+    window.addEventListener('pageshow', e => { if (e.persisted) reset(); });
+    next.addEventListener('click', () => {
+      if (checked && checked === localPart()) rememberName(checked);
+    });
+
+    form.addEventListener('submit', async event => {
+      event.preventDefault();
+      if (submit.disabled) return;
+      reset();
+      const name = localPart();
+      if (!validName(name)) {
+        input.setAttribute('aria-invalid', 'true');
+        result.textContent = nameHint;
+        input.focus();
+        return;
+      }
+      request = new AbortController();
+      const { signal } = request;
+      submit.disabled = true;
+      result.textContent = 'Checking…';
+      try {
+        // Availability alone doesn't say whether new reservations are open.
+        // Don't send a name if the service is closed or its status is unknown.
+        const status = preview ? { open: true } : await read('/status');
+        if (signal.aborted) return;
+        if (status.open === false) {
+          result.textContent = 'Reservations are closed. You can still explore the plans below.';
+          return;
+        }
+        if (status.open !== true) throw new Error();
+        const answer = preview ? { available: true } : await read('/availability', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ localPart: name }),
+        });
+        if (signal.aborted || localPart() !== name) return;
+        if (answer.available === true) {
+          checked = name;
+          next.textContent = 'Continue to reserve';
+          next.hidden = false;
+          result.textContent = name + ending + ' is available. Continue to request a code and hold the name.';
+        } else if (answer.reason === 'taken') {
+          checked = name;
+          result.textContent = 'That name is taken. Try another, or resume with the email you used before.';
+          next.textContent = 'Resume a request';
+          next.hidden = false;
+        } else if (answer.reason === 'reserved') {
+          result.textContent = 'That name is reserved. Try another.';
+        } else {
+          result.textContent = answer.reason === 'format' ? nameHint : retry;
+        }
+      } catch (error) {
+        if (signal.aborted) return;
+        if (error instanceof Error && error.message === 'closed') result.textContent = 'Reservations are closed.';
+        else if (error instanceof Error && error.message === 'rate_limited') result.textContent = 'Too many tries. Try again in a minute.';
+        else result.textContent = retry;
+      } finally {
+        if (!signal.aborted) submit.disabled = false;
+      }
+
+      async function read(path: string, init?: RequestInit) {
+        const response = await fetch(api + path, { ...init, cache: 'no-store', signal: AbortSignal.any([signal, AbortSignal.timeout(12000)]) });
+        if (response.status === 410) throw new Error('closed');
+        if (response.status === 429) throw new Error('rate_limited');
+        if (!response.ok) throw new Error();
+        return response.json();
+      }
+    });
+  });
+</script>
+<style>
+  .name-check { margin-top:1.5rem; font-size:1rem; font-weight:600; }
+  .name-field { cursor:text; display:flex; align-items:center; background:white; border-radius:.85rem; padding-right:1rem; margin:.5rem 0 1rem; border:1px solid var(--mail-line-strong); font-size:clamp(1.1rem,1.7vw,1.65rem); }
+  .name-field:focus-within { outline:2px solid var(--mail-ink); outline-offset:2px; }
+  input { background:none; color:inherit; border:0; outline:none; padding:.8em; min-width:0; flex:1; font:inherit; text-transform:lowercase; }
+  @supports (field-sizing:content) {
+    input { field-sizing:content; flex:0 1 auto; padding-right:.04em; }
+  }
+  .name-actions { display:flex; gap:1rem; flex-wrap:wrap; align-items:center; }
+  button { border-radius:99rem; background:var(--mail-ink); color:var(--mail-canvas); border:0; padding:.85rem 1.3rem; font:inherit; cursor:pointer; }
+  button:disabled { opacity:.65; cursor:wait; }
+  .name-check button:focus-visible { outline-color:var(--mail-ink); }
+  .name-check p,.name-check small { display:block; margin:.8rem 0 0; font-size:.96rem; font-weight:450; line-height:1.4; overflow-wrap:anywhere; }
+</style>

@@ -1,0 +1,46 @@
+{
+  "scope": "In-app Blancmail invitation: the card in the lower-left corner of the desktop Start Page (Electron blanc://newtab/ and the Chromium fork's Start Page), shown outside private tabs. It can be minimized to a small pill in the same corner, which opens it again, but not closed; following its Reserve link minimizes it too. It reuses the website banner's wording, already checked in docs/website-homepage-mail-reservation-claims.json. Not a claim about a Blancmail release.",
+  "verified": "2026-12-04",
+  "evidence": [
+    "site/src/data/mail-reservations.json",
+    "site/src/pages/mail/reserve.astro",
+    "site/src/components/MailReserveBanner.astro",
+    "docs/website-homepage-mail-reservation-claims.json",
+    "docs/website-mail-redesign-2026-12-04.md"
+  ],
+  "decisions": [
+    "Owner, 2026-12-04: a promo pop-up in the Start Page's lower-left corner promoting Blancmail with a call to reserve an address, in the Electron and fork builds.",
+    "Owner, 2026-12-04: the website banner's wording (over the reserve page's).",
+    "Owner, 2026-12-04 (superseding the first draft's 14-day close and retire-on-Reserve): \"make it so users can only minimize but not permanently close the popup for now\". Its button minimizes it to a pill that opens it again; following Reserve minimizes it; the open or minimized state is remembered on the device.",
+    "Owner, 2026-12-04: the Become a Blanc Patron pill hides while the card or its pill shows (one invitation at a time).",
+    "Owner, 2026-12-04, after the first draft (\"The design is bad. It needs to use the new Blancmail branding from the website\"): the card takes the /mail brand: warm paper, the Blancmail wordmark, Allo, the ink pill button. The banner's lead sentence becomes the headline, so the wordmark names the product.",
+    "Owner, 2026-12-04: the wordmark, headline and line under it are centred on the card; the button spans its width.",
+    "Owner, 2026-12-04: the official Blancmail launch needs a Blancmail-compatible Start Page widget; this card is the pre-launch invitation only."
+  ],
+  "qualification": "The card links to https://blanc.day/mail/reserve, which works only while site/src/data/mail-reservations.json says open: true. When reservations close, the card must be removed from both builds in their next releases, because a shipped build cannot turn it off remotely. \"Free\" describes reserving, not the address (claiming needs a paid plan, which the reserve page states). \"Private\" is qualified as in home-mail-reserve-003: stored mail is encrypted, but not end to end, and metadata isn't. The name is Blancmail, one word.",
+  "claims": [
+    {
+      "id": "start-blancmail-001",
+      "source": "copy/messages/en.json newtab.blancmail.title",
+      "exactWording": "Private email from Blanc is coming.",
+      "subject": "Blancmail, not yet released",
+      "verdict": "qualified",
+      "qualification": "home-mail-reserve-003, unchanged: stored mail is encrypted, but not end to end, and metadata isn't."
+    },
+    {
+      "id": "start-blancmail-002",
+      "source": "copy/messages/en.json newtab.blancmail.body",
+      "exactWording": "Reserve yours for free @inbox.day.",
+      "subject": "Blancmail address reservations",
+      "verdict": "verified",
+      "qualification": "home-mail-reserve-004, unchanged. The message carries {ending}, filled with @inbox.day, the first ending in site/src/data/mail-reservations.json."
+    },
+    {
+      "id": "start-blancmail-003",
+      "source": "copy/messages/en.json newtab.blancmail.reserve",
+      "exactWording": "Reserve your address",
+      "subject": "Blancmail address reservations (the button, the Mail page's own call to action)",
+      "verdict": "verified"
+    }
+  ]
+}

@@ -28,11 +28,21 @@ test('resting island tokens preserve the website material and canonical geometry
     dark: 'rgba(31,31,31,.94)',
     private: 'rgba(25,25,25,.94)',
   });
+  // The edge is a translucent ink so it takes on the page beneath it.
+  assert.deepEqual(token('island-resting-edge'), {
+    light: 'rgba(14,14,14,.10)',
+    dark: 'rgba(245,245,245,.10)',
+    private: 'rgba(245,245,245,.10)',
+  });
+  // Dark and private tone the top catch-light down to a faint line, where
+  // light mode's bright edge reads as a glare.
   assert.deepEqual(token('shadow-island-resting'), {
-    common: 'inset 0 1px 0 rgba(255,255,255,.72), inset 0 -1px 0 rgba(14,14,14,.035), 0 5px 18px -12px rgba(14,14,14,.24)',
+    light: 'inset 0 1px 0 rgba(255,255,255,.72), inset 0 -1px 0 rgba(14,14,14,.035), 0 5px 18px -12px rgba(14,14,14,.24)',
+    dark: 'inset 0 1px 0 rgba(255,255,255,.10), inset 0 -1px 0 rgba(0,0,0,.2), 0 5px 18px -12px rgba(0,0,0,.5)',
+    private: 'inset 0 1px 0 rgba(255,255,255,.07), inset 0 -1px 0 rgba(14,14,14,.035), 0 5px 18px -12px rgba(14,14,14,.24)',
   });
   assert.deepEqual(token('island-resting-height'), { common: '44px' });
-  assert.deepEqual(token('island-resting-radius'), { common: '17px' });
+  assert.deepEqual(token('island-resting-radius'), { common: '20px' });
   assert.deepEqual(token('strip-h'), { common: '68px' });
 });
 
@@ -42,12 +52,17 @@ test('resting island counter-scales fixed geometry and grows every element toget
   assert.match(pill, /height:\s*calc\(var\(--island-resting-height\) \/ var\(--pill-zoom\)\)/);
   assert.match(pill, /padding:\s*0 14px/);
   assert.match(pill, /border-radius:\s*calc\(var\(--island-resting-radius\) \/ var\(--pill-zoom\)\)/);
+  // Continuous corners: the surface layer follows the pill's shape too.
+  assert.match(pill, /corner-shape:\s*squircle/);
+  assert.match(face, /corner-shape:\s*inherit/);
   assert.match(pill, /transform:\s*none/);
   assert.match(face, /background:\s*var\(--island-resting-surface\)/);
+  assert.match(face, /border:\s*1px solid var\(--island-resting-edge\)/);
   assert.match(face, /backdrop-filter:\s*blur\(16px\)/);
   assert.match(face, /box-shadow:\s*var\(--shadow-island-resting\)/);
   assert.doesNotMatch(face, /box-shadow:[^;]*--island-k/);
-  assert.match(styles, /#islandPill\.proximity-active:not\(\.shield-open\)\s*\{[^}]*translateY\([^}]*scale\(/);
+  // The swell pauses while a popover hangs from the pill (the shield or the Spaces menu).
+  assert.match(styles, /#islandPill\.proximity-active:not\(\.shield-open\):not\(\.spaces-open\)\s*\{[^}]*translateY\([^}]*scale\(/);
   assert.doesNotMatch(styles, /#islandPill\.proximity-active::after/);
   assert.match(renderer, /const ISLAND_SCALE = 0\.02/);
   assert.match(renderer, /const scale = 1 \+ ISLAND_SCALE \* k/);
@@ -63,7 +78,7 @@ test('expanded input and morph use the selected compact geometry', () => {
   const input = cssBlock('#addressInput');
   assert.match(input, /height:\s*36px/);
   assert.match(input, /border-radius:\s*14px/);
-  assert.match(input, /font-family:\s*var\(--font-ui\)/);
+  assert.match(input, /font-family:\s*var\(--font-text\)/);
   assert.doesNotMatch(overlay, /pill(?:Rect)?\.height \/ 2/);
   // Retract ends on the resting corner; the stepped expand starts on it and
   // interpolates to the panel's own corner.

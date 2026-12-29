@@ -17,10 +17,11 @@ test('expanded feature guides retain release limitations beside their benefits',
   const reopen = guide('reopen-closed-tabs');
   for (const limit of [/At most one eligible closed page per window/, /about 30 seconds/, /may reload/, /25 entries per window/, /one hour/, /Private tabs never enter Recently Closed/]) assert.match(reopen, limit);
   const workspaces = guide('workspaces');
-  assert.match(workspaces, /requires an active Patron subscription/);
-  assert.match(workspaces, /membership lapses, existing spaces remain openable, switchable, and automatically updated/);
-  assert.match(workspaces, /device-local and profile-scoped/);
-  assert.match(workspaces, /do not sync across devices/);
+  assert.match(workspaces, /free for everyone/);
+  assert.match(workspaces, /doesn’t unlock any feature/);
+  assert.doesNotMatch(workspaces, /requires an active Patron|Active Patrons can/);
+  assert.match(workspaces, /profile-scoped and stay on this device unless you share them/);
+  assert.match(workspaces, /Spaces never move tabs between local profiles/);
   assert.match(guide('profiles'), /Sync is available only to Personal/);
   assert.match(guide('profiles'), /Files you downloaded remain on disk/);
   assert.match(guide('glance'), /never written to session restore or sync/);
@@ -52,7 +53,6 @@ test('app chrome and internal pages have no live Google Fonts dependency', () =>
   for (const font of [
     'inter-latin.woff2',
     'jetbrains-mono-latin.woff2',
-    'newsreader-condensed-latin-opsz-normal.woff2',
   ]) {
     assert.ok(fs.statSync(path.join(root, 'src/renderer/pages', font)).size > 1_000, font);
   }
@@ -76,13 +76,14 @@ test('privacy copy accounts for suggestions, telemetry, ad measurement, tab/icon
   assert.match(privacy, /OpenAI receives the limited ChatGPT-ad conversion event/);
 });
 
-test('ChatGPT ad attribution is consent-gated and server-side only', () => {
+test('ChatGPT ad attribution respects regional measurement choices and is server-side only', () => {
   const siteScript = read('site/src/scripts/site.js');
   const worker = read('cloudflare/ping-worker/src/index.js');
   const conversion = read('cloudflare/ping-worker/src/dl.js');
   const workerConfig = read('cloudflare/ping-worker/wrangler.toml');
 
-  assert.match(siteScript, /localStorage\.getItem\(CONSENT_KEY\) !== 'granted'/);
+  assert.match(siteScript, /if \(disabled \|\| !measurementEnabled\(\)\) return/);
+  assert.match(siteScript, /choice === 'granted' \|\| \(choice === null && !measurementOptInRequired\)/);
   assert.match(siteScript, /measurement-consent-v2/);
   assert.match(siteScript, /sessionStorage\.setItem\(STORAGE_KEY, pendingOppref\)/);
   assert.match(siteScript, /url\.searchParams\.set\('oppref', oppref\)/);
@@ -105,6 +106,8 @@ test('marketing fixtures use bundled favicon assets only', () => {
       .filter((name) => name.endsWith('.astro'))
       .map((name) => `site/src/components/guides/${name}`),
     'site/src/pages/index.astro',
+    'site/src/pages/blanc-1.astro',
+    'site/src/pages/blanc-1/tour.astro',
   ];
   for (const file of marketingFiles) {
     assert.doesNotMatch(read(file), /icons\.duckduckgo\.com/, file);
@@ -171,13 +174,15 @@ test('grant drafts and metrics labels do not overclaim licensing or installs', (
   assert.doesNotMatch(readme, /else\s+builds unsigned/i);
 });
 
-test('public Patron copy states the named-workspace boundary consistently', () => {
+test('public Patron copy states the free Blanc Spaces boundary consistently', () => {
   const publicCopyFiles = [
     'README.md',
     'docs/superpowers/plans/assets/launch-copy.md',
     'site/src/pages/about.astro',
     'site/src/data/support-questions.json',
     'site/src/pages/index.astro',
+    'site/src/pages/blanc-1.astro',
+    'site/src/pages/blanc-1/tour.astro',
     'site/src/pages/media.astro',
     'site/src/pages/terms.astro',
   ];
@@ -186,6 +191,8 @@ test('public Patron copy states the named-workspace boundary consistently', () =
     'site/src/pages/about.astro',
     'site/src/data/support-questions.json',
     'site/src/pages/index.astro',
+    'site/src/pages/blanc-1.astro',
+    'site/src/pages/blanc-1/tour.astro',
     'site/src/pages/terms.astro',
   ];
   const staleClaims = /every browser feature is free|all browser features included|none of them are locked behind payment|nothing is locked behind payment|cosmetic Dock icons today/i;
@@ -194,21 +201,23 @@ test('public Patron copy states the named-workspace boundary consistently', () =
   for (const relativePath of publicCopyFiles) {
     const source = read(relativePath);
     assert.doesNotMatch(source, staleClaims, `${relativePath} must not overstate the free feature boundary`);
-    assert.match(source, /\b(?:Blanc Spaces|named workspaces?)\b/i, `${relativePath} must name the Patron Blanc Spaces benefit`);
+    assert.match(source, /\b(?:Blanc Spaces|named workspaces?)\b/i, `${relativePath} must name Blanc Spaces`);
     assert.doesNotMatch(source, retiredColorwayClaim, `${relativePath} must not advertise retired Patron colorways`);
   }
 
   for (const relativePath of detailedBoundaryFiles) {
     const source = read(relativePath);
+    // Since v1.33.0 Blanc Spaces is free and Patron unlocks nothing
+    // (docs/superpowers/specs/2026-10-13-blanc-spaces-redesign-design.md).
     assert.match(
       source,
-      /Creating\s+a\s+space\s+requires\s+an\s+active\s+Patron\s+subscription/i,
-      `${relativePath} must state the creation gate`
+      /unlocks\s+nothing|(?:does\s+not|doesn’t)\s+unlock\s+any\s+feature/i,
+      `${relativePath} must say Patron unlocks nothing`
     );
-    assert.match(
+    assert.doesNotMatch(
       source,
-      /Renaming\s+and\s+removing\s+existing\s+spaces\s+continue\s+to\s+work\s+if\s+it\s+lapses/i,
-      `${relativePath} must state the lapsed-subscription behavior`
+      /Creating\s+a\s+space\s+requires|Renaming\s+and\s+removing\s+existing\s+spaces\s+continue/i,
+      `${relativePath} must not describe the retired Patron gate`
     );
   }
 
@@ -358,15 +367,17 @@ test('published memory figures agree across the site, the fact sheet, and the ru
   // live in three places and nothing but this test stops one of them being
   // edited alone. If a re-run changes the figures, all three change together or
   // this fails.
-  const MEASURED = [['Blanc', 1.3], ['Brave', 1.7], ['Zen', 3.2], ['Chrome', 5.6], ['Vivaldi', 5.9]];
-  const RESULT = 'bench/memory/results/memory-2026-08-09T17-33-45-039Z.json';
+  // Figures are strings so a whole number keeps its published one decimal (4.0).
+  const MEASURED = [['Blanc', '1.5'], ['Brave', '1.7'], ['Zen', '4.7'], ['Chrome', '4.9'], ['Edge', '7.4'], ['Vivaldi', '7.4']];
+  const RESULT = 'bench/memory/results/memory-2026-10-19T03-13-32-296Z.json';
 
   const chart = read('site/src/components/MemoryChart.astro');
   const factSheet = read('docs/press/fact-sheet.md');
 
   for (const [name, gb] of MEASURED) {
-    assert.match(chart, new RegExp(`name: '${name}', gb: ${gb}\\b`), `${name} in MemoryChart`);
-    assert.match(factSheet, new RegExp(`\\| ${name} \\| ${gb} GB \\|`), `${name} in fact sheet`);
+    const figure = gb.replace('.', '\\.');
+    assert.match(chart, new RegExp(`name: '${name}', gb: ${figure}\\b`), `${name} in MemoryChart`);
+    assert.match(factSheet, new RegExp(`\\| ${name} \\| ${figure} GB \\|`), `${name} in fact sheet`);
   }
 
   // The claim must be traceable to a committed run, not to a number someone
@@ -383,24 +394,27 @@ test('published memory figures agree across the site, the fact sheet, and the ru
     return median / 1024 ** 3;
   };
   for (const [name, gb] of MEASURED) {
-    const actual = medianGiB(name === 'Zen' ? 'Zen Browser' : name === 'Chrome' ? 'Google Chrome' : name);
+    const actual = medianGiB({ Zen: 'Zen Browser', Chrome: 'Google Chrome', Edge: 'Microsoft Edge' }[name] ?? name);
     assert.ok(
-      Math.abs(actual - gb) < 0.06, // displayed GiB rounds to 1 dp
+      Math.abs(actual - Number(gb)) < 0.06, // displayed GiB rounds to 1 dp
       `${name}: published ${gb} GB but the committed run measured ${actual.toFixed(2)}`
     );
   }
 
+  // The family homepage no longer publishes the memory comparison.
+  assert.doesNotMatch(read('site/src/pages/index.astro'), /id="first-launch"|note-memory|\d+\.\d+ GB/);
+
   // Both qualifications must travel with the figures wherever they are shown.
   for (const [file, text] of [['MemoryChart', chart], ['fact sheet', factSheet]]) {
     assert.match(text, /blocks by default/i, `${file} must name Brave as the fair peer`);
-    assert.match(text, /4\.2 GB/, `${file} must state the blocking-off figure`);
+    assert.match(text, /5\.2 GB/, `${file} must state the blocking-off figure`);
     assert.match(text, /no extensions/i, `${file} must disclose the profile conditions`);
   }
 });
 
 test('quiet-tabs copy promises a reload, and no page claims tabs are never discarded', () => {
   const page = read('site/src/components/guides/quiet-tabs.astro');
-  const hub = read('site/src/pages/index.astro');
+  const hub = read('site/src/pages/blanc-1/tour.astro');
 
   assert.match(page, /reloads? (?:it|them|the page)/i);
   // Spec §7: wake is a network re-fetch. "Resume" would be a promise Blanc
@@ -418,7 +432,8 @@ test('quiet-tabs copy promises a reload, and no page claims tabs are never disca
       .filter((name) => name.endsWith('.astro'))
       .map((name) => `site/src/components/guides/${name}`),
     'site/src/pages/index.astro',
-    'site/src/pages/index.astro',
+    'site/src/pages/blanc-1.astro',
+    'site/src/pages/blanc-1/tour.astro',
     'site/src/pages/download.astro',
     'site/src/pages/about.astro',
   ];

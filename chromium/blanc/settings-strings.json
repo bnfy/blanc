@@ -1,0 +1,652 @@
+{
+  "ref": "v1.49.1",
+  "commit": "673ff2eb052011b1efd14438a397a57d457de241",
+  "appearance": {
+    "blancTheme": {
+      "en": "Theme",
+      "de": "Design",
+      "es": "Tema",
+      "fr": "Thème",
+      "it": "Tema",
+      "pt-BR": "Tema"
+    },
+    "blancLight": {
+      "en": "Light",
+      "de": "Hell",
+      "es": "Claro",
+      "fr": "Clair",
+      "it": "Chiaro",
+      "pt-BR": "Claro"
+    },
+    "blancSystem": {
+      "en": "System",
+      "de": "System",
+      "es": "Sistema",
+      "fr": "Système",
+      "it": "Sistema",
+      "pt-BR": "Sistema"
+    },
+    "blancDark": {
+      "en": "Dark",
+      "de": "Dunkel",
+      "es": "Oscuro",
+      "fr": "Sombre",
+      "it": "Scuro",
+      "pt-BR": "Escuro"
+    },
+    "blancPhotoUpload": {
+      "en": "Upload photo",
+      "de": "Foto hochladen",
+      "es": "Subir foto",
+      "fr": "Importer une photo",
+      "it": "Carica foto",
+      "pt-BR": "Enviar foto"
+    },
+    "blancPhotoChange": {
+      "en": "Change photo",
+      "de": "Foto ändern",
+      "es": "Cambiar foto",
+      "fr": "Changer de photo",
+      "it": "Cambia foto",
+      "pt-BR": "Alterar foto"
+    },
+    "blancPhotoRemove": {
+      "en": "Remove photo",
+      "de": "Foto entfernen",
+      "es": "Quitar foto",
+      "fr": "Supprimer la photo",
+      "it": "Rimuovi foto",
+      "pt-BR": "Remover foto"
+    },
+    "blancPhotoSave": {
+      "en": "Use photo",
+      "de": "Foto verwenden",
+      "es": "Usar foto",
+      "fr": "Utiliser la photo",
+      "it": "Usa foto",
+      "pt-BR": "Usar foto"
+    },
+    "blancPhotoHint": {
+      "en": "Saved only on this device.",
+      "de": "Nur auf diesem Gerät gespeichert.",
+      "es": "Solo se guarda en este dispositivo.",
+      "fr": "Enregistrée uniquement sur cet appareil.",
+      "it": "Salvata solo su questo dispositivo.",
+      "pt-BR": "Salva apenas neste dispositivo."
+    },
+    "blancPhotoInvalid": {
+      "en": "Choose a JPG, PNG or WebP image up to 12 MB.",
+      "de": "Wähle ein JPG-, PNG- oder WebP-Bild mit bis zu 12 MB.",
+      "es": "Elige una imagen JPG, PNG o WebP de hasta 12 MB.",
+      "fr": "Choisissez une image JPG, PNG ou WebP de 12 Mo maximum.",
+      "it": "Scegli un’immagine JPG, PNG o WebP fino a 12 MB.",
+      "pt-BR": "Escolha uma imagem JPG, PNG ou WebP de até 12 MB."
+    },
+    "blancPhotoFailed": {
+      "en": "Couldn’t save your photo. Try again.",
+      "de": "Foto konnte nicht gespeichert werden. Versuche es erneut.",
+      "es": "No se pudo guardar la foto. Inténtalo de nuevo.",
+      "fr": "Impossible d’enregistrer votre photo. Réessayez.",
+      "it": "Impossibile salvare la foto. Riprova.",
+      "pt-BR": "Não foi possível salvar a foto. Tente novamente."
+    },
+    "blancPhotoPreview": {
+      "en": "Profile photo preview",
+      "de": "Vorschau des Profilfotos",
+      "es": "Vista previa de la foto de perfil",
+      "fr": "Aperçu de la photo de profil",
+      "it": "Anteprima della foto del profilo",
+      "pt-BR": "Prévia da foto do perfil"
+    }
+  },
+  "themeNames": {
+    "blancThemeGolden": "Blanc",
+    "blancThemeChampagne": "Champagne",
+    "blancThemeMonochrome": "Monochrome",
+    "blancThemeMidnight": "Midnight",
+    "blancThemeSage": "Sage",
+    "blancThemeTerracotta": "Terracotta",
+    "blancThemeObsidian": "Obsidian",
+    "blancThemeMutedBlues": "Muted Blues"
+  },
+  "performance": {
+    "blancEnergySaverProMotion": {
+      "en": "With the frame limit on, Energy Saver limits scrolling and animations to 30 fps on ProMotion displays.",
+      "de": "Mit aktivierter Bildratenbegrenzung sind Scrollen und Animationen im Energiesparmodus auf ProMotion-Displays auf 30 Bilder pro Sekunde begrenzt.",
+      "es": "Con el límite activado, el ahorro de energía limita el desplazamiento y las animaciones a 30 fps en pantallas ProMotion.",
+      "fr": "Si la limite est activée, l’économiseur d’énergie limite le défilement et les animations à 30 i/s sur les écrans ProMotion.",
+      "it": "Con il limite attivo, il risparmio energetico limita lo scorrimento e le animazioni a 30 fps sugli schermi ProMotion.",
+      "pt-BR": "Com o limite ativado, a economia de energia limita a rolagem e as animações a 30 fps nas telas ProMotion."
+    },
+    "blancModeTitle": {
+      "en": "Performance",
+      "de": "Leistung",
+      "es": "Rendimiento",
+      "fr": "Performances",
+      "it": "Prestazioni",
+      "pt-BR": "Desempenho"
+    },
+    "blancModeTip0": {
+      "en": "Stretch your battery with a 30 fps limit when unplugged.",
+      "de": "Im Akkubetrieb mit 30 Bildern pro Sekunde länger durchhalten.",
+      "es": "Alarga la batería con un límite de 30 fps al desconectar el cargador.",
+      "fr": "Sur batterie, limitez l’affichage à 30 i/s pour gagner en autonomie.",
+      "it": "Risparmia batteria con un limite di 30 fps quando scolleghi il cavo.",
+      "pt-BR": "Prolongue a bateria com um limite de 30 fps fora da tomada."
+    },
+    "blancModeTip1": {
+      "en": "Save power without slowing your scroll.",
+      "de": "Energie sparen und flüssig scrollen.",
+      "es": "Ahorra energía sin ralentizar el desplazamiento.",
+      "fr": "Économisez de l’énergie tout en gardant un défilement fluide.",
+      "it": "Risparmia energia senza rallentare lo scorrimento.",
+      "pt-BR": "Economize energia sem perder a fluidez da rolagem."
+    },
+    "blancModeTip2": {
+      "en": "Save power below 20% and keep scrolling smooth.",
+      "de": "Unter 20 % Akku Energie sparen und flüssig scrollen.",
+      "es": "Ahorra energía por debajo del 20 % sin perder fluidez.",
+      "fr": "Gardez un défilement fluide et économisez l’énergie sous 20 %.",
+      "it": "Sotto il 20% risparmia energia mantenendo lo scorrimento fluido.",
+      "pt-BR": "Economize energia abaixo de 20% e mantenha a rolagem fluida."
+    },
+    "blancModeTip3": {
+      "en": "Keep idle tabs ready for longer. Uses more memory.",
+      "de": "Inaktive Tabs länger bereithalten. Benötigt mehr Speicher.",
+      "es": "Mantén listas las pestañas inactivas más tiempo. Usa más memoria.",
+      "fr": "Gardez les onglets inactifs prêts plus longtemps. Utilise plus de mémoire.",
+      "it": "Tieni pronte più a lungo le schede inattive. Usa più memoria.",
+      "pt-BR": "Mantenha as guias inativas prontas por mais tempo. Usa mais memória."
+    },
+    "blancModePower": {
+      "en": "Energy Saver",
+      "de": "Energiesparmodus",
+      "es": "Ahorro de energía",
+      "fr": "Économiseur d’énergie",
+      "it": "Risparmio energetico",
+      "pt-BR": "Economia de energia"
+    },
+    "blancModeCap": {
+      "en": "Scrolling",
+      "de": "Scrollen",
+      "es": "Desplazamiento",
+      "fr": "Défilement",
+      "it": "Scorrimento",
+      "pt-BR": "Rolagem"
+    },
+    "blancModeDelay": {
+      "en": "Quiet Tabs",
+      "de": "Ruhende Tabs",
+      "es": "Pestañas en reposo",
+      "fr": "Onglets en veille",
+      "it": "Schede in pausa",
+      "pt-BR": "Guias em repouso"
+    },
+    "blancModePreload": {
+      "en": "Preload pages",
+      "de": "Seiten vorab laden",
+      "es": "Precargar páginas",
+      "fr": "Précharger les pages",
+      "it": "Precarica pagine",
+      "pt-BR": "Pré-carregar páginas"
+    },
+    "blancModeOff": {
+      "en": "Off",
+      "de": "Aus",
+      "es": "Desactivado",
+      "fr": "Désactivé",
+      "it": "Disattivato",
+      "pt-BR": "Desativado"
+    },
+    "blancModeLow": {
+      "en": "Below 20%",
+      "de": "Unter 20 %",
+      "es": "Por debajo del 20 %",
+      "fr": "Moins de 20 %",
+      "it": "Sotto il 20%",
+      "pt-BR": "Abaixo de 20%"
+    },
+    "blancModeBattery": {
+      "en": "When unplugged",
+      "de": "Im Akkubetrieb",
+      "es": "Sin cargador",
+      "fr": "Sur batterie",
+      "it": "A batteria",
+      "pt-BR": "Fora da tomada"
+    },
+    "blancModeAlways": {
+      "en": "Always",
+      "de": "Immer",
+      "es": "Siempre",
+      "fr": "Toujours",
+      "it": "Sempre",
+      "pt-BR": "Sempre"
+    },
+    "blancModeLimit": {
+      "en": "30 fps limit",
+      "de": "Limit von 30 fps",
+      "es": "Límite de 30 fps",
+      "fr": "Limite de 30 i/s",
+      "it": "Limite di 30 fps",
+      "pt-BR": "Limite de 30 fps"
+    },
+    "blancModeRate": {
+      "en": "ProMotion (up to 120 Hz)",
+      "de": "ProMotion (bis zu 120 Hz)",
+      "es": "ProMotion (hasta 120 Hz)",
+      "fr": "ProMotion (jusqu’à 120 Hz)",
+      "it": "ProMotion (fino a 120 Hz)",
+      "pt-BR": "ProMotion (até 120 Hz)"
+    },
+    "blancModeAfter30": {
+      "en": "After 30 min",
+      "de": "Nach 30 Min.",
+      "es": "Tras 30 min",
+      "fr": "Après 30 min",
+      "it": "Dopo 30 min",
+      "pt-BR": "Após 30 min"
+    },
+    "blancModeAfter1": {
+      "en": "After 1 hour",
+      "de": "Nach 1 Stunde",
+      "es": "Tras 1 hora",
+      "fr": "Après 1 heure",
+      "it": "Dopo 1 ora",
+      "pt-BR": "Após 1 hora"
+    },
+    "blancModeAfter6": {
+      "en": "After 6 hours",
+      "de": "Nach 6 Stunden",
+      "es": "Tras 6 horas",
+      "fr": "Après 6 heures",
+      "it": "Dopo 6 ore",
+      "pt-BR": "Após 6 horas"
+    },
+    "blancModeStandard": {
+      "en": "Standard",
+      "de": "Standard",
+      "es": "Estándar",
+      "fr": "Standard",
+      "it": "Standard",
+      "pt-BR": "Padrão"
+    },
+    "blancModeExtended": {
+      "en": "Extended",
+      "de": "Erweitert",
+      "es": "Ampliada",
+      "fr": "Étendu",
+      "it": "Esteso",
+      "pt-BR": "Estendido"
+    },
+    "blancModeAdvanced": {
+      "en": "Advanced",
+      "de": "Erweitert",
+      "es": "Avanzado",
+      "fr": "Paramètres avancés",
+      "it": "Avanzate",
+      "pt-BR": "Avançado"
+    },
+    "blancModeCustom": {
+      "en": "Custom · Based on",
+      "de": "Eigene Auswahl · Basis",
+      "es": "Personalizado · Basado en",
+      "fr": "Personnalisé · D’après",
+      "it": "Personalizzato · Basato su",
+      "pt-BR": "Personalizado · Base"
+    },
+    "blancModeCurrent": {
+      "en": "Current settings",
+      "de": "Aktuelle Einstellungen",
+      "es": "Configuración actual",
+      "fr": "Réglages actuels",
+      "it": "Impostazioni attuali",
+      "pt-BR": "Configurações atuais"
+    },
+    "blancModeRestore": {
+      "en": "Restore",
+      "de": "Wiederherstellen",
+      "es": "Restaurar",
+      "fr": "Rétablir",
+      "it": "Ripristina",
+      "pt-BR": "Restaurar"
+    },
+    "blancModeRecall": {
+      "en": "Use my custom settings",
+      "de": "Eigene Einstellungen verwenden",
+      "es": "Usar mis ajustes personalizados",
+      "fr": "Utiliser mes réglages personnalisés",
+      "it": "Usa le mie impostazioni",
+      "pt-BR": "Usar minhas configurações"
+    },
+    "blancModeForget": {
+      "en": "Forget custom settings",
+      "de": "Eigene Einstellungen löschen",
+      "es": "Olvidar ajustes personalizados",
+      "fr": "Effacer mes réglages personnalisés",
+      "it": "Elimina le impostazioni personalizzate",
+      "pt-BR": "Excluir configurações personalizadas"
+    },
+    "blancModeUndo": {
+      "en": "Undo",
+      "de": "Rückgängig",
+      "es": "Deshacer",
+      "fr": "Annuler",
+      "it": "Annulla",
+      "pt-BR": "Desfazer"
+    },
+    "blancModeMotion": {
+      "en": "Scrolling in Energy Saver",
+      "de": "Scrollen im Energiesparmodus",
+      "es": "Desplazamiento con ahorro de energía",
+      "fr": "Défilement en mode économie d’énergie",
+      "it": "Scorrimento in risparmio energetico",
+      "pt-BR": "Rolagem na economia de energia"
+    },
+    "blancModeInfo": {
+      "en": "Edits here replace your saved Custom setup. Energy Saver, scrolling and Quiet Tabs apply to all profiles. Refresh rate depends on your display and macOS.",
+      "de": "Änderungen hier ersetzen die eigene Auswahl. Energiesparmodus, Scrollen und ruhende Tabs gelten für alle Profile. Die Bildrate hängt von Display und macOS ab.",
+      "es": "Los cambios sustituyen tu ajuste personalizado. El ahorro de energía, el desplazamiento y las pestañas en reposo se aplican a todos los perfiles. La frecuencia depende de la pantalla y macOS.",
+      "fr": "Ces réglages remplacent votre configuration personnalisée. Énergie, défilement et veille des onglets s’appliquent à tous les profils. La fréquence dépend de l’écran et de macOS.",
+      "it": "Le modifiche sostituiscono le impostazioni personalizzate. Risparmio energetico, scorrimento e schede in pausa valgono per tutti i profili. La frequenza dipende dallo schermo e da macOS.",
+      "pt-BR": "As alterações substituem a configuração personalizada. Economia de energia, rolagem e guias em repouso valem para todos os perfis. A taxa depende da tela e do macOS."
+    },
+    "blancModeMemory": {
+      "en": "Turn off Memory Saver below to use presets with Quiet Tabs.",
+      "de": "Zum Verwenden der Modi mit ruhenden Tabs unten den Arbeitssparmodus deaktivieren.",
+      "es": "Desactiva el ahorro de memoria para usar los modos con pestañas en reposo.",
+      "fr": "Désactivez l’économiseur de mémoire ci-dessous pour utiliser les modes avec mise en veille.",
+      "it": "Disattiva il risparmio memoria per usare i profili con le schede in pausa.",
+      "pt-BR": "Desative a economia de memória abaixo para usar modos com guias em repouso."
+    },
+    "blancModeManaged": {
+      "en": "Some settings are managed. See Advanced for details.",
+      "de": "Einige Einstellungen werden verwaltet. Details unter „Erweitert“.",
+      "es": "Algunos ajustes están administrados. Consulta Avanzado.",
+      "fr": "Certains paramètres sont gérés. Consultez les paramètres avancés.",
+      "it": "Alcune impostazioni sono gestite. Vedi Avanzate.",
+      "pt-BR": "Algumas configurações são gerenciadas. Veja Avançado."
+    },
+    "blancModeFailed": {
+      "en": "Couldn’t save all settings. Review the current values.",
+      "de": "Nicht alle Einstellungen wurden gespeichert. Prüfe die Werte.",
+      "es": "No se pudieron guardar todos los ajustes. Revisa los valores.",
+      "fr": "Certains réglages n’ont pas été enregistrés. Vérifiez les valeurs.",
+      "it": "Impossibile salvare tutte le impostazioni. Controlla i valori.",
+      "pt-BR": "Não foi possível salvar tudo. Confira os valores."
+    },
+    "blancModeConfirm": {
+      "en": "Turn on standard page preloading for this mode?",
+      "de": "Standardmäßiges Vorabladen für diesen Modus aktivieren?",
+      "es": "¿Activar la precarga estándar para este modo?",
+      "fr": "Activer le préchargement standard pour ce mode ?",
+      "it": "Attivare il precaricamento standard per questo profilo?",
+      "pt-BR": "Ativar o pré-carregamento padrão neste modo?"
+    },
+    "blancModeApply": {
+      "en": "Apply",
+      "de": "Anwenden",
+      "es": "Aplicar",
+      "fr": "Appliquer",
+      "it": "Applica",
+      "pt-BR": "Aplicar"
+    },
+    "blancModeCancel": {
+      "en": "Cancel",
+      "de": "Abbrechen",
+      "es": "Cancelar",
+      "fr": "Annuler",
+      "it": "Annulla",
+      "pt-BR": "Cancelar"
+    },
+    "blancModeNoBattery": {
+      "en": "No battery detected",
+      "de": "Kein Akku erkannt",
+      "es": "No se detecta batería",
+      "fr": "Aucune batterie détectée",
+      "it": "Nessuna batteria rilevata",
+      "pt-BR": "Nenhuma bateria detectada"
+    },
+    "blancModeIdle": {
+      "en": "Eligible idle tabs reload when you return.",
+      "de": "Ruhende Tabs werden beim Öffnen neu geladen.",
+      "es": "Las pestañas en reposo se recargan al volver.",
+      "fr": "Les onglets en veille se rechargent à votre retour.",
+      "it": "Le schede in pausa si ricaricano quando torni.",
+      "pt-BR": "Guias em repouso recarregam quando você volta."
+    },
+    "blancModeNeedsExtended": {
+      "en": "To use this setup again, select Extended preloading in Advanced first.",
+      "de": "Wähle zuerst unter „Erweitert“ das erweiterte Vorabladen aus, um diese Einstellungen wieder zu verwenden.",
+      "es": "Para recuperar estos ajustes, selecciona primero la precarga ampliada en Avanzado.",
+      "fr": "Pour rétablir ces réglages, activez d’abord le préchargement étendu dans les paramètres avancés.",
+      "it": "Per riutilizzare queste impostazioni, attiva prima il precaricamento esteso in Avanzate.",
+      "pt-BR": "Para usar essa configuração novamente, selecione o pré-carregamento estendido em Avançado."
+    }
+  },
+  "sync": {
+    "blancSyncCodePattern": {
+      "en": "••••-••••",
+      "de": "••••-••••",
+      "es": "••••-••••",
+      "fr": "••••-••••",
+      "it": "••••-••••",
+      "pt-BR": "••••-••••"
+    },
+    "blancSyncPaste": {
+      "en": "Paste",
+      "de": "Einfügen",
+      "es": "Pegar",
+      "fr": "Coller",
+      "it": "Incolla",
+      "pt-BR": "Colar"
+    },
+    "blancSyncEntryHint": {
+      "en": "Type or paste the 8-character code within ten minutes. You can also paste a recovery code.",
+      "de": "Gib den 8-stelligen Code innerhalb von zehn Minuten ein oder füge ihn ein. Du kannst auch einen Wiederherstellungscode einfügen.",
+      "es": "Escribe o pega el código de 8 caracteres en diez minutos. También puedes pegar un código de recuperación.",
+      "fr": "Saisissez ou collez le code à 8 caractères dans les dix minutes. Vous pouvez aussi coller un code de récupération.",
+      "it": "Digita o incolla il codice di 8 caratteri entro dieci minuti. Puoi anche incollare un codice di recupero.",
+      "pt-BR": "Digite ou cole o código de 8 caracteres em até dez minutos. Você também pode colar um código de recuperação."
+    },
+    "blancSyncPasteHint": {
+      "en": "Couldn’t paste a code. Copy the full code and paste it directly into the field.",
+      "de": "Der Code ließ sich nicht einfügen. Kopiere den vollständigen Code und füge ihn direkt in das Feld ein.",
+      "es": "No se pudo pegar el código. Copia el código completo y pégalo directamente en el campo.",
+      "fr": "Impossible de coller le code. Copiez le code complet et collez-le directement dans le champ.",
+      "it": "Non è stato possibile incollare il codice. Copia il codice completo e incollalo direttamente nel campo.",
+      "pt-BR": "Não foi possível colar o código. Copie o código completo e cole diretamente no campo."
+    },
+    "blancSyncHaveCode": {
+      "en": "Already syncing on another device?",
+      "de": "Synchronisierst du schon auf einem anderen Gerät?",
+      "es": "¿Ya sincronizas en otro dispositivo?",
+      "fr": "Vous synchronisez déjà un autre appareil ?",
+      "it": "Sincronizzi già su un altro dispositivo?",
+      "pt-BR": "Já sincroniza em outro dispositivo?"
+    },
+    "blancSyncScope": {
+      "en": "Sync your favorites and settings across your devices, end-to-end encrypted.",
+      "de": "Synchronisiere deine Favoriten und Einstellungen zwischen deinen Geräten, Ende-zu-Ende-verschlüsselt.",
+      "es": "Sincroniza tus favoritos y ajustes entre tus dispositivos, con cifrado de extremo a extremo.",
+      "fr": "Synchronisez vos favoris et réglages entre vos appareils, chiffrés de bout en bout.",
+      "it": "Sincronizza preferiti e impostazioni tra i tuoi dispositivi, con crittografia end-to-end.",
+      "pt-BR": "Sincronize seus favoritos e configurações entre seus dispositivos, com criptografia de ponta a ponta."
+    },
+    "blancSyncOn": {
+      "en": "Sync is on.",
+      "de": "Die Synchronisierung ist aktiv.",
+      "es": "La sincronización está activada.",
+      "fr": "La synchronisation est activée.",
+      "it": "La sincronizzazione è attiva.",
+      "pt-BR": "A sincronização está ativada."
+    },
+    "blancSyncUnavailable": {
+      "en": "Sync is available only in the default profile. Open its regular window to set up Sync.",
+      "de": "Die Synchronisierung gibt es nur im Standardprofil. Öffne dessen normales Fenster, um sie einzurichten.",
+      "es": "La sincronización solo está disponible en el perfil predeterminado. Abre su ventana normal para configurarla.",
+      "fr": "La synchronisation n’est disponible que dans le profil par défaut. Ouvrez sa fenêtre normale pour la configurer.",
+      "it": "La sincronizzazione è disponibile solo nel profilo predefinito. Apri la sua finestra normale per configurarla.",
+      "pt-BR": "A sincronização só está disponível no perfil padrão. Abra a janela normal dele para configurá-la."
+    },
+    "blancSyncFirstUploadTitle": {
+      "en": "Add this computer’s favorites to your sync?",
+      "de": "Die Favoriten dieses Computers zu deiner Synchronisierung hinzufügen?",
+      "es": "¿Añadir los favoritos de este ordenador a tu sincronización?",
+      "fr": "Ajouter les favoris de cet ordinateur à votre synchronisation ?",
+      "it": "Aggiungere i preferiti di questo computer alla sincronizzazione?",
+      "pt-BR": "Adicionar os favoritos deste computador à sua sincronização?"
+    },
+    "blancSyncFirstUploadTitleMac": {
+      "en": "Add this Mac’s favorites to your sync?",
+      "de": "Die Favoriten dieses Mac zu deiner Synchronisierung hinzufügen?",
+      "es": "¿Añadir los favoritos de este Mac a tu sincronización?",
+      "fr": "Ajouter les favoris de ce Mac à votre synchronisation ?",
+      "it": "Aggiungere i preferiti di questo Mac alla sincronizzazione?",
+      "pt-BR": "Adicionar os favoritos deste Mac à sua sincronização?"
+    },
+    "blancSyncFirstUploadBody": {
+      "en": "{count} favorites on this computer would be added to your account. Choose Not now to keep these favorites only on this computer.",
+      "de": "{count} Favoriten auf diesem Computer würden zu deinem Konto hinzugefügt. Wähle „Nicht jetzt“, damit diese Favoriten nur auf diesem Computer bleiben.",
+      "es": "Se añadirían a tu cuenta {count} favoritos de este ordenador. Elige «Ahora no» para conservar estos favoritos solo en este ordenador.",
+      "fr": "{count} favoris de cet ordinateur seraient ajoutés à votre compte. Choisissez « Pas maintenant » pour garder ces favoris uniquement sur cet ordinateur.",
+      "it": "{count} preferiti di questo computer verrebbero aggiunti al tuo account. Scegli “Non ora” per tenere questi preferiti solo su questo computer.",
+      "pt-BR": "{count} favoritos deste computador seriam adicionados à sua conta. Escolha “Agora não” para manter esses favoritos só neste computador."
+    },
+    "blancSyncFirstUploadBodyMac": {
+      "en": "{count} favorites on this Mac would be added to your account. Choose Not now to keep these favorites only on this Mac.",
+      "de": "{count} Favoriten auf diesem Mac würden zu deinem Konto hinzugefügt. Wähle „Nicht jetzt“, damit diese Favoriten nur auf diesem Mac bleiben.",
+      "es": "Se añadirían a tu cuenta {count} favoritos de este Mac. Elige «Ahora no» para conservar estos favoritos solo en este Mac.",
+      "fr": "{count} favoris de ce Mac seraient ajoutés à votre compte. Choisissez « Pas maintenant » pour garder ces favoris uniquement sur ce Mac.",
+      "it": "{count} preferiti di questo Mac verrebbero aggiunti al tuo account. Scegli “Non ora” per tenere questi preferiti solo su questo Mac.",
+      "pt-BR": "{count} favoritos deste Mac seriam adicionados à sua conta. Escolha “Agora não” para manter esses favoritos só neste Mac."
+    },
+    "blancSyncSpacesOffFailed": {
+      "en": "Spaces sync could not be turned off. Try again.",
+      "de": "Die Spaces-Synchronisierung konnte nicht ausgeschaltet werden. Versuch es noch einmal.",
+      "es": "No se pudo desactivar la sincronización de Spaces. Inténtalo de nuevo.",
+      "fr": "Impossible de désactiver la synchronisation des Spaces. Réessayez.",
+      "it": "Impossibile disattivare la sincronizzazione degli Spaces. Riprova.",
+      "pt-BR": "Não foi possível desativar a sincronização de Spaces. Tente de novo."
+    },
+    "blancSyncUnsyncedOne": {
+      "en": "{count} favorite on this device isn’t syncing. Its address is saved more than once, or its folder path is too long for Sync.",
+      "de": "{count} Favorit auf diesem Gerät wird nicht synchronisiert. Seine Adresse ist mehrfach gespeichert, oder sein Ordnerpfad ist für die Synchronisierung zu lang.",
+      "es": "{count} favorito de este dispositivo no se sincroniza. Su dirección está guardada más de una vez, o la ruta de su carpeta es demasiado larga para la sincronización.",
+      "fr": "{count} favori de cet appareil n’est pas synchronisé. Son adresse est enregistrée plusieurs fois, ou le chemin de son dossier est trop long pour la synchronisation.",
+      "it": "{count} preferito su questo dispositivo non viene sincronizzato. Il suo indirizzo è salvato più di una volta, oppure il percorso della sua cartella è troppo lungo per la sincronizzazione.",
+      "pt-BR": "{count} favorito neste dispositivo não está sincronizando. O endereço dele está salvo mais de uma vez, ou o caminho da pasta dele é longo demais para a sincronização."
+    },
+    "blancSyncUnsyncedMany": {
+      "en": "{count} favorites on this device aren’t syncing. Each one’s address is saved more than once, or its folder path is too long for Sync.",
+      "de": "{count} Favoriten auf diesem Gerät werden nicht synchronisiert. Bei jedem ist die Adresse mehrfach gespeichert, oder der Ordnerpfad ist für die Synchronisierung zu lang.",
+      "es": "{count} favoritos de este dispositivo no se sincronizan. La dirección de cada uno está guardada más de una vez, o la ruta de su carpeta es demasiado larga para la sincronización.",
+      "fr": "{count} favoris de cet appareil ne sont pas synchronisés. L’adresse de chacun est enregistrée plusieurs fois, ou le chemin de son dossier est trop long pour la synchronisation.",
+      "it": "{count} preferiti su questo dispositivo non vengono sincronizzati. L’indirizzo di ciascuno è salvato più di una volta, oppure il percorso della sua cartella è troppo lungo per la sincronizzazione.",
+      "pt-BR": "{count} favoritos neste dispositivo não estão sincronizando. O endereço de cada um está salvo mais de uma vez, ou o caminho da pasta é longo demais para a sincronização."
+    },
+    "blancSyncCopyCode": {
+      "en": "Copy code",
+      "de": "Code kopieren",
+      "es": "Copiar código",
+      "fr": "Copier le code",
+      "it": "Copia codice",
+      "pt-BR": "Copiar código"
+    },
+    "blancSyncQrLabel": {
+      "en": "Pairing QR code",
+      "de": "QR-Code zum Koppeln",
+      "es": "Código QR de emparejamiento",
+      "fr": "Code QR de jumelage",
+      "it": "Codice QR di abbinamento",
+      "pt-BR": "Código QR de pareamento"
+    },
+    "blancSyncSpacesSwitch": {
+      "en": "Keep Spaces and groups in sync on this device",
+      "de": "Spaces und Gruppen auf diesem Gerät synchron halten",
+      "es": "Mantener Spaces y grupos sincronizados en este dispositivo",
+      "fr": "Garder les Spaces et les groupes synchronisés sur cet appareil",
+      "it": "Mantieni Spaces e gruppi sincronizzati su questo dispositivo",
+      "pt-BR": "Manter Spaces e grupos sincronizados neste dispositivo"
+    },
+    "blancSyncSpacesSwitchHint": {
+      "en": "Tabs in your shared Spaces sync from this device. Turning this off keeps a local copy; your other devices keep syncing.",
+      "de": "Tabs in deinen geteilten Spaces werden von diesem Gerät synchronisiert. Beim Ausschalten bleibt eine lokale Kopie; deine anderen Geräte synchronisieren weiter.",
+      "es": "Las pestañas de tus Spaces compartidos se sincronizan desde este dispositivo. Al desactivar se conserva una copia local; tus demás dispositivos siguen sincronizando.",
+      "fr": "Les onglets de vos Spaces partagés sont synchronisés depuis cet appareil. La désactivation conserve une copie locale ; vos autres appareils continuent la synchronisation.",
+      "it": "Le schede dei tuoi Spaces condivisi vengono sincronizzate da questo dispositivo. Disattivando rimane una copia locale; gli altri dispositivi continuano a sincronizzarsi.",
+      "pt-BR": "As abas dos seus Spaces compartilhados são sincronizadas a partir deste dispositivo. Ao desativar, uma cópia local será mantida; seus outros dispositivos continuam sincronizando."
+    },
+    "blancSyncSpacesChoose": {
+      "en": "Choose Spaces",
+      "de": "Spaces auswählen",
+      "es": "Elegir Spaces",
+      "fr": "Choisir les Spaces",
+      "it": "Scegli gli Spaces",
+      "pt-BR": "Escolher Spaces"
+    },
+    "blancSyncSpacesTurnOff": {
+      "en": "Turn off Spaces sync",
+      "de": "Spaces-Synchronisierung ausschalten",
+      "es": "Desactivar la sincronización de Spaces",
+      "fr": "Désactiver la synchronisation des Spaces",
+      "it": "Disattiva la sincronizzazione degli Spaces",
+      "pt-BR": "Desativar a sincronização de Spaces"
+    },
+    "blancSyncEraseRetry": {
+      "en": "Try erasing again",
+      "de": "Löschen erneut versuchen",
+      "es": "Intentar borrar de nuevo",
+      "fr": "Réessayer d’effacer",
+      "it": "Riprova a cancellare",
+      "pt-BR": "Tentar apagar de novo"
+    },
+    "blancSyncSpacesQuestion": {
+      "en": "Keep Spaces and groups in sync on this device?",
+      "de": "Spaces und Gruppen auf diesem Gerät synchron halten?",
+      "es": "¿Mantener Spaces y grupos sincronizados en este dispositivo?",
+      "fr": "Garder les Spaces et les groupes synchronisés sur cet appareil ?",
+      "it": "Mantenere Spaces e gruppi sincronizzati su questo dispositivo?",
+      "pt-BR": "Manter Spaces e grupos sincronizados neste dispositivo?"
+    },
+    "blancSyncSpacesQuestionDetail": {
+      "en": "This device will be able to change the account’s shared Spaces.",
+      "de": "Dieses Gerät kann dann die geteilten Spaces des Kontos ändern.",
+      "es": "Este dispositivo podrá cambiar los Spaces compartidos de la cuenta.",
+      "fr": "Cet appareil pourra modifier les Spaces partagés du compte.",
+      "it": "Questo dispositivo potrà modificare gli Spaces condivisi dell’account.",
+      "pt-BR": "Este dispositivo poderá alterar os Spaces compartilhados da conta."
+    },
+    "blancSyncEraseFailed": {
+      "en": "Could not erase the server copy. Sync stays on so you can retry.",
+      "de": "Die Kopie auf dem Server konnte nicht gelöscht werden. Die Synchronisierung bleibt aktiv, damit du es erneut versuchen kannst.",
+      "es": "No se pudo borrar la copia del servidor. La sincronización sigue activada para que puedas intentarlo de nuevo.",
+      "fr": "Impossible d’effacer la copie du serveur. La synchronisation reste activée pour que vous puissiez réessayer.",
+      "it": "Impossibile cancellare la copia sul server. La sincronizzazione resta attiva, così puoi riprovare.",
+      "pt-BR": "Não foi possível apagar a cópia do servidor. A sincronização continua ativada para você tentar de novo."
+    }
+  },
+  "wording": {
+    "pt-BR": {
+      "blancSyncSwitchBody": {
+        "from": "Seus favoritos e ajustes ficam neste dispositivo. Os outros dispositivos em “{name}” não são afetados.",
+        "to": "Seus favoritos e configurações ficam neste dispositivo. Os outros dispositivos em “{name}” não são afetados."
+      },
+      "blancSyncOrType": {
+        "from": "Ou digite em Ajustes → Sincronização:",
+        "to": "Ou digite em Configurações → Sincronização:"
+      }
+    },
+    "it": {
+      "blancSyncConnectedTo": {
+        "from": "Connesso a «{name}». Download di preferiti e impostazioni in corso.",
+        "to": "Connesso a “{name}”. Download di preferiti e impostazioni in corso."
+      }
+    },
+    "es": {
+      "blancSyncOrType": {
+        "from": "O escríbelo en Ajustes → Sincronización:",
+        "to": "O escríbelo en Configuración → Sincronización:"
+      }
+    }
+  }
+}

@@ -2,7 +2,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { createWorkspaceController } = require('../../src/main/workspace-controller');
-const { transferSession, residencyCapacity } = require('../../src/main/workspace-residency');
+const { transferSession, undoRebindTarget } = require('../../src/main/workspace-residency');
 const registry = require('../../src/main/window-runtime-registry');
 function harness(overrides = {}) {
   const calls = [];
@@ -17,7 +17,7 @@ function harness(overrides = {}) {
     }; },
     focus: () => { calls.push('focus'); return { ok: true, action: 'focus' }; },
     openElsewhere: () => { calls.push('new-window'); return { ok: true }; },
-    canCreate: () => true, create: () => { calls.push('create'); return { ok: true, workspace: { id: 'new' } }; },
+    create: () => { calls.push('create'); return { ok: true, workspace: { id: 'new' } }; },
     ...overrides,
   };
   return { runtime, calls, adapter, controller: createWorkspaceController(adapter) };
@@ -47,6 +47,13 @@ test('protected pages cannot be overridden but the target can open elsewhere', (
   assert.equal(h.controller.open(h.runtime, 'a', { force: true }).error, 'protected-pages');
   assert.equal(h.controller.open(h.runtime, 'a', { newWindow: true }).ok, true); assert.deepEqual(h.calls, ['new-window']);
 });
+test('a refused switch names the pages that block it (#1140)', () => {
+  const pages = [{ id: 't1', title: 'Sign in', reason: 'opener' }];
+  const h = harness({ protection: () => ({ blocked: true, reason: 'active-page', pages }) });
+  assert.deepEqual(h.controller.open(h.runtime, 'a'), { ok: false, error: 'protected-pages', reason: 'active-page', blockingTabs: pages });
+  const bare = harness({ protection: () => ({ blocked: true, reason: 'permission-or-transition' }) });
+  assert.deepEqual(bare.controller.open(bare.runtime, 'a'), { ok: false, error: 'protected-pages', reason: 'permission-or-transition' });
+});
 test('failed outgoing durable save never stages or closes a page', () => {
   const h = harness({ checkpoint: () => ({ ok: false, error: 'storage-failed' }) });
   assert.equal(h.controller.open(h.runtime, 'a').error, 'storage-failed'); assert.deepEqual(h.calls, []);
@@ -61,11 +68,11 @@ test('a reentrant second window cannot acquire the same profile/workspace reserv
   h.adapter.checkpoint = () => { raced = h.controller.open({ id: 'other', profileId: 'default' }, 'a'); return { ok: true }; };
   assert.equal(h.controller.open(h.runtime, 'a').ok, true); assert.equal(raced.error, 'busy');
 });
-test('create guard occurs before writing; Patron is checked in main authority', () => {
-  const h = harness({ protection: () => ({ tabCount: 2, privateCount: 0 }) });
+test('create guard occurs before writing, and creation consults no entitlement', () => {
+  const h = harness({ protection: () => ({ tabCount: 2, privateCount: 0 }), canCreate: () => false });
   assert.equal(h.controller.create(h.runtime, 'New').error, 'unsaved-scratch'); assert.deepEqual(h.calls, []);
-  h.adapter.canCreate = () => false;
-  assert.equal(h.controller.create(h.runtime, 'New', { newWindow: true }).error, 'not-patron');
+  assert.equal(h.controller.create(h.runtime, 'New', { newWindow: true }).ok, true);
+  assert.deepEqual(h.calls, ['create', 'new-window']);
 });
 test('a created record is reported as saved when its activation commit fails', () => {
   const h = harness({
@@ -88,10 +95,10 @@ test('transferring membership retains exact tab/view identity, groups and window
   registry.resetForTests(); const source = registry.createRuntime({ id: 'a' }); const target = registry.createRuntime({ id: 'b' });
   const view = { draft: 'Keep this draft', storage: new Map([['draft', 'text']]) };
   const tab = { id: 't', view, runtimeId: 'a' }; const tabs = new Map([['t', tab]]);
-  source.tabOrder = ['t']; source.workspaceId = 'work'; source.activeTabId = 't'; source.groups = [{ id: 'g' }]; source.closedEntries = ['closed-a']; target.closedEntries = ['closed-b'];
+  source.tabOrder = ['t']; source.workspaceId = 'work'; source.activeTabId = 't'; source.groups = [{ id: 'g' }]; source.closedSlot = 1; source.closedEntries = ['closed-a']; target.closedEntries = ['closed-b'];
   registry.attachTab(source, 't'); transferSession(source, target, { tabs, registry });
   assert.equal(registry.runtimeForTab('t'), target); assert.equal(tabs.get('t').view, view);
-  assert.deepEqual(target.groups, [{ id: 'g' }]); assert.deepEqual(target.closedEntries, ['closed-b']); assert.deepEqual(source.closedEntries, ['closed-a']);
+  assert.deepEqual(target.groups, [{ id: 'g' }]); assert.equal(target.closedSlot, 1); assert.equal(source.closedSlot, 0); assert.deepEqual(target.closedEntries, ['closed-b']); assert.deepEqual(source.closedEntries, ['closed-a']);
   transferSession(target, source, { tabs, registry }); assert.equal(source.activeTabId, 't'); assert.equal(tab.view.draft, 'Keep this draft');
 });
 test('invalid membership is rejected before either runtime or valid ownership changes', () => {
@@ -104,13 +111,26 @@ test('invalid membership is rejected before either runtime or valid ownership ch
   assert.deepEqual(source.groups, [{ id: 'g' }]); assert.deepEqual(target.tabOrder, []); assert.equal(target.workspaceId, null);
   assert.equal(tab.runtimeId, 'source'); assert.equal(registry.runtimeForTab('good'), source);
 });
-test('retention capacity cannot evict protected pages; incoming resident frees a slot', () => {
-  const residents = [{ resident: true, tabOrder: ['a'] }, { resident: true, tabOrder: ['b'] }];
-  assert.equal(residencyCapacity(residents, null, [], () => true), false);
-  assert.equal(residencyCapacity(residents, residents[0], [{ id: 'c' }], () => true), true);
-  assert.equal(residencyCapacity([], null, Array.from({ length: 17 }, (_, id) => ({ id })), () => true), false);
-});
+// Retention never blocks a switch any more: see workspace-room.test.js (D22).
 test('cancel invalidates a previously issued private-close decision', () => {
   const h = harness({ protection: () => ({ tabCount: 1, privateCount: 1 }) }); const decision = h.controller.open(h.runtime, 'a');
   h.controller.cancel(h.runtime); assert.equal(h.controller.open(h.runtime, 'a', { decision: decision.decision }).error, 'unsaved-scratch'); assert.deepEqual(h.calls, []);
+});
+test('Undo rebinds only the window the delete unbound, and only while nothing else holds the space', () => {
+  const runtime = (id, extra = {}) => ({ id, workspaceId: null, closing: false, resident: false, workspaceTransition: false, ...extra });
+  const a = runtime('a'); const b = runtime('b');
+  assert.equal(undoRebindTarget(['a'], [a, b], 'ws'), a);
+  assert.equal(undoRebindTarget(['a'], [{ ...a, workspaceId: 'other' }, b], 'ws'), null, 'the window has joined another space');
+  assert.equal(undoRebindTarget(['a'], [a, { ...b, workspaceId: 'ws' }], 'ws'), null, 'another window holds the space');
+  assert.equal(undoRebindTarget(['a'], [{ ...a, closing: true }], 'ws'), null, 'the window is closing');
+  assert.equal(undoRebindTarget(['a'], [{ ...a, resident: true }], 'ws'), null, 'hidden resident sets are never rebound');
+  assert.equal(undoRebindTarget(['a'], [{ ...a, workspaceTransition: true }], 'ws'), null, 'mid-switch');
+  assert.equal(undoRebindTarget(['gone'], [a, b], 'ws'), null, 'the window no longer exists');
+  assert.equal(undoRebindTarget([], [a], 'ws'), null);
+});
+test('a created space is handed its chosen identity', () => {
+  let seen = null;
+  const h = harness({ create: (_r, name, options) => { seen = [name, options.color, options.symbol]; return { ok: true, workspace: { id: 'new' } }; } });
+  assert.equal(h.controller.create(h.runtime, 'Side', { newWindow: true, color: '#6757a3', symbol: 'code' }).ok, true);
+  assert.deepEqual(seen, ['Side', '#6757a3', 'code']);
 });

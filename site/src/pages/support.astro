@@ -1,116 +1,253 @@
 ---
+// Preserve question IDs for shared links, the site search and /faq redirects.
+import Blanc2Header from "../components/Blanc2Header.astro";
+import Blanc2Footer from "../components/Blanc2Footer.astro";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import GuideTopics from "../components/GuideTopics.astro";
 import questions from "../data/support-questions.json";
+import products from "../data/support-products.json";
+import { mailQuestions, mailSupportTopics } from "../data/mail-questions.mjs";
 import "../styles/reference.css";
+import "../styles/support.css";
+
+const answers = new Map(questions.map((question) => [question.id, question]));
+const mail = new Map([...mailQuestions, ...mailSupportTopics].map((item) => [item.id, item]));
+// The 1Password guide already uses id="1password", so its answer takes another.
+const answerId = (id) => (id === "1password" ? "1password-faq" : id);
+
+const supportEmail = "support@blanc.day";
+const mailto = (subject, body) =>
+  `mailto:${supportEmail}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+const supportMail = mailto("Blanc support", "Blanc version:\nOperating system:\nWhat happened:\n");
+const contactGroups = [
+  {
+    title: "Talk to us",
+    items: [
+      {
+        title: "Email Support",
+        icon: ["M4 6h16v12H4z", "m4 7 8 6 8-6"],
+        hint: "Private",
+        href: supportMail,
+      },
+      {
+        title: "Ask the community",
+        icon: ["M4 5h11v8H9l-3 3v-3H4z", "M18 9h2v8h-2v3l-3-3h-4v-2"],
+        hint: "Reddit",
+        href: "https://www.reddit.com/r/blancbrowser/",
+      },
+    ].filter(Boolean),
+  },
+  {
+    title: "Report something",
+    items: [
+      {
+        title: "Report a bug",
+        icon: ["M10 6.5a2 2 0 0 1 4 0", "M8 10a4 4 0 0 1 8 0v4a4 4 0 0 1-8 0z", "M12 10v8M8 11H5M16 11h3M8 15H5.5M16 15h2.5"],
+        hint: "GitHub",
+        href: "https://github.com/bnfy/blanc/issues/new?template=bug_report.yml",
+      },
+      {
+        title: "Request a feature",
+        icon: ["M9 18h6M10 21h4", "M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"],
+        hint: "GitHub",
+        href: "https://github.com/bnfy/blanc/issues/new?template=feature_request.yml",
+      },
+      {
+        title: "Security issue",
+        icon: ["M12 3 5 6v5c0 4.5 3 8.2 7 10 4-1.8 7-5.5 7-10V6z", "m9 12 2 2 4-4"],
+        hint: "Private",
+        href: mailto(
+          "Security report",
+          "Blanc version:\nOperating system:\nWhat you found and how to reproduce it:\n",
+        ),
+      },
+    ],
+  },
+];
+const popular = [
+  { href: "#beta-extensions", text: "Add extensions" },
+  { href: "#beta-player", text: "Blanc Player" },
+  { href: "#contact", text: "Contact us" },
+];
 ---
 
 <BaseLayout
-  title="Blanc Support — Setup, everyday tools and answers"
-  description="Find your way around Blanc: import bookmarks, manage tabs, set up 1Password, activate Patron, and get straightforward answers about the browser."
+  title="Blanc Support — Help for Blanc on every device"
+  description="Get help with the Blanc 2 beta, Blanc 1, mobile apps and Blancmail. Find answers about extensions, pinned tabs and streaming, or contact support."
   path="/support"
   page="support"
   current="support"
 >
-  <main id="main-content" class="reference-page">
-    <header class="reference-heading">
-      <p class="section-kicker">Blanc Support</p><h1>
-        A little help<br />goes a long way.
-      </h1><p>Find an answer. Get back to what you were doing.</p>
+  <Blanc2Header slot="header" page="support" />
+  <Blanc2Footer slot="footer" />
+  <main id="main-content" class="support-page">
+    <header class="support-hero">
+      <h1>How can we help<span class="sr-only">?</span><svg class="support-question" viewBox="0 0 112 138" aria-hidden="true" fill="currentColor">
+        <path d="M7 52C-3 36 32 7 66 6c27-1 40 12 36 29-4 17-25 29-45 42-10 7-14 12-15 17-2 5-15 2-16-6-2-15 14-26 31-39C77 34 85 19 68 23 50 26 32 38 21 52c-4 5-11 4-14 0Z"/>
+        <path d="M21 36C36 14 76-6 97 12 78 3 43 17 21 36ZM37 89c6-21 56-35 65-56-3 21-49 42-65 56ZM19 116c4-10 17-16 24-10 7 6-3 19-16 22-8 2-13-4-8-12ZM23 133l20-13-14 12Z"/>
+      </svg></h1>
+      <div class="support-search" hidden data-search-ui>
+        <label class="sr-only" for="answer-search">Search Support</label>
+        <div>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <circle cx="10" cy="10" r="6.5" /><path d="m15 15 6 6" />
+          </svg>
+          <input id="answer-search" type="search" placeholder="Search all answers" autocomplete="off" aria-describedby="search-count" />
+          <button type="button" id="clear-search" hidden>Clear</button>
+        </div>
+        <p id="search-count" role="status" aria-live="polite"></p>
+      </div>
+      <nav class="support-shortcuts" aria-label="Popular answers">
+        {popular.map(({ href, text }) => <a href={href}>{text}</a>)}
+      </nav>
     </header>
-    <div class="support-search" hidden data-search-ui>
-      <label for="answer-search">Search Support</label><div>
-        <svg
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="1.5"
-          aria-hidden="true"
-          ><circle cx="10" cy="10" r="6.5"></circle><path d="m15 15 6 6"
-          ></path></svg
-        ><input
-          id="answer-search"
-          type="search"
-          placeholder="Try bookmarks, tabs or 1Password"
-          autocomplete="off"
-          aria-describedby="search-count"
-        /><button type="button" id="clear-search" hidden>Clear</button>
-      </div><p id="search-count" role="status" aria-live="polite"></p>
+    <div class="support-products support-body" data-support-products>
+      <div class="support-tabs" role="radiogroup" aria-label="Choose a product">
+        {products.map(({ id, label }, index) => (
+          <label data-product={id}>
+            <input
+              class="support-product-radio"
+              type="radio"
+              name="support-product"
+              id={`support-product-${id}`}
+              value={id}
+              checked={index === 0}
+            />
+            {label}
+          </label>
+        ))}
+      </div>
+      {products.map(({ id, label, groups }) => (
+        <div
+          class="support-panel"
+          data-panel={id}
+          data-panel-radio={`support-product-${id}`}
+          data-search-panel
+        >
+          <p class="support-panel-label">{label}</p>
+          {groups.map(({ title, rows }) => (
+            <section class="answer-group support-group">
+              <h2>{title}</h2>
+              {rows.map((row) => {
+                if (row.guide) return <GuideTopics page="support" ids={[row.guide]} product={label} />;
+                if (row.mail) {
+                  const item = mail.get(row.mail);
+                  return (
+                    <details class="answer-topic" id={item.id} data-search-topic>
+                      <summary>
+                        <b class="answer-title"><small>{label}<span class="sr-only"> · </span></small>{item.title}</b>
+                        <span aria-hidden="true">+</span>
+                      </summary>
+                      <div class="answer-body">
+                        {item.html ? <p set:html={item.html} /> : <p>{item.answer}</p>}
+                      </div>
+                    </details>
+                  );
+                }
+                const { id: dataId, q, a, links = [] } = answers.get(row.answer);
+                return (
+                  <details class="answer-topic" id={answerId(dataId)} data-search-topic>
+                    <summary>
+                      <b class="answer-title"><small>{label}<span class="sr-only"> · </span></small>{q}</b>
+                      <span aria-hidden="true">+</span>
+                    </summary>
+                    <div class="answer-body">
+                      {dataId === "extensions" && <p><a href="#beta-extensions">Using Blanc 2? See how to add extensions.</a></p>}
+                      {dataId === "protected-streaming" && <p><a href="#beta-player">Using Blanc 2? Get help with Blanc Player.</a></p>}
+                      {a.map((paragraph) => <p>{paragraph}</p>)}
+                      {/* Two of these sentences are pinned by claims ledgers
+                          (v1.27, Arc switching v1.38); keep them word for word. */}
+                      {dataId === "bookmark-import" && (
+                        <p>
+                          <a href="/arc-alternative">
+                            Moving from Arc? See what transfers and how to bring your Spaces into Blanc.
+                          </a>
+                        </p>
+                      )}
+                      {dataId === "independent-audit" && (
+                        <p>
+                          <a href="/trust#security-audit-title">
+                            Audit status and known limitations →
+                          </a>
+                        </p>
+                      )}
+                      {dataId === "electron" && (
+                        <p>
+                          <a href="/trust#blocking-memory-title">
+                            Read the dated benchmark and its method →
+                          </a>
+                        </p>
+                      )}
+                      {dataId === "open-source" && (
+                        <p>
+                          <a href="https://github.com/bnfy/blanc/tree/v1.26.0">
+                            Source, license and third-party notices →
+                          </a>
+                        </p>
+                      )}
+                      {dataId === "patron" && (
+                        <p>
+                          <a href="https://buy.polar.sh/polar_cl_auwRq39Q2hIVLJwANEqFWgWuZ8DGjdJmEI4mE0JaNDf">
+                            Become a Patron →
+                          </a>
+                        </p>
+                      )}
+                      {links.map((link) => (
+                        <p>
+                          <a href={link.href}>{link.text}</a>
+                        </p>
+                      ))}
+                    </div>
+                  </details>
+                );
+              })}
+            </section>
+          ))}
+        </div>
+      ))}
     </div>
-    <nav class="support-shortcuts" aria-label="Common questions">
-      <a href="#bookmark-import">Bring your bookmarks <span>↗</span></a><a
-        href="#updates">Update Blanc <span>↗</span></a
-      ><a href="#1password">Set up 1Password <span>↗</span></a><a
-        href="#patron">Activate Patron <span>↗</span></a>
-    </nav>
-    <section class="answer-group">
-      <h2>Using Blanc</h2><GuideTopics page="support" />
-    </section>
-    <section class="answer-group">
-      <h2>Straight answers</h2>{
-        questions.map(({ id, q, a }) => (
-          <details
-            class="answer-topic"
-            id={id === "1password" ? "1password-faq" : id}
-            data-search-topic
-          >
-            <>
-              <summary>
-                {q}
-                <span aria-hidden="true">+</span>
-              </summary>
-              <div class="answer-body">
-                {a.map((paragraph) => (
-                  <p>{paragraph}</p>
-                ))}
-                {id === "independent-audit" && (
-                  <p>
-                    <a href="/trust#security-audit-title">
-                      Audit status and known limitations →
-                    </a>
-                  </p>
-                )}
-                {id === "electron" && (
-                  <p>
-                    <a href="/trust#blocking-memory-title">
-                      Read the dated benchmark and its method →
-                    </a>
-                  </p>
-                )}
-                {id === "open-source" && (
-                  <p>
-                    <a href="https://github.com/bnfy/blanc/tree/v1.26.0">
-                      Source, license and third-party notices →
-                    </a>
-                  </p>
-                )}
-                {id === "patron" && (
-                  <p>
-                    <a href="https://buy.polar.sh/polar_cl_auwRq39Q2hIVLJwANEqFWgWuZ8DGjdJmEI4mE0JaNDf">
-                      Become a Patron →
-                    </a>
-                  </p>
-                )}
-              </div>
-            </>
-          </details>
-        ))
-      }
-    </section>
     <p class="search-empty" id="search-empty" hidden>
       No matching answers. Try a different word, or get in touch below.
     </p>
-    <aside class="reference-contact">
-      <h2>Still need a hand?</h2><p>
-        Include your Blanc version, operating system and what happened. Keep
-        passwords and private browsing information out of your message.
-      </p><!--email_off-->
-      <a href="mailto:support@blanc.day">Contact Support ↗</a
-      ><!--/email_off-->
-      <a href="https://github.com/bnfy/blanc/issues/new/choose"
-        >Report an issue ↗</a
-      ><a href="/trust">Privacy &amp; security →</a>
-    </aside>
+
+    <section class="support-contact" id="contact" aria-labelledby="contact-title">
+      <div class="contact-intro">
+        <h2 id="contact-title">Still need help?</h2>
+        <p>
+          Include your Blanc version and operating system. Keep passwords and
+          private browsing information out of your message.
+        </p>
+      </div>
+      <!--email_off-->
+      <div class="contact-groups">{
+        contactGroups.map(({ title, items }) => (
+          <div>
+            <h3>{title}</h3>
+            <ul>
+              {items.map(({ title, icon, hint, href }) => (
+                <li>
+                  <a href={href}>
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.5"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                    >
+                      {icon.map((d) => <path d={d} />)}
+                    </svg>
+                    {title}
+                    <small>{hint}</small>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))
+      }</div><!--/email_off-->
+    </section>
   </main>
   <script src="../scripts/answers.js"></script>
 </BaseLayout>

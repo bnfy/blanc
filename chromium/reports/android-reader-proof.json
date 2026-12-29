@@ -1,0 +1,30 @@
+{
+  "what": "Three risky parts of Blanc's Android reader, tried in a throwaway build before the real one (plan docs/superpowers/plans/2026-12-25-android-reader-mode.md, Task 2). The code was never pushed.",
+  "date": "2026-12-26",
+  "chromium": "159.0.8154.112",
+  "build": "AndroidDebugX64 (debug)",
+  "device": "Android emulator, 1080 x 1920, x86-64",
+  "secondView": {
+    "decision": "ThinWebView on a SurfaceView, as designed. The TextureView also drew the page, stayed under the Island and selected text, so it remains the fallback.",
+    "coversThePage": true,
+    "islandOnTop": true,
+    "islandTakesItsTaps": "The panel opened and the page did not scroll",
+    "flingScrolls": "0 to 1027 CSS px",
+    "rotation": "The page's width went from 360 to 640",
+    "textSelection": "A long press selects the word and shows Copy, Select all, Web search",
+    "copy": "Android's clipboard bubble showed the word",
+    "topColorBridge": "96 samples of the page's own top color",
+    "notMeasured": "Scrolling and rotation on the TextureView"
+  },
+  "messages": {
+    "decision": "chrome.send on chrome-untrusted:// with kWebUi bindings, as designed; Mojo isn't needed.",
+    "reply": "The page received the app's reply",
+    "rendererKilled": false
+  },
+  "images": {
+    "decision": "DownloadImageInFrame on the article's own frame, as designed; the blocker decides by itself.",
+    "allowed": "pictures.example: status 200, one bitmap",
+    "blocked": "ad.doubleclick.net: status 0, no bitmap, and the test server got no request",
+    "control": "The same server did answer ad.doubleclick.net when it was opened as a page"
+  }
+}

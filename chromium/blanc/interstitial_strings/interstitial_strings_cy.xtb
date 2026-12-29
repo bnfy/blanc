@@ -1,0 +1,48 @@
+<?xml version="1.0" ?>
+<!DOCTYPE translationbundle>
+<translationbundle lang="cy">
+<translation id="4970950628035258848">Rydych chi fel arfer yn cysylltu â'r wefan hon yn ddiogel, ond ni allai Blanc ddefnyddio cysylltiad diogel y tro hwn. Mae'n bosib bod ymosodwr yn ceisio clustfeinio neu addasu eich cysylltiad rhwydwaith. <ph name="LEARN_MORE" /></translation>
+<translation id="8597192634576702508">Rydych chi fel arfer yn cysylltu â gwefannau yn ddiogel, ond ni allai Blanc ddefnyddio cysylltiad diogel y tro hwn. Mae'n bosib bod ymosodwr yn ceisio clustfeinio neu addasu eich cysylltiad rhwydwaith. <ph name="LEARN_MORE" /></translation>
+<translation id="6724786711000016096">Ni allai'r gweinydd hwn brofi ei fod yn <ph name="DOMAIN" /> oherwydd ei fod yn defnyddio tystysgrif diogelwch nad yw Blanc na ffurfweddiad eich system yn ymddiried ynddi ar gyfer amgryptio traffig gwe. Gall hyn gael ei achosi gan gamffurfweddiad neu ymosodwr yn rhyng-gipio'ch cysylltiad. <ph name="BEGIN_VIEW_CERTIFICATE_LINK" />Gweld y Dystysgrif<ph name="END_VIEW_CERTIFICATE_LINK" /></translation>
+<translation id="8144044507408815364">Er mwyn gosod cysylltiad diogel, mae angen gosod eich cloc yn gywir. Mae hyn oherwydd bod y tystysgrifau y mae gwefannau yn eu defnyddio i adnabod eu hunain yn ddilys am gyfnodau penodol yn unig. Gan fod cloc eich dyfais yn anghywir, ni all Blanc ddilysu'r tystysgrifau hyn.</translation>
+<translation id="7159535524348136013">&lt;h4&gt;Cam 1: Mewngofnodwch i'r porth&lt;/h4&gt;
+    &lt;p&gt;Mae angen i fewngofnodi i rwydweithiau Wi-Fi mewn lleoedd megis caffis neu feysydd awyr. I weld y dudalen mewngofnodi, ewch i dudalen sy'n defnyddio &lt;code&gt;http://&lt;/code&gt;.&lt;/p&gt;
+    &lt;ol&gt;
+    &lt;li&gt;Ewch i unrhyw wefan sy'n dechrau gyda &lt;code&gt;http://&lt;/code&gt;, megis &lt;a href="http://enghraifft.com" target="_blank"&gt;http://enghraifft.com&lt;/a&gt;.&lt;/li&gt;
+    &lt;li&gt;Ar y dudalen mewngofnodi sy'n agor, mewngofnodwch i ddefnyddio'r rhyngrwyd.&lt;/li&gt;
+    &lt;/ol&gt;
+    &lt;h4&gt;Cam 2: Agorwch y dudalen yn y Modd Anhysbys (cyfrifiadur yn unig)&lt;/h4&gt;
+    &lt;p&gt;Agorwch y dudalen yr oeddech yn ymweld â hi mewn ffenestr Anhysbys.&lt;/p&gt;
+    &lt;p&gt;Os yw'r dudalen yn agor, nid yw estyniad Blanc yn gweithio'n iawn. I drwsio'r gwall, diffoddwch yr estyniad.&lt;/p&gt;
+    &lt;h4&gt;Cam 3: Diweddarwch eich system weithredu&lt;/h4&gt;
+    &lt;p&gt;Gwnewch yn siŵr bod eich dyfais yn gyfoes.&lt;/p&gt;
+    &lt;h4&gt;Cam 4: Diffoddwch eich meddalwedd gwrthfeirysau dros dro&lt;/h4&gt;
+    &lt;p&gt;Byddwch yn gweld y gwall hwn os oes gennych feddalwedd gwrthfeirysau sy'n darparu "amddiffyniad HTTPS" neu "sganio HTTPS." Mae'r feddalwedd gwrthfeirysau'n atal Blanc rhag darparu diogelwch.&lt;/p&gt;
+    &lt;p&gt;I drwsio'r broblem, diffoddwch eich meddalwedd gwrthfeirysau. Os yw'r dudalen yn gweithio ar ôl diffodd y feddalwedd, diffoddwch y feddalwedd hon pan fyddwch yn defnyddio gwefannau diogel.&lt;/p&gt;
+    &lt;p&gt;Cofiwch droi eich rhaglen gwrthfeirysau ymlaen eto pan fyddwch wedi gorffen.&lt;/p&gt;
+    &lt;h4&gt;Cam 5: Cael cymorth ychwanegol&lt;/h4&gt;
+    &lt;p&gt;Os ydych yn parhau i weld y gwall, cysylltwch â pherchennog y wefan.&lt;/p&gt;</translation>
+<translation id="6709140504347798527">&lt;p&gt;Byddwch yn gweld y gwall hwn os oes gennych feddalwedd Superfish ar eich cyfrifiadur Windows.&lt;/p&gt;
+      &lt;p&gt;Dilynwch y camau hyn i analluogi'r feddalwedd dros dro fel y gallwch fynd ar y we. Bydd angen breintiau gweinyddwr arnoch.&lt;/p&gt;
+      &lt;ol&gt;
+      &lt;li&gt;Cliciwch &lt;strong&gt;Dechrau&lt;/strong&gt;, yna chwiliwch am a dewiswch &lt;strong&gt;"Gweld gwasanaethau lleol"&lt;/strong&gt;
+      &lt;li&gt;Dewiswch &lt;strong&gt;VisualDiscovery&lt;/strong&gt;
+      &lt;li&gt;O dan &lt;strong&gt;Math o gychwyn&lt;/strong&gt;, dewiswch &lt;strong&gt;Wedi'i analluogi&lt;/strong&gt;
+      &lt;li&gt;O dan &lt;strong&gt;Statws gwasanaeth&lt;/strong&gt;, cliciwch &lt;strong&gt;Atal&lt;/strong&gt;
+      &lt;li&gt;Cliciwch &lt;strong&gt;Cymhwyso&lt;/strong&gt;, cliciwch &lt;strong&gt;Iawn&lt;/strong&gt;
+      &lt;li&gt;Ewch i &lt;a href="https://support.google.com/chrome/answer/6098869"&gt;ganolfan gymorth Blanc&lt;/a&gt; i ddysgu sut i gael gwared ar y feddalwedd yn barhaol o'ch cyfrifiadur
+      &lt;/ol&gt;</translation>
+<translation id="3723878031728873525">"Mae meddalwedd ar eich cyfrifiadur yn atal Blanc rhag cysylltu'n ddiogel â'r we" (cyfrifiaduron Windows yn unig)</translation>
+<translation id="6277940714055287001">Mae gan Blanc nodweddion diogelwch integredig i'ch amddiffyn wrth bori - megis Pori'n Ddiogel gyda Google, a <ph name="BEGIN_LINK" />ddaeth o hyd i feddalwedd niweidiol yn ddiweddar<ph name="END_LINK" /> ar y wefan y gwnaethoch geisio ymweld â hi.</translation>
+<translation id="6101813002199347308">Gallai ymosodwyr ar y wefan y gwnaethoch geisio ymweld â hi eich twyllo i osod meddalwedd niweidiol sy'n effeithio ar y ffordd rydych yn pori - er enghraifft, trwy newid eich tudalen hafan neu ddangos hysbysebion ychwanegol i chi ar wefannau rydych yn ymweld â nhw. Mae Blanc yn argymell yn gryf i fynd yn ôl i ddiogelwch er mwyn osgoi niwed. <ph name="BEGIN_LEARN_MORE_LINK" />Dysgu rhagor am y rhybudd hwn<ph name="END_LEARN_MORE_LINK" /></translation>
+<translation id="1595750899109895817">Rydych chi fel arfer yn cysylltu â gwefannau yn ddiogel, ond ni allai Blanc ddefnyddio cysylltiad diogel y tro hwn. Mae'n bosib bod ymosodwr yn ceisio clustfeinio neu addasu eich cysylltiad rhwydwaith. <ph name="BEGIN_LEARN_MORE_LINK" />Dysgu rhagor am y rhybudd hwn<ph name="END_LEARN_MORE_LINK" /></translation>
+<translation id="2478887852680052282">Rydych chi fel arfer yn cysylltu â'r wefan hon yn ddiogel, ond ni allai Blanc ddefnyddio cysylltiad diogel y tro hwn. Mae'n bosib bod ymosodwr yn ceisio clustfeinio neu addasu eich cysylltiad rhwydwaith. <ph name="BEGIN_LEARN_MORE_LINK" />Dysgu rhagor am y rhybudd hwn<ph name="END_LEARN_MORE_LINK" /></translation>
+<translation id="2566950978803784372">Mae'r broblem hon yn digwydd oherwydd tystysgrif rydych chi neu rywun arall wedi'i gosod ar eich dyfais. Mae'n hysbys bod y dystysgrif yn cael ei defnyddio i fonitro a rhyng-gipio rhwydweithiau, ac nid yw Blanc yn ymddiried ynddi. Er bod rhai achosion dilys yn bodoli ar gyfer monitro, fel ar rwydwaith ysgol neu gwmni, mae Blanc am sicrhau eich bod yn ymwybodol ei fod yn digwydd, hyd yn oed os na allwch ei atal. Gallai monitro ddigwydd mewn unrhyw borwr neu raglen sy'n defnyddio'r we.</translation>
+<translation id="5465799373566729312">Mae gan Blanc nodweddion diogelwch integredig i'ch amddiffyn wrth bori - megis Pori'n Ddiogel gyda Google, a <ph name="BEGIN_LINK" />ddaeth o hyd i ddrwgwedd yn ddiweddar<ph name="END_LINK" /> ar y wefan y gwnaethoch geisio ymweld â hi.</translation>
+<translation id="179953318248952746">Gallai ymosodwyr ar y wefan y gwnaethoch geisio ymweld â hi osod meddalwedd niweidiol sy'n dwyn neu'n dileu pethau megis eich cyfrineiriau, eich lluniau, eich negeseuon, neu'ch rhifau cardiau credyd. Mae Blanc yn argymell yn gryf i fynd yn ôl i ddiogelwch. <ph name="BEGIN_LEARN_MORE_LINK" />Dysgu rhagor am y rhybudd hwn<ph name="END_LEARN_MORE_LINK" /></translation>
+<translation id="4188578826354286045">Mae ap yn atal Blanc rhag cysylltu'n ddiogel â'r wefan hon</translation>
+<translation id="9215893682428464876">Mae gan Blanc nodweddion diogelwch integredig i'ch amddiffyn wrth bori - megis Pori'n Ddiogel gyda Google, a <ph name="BEGIN_LINK" />ddaeth o hyd i we-rwydo yn ddiweddar<ph name="END_LINK" /> ar y wefan y gwnaethoch geisio ymweld â hi. Mae gwefannau gwe-rwydo yn dynwared bod yn wefannau eraill i'ch twyllo chi.<ph name="NEW_LINE" />Mae hyd yn oed y gwefannau sydd fel arfer yn ddiogel yn cael eu peryglu gan ymosodwyr weithiau. <ph name="BEGIN_ERROR_LINK" />Rhowch wybod i ni<ph name="END_ERROR_LINK" /> os ydych yn meddwl y bu camgymeriad ac nad yw'r wefan hon yn achosi niwed.</translation>
+<translation id="161192476529020096">Gallai ymosodwyr ar y wefan y gwnaethoch geisio ymweld â hi eich twyllo i osod meddalwedd neu ddatgelu pethau megis eich cyfrineiriau, eich ffôn, neu'ch rhifau cardiau credyd. Mae Blanc yn argymell yn gryf i fynd yn ôl i ddiogelwch. <ph name="BEGIN_LEARN_MORE_LINK" />Dysgu rhagor am y rhybudd hwn<ph name="END_LEARN_MORE_LINK" /></translation>
+<translation id="1276041929512448348"><ph name="BEGIN_ENHANCED_PROTECTION_LINK" />Troi gwell amddiffyniad ymlaen<ph name="END_ENHANCED_PROTECTION_LINK" /> i gael y lefel uchaf o ddiogelwch Blanc</translation>
+<translation id="1182193403952659309">Mae <ph name="SITE" /> fel arfer yn defnyddio amgryptio i amddiffyn eich gwybodaeth. Pan geisiodd Blanc gysylltu â <ph name="SITE" /> y tro hwn, anfonodd y wefan manylion adnabod anarferol ac anghywir yn ôl. Gall hyn ddigwydd pan fydd ymosodwr yn ceisio gweithredu fel <ph name="SITE" />, neu pan fydd sgrîn mewngofnodi Wi-Fi wedi torri ar draws y cysylltiad. Mae eich gwybodaeth yn dal yn ddiogel oherwydd stopiodd Blanc y cysylltiad cyn i unrhyw ddata gael eu cyfnewid.</translation>
+</translationbundle>

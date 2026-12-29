@@ -17,15 +17,16 @@ function source(relativePath) {
   return fs.readFileSync(path.join(ROOT, relativePath), 'utf8');
 }
 
-test('website Island replicas use the released resting material and geometry', () => {
-  assert.match(styles, /--island-resting-surface:\s*rgba\(255,255,255,\.94\)/);
-  assert.match(styles, /--shadow-island-resting:\s*inset 0 1px 0 rgba\(255,255,255,\.72\), inset 0 -1px 0 rgba\(14,14,14,\.035\), 0 5px 18px -12px rgba\(14,14,14,\.24\)/);
-  assert.match(styles, /--island-resting-height:\s*44px/);
-  assert.match(styles, /--island-resting-radius:\s*17px/);
-  assert.match(styles, /--island-strip-height:\s*68px/);
-  assert.match(styles, /\.demo-island \.pill \{[^}]*height: calc\(var\(--island-resting-height\) \/ var\(--pill-zoom\)\)[^}]*zoom: var\(--pill-zoom\)[^}]*transform: none/s);
-  assert.match(styles, /\.demo-island \.pill::after \{[^}]*backdrop-filter: blur\(16px\)[^}]*box-shadow: var\(--shadow-island-resting\)/s);
-  assert.doesNotMatch(styles, /\.demo-island \.pill \{[^}]*0 12px 28px/s);
+test('website resting-Island figures draw the app’s own resting material and geometry', () => {
+  // The resting Island is no longer redrawn in site.css: NativeWindowFigure
+  // takes the app's pill, its tokens and its rules from src/renderer, so the
+  // figures follow every released change to the material.
+  const figure = source('site/src/components/NativeWindowFigure.astro');
+  assert.match(figure, /import styles from '\.\.\/\.\.\/\.\.\/src\/renderer\/styles\.css\?raw'/);
+  assert.match(figure, /nativeWindowArt\(/);
+  const art = source('site/src/lib/native-island-art.mjs');
+  for (const selector of ["'#islandPill'", "'#islandPill::after'", "'#strip'"]) assert.ok(art.includes(selector), selector);
+  assert.doesNotMatch(styles, /\.demo-island \.pill\b|--island-resting-|--shadow-island-resting/);
 });
 
 test('website Island figures keep the released command-bar geometry', () => {
@@ -36,45 +37,49 @@ test('website Island figures keep the released command-bar geometry', () => {
 });
 
 test('resting website figures show the quiet Plus shortcut in horizontal layouts', () => {
-  // The interactive press demo was retired with the Media page; the Island
-  // guide's resting figure carries the same pill.
-  const restingFigures = ['site/src/pages/features/island.astro'];
-  for (const file of restingFigures) {
-    assert.match(source(file), /class="pill-shortcut"/, `${file} should show Plus`);
-  }
-
-  const verticalTabs = source('site/src/components/guides/vertical-tabs.astro');
-  assert.doesNotMatch(verticalTabs, /pill-shortcut/, 'vertical-tabs figure should omit the redundant Plus');
-  assert.match(styles, /\.pill-shortcuts \{[^}]*gap: calc\(4px \/ var\(--pill-zoom\)\)/s);
-  assert.match(styles, /\.pill-slash,\s*\.demo-island \.pill-shortcut \{[^}]*width: 22px;[^}]*height: 22px/s);
+  // A site tab's resting Island carries renderer.js's Plus (#pillNewTab);
+  // vertical tabs hide it with the app's own rule, the rail having New tab.
+  const island = source('site/src/pages/features/island.astro');
+  assert.match(island, /<IslandGuideDemo\b/);
+  assert.match(source('site/src/components/IslandGuideDemo.astro'), /src="\/blanc-2\/Rest\.svg"/);
+  const art = source('site/src/lib/native-island-art.mjs');
+  assert.match(art, /<button id="pillNewTab" class="pill-btn pill-shortcut">/);
+  assert.match(art, /scoped\(':root\[data-tab-layout="vertical"\] #pillNewTab'\)/);
+  const vertical = source('site/src/pages/features/vertical-tabs.astro');
+  assert.match(vertical, /class="vt-rail"[\s\S]*?New tab/);
+  assert.doesNotMatch(vertical, /pillNewTab/);
 });
 
-test('the masthead is a sticky top bar and the navigation hides on scroll down and returns on scroll up', () => {
-  assert.match(styles, /\.site-header \{ position: sticky; top: 0; z-index: 30;/);
-  assert.doesNotMatch(styles, /is-tucked/);
+test('the masthead is one sticky bar that stays put while the homepage scenes scroll beneath it', () => {
+  const revamp = source('site/src/styles/revamp.css');
+  assert.match(revamp, /\.site-header\.revamp-header \{\s*position: sticky;\s*top: 0;\s*z-index: 30;/);
+  assert.match(revamp, /--site-header-h: 52px;/);
+  assert.doesNotMatch(styles + revamp, /is-tucked|is-scroll-hidden/);
   assert.doesNotMatch(styles, /\.site-header[^{}]*\{[^}]*inset: auto 0 0/s);
   assert.doesNotMatch(styles, /body\.has-consent \.site-header|--consent-h/);
-  assert.match(styles, /\.site-brand-mark \{ width: 24px; height: 24px;/);
-  assert.doesNotMatch(header, /tuckDistance|is-tucked/);
-  assert.match(header, /import \{ directLinks(, pagePath)? \} from ['"]\.\.\/data\/navigation\.mjs['"]/);
-  assert.match(header, /is-scroll-hidden/);
-  assert.match(header, /focusin/);
-  assert.match(header, /travel >= 8/);
+  assert.match(header, /import \{ (browserMenu, )?directLinks(, pagePath)? \} from ['"]\.\.\/data\/navigation\.mjs['"]/);
+  // The homepage's sticky scenes sit just below the bar, so it never hides.
+  assert.doesNotMatch(header, /is-scroll-hidden|travel >= 8|tuckDistance|is-tucked/);
   assert.doesNotMatch(header, /pointerenter|mouseenter|site-mega/);
+  // Phones fold the links behind a Menu button that names the panel it opens.
+  assert.match(header, /<div class="site-nav-links" id="site-menu">/);
+  assert.match(header, /class="site-menu-toggle"\s+type="button"\s+aria-expanded="false"\s+aria-controls="site-menu"\s+hidden>Menu</);
+  assert.match(header, /event\.key !== "Escape"/);
 });
 
-test('homepage keeps the Sunrise mark above the hero eyebrow', () => {
-  const homepage = source('site/src/pages/index.astro');
-  assert.match(homepage, /src="\/sunrise-hero-mark\.png" alt=""\s*\/?>(?:\s*)<p class="frame-kicker">\s*Blanc Browser\s*<\/p>\s*<h1[^>]*>A little less browser\.<\/h1>/);
+test('the family heading names both apps, and the studio credit uses the Sunrise', () => {
+  const homepage = source('site/src/pages/blanc-1/tour.astro');
+  assert.match(homepage, /<h1 class="sr-only">Blanc Browser and Blancmail<\/h1>/);
+  assert.match(homepage, /class="family-home studio"[\s\S]*class="sun-mark"[\s\S]*src="\/lockup\/sunrise-mark-256\.webp"/);
+  assert.match(homepage, /data-cta-position="hero"[^>]*>Download Blanc Browser<\/a>/);
   assert.doesNotMatch(layout, /jetbrains-mono/);
-
 });
 
 test('optional measurement uses the selected upper-right toast and stays reopenable', () => {
   assert.match(consent, /Privacy choices/);
-  assert.match(consent, /stay off until you allow them/);
-  assert.match(consent, />Allow<\/button>/);
-  assert.match(consent, />No thanks<\/button>/);
+  assert.match(consent, /on by default/);
+  assert.match(consent, />Turn on<\/button>/);
+  assert.match(consent, />Turn off<\/button>/);
   assert.match(consent, /role="dialog"/);
 
   assert.match(styles, /\.consent \{[^}]*position: fixed;[^}]*inset: max\(12px, env\(safe-area-inset-top, 0px\)\) 16px auto auto;[^}]*width: min\(330px, calc\(100vw - 32px\)\)/s);
@@ -82,10 +87,10 @@ test('optional measurement uses the selected upper-right toast and stays reopena
   assert.doesNotMatch(styles, /\.consent \{[^}]*inset: auto 0 0/s);
 
   assert.match(footer, /data-consent-open/);
-  assert.match(layout, /<Footer measurementControls=\{analytics\} \/>/);
-  assert.match(layout, /\{analytics && <Consent \/>\}/);
+  assert.match(layout, /<Footer measurementControls=\{analytics\}[ >]/);
+  assert.match(layout, /\{analytics && <Consent blanc2=\{blanc2\} \/>\}/);
   assert.match(layout, /\{analytics && <script src="\.\.\/scripts\/site\.js"><\/script>\}/);
   assert.match(siteScript, /querySelectorAll\('\[data-consent-open\]'\)/);
   assert.match(siteScript, /showChoice\(button\)/);
-  assert.match(siteScript, /analytics_storage: 'granted'/);
+  assert.match(siteScript, /if \(readChoice\(\) === 'granted'\)/);
 });

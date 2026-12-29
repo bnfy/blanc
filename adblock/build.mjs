@@ -24,6 +24,12 @@ const RESOURCE_TYPE_MAP = {
   font: 'font',
   media: 'media',
   popup: 'popup',
+  // iOS 17+ types. Without them an `@@...$xmlhttprequest` exception was
+  // dropped whole, leaving the block it carves out of in force.
+  xmlhttprequest: 'fetch',
+  ping: 'ping',
+  websocket: 'websocket',
+  other: 'other',
 };
 
 const SUPPORTED_OPTIONS = new Set([
@@ -33,7 +39,7 @@ const SUPPORTED_OPTIONS = new Set([
 
 const skipped = { cosmetic: 0, unsupported: 0, unparseable: 0, empty: 0, comment: 0 };
 
-function parseFilter(raw) {
+export function parseFilter(raw) {
   let line = raw.trim();
   if (!line || line.startsWith('[')) { skipped.empty++; return null; }
   if (line.startsWith('!')) { skipped.comment++; return null; }

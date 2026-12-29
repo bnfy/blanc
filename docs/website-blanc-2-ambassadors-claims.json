@@ -1,0 +1,130 @@
+{
+  "reviewed": "2026-12-24",
+  "source": "site/src/pages/ambassadors.astro",
+  "scope": "The Blanc ambassador pilot. Program terms carry over from the previous page. The camera illustration depicts a creator filming, with no claim about mobile feature availability.",
+  "releases": {
+    "mac": {
+      "publicRelease": "chromium-beta-2.0.0-beta.31",
+      "sourceSha": "1768d68f1c5842fdbca098450a7546fefdbe6cbb",
+      "releaseEvidence": "docs/website-blanc-beta-2.0.0-beta.31-claims.json"
+    },
+    "windows": {
+      "publicRelease": "chromium-beta-windows-161.0.8219.977",
+      "sourceSha": "00e16b9b68dfdc90d2a89e8a7af89a3d8d20c887",
+      "releaseEvidence": "docs/website-blanc-beta-windows-161.0.8219.977-claims.json"
+    },
+    "linux": {
+      "publicRelease": "chromium-beta-linux-161.0.8219.976",
+      "sourceSha": "02ddec76a364ff1825d15632b8969dc188ef1d96",
+      "releaseEvidence": "docs/website-blanc-beta-linux-161.0.8219.976-claims.json"
+    }
+  },
+  "claims": [
+    {
+      "id": "description",
+      "exactWording": "Join the Blanc ambassador pilot for creators. Try Blanc 2, give the team private feedback and decide together whether to make something for your audience.",
+      "subject": "Blanc ambassador pilot",
+      "evidence": [
+        "d2a5cf3ee36a3695bf8ed7871b2c2d953a1baaff:site/src/pages/ambassadors.astro",
+        "site/src/pages/download.astro",
+        "docs/website-blanc-beta-2.0.0-beta.31-claims.json",
+        "docs/website-blanc-beta-windows-161.0.8219.977-claims.json",
+        "docs/website-blanc-beta-linux-161.0.8219.976-claims.json"
+      ],
+      "qualification": "The pilot starts with private feedback. Participation and any later publication are both conditional. Public desktop builds are available on the download page.",
+      "verdict": "qualified"
+    },
+    {
+      "id": "hero",
+      "exactWording": "Make videos, write a newsletter or host a podcast? Try Blanc 2 and tell us what you think. You decide what to share publicly.",
+      "subject": "Blanc ambassador pilot",
+      "evidence": [
+        "d2a5cf3ee36a3695bf8ed7871b2c2d953a1baaff:site/src/pages/ambassadors.astro",
+        "site/src/pages/download.astro",
+        "docs/website-blanc-beta-2.0.0-beta.31-claims.json",
+        "docs/website-blanc-beta-windows-161.0.8219.977-claims.json",
+        "docs/website-blanc-beta-linux-161.0.8219.976-claims.json"
+      ],
+      "qualification": "The pilot starts with private feedback. Participation and any later publication are both conditional. Public desktop builds are available on the download page.",
+      "verdict": "qualified"
+    },
+    {
+      "id": "trial",
+      "exactWording": "If we’re a match, we’ll send you the latest public build, a short brief and a direct line to the team. Put Blanc to work on a real project.",
+      "subject": "Blanc ambassador pilot",
+      "evidence": [
+        "d2a5cf3ee36a3695bf8ed7871b2c2d953a1baaff:site/src/pages/ambassadors.astro",
+        "site/src/pages/download.astro",
+        "docs/website-blanc-beta-2.0.0-beta.31-claims.json",
+        "docs/website-blanc-beta-windows-161.0.8219.977-claims.json",
+        "docs/website-blanc-beta-linux-161.0.8219.976-claims.json"
+      ],
+      "qualification": "The pilot starts with private feedback. Participation and any later publication are both conditional. Public desktop builds are available on the download page.",
+      "verdict": "qualified"
+    },
+    {
+      "id": "feedback",
+      "exactWording": "What felt easier? What got in your way? We want your honest feedback first. You don’t have to post anything during the trial.",
+      "subject": "Blanc ambassador pilot",
+      "evidence": [
+        "d2a5cf3ee36a3695bf8ed7871b2c2d953a1baaff:site/src/pages/ambassadors.astro"
+      ],
+      "qualification": "The pilot starts with private feedback. Participation and any later publication are both conditional. Public desktop builds are available on the download page.",
+      "verdict": "qualified"
+    },
+    {
+      "id": "collaboration",
+      "exactWording": "If we both want to continue, we’ll plan one piece together. It could be a video, a review or a tour of your setup. You choose the angle.",
+      "subject": "Blanc ambassador pilot",
+      "evidence": [
+        "d2a5cf3ee36a3695bf8ed7871b2c2d953a1baaff:site/src/pages/ambassadors.astro"
+      ],
+      "qualification": "A proposed first collaboration depends on mutual interest. Selection, publication and payment are not guaranteed.",
+      "verdict": "qualified"
+    },
+    {
+      "id": "audience",
+      "exactWording": "Do you cover browsers, tech, productivity, privacy, design or open source? We care more about your perspective and the trust you’ve built than your follower count.",
+      "subject": "Blanc ambassador pilot",
+      "evidence": [
+        "d2a5cf3ee36a3695bf8ed7871b2c2d953a1baaff:site/src/pages/ambassadors.astro"
+      ],
+      "qualification": "Criteria describe the existing creator pilot and state no follower threshold.",
+      "verdict": "qualified"
+    },
+    {
+      "id": "application",
+      "exactWording": "One link and a short introduction are enough. No media kit required.",
+      "subject": "Blanc ambassador pilot",
+      "evidence": [
+        "d2a5cf3ee36a3695bf8ed7871b2c2d953a1baaff:site/src/pages/ambassadors.astro",
+        "cloudflare/newsletter-worker/src/index.js"
+      ],
+      "qualification": "A name and email are also required. The profile URL must be HTTPS and the introduction must have 20 to 1200 characters.",
+      "verdict": "qualified"
+    },
+    {
+      "id": "paid",
+      "exactWording": "We agree in writing on the work, pay, reuse rights and how you’ll disclose the partnership before publishing. We’ll look at visits, downloads, new followers and feedback together before deciding whether to continue.",
+      "subject": "Blanc ambassador pilot",
+      "evidence": [
+        "d2a5cf3ee36a3695bf8ed7871b2c2d953a1baaff:site/src/pages/ambassadors.astro"
+      ],
+      "qualification": "Applies only when both sides agree to a paid collaboration. Future work requires a further decision.",
+      "verdict": "qualified"
+    },
+    {
+      "id": "privacy",
+      "exactWording": "We use your details to review and reply to your application. You won’t be added to a marketing list.",
+      "subject": "Blanc ambassador pilot",
+      "evidence": [
+        "cloudflare/newsletter-worker/README.md",
+        "cloudflare/newsletter-worker/src/index.js",
+        "site/src/pages/privacy.astro",
+        "test/unit/newsletter-worker.test.js"
+      ],
+      "qualification": "Only the application flow is described. The separate newsletter form in the footer remains voluntary.",
+      "verdict": "verified"
+    }
+  ]
+}

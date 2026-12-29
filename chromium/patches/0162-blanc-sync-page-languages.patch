@@ -1,0 +1,371 @@
+diff --git a/chrome/browser/resources/settings/blanc_sync_page/blanc_sync_page.html b/chrome/browser/resources/settings/blanc_sync_page/blanc_sync_page.html
+index dbb89c1..6d0094e 100644
+--- a/chrome/browser/resources/settings/blanc_sync_page/blanc_sync_page.html
++++ b/chrome/browser/resources/settings/blanc_sync_page/blanc_sync_page.html
+@@ -14,7 +14,7 @@
+             $i18n{blancSyncTurnOn}
+           </cr-button>
+           <cr-button id="syncConnectIphone" ?disabled="${this.busy_}"
+-              @click="${this.onIphoneClick_}">Connect your iPhone</cr-button>
++              @click="${this.onIphoneClick_}">$i18n{blancSyncConnectIphone}</cr-button>
+           <p>$i18n{blancSyncHaveCode}</p>
+           <cr-button id="syncPathCode" ?disabled="${this.busy_}"
+               @click="${this.onChooseCodeClick_}">$i18n{blancSyncAddCode}</cr-button>
+@@ -51,7 +51,7 @@
+ 
+         <form id="syncNameForm" ?hidden="${this.path_ !== 'passphrase' && this.path_ !== 'start'}"
+             @submit="${this.onSetupSubmit_}">
+-          <p>${this.path_ === 'start' ? '$i18n{blancSyncStartIntro}' : '$i18n{blancSyncJoinIntro}'}</p>
++          <p>${this.text_(this.path_ === 'start' ? 'blancSyncStartIntro' : 'blancSyncJoinIntro')}</p>
+           <label for="syncHandle">$i18n{blancSyncName}</label>
+           <input id="syncHandle" type="text" autocomplete="off" spellcheck="false"
+               maxlength="256" aria-describedby="syncHandleHint"
+@@ -75,30 +75,30 @@
+ 
+       <div id="syncOn" ?hidden="${!this.state_?.status?.enabled}">
+         <div class="sync-heading">
+-          <div><span class="secondary">Sync name</span><h2 id="syncAccount">${this.state_?.status?.handle ?? ''}</h2></div>
++          <div><span class="secondary">$i18n{blancSyncName}</span><h2 id="syncAccount">${this.state_?.status?.handle ?? ''}</h2></div>
+           <cr-button id="syncNow" ?disabled="${this.busy_}" @click="${this.onSyncNowClick_}">$i18n{blancSyncNow}</cr-button>
+         </div>
+         <section aria-labelledby="syncWhatTitle">
+-          <h2 id="syncWhatTitle">What syncs</h2>
+-          <div class="sync-always"><span>Favorites — Always on</span><span>Settings — Always on</span></div>
++          <h2 id="syncWhatTitle">$i18n{blancSyncWhatTitle}</h2>
++          <div class="sync-always"><span>$i18n{blancSyncWhatFavorites} — $i18n{blancSyncWhatAlways}</span><span>$i18n{blancSyncWhatSettings} — $i18n{blancSyncWhatAlways}</span></div>
+           <label id="syncTabsShareSetting" class="inline-check"><input id="syncTabsShare" type="checkbox"
+               .checked="${!!this.state_?.status?.syncTabs}" ?disabled="${this.busy_}"
+-              @change="${this.onTabsShareChange_}"><span>Open tabs — From this device</span></label>
+-          <label class="inline-check"><input id="syncSpacesToggle" type="checkbox" .checked="${!!this.spaces_.enabled || this.spacesOpen_ || this.spacesSaving_}" ?disabled="${this.spacesSaving_}" @change="${this.onSpacesToggleChange_}"><span>Keep Spaces and groups in sync on this device</span></label>
+-          <p class="secondary">Tabs in your shared Spaces sync from this device. Turning this off keeps a local copy; your other devices keep syncing.</p>
+-          <cr-button id="syncSpacesChoose" @click="${this.onSpacesChooseClick_}" ?disabled="${this.busy_}">Choose Spaces</cr-button>
+-          <cr-button id="syncSpacesOff" ?hidden="${!this.spaces_.enabled}" @click="${this.onSpacesOffClick_}">Turn off Spaces sync</cr-button>
++              @change="${this.onTabsShareChange_}"><span>$i18n{blancSyncWhatTabs} — $i18n{blancSyncWhatTabsHint}</span></label>
++          <label class="inline-check"><input id="syncSpacesToggle" type="checkbox" .checked="${!!this.spaces_.enabled || this.spacesOpen_ || this.spacesSaving_}" ?disabled="${this.spacesSaving_}" @change="${this.onSpacesToggleChange_}"><span>$i18n{blancSyncSpacesSwitch}</span></label>
++          <p class="secondary">$i18n{blancSyncSpacesSwitchHint}</p>
++          <cr-button id="syncSpacesChoose" @click="${this.onSpacesChooseClick_}" ?disabled="${this.busy_}">$i18n{blancSyncSpacesChoose}</cr-button>
++          <cr-button id="syncSpacesOff" ?hidden="${!this.spaces_.enabled}" @click="${this.onSpacesOffClick_}">$i18n{blancSyncSpacesTurnOff}</cr-button>
+         </section>
+         <section aria-labelledby="syncDevicesTitle">
+-          <div class="sync-heading"><h2 id="syncDevicesTitle">Devices</h2>
+-            <cr-button id="syncAddDevice" ?disabled="${this.busy_}" @click="${this.onAddDeviceClick_}">Add device</cr-button></div>
+-          <label for="syncDeviceName">This device</label>
++          <div class="sync-heading"><h2 id="syncDevicesTitle">$i18n{blancSyncDevicesTitle}</h2>
++            <cr-button id="syncAddDevice" ?disabled="${this.busy_}" @click="${this.onAddDeviceClick_}">$i18n{blancSyncDevicesAdd}</cr-button></div>
++          <label for="syncDeviceName">$i18n{blancSyncThisDevice}</label>
+           <input id="syncDeviceName" type="text" maxlength="80" autocomplete="off" spellcheck="false"
+-              aria-label="This device’s name" aria-describedby="syncDeviceNameHint"
++              aria-label="$i18n{blancSyncDeviceName}" aria-describedby="syncDeviceNameHint"
+               .value="${this.state_?.status?.deviceName ?? ''}"
+               .placeholder="${this.state_?.status?.deviceNamePublished ?? ''}"
+               ?disabled="${this.busy_}" @change="${this.onDeviceNameChange_}" @keydown="${this.onDeviceNameKeydown_}">
+-          <p id="syncDeviceNameHint" class="secondary">How your other devices list this one. Leave empty to use the computer’s name.</p>
++          <p id="syncDeviceNameHint" class="secondary">$i18n{blancSyncDeviceNameHint}</p>
+         </section>
+       <section id="syncRecoveryPrompt" aria-labelledby="syncRecoveryTitle"
+           ?hidden="${!this.state_?.status?.enabled || this.state_.status.origin !== 'generated' || this.state_.status.recoveryPromptDismissed}">
+@@ -109,49 +109,49 @@
+         <cr-button id="syncRecoveryNotNow" ?disabled="${this.busy_}"
+             @click="${this.onRecoveryNotNowClick_}">$i18n{blancSyncNotNow}</cr-button>
+       </section>
+-        <details id="syncMore" class="sync-more"><summary>More options</summary>
++        <details id="syncMore" class="sync-more"><summary>$i18n{blancSyncMoreTitle}</summary>
+           <div class="sync-heading"><div>
+             <h2 id="syncRecoveryRowLabel">$i18n{blancSyncRecoveryRowTitle}</h2>
+             <p id="syncRecoveryRowHint" class="secondary">$i18n{blancSyncRecoveryRowHint}</p>
+           </div><cr-button id="syncRecoveryRowCopy" ?disabled="${this.busy_}"
+               aria-describedby="syncRecoveryRowLabel syncRecoveryRowHint" @click="${this.onRecoveryCopyClick_}">$i18n{blancSyncRecoveryRowCopy}</cr-button></div>
+           <div class="sync-heading sync-turn-off"><div>
+-            <h2 id="syncTurnOffLabel">Turn off sync</h2>
++            <h2 id="syncTurnOffLabel">$i18n{blancSyncTurnOffTitle}</h2>
+             <p id="syncTurnOffHint" class="secondary">$i18n{blancSyncTurnOffHint}</p>
+-            <label class="inline-check"><input id="syncWipe" type="checkbox" .checked="${this.wipeRemote_}" ?disabled="${this.busy_}" @change="${this.onWipeChange_}"><span>Also delete synced data</span></label>
++            <label class="inline-check"><input id="syncWipe" type="checkbox" .checked="${this.wipeRemote_}" ?disabled="${this.busy_}" @change="${this.onWipeChange_}"><span>$i18n{blancSyncWipe}</span></label>
+           </div><cr-button id="syncDisable" ?disabled="${this.busy_ || this.confirming_}"
+               aria-describedby="syncTurnOffLabel syncTurnOffHint" @click="${this.onTurnOffClick_}">$i18n{blancSyncDisable}</cr-button></div>
+-          <cr-button id="syncEraseRetry" ?hidden="${!this.eraseFailed_ && this.state_?.status?.lastError !== 'erasure-pending'}" ?disabled="${this.busy_}" @click="${this.onEraseRetryClick_}">Try erasing again</cr-button>
++          <cr-button id="syncEraseRetry" ?hidden="${!this.eraseFailed_ && this.state_?.status?.lastError !== 'erasure-pending'}" ?disabled="${this.busy_}" @click="${this.onEraseRetryClick_}">$i18n{blancSyncEraseRetry}</cr-button>
+         </details>
+       </div>
+ 
+       <dialog id="syncPairingDialog" aria-labelledby="syncPairingTitle" @cancel="${this.onPairCancel_}">
+-        <h2 id="syncPairingTitle">${this.pair_.viaIphone ? 'Connect your iPhone' : 'Add another device'}</h2>
++        <h2 id="syncPairingTitle">${this.text_(this.pair_.viaIphone ? 'blancSyncConnectIphone' : 'blancSyncAddAnotherDevice')}</h2>
+         <div id="syncPairingStart" ?hidden="${!this.pairView_().startShown && !this.pairView_().notReadyShown}">
+-          <p ?hidden="${this.pairView_().notReadyShown}">$i18n{blancSyncPairingTurnsOnHere}</p>
+-          <p ?hidden="${!this.pairView_().notReadyShown}">Sync is on, but couldn’t reach the server yet. Blanc will keep trying.</p>
++          <p ?hidden="${this.pairView_().notReadyShown}">${this.platformText_('blancSyncPairingTurnsOnHere')}</p>
++          <p ?hidden="${!this.pairView_().notReadyShown}">$i18n{blancSyncNotReady}</p>
+           <cr-button id="syncPairingContinue" ?hidden="${this.pairView_().notReadyShown}"
+-              ?disabled="${this.pairView_().startBusy}" @click="${this.onPairContinueClick_}">Continue</cr-button>
+-          <cr-button id="syncPairingRetry" ?hidden="${!this.pairView_().notReadyShown}" @click="${this.onPairRetryClick_}">Try again</cr-button>
+-          <cr-button id="syncPairingAddThisFirst" ?hidden="${this.pairView_().notReadyShown}" @click="${this.onAddThisFirstClick_}">$i18n{blancSyncPairingAddThisFirst}</cr-button>
++              ?disabled="${this.pairView_().startBusy}" @click="${this.onPairContinueClick_}">$i18n{blancSyncContinue}</cr-button>
++          <cr-button id="syncPairingRetry" ?hidden="${!this.pairView_().notReadyShown}" @click="${this.onPairRetryClick_}">$i18n{blancSyncTryAgain}</cr-button>
++          <cr-button id="syncPairingAddThisFirst" ?hidden="${this.pairView_().notReadyShown}" @click="${this.onAddThisFirstClick_}">${this.platformText_('blancSyncPairingAddThisFirst')}</cr-button>
+         </div>
+-        <p ?hidden="${!this.pairView_().makingCode}">Making a code…</p>
++        <p ?hidden="${!this.pairView_().makingCode}">$i18n{blancSyncMakingCode}</p>
+         <div id="syncPairing" ?hidden="${!this.pairView_().showing}">
+-          <p>On your iPhone, open Blanc and choose Pair with your Blanc. Point it at this code.</p>
+-          <svg id="syncPairingQr" viewBox="${this.qrBox_()}" aria-label="Pairing QR code"><path d="${this.qrPath_()}"></path></svg>
+-          <p>Or type it in Settings → Sync:</p>
++          <p>$i18n{blancSyncScanIphone}</p>
++          <svg id="syncPairingQr" viewBox="${this.qrBox_()}" aria-label="$i18n{blancSyncQrLabel}"><path d="${this.qrPath_()}"></path></svg>
++          <p>$i18n{blancSyncOrType}</p>
+           <p id="syncPairingCode">${this.pairView_().codeText}</p>
+-          <p id="syncPairingRemaining">Expires in ${this.pairView_().remainingText}</p>
+-          <cr-button id="syncPairingCopy" @click="${this.onPairCopyClick_}">Copy code</cr-button>
++          <p id="syncPairingRemaining">${this.text_('blancSyncExpiresIn', {time: this.pairView_().remainingText})}</p>
++          <cr-button id="syncPairingCopy" @click="${this.onPairCopyClick_}">$i18n{blancSyncCopyCode}</cr-button>
+         </div>
+-        <p id="syncPairingJoined" ?hidden="${!this.pairView_().joined}">${this.pairView_().joinedName || 'Your device'} joined.</p>
++        <p id="syncPairingJoined" ?hidden="${!this.pairView_().joined}">${this.joinedText_()}</p>
+         <section id="syncSpacesQuestion" ?hidden="${!this.pairView_().joined || !this.spaces_.question}">
+-          <p>Keep Spaces and groups in sync on this device?</p>
+-          <p>This device will be able to change the account’s shared Spaces.</p>
+-          <cr-button id="syncSpacesEnable" @click="${this.onSpacesChooseClick_}">Choose Spaces</cr-button>
+-          <cr-button id="syncSpacesNotNow" @click="${this.onSpacesNotNowClick_}">Not now</cr-button>
++          <p>$i18n{blancSyncSpacesQuestion}</p>
++          <p>$i18n{blancSyncSpacesQuestionDetail}</p>
++          <cr-button id="syncSpacesEnable" @click="${this.onSpacesChooseClick_}">$i18n{blancSyncSpacesChoose}</cr-button>
++          <cr-button id="syncSpacesNotNow" @click="${this.onSpacesNotNowClick_}">$i18n{blancSyncNotNow}</cr-button>
+         </section>
+-        <cr-button id="syncPairingCancel" @click="${this.onPairCancelClick_}">${this.pairView_().joined ? 'Done' : 'Cancel'}</cr-button>
++        <cr-button id="syncPairingCancel" @click="${this.onPairCancelClick_}">${this.text_(this.pairView_().joined ? 'blancSyncDone' : 'blancSyncCancel')}</cr-button>
+         <p role="status">${this.pairView_().noticeText}</p>
+       </dialog>
+       <dialog id="syncRecoveryDialog" aria-labelledby="syncRecoveryDialogTitle" @cancel="${this.onRecoveryDialogCancel_}">
+@@ -160,23 +160,23 @@
+         <cr-button id="syncRecoveryConfirm" class="action-button" @click="${this.onRecoveryConfirmClick_}">$i18n{blancSyncRecoveryDialogCopy}</cr-button>
+         <cr-button id="syncRecoveryCancel" autofocus @click="${this.onRecoveryCancelClick_}">$i18n{blancSyncRecoveryDialogCancel}</cr-button>
+       </dialog>
+-      <dialog id="syncSpacesDialog" aria-label="Choose Spaces to sync" @cancel="${this.onSpacesDialogCancel_}">
+-        <h2>Choose Spaces to sync</h2>
+-        <p id="syncSpacesChecking" role="status" ?hidden="${!this.spacesChecking_}">Checking your other devices…</p>
++      <dialog id="syncSpacesDialog" aria-label="$i18n{blancSyncSpacesTitle}" @cancel="${this.onSpacesDialogCancel_}">
++        <h2>$i18n{blancSyncSpacesTitle}</h2>
++        <p id="syncSpacesChecking" role="status" ?hidden="${!this.spacesChecking_}">$i18n{blancSyncSpacesChecking}</p>
+         <p role="alert">${this.spacesError_}</p>
+-        <p>Every device that turns this on can change these Spaces.</p>
++        <p>$i18n{blancSyncSpacesAccountLine}</p>
+         ${this.choices_.map(item => html`<label><input type="checkbox" .value="${item.id}"
+           .checked="${item.checked}" ?disabled="${!!item.reason || item.shared}"
+-          @change="${this.onSpaceChoiceChange_}">${item.name} (${item.tabCount} tabs) ${item.shared ? 'Shared' : ''}</label>`)}
+-        <cr-button id="syncSpacesShare" ?disabled="${this.spacesSaving_}" @click="${this.onSpacesShareClick_}">${this.spacesSaving_ ? 'Checking…' : this.spaces_.enabled ? 'Share' : 'Turn on'}</cr-button>
+-        <cr-button @click="${this.onSpacesCancelClick_}">Cancel</cr-button>
++          @change="${this.onSpaceChoiceChange_}">${item.name} (${this.text_('blancSyncSpacesTabs', {count: String(item.tabCount)})}) ${item.shared ? this.text_('blancSyncSpacesShared') : ''}</label>`)}
++        <cr-button id="syncSpacesShare" ?disabled="${this.spacesSaving_}" @click="${this.onSpacesShareClick_}">${this.text_(this.spacesSaving_ ? 'blancSyncChecking' : this.spaces_.enabled ? 'blancSyncSpacesShare' : 'blancSyncSpacesConfirm')}</cr-button>
++        <cr-button @click="${this.onSpacesCancelClick_}">$i18n{blancSyncCancel}</cr-button>
+       </dialog>
+-      <p id="syncPairingNotice" role="status" ?hidden="${!!this.pairView_().sheetOpen}">${this.pairView_().expired ? 'That code expired. Make a new one when you’re ready.' : this.pairView_().noticeText}</p>
++      <p id="syncPairingNotice" role="status" ?hidden="${!!this.pairView_().sheetOpen}">${this.pairView_().expired ? this.text_('blancSyncPairExpired') : this.pairView_().noticeText}</p>
+       <p id="syncUnsynced" role="status"
+           ?hidden="${!this.state_?.status?.enabled || !this.state_?.unsyncedFavorites}">${this.unsyncedText_()}</p>
+       <section id="syncFirstUpload" aria-labelledby="syncFirstUploadTitle"
+           ?hidden="${!this.state_?.status?.enabled || !this.state_?.pendingFirstUpload}">
+-        <h2 id="syncFirstUploadTitle">$i18n{blancSyncFirstUploadTitle}</h2>
++        <h2 id="syncFirstUploadTitle">${this.platformText_('blancSyncFirstUploadTitle')}</h2>
+         <p id="syncFirstUploadCount" role="status">${this.firstUploadText_()}</p>
+         <cr-button id="syncFirstUploadContinue" class="action-button"
+             ?disabled="${this.busy_ || this.confirming_}" @click="${this.onAcceptUploadClick_}">
+@@ -190,7 +190,7 @@
+ 
+ 
+       <p id="syncBusy" role="status" ?hidden="${!this.busy_}">
+-        ${this.state_?.status?.enabled ? '$i18n{blancSyncSyncing}' : '$i18n{blancSyncChecking}'}
++        ${this.text_(this.state_?.status?.enabled ? 'blancSyncSyncing' : 'blancSyncChecking')}
+       </p>
+       <p id="syncJoined" role="status" ?hidden="${!this.joined_}">${this.joined_}</p>
+       <p id="syncRecoveryNote" role="status" ?hidden="${!this.recoveryNote_}">${this.recoveryNote_}</p>
+diff --git a/chrome/browser/resources/settings/blanc_sync_page/blanc_sync_page.ts b/chrome/browser/resources/settings/blanc_sync_page/blanc_sync_page.ts
+index a3a6f9e..466cd2d 100644
+--- a/chrome/browser/resources/settings/blanc_sync_page/blanc_sync_page.ts
++++ b/chrome/browser/resources/settings/blanc_sync_page/blanc_sync_page.ts
+@@ -5,6 +5,7 @@ import '../settings_page/settings_section.js';
+ 
+ import {getCss as getCrSharedStyle} from 'chrome://resources/cr_elements/cr_shared_style_lit.css.js';
+ import type {WebUiListener} from 'chrome://resources/js/cr.js';
++import {isMac} from 'chrome://resources/js/platform.js';
+ import {CrLitElement} from 'chrome://resources/lit/v3_0/lit.rollup.js';
+ 
+ import {blancString, blancSync} from '../blanc_settings_proxy.js';
+@@ -273,13 +274,13 @@ export class BlancSyncPageElement extends CrLitElement implements
+       void this.spacesCheck_.then(result => {
+         if (!result.ok && this.isConnected && lifetime === this.lifetime_ && epoch === this.spacesSheet_ && !this.spacesSaving_) {
+           this.onSpacesCancelClick_();
+-          this.notice_ = 'Spaces sync is unavailable. Favorites, settings, open-tab sharing and Send to device continue.';
++          this.notice_ = blancString('blancSyncSpacesUnavailable');
+         }
+       });
+     } catch {
+       if (this.isConnected && lifetime === this.lifetime_ && epoch === this.spacesSheet_) {
+         this.spacesChecking_ = false;
+-        this.notice_ = 'Spaces sync is unavailable. Favorites, settings, open-tab sharing and Send to device continue.';
++        this.notice_ = blancString('blancSyncSpacesUnavailable');
+       }
+     }
+   }
+@@ -293,7 +294,7 @@ export class BlancSyncPageElement extends CrLitElement implements
+     this.shadowRoot.querySelector<HTMLDialogElement>('#syncSpacesDialog')!.close();
+     ++this.spacesSheet_;
+     this.spacesOpen_ = false;
+-    if (this.spacesSaving_) this.notice_ = 'Uploading your Spaces. You can keep browsing.';
++    if (this.spacesSaving_) this.notice_ = blancString('blancSyncSpacesUploading');
+   }
+   protected async onSpacesShareClick_() {
+     if (this.spacesSaving_) return;
+@@ -305,7 +306,7 @@ export class BlancSyncPageElement extends CrLitElement implements
+       const checked = await this.spacesCheck_;
+       if (!checked?.ok) throw new Error('unavailable');
+       if (checking && checked.changed) {
+-        if (epoch === this.spacesSheet_) this.spacesError_ = 'The list was updated. Check it, then confirm again.';
++        if (epoch === this.spacesSheet_) this.spacesError_ = blancString('blancSyncSpacesListUpdated');
+         else this.notice_ = '';
+         return;
+       }
+@@ -313,11 +314,11 @@ export class BlancSyncPageElement extends CrLitElement implements
+       if (!result.ok) throw new Error('unavailable');
+       if (!this.isConnected || lifetime !== this.lifetime_) return;
+       await this.onSpacesNotNowClick_();
+-      this.notice_ = 'Uploading your Spaces. You can keep browsing.';
++      this.notice_ = blancString('blancSyncSpacesUploading');
+       if (epoch === this.spacesSheet_) this.onSpacesCancelClick_();
+     } catch {
+       if (this.isConnected && lifetime === this.lifetime_)
+-        this.notice_ = 'Spaces sync is unavailable. Favorites, settings, open-tab sharing and Send to device continue.';
++        this.notice_ = blancString('blancSyncSpacesUnavailable');
+     } finally {this.spacesSaving_ = false;}
+   }
+   protected async onSpacesOffClick_() {
+@@ -468,14 +469,35 @@ export class BlancSyncPageElement extends CrLitElement implements
+     return blancString(count === 1 ? 'blancSyncUnsyncedOne' : 'blancSyncUnsyncedMany', {count: String(count)});
+   }
+   protected firstUploadText_(): string {
+-    return blancString('blancSyncFirstUploadBody', {
++    return this.platformText_('blancSyncFirstUploadBody', {
+       count: String(this.state_?.pendingFirstUpload ?? 0),
+     });
+   }
+ 
++  // The page's words come from the language tables (blanc/common/
++  // settings_strings.h). A template expression reads them here: $i18n{} inside
++  // an expression's own quotes would arrive HTML-escaped.
++  protected text_(name: string, values: Record<string, string> = {}): string {
++    return blancString(name, values);
++  }
++  // Shipping says "this Mac" on a Mac and "this computer" elsewhere.
++  protected platformText_(name: string, values: Record<string, string> = {}): string {
++    return blancString(isMac ? name + 'Mac' : name, values);
++  }
++  // Shipping's settings.sync.sheet.joined: a device that gave no name is
++  // "Your iPhone" or "Your new device".
++  protected joinedText_(): string {
++    const view = this.pairView_();
++    if (!view.joined) return '';
++    return blancString('blancSyncJoined', {
++      device: view.joinedName || blancString(
++          view.joinedNameKey === 'settings.sync.sheet.yourIphone' ? 'blancSyncYourIphone' : 'blancSyncYourDevice'),
++    });
++  }
++
+   protected errorText_(error: string): string {
+-    if (error === 'erasure-pending') return 'The server copy is still being erased. Try again to finish erasing it, or turn off sync without erasing.';
+-    if (error === 'wipe-offline' || error.startsWith('wipe-failed:')) return 'Could not erase the server copy. Sync stays on so you can retry.';
++    if (error === 'erasure-pending') return blancString('blancSyncErasurePending');
++    if (error === 'wipe-offline' || error.startsWith('wipe-failed:')) return blancString('blancSyncEraseFailed');
+     const names: Record<string, string> = {
+       'not-ready': 'NotReady',
+       'pair-invalid': 'PairInvalid',
+diff --git a/chrome/browser/ui/webui/settings/settings_ui.cc b/chrome/browser/ui/webui/settings/settings_ui.cc
+index e3b9783..6bddb3a 100644
+--- a/chrome/browser/ui/webui/settings/settings_ui.cc
++++ b/chrome/browser/ui/webui/settings/settings_ui.cc
+@@ -291,87 +291,6 @@ SettingsUI::SettingsUI(content::WebUI* web_ui)
+ #endif
+   html_source->AddString("blancVerticalTabsTextSize", u"Vertical tab text size");
+   html_source->AddString("blancVerticalTabsTextSizeHint", u"Make tab titles and group names easier to read in the vertical tab rail.");
+-  html_source->AddString("blancSyncStartWithPassphrase", u"Start with a name and passphrase");
+-  html_source->AddString("blancSyncStartOnlyFirstDevice", u"Only for your first device. If you already sync elsewhere, add this device from there instead.");
+-  html_source->AddString("blancSyncStartIntro", u"Sync your favorites, settings and device names across your devices, and, if you choose, open tabs. Everything is end-to-end encrypted — Blanc can’t read it, and can’t recover it if you forget your passphrase.");
+-  html_source->AddString("blancSyncTitle", u"Sync");
+-  html_source->AddString("blancSyncOffTitle", u"Sync your Blanc");
+-  html_source->AddString("blancSyncTurnOn", u"Turn on Sync");
+-  html_source->AddString("blancSyncHaveCode", u"Already syncing on another device?");
+-  html_source->AddString("blancSyncAddCode", u"Add this device with a code");
+-  html_source->AddString("blancSyncOtherWays", u"Other ways");
+-  html_source->AddString("blancSyncUsePassphrase", u"Use a sync name and passphrase");
+-  html_source->AddString("blancSyncCodeTitle", u"Enter the code from your other device");
+-  html_source->AddString("blancSyncCodeHint", u"It’s good for ten minutes.");
+-  html_source->AddString("blancSyncUsePassphraseInstead", u"Use my sync name and passphrase instead");
+-  html_source->AddString("blancSyncConnect", u"Connect");
+-  html_source->AddString("blancSyncBack", u"Back");
+-  html_source->AddString("blancSyncName", u"Sync name");
+-  html_source->AddString("blancSyncPassphrase", u"Enter your passphrase");
+-  html_source->AddString("blancSyncJoinIntro", u"Use the same sync name and passphrase as your other device. Blanc checks them before saving anything here.");
+-  html_source->AddString("blancSyncHandleHint", u"Enter the exact sync name you used on your other device.");
+-  html_source->AddString("blancSyncPassphraseHint", u"Enter the exact passphrase. Case matters.");
+-  html_source->AddString("blancSyncNotFound", u"Nothing was found under that name and passphrase. Check for typos, including capital letters, then try again.");
+-  html_source->AddString("blancSyncNow", u"Sync now");
+-  html_source->AddString("blancSyncDisable", u"Turn off");
+-  html_source->AddString("blancSyncTurnOffHint", u"This device stops syncing. Its favorites and settings stay as they are.");
+-  html_source->AddString("blancSyncChecking", u"Checking…");
+-  html_source->AddString("blancSyncCheckFailed", u"Could not check sync. Try again.");
+-  html_source->AddString("blancSyncTurningOn", u"Turning on sync…");
+-  html_source->AddString("blancSyncSyncing", u"Syncing…");
+-  html_source->AddString("blancSyncNotSynced", u"Not synced yet");
+-  html_source->AddString("blancSyncLastSynced", u"Last synced {when}");
+-  html_source->AddString("blancSyncDefaultName", u"My Blanc");
+-  html_source->AddString("blancSyncContinue", u"Continue");
+-  html_source->AddString("blancSyncNotNow", u"Not now");
+-  html_source->AddString("blancSyncRecoveryTitle", u"Keep a way back in");
+-  html_source->AddString("blancSyncRecoveryBody", u"This sync has no passphrase. If you ever lose all your devices, its recovery code is the only way to reach your synced data. Save it in your password manager.");
+-  html_source->AddString("blancSyncOff", u"Sync is off.");
+-  html_source->AddString("blancSyncNotReady", u"Sync is on, but couldn’t reach the server yet. Blanc will keep trying.");
+-#if BUILDFLAG(IS_MAC)
+-  html_source->AddString("blancSyncPairingTurnsOnHere", u"This turns on Sync for this Mac. You won’t need a name or passphrase.");
+-  html_source->AddString("blancSyncPairingAddThisFirst", u"Add this Mac with a code first");
+-#else
+-  html_source->AddString("blancSyncPairingTurnsOnHere", u"This turns on Sync for this computer. You won’t need a name or passphrase.");
+-  html_source->AddString("blancSyncPairingAddThisFirst", u"Add this computer with a code first");
+-#endif
+-  html_source->AddString("blancSyncPairInvalid", u"That doesn’t look like a code. Check it and try again.");
+-  html_source->AddString("blancSyncPairNotFound", u"That code isn’t valid any more. Make a new one on your other device.");
+-  html_source->AddString("blancSyncPairUnavailable", u"Pairing isn’t available right now. You can still connect with your sync name and passphrase.");
+-  html_source->AddString("blancSyncOffline", u"Couldn’t reach sync — check your connection.");
+-  html_source->AddString("blancSyncRateLimited", u"Too many sync attempts — try again in a minute.");
+-  html_source->AddString("blancSyncBadPassphrase", u"Passphrase doesn’t match this sync account.");
+-  html_source->AddString("blancSyncNameTooShort", u"Choose a sync name (at least 2 characters).");
+-  html_source->AddString("blancSyncWeakPassphrase", u"Use a longer passphrase — 16+ characters, or 10+ with mixed characters.");
+-  html_source->AddString("blancSyncKeyProtect", u"Could not protect the sync key.");
+-  html_source->AddString("blancSyncCredentialsSave", u"Could not save protected sync credentials.");
+-  html_source->AddString("blancSyncLocalKeyUnlock", u"Could not unlock the local sync key");
+-  html_source->AddString("blancSyncServer", u"Sync sent an unexpected response — try again later.");
+-  html_source->AddString("blancSyncTryAgain", u"Try again");
+-  html_source->AddString("blancSyncConnectedTo", u"Connected to “{name}”. Pulling your favorites and settings now.");
+-  html_source->AddString("blancSyncLastError", u"Last error");
+-  html_source->AddString("blancSyncScope", u"Sync your favorites and settings across your devices, end-to-end encrypted.");
+-  html_source->AddString("blancSyncOn", u"Sync is on.");
+-  html_source->AddString("blancSyncUnavailable", u"Sync is available only in the default profile. Open its regular window to set up Sync.");
+-#if BUILDFLAG(IS_MAC)
+-  html_source->AddString("blancSyncFirstUploadTitle", u"Add this Mac’s favorites to your sync?");
+-  html_source->AddString("blancSyncFirstUploadBody", u"{count} favorites on this Mac would be added to your account. Choose Not now to keep these favorites only on this Mac.");
+-#else
+-  html_source->AddString("blancSyncFirstUploadTitle", u"Add this computer’s favorites to your sync?");
+-  html_source->AddString("blancSyncFirstUploadBody", u"{count} favorites on this computer would be added to your account. Choose Not now to keep these favorites only on this computer.");
+-#endif
+-  html_source->AddString("blancSyncRecoveryCopy", u"Copy recovery code");
+-  html_source->AddString("blancSyncRecoveryRowTitle", u"Recovery code");
+-  html_source->AddString("blancSyncRecoveryRowHint", u"Lets a device join this sync when none of your other devices is at hand. Keep it in your password manager.");
+-  html_source->AddString("blancSyncRecoveryRowCopy", u"Copy");
+-  html_source->AddString("blancSyncRecoveryDialogTitle", u"Copy your sync recovery code?");
+-  html_source->AddString("blancSyncRecoveryDialogDetail", u"Anyone with this code can read and change your synced data. Paste it into your password manager now, and nowhere else.");
+-  html_source->AddString("blancSyncRecoveryDialogCopy", u"Copy to Clipboard");
+-  html_source->AddString("blancSyncRecoveryDialogCancel", u"Cancel");
+-  html_source->AddString("blancSyncRecoveryCopied", u"Copied. Paste it into your password manager.");
+-  html_source->AddString("blancSyncSpacesOffFailed", u"Spaces sync could not be turned off. Try again.");
+-  html_source->AddString("blancSyncUnsyncedOne", u"{count} favorite on this device isn’t syncing. Its address is saved more than once, or its folder path is too long for Sync.");
+-  html_source->AddString("blancSyncUnsyncedMany", u"{count} favorites on this device aren’t syncing. Each one’s address is saved more than once, or its folder path is too long for Sync.");
+ 
+   AddSettingsPageUIHandler(std::make_unique<AppearanceHandler>(web_ui));
+   // Blanc's lists and interface language (S1.7).

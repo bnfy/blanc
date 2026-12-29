@@ -1,0 +1,14 @@
+---
+import data from '../data/mail-compare.json';
+
+interface Props {
+  cell: { text: string; sources: string[] };
+}
+const { cell } = Astro.props;
+const citations = cell.sources.map(id => data.sources.find(source => source.id === id)!);
+---
+<span>{cell.text}</span>{citations.length > 0 && (
+  <sup class="mc-cites">{citations.map(source => (
+    <a href={source.url} title={source.title} aria-label={`${source.publisher} — ${source.title}`}>{data.sources.indexOf(source) + 1}</a>
+  ))}</sup>
+)}

@@ -207,13 +207,14 @@ test('a void handler that starts returning a value is reported', () => {
 
 test('a boolean handler that can resolve to undefined is reported', () => {
   const problems = api.checkInvokeResults(api.loadContract(),
-    sendSources("chromeHandle('tabs:open-glance-picker', () => openGlancePicker());", "chromeHandle('tabs:open-glance-picker', () => { openGlancePicker(); });"));
+    sendSources("chromeHandle('tabs:open-glance-picker', (_e, query) => openGlancePicker(typeof query === 'string' ? query.slice(0, 200) : ''));",
+      "chromeHandle('tabs:open-glance-picker', (_e, query) => { openGlancePicker(typeof query === 'string' ? query.slice(0, 200) : ''); });"));
   assert.ok(problems.some((p) => p.includes('openGlancePicker result') && p.includes('undefined')), problems.join('\n'));
 });
 
 test('a returned object that drifts from its type is reported', () => {
   const problems = api.checkInvokeResults(api.loadContract(),
-    sendSources('    patronActive: settings.isPatronActive(),\n', '    patronActive: settings.isPatronActive(),\n    plan: settings.plan,\n'));
+    sendSources('    status: namedWorkspaces.status(),\n', '    status: namedWorkspaces.status(),\n    plan: settings.plan,\n'));
   assert.ok(problems.some((p) => p.includes('listWorkspaces result') && p.includes('WorkspacesPayload')), problems.join('\n'));
 });
 
@@ -243,7 +244,7 @@ test('a returned literal outside its field\'s union is reported', () => {
 
 test('a returned local is read through its object literal', () => {
   const problems = api.checkInvokeResults(api.loadContract(),
-    sendSources('const response = { engine: engineId, label: engine.label, suggestions: [] };', 'const response = { engine: engineId, label: engine.label, suggestions: [], cached: false };'));
+    sendSources('const response = { engine: engine.id, label: engine.label, suggestions: [] };', 'const response = { engine: engine.id, label: engine.label, suggestions: [], cached: false };'));
   assert.ok(problems.some((p) => p.includes('searchSuggestions result') && p.includes('cached')), problems.join('\n'));
 });
 
@@ -296,28 +297,28 @@ test('workspace error, reason and action literals are all in the contract', () =
   assert.deepEqual(api.checkWorkspaceCodes(api.loadContract(), sendSources()), []);
 });
 
-test('a new workspace error code in main.js is reported', () => {
+test('a new workspace error code is reported', () => {
   const problems = api.checkWorkspaceCodes(api.loadContract(),
-    sendSources("return { ok: false, error: 'not-patron' };", "return { ok: false, error: 'needs-patron' };"));
-  assert.ok(problems.some((p) => p.includes("error 'needs-patron'")), problems.join('\n'));
+    sendSources("return { ok: false, error: 'busy' };", "return { ok: false, error: 'not-ready' };", 'workspace-controller.js'));
+  assert.ok(problems.some((p) => p.includes("error 'not-ready'")), problems.join('\n'));
 });
 
 test('a new protection reason is reported', () => {
   const problems = api.checkWorkspaceCodes(api.loadContract(),
-    sendSources("return { blocked: true, reason: 'active-page' };", "return { blocked: true, reason: 'signing-in' };"));
+    sendSources("return { blocked: true, reason: 'active-page', pages };", "return { blocked: true, reason: 'signing-in', pages };"));
   assert.ok(problems.some((p) => p.includes("reason 'signing-in'")), problems.join('\n'));
 });
 
 test('a workspace result spread that drifts from its type is reported', () => {
   const problems = api.checkInvokeResults(api.loadContract(),
-    sendSources('    patronActive: settings.isPatronActive(),\n', '    patronActive: settings.isPatronActive(),\n    plan: settings.plan,\n'));
-  assert.ok(problems.some((p) => p.includes('renameWorkspace result') && p.includes('plan')), problems.join('\n'));
+    sendSources('    status: namedWorkspaces.status(),\n', '    status: namedWorkspaces.status(),\n    plan: settings.plan,\n'));
+  assert.ok(problems.some((p) => p.includes('updateWorkspace result') && p.includes('plan')), problems.join('\n'));
 });
 
 test('a handler-table workspace action is resolved and checked', () => {
   const problems = api.checkInvokeResults(api.loadContract(),
     sendSources("      return { ok: true, ...workspacesProjection() };\n    });\n  }", "      return { ok: true, moved: true, ...workspacesProjection() };\n    });\n  }"));
-  assert.ok(problems.some((p) => p.includes('moveWorkspace result') && p.includes('moved')), problems.join('\n'));
+  assert.ok(problems.some((p) => p.includes('restoreWorkspace result') && p.includes('moved')), problems.join('\n'));
 });
 
 test('controller fixtures reject an error code the contract does not list', () => {

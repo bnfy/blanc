@@ -1,0 +1,154 @@
+diff --git a/chrome/browser/ui/views/frame/browser_frame_view_linux.cc b/chrome/browser/ui/views/frame/browser_frame_view_linux.cc
+index 5c6d0b5..4b2dc94 100644
+--- a/chrome/browser/ui/views/frame/browser_frame_view_linux.cc
++++ b/chrome/browser/ui/views/frame/browser_frame_view_linux.cc
+@@ -8,6 +8,9 @@
+ #include <vector>
+ 
+ #include "base/notreached.h"
++#if BUILDFLAG(IS_LINUX)
++#include "blanc/browser/ui/blanc_prototype_ui.h"
++#endif
+ #include "chrome/browser/ui/views/chrome_layout_provider.h"
+ #include "chrome/browser/ui/views/frame/browser_native_widget_aura_linux.h"
+ #include "chrome/browser/ui/views/frame/browser_view.h"
+@@ -29,6 +32,12 @@ namespace {
+ // bottom resize borders.
+ constexpr int kResizeTopBorderThickness = 4;
+ 
++#if BUILDFLAG(IS_LINUX)
++bool HasIslandStrip(const BrowserView* view) {
++  return view && blanc_prototype::IsIslandWindow(view->browser());
++}
++#endif
++
+ }  // namespace
+ 
+ BrowserFrameViewLinux::BrowserFrameViewLinux(
+@@ -45,6 +54,38 @@ BrowserFrameViewLinux::BrowserFrameViewLinux(
+ 
+ BrowserFrameViewLinux::~BrowserFrameViewLinux() = default;
+ 
++#if BUILDFLAG(IS_LINUX)
++void BrowserFrameViewLinux::Layout(PassKey) {
++  LayoutSuperclass<OpaqueBrowserFrameView>(this);
++  if (HasIslandStrip(GetBrowserView())) {
++    blanc_prototype::LinuxWindowButtonsChanged(GetBrowserView());
++  }
++}
++
++void BrowserFrameViewLinux::OnDeviceScaleFactorChanged(float old_scale,
++                                                       float new_scale) {
++  OpaqueBrowserFrameView::OnDeviceScaleFactorChanged(old_scale, new_scale);
++  if (HasIslandStrip(GetBrowserView())) {
++    InvalidateLayout();
++  }
++}
++
++bool BrowserFrameViewLinux::IsTabStripVisible() const {
++  return OpaqueBrowserFrameView::IsTabStripVisible() ||
++         (HasIslandStrip(GetBrowserView()) && ShouldShowCaptionButtons());
++}
++
++bool BrowserFrameViewLinux::ShouldShowWindowTitle() const {
++  return !HasIslandStrip(GetBrowserView()) &&
++         OpaqueBrowserFrameView::ShouldShowWindowTitle();
++}
++
++bool BrowserFrameViewLinux::ShouldShowWindowIcon() const {
++  return !HasIslandStrip(GetBrowserView()) &&
++         OpaqueBrowserFrameView::ShouldShowWindowIcon();
++}
++#endif  // BUILDFLAG(IS_LINUX)
++
+ gfx::Insets BrowserFrameViewLinux::RestoredMirroredFrameBorderInsets() const {
+   return layout_->RestoredMirroredFrameBorderInsets();
+ }
+diff --git a/chrome/browser/ui/views/frame/browser_frame_view_linux.h b/chrome/browser/ui/views/frame/browser_frame_view_linux.h
+index 382436b..5c267d1 100644
+--- a/chrome/browser/ui/views/frame/browser_frame_view_linux.h
++++ b/chrome/browser/ui/views/frame/browser_frame_view_linux.h
+@@ -33,6 +33,14 @@ class BrowserFrameViewLinux : public OpaqueBrowserFrameView,
+ 
+   BrowserFrameViewLayoutLinux* layout() { return layout_; }
+ 
++#if BUILDFLAG(IS_LINUX)
++  void Layout(PassKey) override;
++  void OnDeviceScaleFactorChanged(float old_scale, float new_scale) override;
++  bool IsTabStripVisible() const override;
++  bool ShouldShowWindowTitle() const override;
++  bool ShouldShowWindowIcon() const override;
++#endif
++
+   // BrowserFrameView:
+   gfx::Insets RestoredMirroredFrameBorderInsets() const override;
+   gfx::Insets GetInputInsets() const override;
+diff --git a/chrome/browser/ui/views/frame/browser_view.cc b/chrome/browser/ui/views/frame/browser_view.cc
+index 78456a4..a9035d0 100644
+--- a/chrome/browser/ui/views/frame/browser_view.cc
++++ b/chrome/browser/ui/views/frame/browser_view.cc
+@@ -673,6 +673,14 @@ class BrowserView::PipExclusionObserverImpl
+ 
+ BrowserView::BrowserView(BrowserWindowInterface* browser)
+     : views::ClientView(nullptr, nullptr), browser_(browser) {
++#if BUILDFLAG(IS_LINUX)
++  if (blanc_prototype::IsIslandWindow(browser_)) {
++    // X11's default depends on the window manager. Keep an explicit system
++    // title bar preference while defaulting Island windows to client buttons.
++    browser_->GetProfile()->GetPrefs()->SetDefaultPrefValue(
++        prefs::kUseCustomChromeFrame, base::Value(true));
++  }
++#endif
+   if (auto* manager = InitialWebUIWindowMetricsManager::From(browser_.get())) {
+     manager->OnBrowserWindowCreated();
+   }
+@@ -1045,6 +1053,13 @@ ClientFrameElementInfo BrowserView::GetFrameElementInfo() const {
+                 ->GetPreferredSize()
+                 .height()
+           : 0;
++#if BUILDFLAG(IS_LINUX)
++  if (blanc_prototype::IsIslandWindow(browser_)) {
++    // The opaque layout and the GTK image provider both size their buttons
++    // from the top area. The Island has hidden the tab strip that sized it.
++    info.tabstrip_preferred_height = GetLayoutConstant(LayoutConstant::kTabStripHeight);
++  }
++#endif
+   if (toolbar_ && ShouldDrawVerticalTabStrip()) {
+     info.toolbar_minimum_height = toolbar_->GetMinimumSize().height();
+   } else if (web_app_frame_toolbar_ && ShouldDrawWebAppFrameToolbar()) {
+@@ -4446,7 +4461,7 @@ void BrowserView::GetAccessiblePanes(std::vector<views::View*>* panes) {
+ bool BrowserView::ShouldDescendIntoChildForEventHandling(
+     gfx::NativeView child,
+     const gfx::Point& location) {
+-#if BUILDFLAG(IS_WIN)
++#if BUILDFLAG(IS_WIN) || BUILDFLAG(IS_LINUX)
+   // Blanc: the Island's strip is web content. Its drag areas belong to the
+   // window, as a web app's draggable regions do, so a press there starts a
+   // window move instead of going to the strip.
+@@ -4454,6 +4469,13 @@ bool BrowserView::ShouldDescendIntoChildForEventHandling(
+     gfx::Point island_point(location);
+     views::View::ConvertPointToTarget(GetWidget()->GetRootView(), this,
+                                       &island_point);
++#if BUILDFLAG(IS_LINUX)
++    if (blanc_prototype::LinuxWindowButtonAt(this, island_point.x(),
++                                              island_point.y()) != HTNOWHERE &&
++        !WidgetOwnedByAnchorContainsPoint(island_point)) {
++      return false;
++    }
++#endif
+     if (blanc_prototype::IsCaption(this, island_point.x(), island_point.y()) &&
+         !WidgetOwnedByAnchorContainsPoint(island_point)) {
+       return false;
+@@ -4574,6 +4596,12 @@ int BrowserView::NonClientHitTest(const gfx::Point& point) {
+   if (blanc_prototype::IsIslandWindow(browser_)) {
+     gfx::Point local(point);
+     views::View::ConvertPointToTarget(parent(), this, &local);
++#if BUILDFLAG(IS_LINUX)
++    const int button = blanc_prototype::LinuxWindowButtonAt(this, local.x(), local.y());
++    if (button != HTNOWHERE) return button;
++    // The opaque frame still owns its shadow and resize borders.
++    if (!GetLocalBounds().Contains(local)) return HTNOWHERE;
++#endif
+     if (blanc_prototype::IsCaption(this, local.x(), local.y())) return HTCAPTION;
+     if (local.y() >= 0 && local.y() < 68) return HTCLIENT;
+   }

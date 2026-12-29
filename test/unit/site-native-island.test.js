@@ -15,6 +15,9 @@ const source = {
 test('hero extraction retains native dimensions, material and actual action SVGs', async () => {
   const {nativeIslandArt} = await load('site/src/lib/native-island-art.mjs');
   const art = nativeIslandArt(source);
+  // An unclosed tag would put whatever follows the pill inside its row, so placing
+  // the shield popover would move the chip it is lined up with.
+  assert.equal(art.html.match(/<div\b/g).length, art.html.match(/<\/div>/g).length, 'the copied Island markup closes every div');
   for (const token of ['island-resting-height', 'island-resting-radius', 'pill-zoom', 'shadow-island-resting']) {
     const declaration = source.styles.match(new RegExp(`--${token}:[^;]+;`))[0];
     assert.ok(art.css.includes(declaration), token);
@@ -35,7 +38,24 @@ test('hero extraction retains native dimensions, material and actual action SVGs
   assert.doesNotMatch(art.html, /horizon-shield\.webp|shield-horizon\.png/);
   assert.doesNotMatch(art.html, /<script|browserAPI/);
   assert.match(art.css, /:host\(\[data-appearance="dark"\]\)/);
+  // The app's UI text (Instrument Sans at a fixed width, with spacing that
+  // buttons must inherit) reaches the replica, not just its tokens.
+  assert.match(art.css, /\*, \*::before, \*::after \{[^}]*font-variation-settings: "wdth" var\(--text-width\) !important;/);
+  assert.match(art.css, /button, input, select, textarea \{[^}]*letter-spacing: inherit;[^}]*word-spacing: inherit;/);
+  for (const file of ['site/src/components/NativeIslandHero.astro', 'site/src/components/SpacesDemo.astro', 'site/src/components/bento/demos/ShieldDemo.astro']) {
+    const component = read(file);
+    assert.match(component, /:host \{[^}]*var\(--font-text\)[^}]*letter-spacing:var\(--text-tracking\);word-spacing:var\(--text-word-spacing\);/, `${file} hosts the app's UI text`);
+    assert.match(component, /instrument-sans-latin-wdth-normal\.woff2\?url/, `${file} declares Instrument Sans at document level`);
+  }
   assert.match(read('site/src/components/NativeIslandHero.astro'), /aria-hidden="true" inert/);
+});
+
+test('the floating Glance card draws from the app’s current card rules, radius included', async () => {
+  const {nativeGlanceCardArt} = await load('site/src/lib/native-island-art.mjs');
+  const art = nativeGlanceCardArt({ ...source, host: 'example.com', icon: '' });
+  const radius = source.styles.match(/--glance-card-radius:[^;]+;/)[0];
+  assert.ok(art.css.includes(radius), 'the card carries its own corner radius');
+  assert.match(art.css, /\.glance-card \{[^}]*border-radius: var\(--glance-card-radius\)/);
 });
 
 test('native geometry edits flow into the artwork and missing source fails closed', async () => {
@@ -154,4 +174,319 @@ test('hero pause control persists across visibility and reduced-motion changes',
   assert.match(css, /rotateY\(5deg\)/);
   assert.match(css, /@media \(prefers-reduced-motion: reduce\)[\s\S]*animation:none; transform:none/,
     'reduced motion removes animation and leaves a level front view');
+});
+
+test('the Spaces demo draws the open Island and its Spaces menu from the app’s markup, palette, symbols and strings', async () => {
+  const {nativeSpacesArt, loadSpaceIdentity} = await load('site/src/lib/native-island-art.mjs');
+  const Identity = require('../../src/renderer/space-identity.js');
+  const identity = loadSpaceIdentity(read('src/renderer/space-identity.js'));
+  assert.deepEqual(identity.PRESETS, Identity.PRESETS);
+  assert.deepEqual(identity.SYMBOLS, Identity.SYMBOLS);
+  // The sample spaces use shipped presets and symbols, and each page a bundled favicon.
+  const component = read('site/src/components/SpacesDemo.astro');
+  const spaces = [...component.matchAll(/\{ name: '([^']+)', color: '(#[0-9a-f]{6})', symbol: '(\w+)', pages: \[([\s\S]*?)\] \}/g)]
+    .map(([, name, color, symbol, pages]) => ({name, color, symbol,
+      pages: [...pages.matchAll(/\{ title: '([^']+)', url: '([^']+)', favicon: '([^']+)' \}/g)].map(([, title, url, favicon]) => ({title, url, favicon}))}))
+    .map(space => ({...space, tabs: space.pages.length}));
+  assert.equal(spaces.length, 4, 'the component lists four sample spaces');
+  for (const space of spaces) {
+    assert.ok(Identity.presetFor(space.color), `${space.name} uses a preset colour`);
+    assert.ok(Identity.isSymbol(space.symbol), `${space.name} uses a shipped symbol`);
+    assert.ok(space.pages.length >= 2, `${space.name}: lists its tabs`);
+    for (const page of space.pages) {
+      assert.ok(fs.statSync(path.join(root, 'site/public', page.favicon)).size > 100, `${space.name}: bundled favicon ${page.favicon}`);
+      assert.match(page.url, /^https:\/\//);
+    }
+  }
+  // New space… is the menu's own command label.
+  const catalog = JSON.parse(read('copy/messages/en.json'));
+  assert.match(read('src/renderer/workspace-ui.js'), /button\(t\('ws\.new'\), 'new'/);
+  assert.match(component, /newSpaceLabel: messages\['ws\.new'\]\.message/);
+  // The footer button is named after the current space (workspace-ui.js syncIdentity).
+  assert.match(read('src/renderer/workspace-ui.js'), /t\('ws\.trigger\.current', \{ name: bound\.name \}\)/);
+  assert.match(component, /triggerLabel: messages\['ws\.trigger\.current'\]\.message/);
+  assert.match(component, /data-trigger-label=\{messages\['ws\.trigger\.current'\]\.message\}/);
+  const sources = {styles: source.styles, overlay: read('src/renderer/overlay.html'), overlayScript: read('src/renderer/overlay.js'),
+    workspaceUi: read('src/renderer/workspace-ui.js'), identity, spaces, newSpaceLabel: catalog['ws.new'].message,
+    triggerLabel: catalog['ws.trigger.current'].message};
+  const art = nativeSpacesArt(sources);
+
+  // The open Island: overlay.html's panel, the current space's tabs listed,
+  // its footer's Spaces button bound and open. No Space mark on any Island.
+  const [work] = spaces;
+  assert.match(art.panel, /^<div id="islandPanel">/);
+  assert.ok(art.panel.includes(`value="${work.pages[0].url}"`), 'the address row shows the current tab');
+  assert.equal(art.panel.match(/class="island-row tab-row/g).length, work.pages.length);
+  assert.match(art.panel, new RegExp(`class="island-row tab-row active"[^]*?<span class="row-title">${work.pages[0].title}</span>`));
+  assert.match(art.panel, /id="footerWorkspace"\s+class="footer-act ws bound"[^>]*aria-expanded="true"/);
+  // In a space the button shows that space's tile instead of the planet,
+  // painted and named as workspace-ui.js does it (#1454).
+  assert.match(read('src/renderer/workspace-ui.js'), /tile\(bound, 'ws-tile ws-trigger-tile'\)/);
+  const workLit = Identity.paint(work.color, 'light');
+  const named = catalog['ws.trigger.current'].message.replace('{name}', work.name);
+  assert.match(art.panel, new RegExp(`id="footerWorkspace"[^>]*data-tooltip="${named}"[^>]*aria-label="${named}"`));
+  assert.match(art.panel, new RegExp(`id="footerWorkspace"[^>]*>\\s*<span class="ws-tile ws-trigger-tile" style="--space-fill:${workLit.fill};--space-on:${workLit.on}" data-edge="${workLit.edge}"><svg[^>]*class="ws-symbol">[^]*?</svg></span>\\s*</button>`));
+  assert.doesNotMatch(art.panel.match(/id="footerWorkspace"[^]*?<\/button>/)[0], /<circle/, 'the planet is gone in a space');
+  assert.match(art.panel, /<span id="footerNewTabKbd" class="footer-kbd">⌘T<\/span>/);
+  assert.ok(art.panel.includes(read('src/renderer/overlay.js').match(/\breload: '(<svg[^']+)'/)[1]), 'Reload is overlay.js’s own icon');
+  assert.doesNotMatch(art.panel, /space-mark|pillSpace|<!--/);
+  assert.match(art.panel, /<div id="islandDrawer" hidden><\/div>/, 'the Other devices drawer stays closed');
+
+  assert.equal(art.menu.match(/class="ws-row-main/g).length, spaces.length);
+  assert.match(art.menu, new RegExp(`class="ws-row-main on" aria-pressed="true" aria-label="${work.name}, ${work.tabs} tabs"`));
+  spaces.forEach(space => {
+    const lit = Identity.paint(space.color, 'light'), dark = Identity.paint(space.color, 'dark');
+    assert.ok(art.menu.includes(`data-edge-light="${lit.edge}" data-edge-dark="${dark.edge}"`), `${space.name}: edges as the app paints them`);
+    assert.ok(art.menu.includes(`style="--space-fill:${lit.fill};--space-on:${lit.on}"`), `${space.name}: painted as the app paints it`);
+    assert.ok(art.menu.includes(`<span class="ws-row-name">${space.name}</span><span class="ws-row-count">${space.tabs}</span>`));
+  });
+  assert.ok(art.menu.includes(`${catalog['ws.new'].message}</div>`));
+  assert.match(art.menu, /<div class="ws-cmd" aria-hidden="true">/, 'New space… is shown, not offered');
+  for (const rule of ['#islandPanel {', '.island-row .row-title {', '#islandFooter {', '.footer-act.ws.bound {', '#footerWorkspace svg {',
+    '#footerWorkspace .ws-trigger-tile {', '#footerWorkspace .ws-trigger-tile svg {',
+    '#workspaceSwitcher.ws-switcher {', '.ws-tile {', '.ws-row-main.on::after {', '.ws-cmd {']) {
+    assert.ok(art.css.includes(rule), `native rule travels with it: ${rule}`);
+  }
+  assert.doesNotMatch(art.panel + art.menu, /<script|browserAPI|data-i18n/);
+
+  // Native edits flow into the artwork; missing anatomy fails closed.
+  const taller = nativeSpacesArt({...sources, styles: source.styles.replace(/(\.ws-row-main \{[^}]*height: )40px/, '$148px')});
+  assert.match(taller.css, /\.ws-row-main \{[^}]*height: 48px/);
+  assert.throws(() => nativeSpacesArt({...sources, overlay: ''}), /Missing native Island panel markup/);
+  assert.throws(() => nativeSpacesArt({...sources, overlay: sources.overlay.replace('class="footer-act ws"', 'class="footer-act"')}), /Missing native Island panel markup/);
+  assert.throws(() => nativeSpacesArt({...sources, overlayScript: ''}), /Missing native Island icon: reload/);
+  assert.throws(() => nativeSpacesArt({...sources, workspaceUi: ''}), /Missing native Spaces glyph: plus/);
+  assert.throws(() => nativeSpacesArt({...sources, triggerLabel: undefined}), /Spaces button label needs \{name\}/);
+  assert.throws(() => nativeSpacesArt({...sources, overlay: sources.overlay.replace(/(id="footerWorkspace"[^]*?)<svg[^]*?<\/svg>/, '$1')}), /the Spaces planet/);
+  assert.throws(() => nativeSpacesArt({...sources, spaces: [{...work, symbol: 'rocket'}]}), /unknown symbol/);
+  assert.throws(() => nativeSpacesArt({...sources, spaces: [{...work, pages: []}]}), /has no pages/);
+  assert.throws(() => loadSpaceIdentity(''), /Missing native Spaces identity/);
+});
+
+test('the Spaces demo switches like the app, walks once in under five seconds and yields to the visitor', async () => {
+  const {initSpacesDemo, fitSpacesDemo} = await load('site/src/scripts/spaces-demo.js');
+  const fake = (extras = {}) => {
+    const classes = new Set(extras.classes || []);
+    return {
+      dataset: {}, attrs: {}, listeners: {}, animations: [], children: [],
+      style: {props: {}, setProperty(key, value) { this.props[key] = value; }},
+      classList: {toggle: (name, on) => on ? classes.add(name) : classes.delete(name), contains: name => classes.has(name)},
+      setAttribute(key, value) { this.attrs[key] = value; },
+      removeAttribute(key) { delete this.attrs[key]; },
+      addEventListener(type, fn) { (this.listeners[type] ||= []).push(fn); },
+      animate(frames, options) { this.animations.push({frames, options}); },
+      replaceChildren(...nodes) { this.children = nodes; },
+      append(...nodes) { this.children.push(...nodes); },
+      ...extras,
+    };
+  };
+  const samples = [
+    ['Work', [['Pull requests', 'https://github.com/pulls'], ['Inbox', 'https://mail.google.com/']]],
+    ['Home', [['Home projects', 'https://www.notion.so/'], ['Watch later', 'https://www.youtube.com/']]],
+    ['Reading', [['Today’s Paper', 'https://www.nytimes.com/'], ['Reviews', 'https://www.theverge.com/'], ['9to5Mac', 'https://9to5mac.com/']]],
+    ['Weekend', [['Netflix', 'https://www.netflix.com/']]],
+  ];
+  function fixture({reduced = false, width = 527} = {}) {
+    const rows = samples.map(([name, pages], index) => {
+      const tile = fake({innerHTML: `<svg>${name}</svg>`, getAttribute: key => key === 'style' ? `--space-fill:${name}` : null});
+      const row = fake({classes: index === 0 ? ['on'] : [], querySelector: selector => ({'.ws-tile': tile, '.ws-row-name': {textContent: name}})[selector]});
+      Object.assign(row.dataset, {edgeLight: 'false', edgeDark: 'true', pages: JSON.stringify(pages.map(([title, url]) => ({title, url, favicon: `/favicons/${new URL(url).hostname}.ico`})))});
+      return row;
+    });
+    const list = fake(), address = fake({value: samples[0][1][0][1]});
+    // The stage at 0.85×: the Spaces button's centre 460px into it, the 300px menu.
+    const stage = fake({getBoundingClientRect: () => ({left: 100, width: 527})});
+    const triggerTile = fake({innerHTML: '<svg>Work</svg>'});
+    const button = fake({getBoundingClientRect: () => ({left: 100 + 0.85 * 450, width: 0.85 * 20}),
+      querySelector: selector => selector === '.ws-trigger-tile' ? triggerTile : null});
+    const menu = fake({getBoundingClientRect: () => ({width: 0.85 * 300})});
+    const shadowRoot = {
+      querySelectorAll: selector => selector === '.ws-row-main' ? rows : [],
+      querySelector: selector => ({'.native-stage': stage, '[id$="footerWorkspace"]': button, '.ws-switcher': menu, '[id$="islandList"]': list, '[id$="addressInput"]': address})[selector],
+    };
+    const host = fake({shadowRoot, clientWidth: width});
+    host.dataset.appearance = 'light';
+    host.dataset.triggerLabel = 'Space · {name}';
+    let timers = [], nextId = 0, elapsed = 0, intersect, intersectOptions, mutate;
+    const view = {
+      matchMedia: () => ({matches: reduced}),
+      document: {hidden: false, createElement: () => fake(), fonts: {ready: Promise.resolve()}},
+      setTimeout(fn, ms) { timers.push({id: ++nextId, fn, ms}); return nextId; },
+      clearTimeout(id) { timers = timers.filter(timer => timer.id !== id); },
+      getComputedStyle: () => ({getPropertyValue: name => name === '--demo-width' ? ' 620px' : ''}),
+      MutationObserver: class { constructor(fn) { mutate = fn; } observe() {} },
+      IntersectionObserver: class { constructor(fn, options) { intersect = fn; intersectOptions = options; } observe() {} },
+      ResizeObserver: class { observe() {} },
+    };
+    initSpacesDemo(host, {view});
+    const titles = () => list.children.map(row => row.children[0].children[1].textContent);
+    return {host, rows, list, address, stage, view, titles, button, triggerTile,
+      enter: () => intersect([{isIntersecting: true}]), intersectOptions: () => intersectOptions, mutate: () => mutate(),
+      pending: () => timers.length, elapsed: () => elapsed,
+      tick() { const timer = timers.shift(); elapsed += timer.ms; timer.fn(); }};
+  }
+
+  // Fits the stage to its column, at most 1.8×, and hangs the menu 85% across under the Spaces button.
+  const p = fixture();
+  assert.equal(p.host.style.props['--demo-scale'], '0.85');
+  assert.equal(fixture({width: 2000}).host.style.props['--demo-scale'], '1.8');
+  assert.ok(Math.abs(parseFloat(p.stage.style.props['--menu-x']) - (460 - 255)) < 1e-9, 'the menu hangs under the Spaces button');
+  assert.deepEqual(p.rows.map(row => row.querySelector('.ws-tile').dataset.edge), ['false', 'false', 'false', 'false']);
+
+  // Choosing a row moves the check and lists that space's tabs, its first current.
+  p.rows[2].listeners.click[0]();
+  assert.deepEqual(p.rows.map(row => row.attrs['aria-pressed']), ['false', 'false', 'true', 'false']);
+  assert.deepEqual(p.rows.map(row => row.classList.contains('on')), [false, false, true, false]);
+  assert.deepEqual(p.titles(), ['Today’s Paper', 'Reviews', '9to5Mac']);
+  assert.equal(p.list.children[0].className, 'island-row tab-row active');
+  assert.equal(p.list.children[1].className, 'island-row tab-row');
+  assert.equal(p.list.children[0].children[0].children[0].children[0].style.backgroundImage, 'url(/favicons/www.nytimes.com.ico)');
+  assert.equal(p.address.value, 'https://www.nytimes.com/');
+  // The footer's Spaces button takes the chosen space's tile and name.
+  assert.equal(p.triggerTile.attrs.style, '--space-fill:Reading');
+  assert.equal(p.triggerTile.innerHTML, '<svg>Reading</svg>');
+  assert.equal(p.button.attrs['aria-label'], 'Space · Reading');
+  assert.equal(p.button.dataset.tooltip, 'Space · Reading');
+  assert.match(JSON.stringify(p.list.animations[0].frames), /translateY\(7px\)/, 'moving down the list, content moves up');
+  // A visitor's choice ends the walk before it starts.
+  p.enter();
+  assert.equal(p.pending(), 0);
+  // Appearance changes swap in the dark edges.
+  p.host.dataset.appearance = 'dark'; p.mutate();
+  assert.deepEqual(p.rows.map(row => row.querySelector('.ws-tile').dataset.edge), ['true', 'true', 'true', 'true']);
+  assert.equal(p.triggerTile.dataset.edge, 'true', 'the button’s tile takes the dark edge too');
+
+  // Left alone, it walks through every space once, ending where it began.
+  const walk = fixture();
+  assert.equal(walk.intersectOptions().threshold, 0.6);
+  walk.enter(); walk.enter();
+  const seen = [];
+  while (walk.pending()) { walk.tick(); seen.push(walk.titles()[0]); }
+  assert.deepEqual(seen, ['Home projects', 'Today’s Paper', 'Netflix', 'Pull requests']);
+  assert.ok(walk.elapsed() + 300 < 5000, 'the walk finishes inside five seconds (WCAG 2.2.2)');
+  walk.enter();
+  assert.equal(walk.pending(), 0, 'it walks only once');
+
+  // Any interaction, or a hidden page, stops it.
+  for (const type of ['pointerdown', 'keydown', 'focusin']) {
+    const q = fixture(); q.enter(); q.tick();
+    q.host.listeners[type][0]();
+    assert.equal(q.pending(), 0, `${type} stops the walk`);
+  }
+  const hidden = fixture(); hidden.enter(); hidden.view.document.hidden = true; hidden.tick();
+  assert.equal(hidden.address.value, 'https://github.com/pulls');
+  assert.equal(hidden.pending(), 0);
+
+  // Reduced Motion: no walk, and switching only cross-fades.
+  const still = fixture({reduced: true});
+  still.enter();
+  assert.equal(still.pending(), 0);
+  still.rows[1].listeners.click[0]();
+  assert.deepEqual(still.list.animations[0].frames, [{opacity: 0}, {opacity: 1}]);
+});
+
+test('the resting-Island figures draw a native window in the tab states the app renders', async () => {
+  const {nativeWindowArt} = await load('site/src/lib/native-island-art.mjs');
+  const messages = JSON.parse(read('copy/messages/en.json'));
+  const verticalTabs = read('src/renderer/vertical-tabs.js');
+  const base = {...source, overlay: read('src/renderer/overlay.html'), verticalTabs, messages, panelLeft: '/panel-left.svg'};
+  const text = html => html.replace(/<[^>]+>/g, ' ').replace(/&amp;/g, '&').replace(/\s+/g, ' ');
+
+  // A site: its host and icon, Back live and Forward spent, the Plus, the shield.
+  const site = nativeWindowArt({...base, tab: {url: 'https://github.com/', favicon: '/favicons/github.com.ico', shield: 2}, dots: {count: 3, active: 1}});
+  assert.match(site.strip, /^<div id="strip">/);
+  assert.match(site.strip, /<span id="pillDomain">github\.com<\/span>/);
+  assert.match(site.strip, /id="pillFavicon" class="favicon has-icon" style="background-image:url\(\/favicons\/github\.com\.ico\)"/);
+  assert.match(site.strip, /<div id="pillNav" class="pill-btns"><button class="pill-btn">[\s\S]*?<\/button><button class="pill-btn" disabled>/);
+  assert.equal(site.strip.match(/class="island-dot/g).length, 3);
+  assert.match(site.strip, /<span id="pillShieldCount">2<\/span>/);
+  assert.match(site.strip, /id="pillNewTab"/);
+  assert.match(site.strip, /<button id="pillSlash"[^>]* hidden>/, 'a site hides the / keycap (renderPillLabel)');
+  assert.match(site.strip, /<button id="pillPrivateChip"[^>]* hidden>/);
+  assert.equal(site.rail, '');
+  assert.equal(site.popover, '');
+  const quiet = nativeWindowArt({...base, tab: {url: 'https://github.com/', favicon: '/f.ico', shield: 'quiet'}, dots: {count: 4, active: 1}});
+  assert.match(quiet.strip, /id="pillShield" class="shield shield-quiet"/);
+  assert.match(quiet.strip, /<span id="pillShieldCount"><\/span>/);
+
+  // A private new tab: the placeholder and / keycap, no favicon or shield,
+  // nowhere to go back to, hollow dots and the private chip and theme.
+  const priv = nativeWindowArt({...base, tab: {url: 'blanc://newtab/?private=1', private: true}, dots: {count: 3, active: 1}});
+  assert.ok(priv.strip.includes(`<span id="pillDomain" class="placeholder">${messages['pill.placeholder'].message}</span>`));
+  assert.match(priv.strip, /<button id="pillSlash"[^>]*>\/<\/button>/);
+  assert.doesNotMatch(priv.strip, /<button id="pillSlash"[^>]* hidden>/);
+  assert.match(priv.strip, /id="pillFavicon" class="favicon internal"/);
+  assert.match(priv.strip, /id="pillShield" class="shield" aria-expanded="false" hidden/);
+  assert.match(priv.strip, /<button class="pill-btn" disabled>[\s\S]*?<\/button><button class="pill-btn" disabled>/);
+  assert.equal(priv.strip.match(/class="island-dot( active)? private"/g).length, 3);
+  assert.doesNotMatch(priv.strip, /<button id="pillPrivateChip"[^>]* hidden>/);
+  for (const rule of ['.native-window[data-theme="private"] {', '.island-dot.private {', '#islandPill #pillFavicon.internal {']) {
+    assert.ok(priv.css.includes(rule), rule);
+  }
+  // The placeholder is drawn still: the app's reduced-motion rule, not its shimmer.
+  assert.match(priv.css, /#pillDomain\.placeholder \{\s*animation: none;/);
+
+  // The shield popover open over a site, as the app's summary step.
+  const open = nativeWindowArt({...base, tab: {url: 'https://www.netflix.com/', favicon: '/f.ico', shield: 3}, dots: {count: 4, active: 1}, popover: {host: 'netflix.com', count: 3, mark: '/mark.png'}});
+  assert.match(open.strip, /id="islandPill" class="no-drag shield-open"/);
+  assert.match(open.strip, /id="pillShield" class="shield" aria-expanded="true"/);
+  assert.match(open.popover, /^<div class="native-shield-view"><div id="shieldPopPointer"/);
+  for (const expected of ['Site protection', 'netflix.com', 'Blanc Blocker', '3 ads & trackers blocked on this page', 'Uses HTTPS']) {
+    assert.ok(text(open.popover).includes(expected), expected);
+  }
+  assert.ok(open.css.includes('#islandPill.shield-open {'));
+
+  // Vertical tabs: the rail's own markup with sample rows, and the pill without dots or Plus.
+  const rail = nativeWindowArt({...base, tab: {url: 'https://github.com/', favicon: '/f.ico', shield: 'quiet'}, dots: {count: 2, active: 1},
+    rail: {active: 1, tabs: [{title: 'Notion', favicon: '/n.ico'}, {title: 'GitHub', favicon: '/g.ico'}]}});
+  assert.match(rail.rail, /^<aside id="verticalTabsRail" class="vertical-tabs-rail no-drag" aria-label="Vertical tabs">/);
+  assert.ok(rail.rail.includes(`<h2 class="vertical-tabs-section-heading">${messages['rail.section.tabs'].message}<span>2</span></h2>`));
+  assert.match(rail.rail, /<div class="vertical-tab-row active" role="listitem">[\s\S]*?GitHub/);
+  assert.ok(rail.rail.includes(verticalTabs.match(/\bclose: '(<svg[^']+)'/)[1]), 'rows close with vertical-tabs.js’s own glyph');
+  assert.match(rail.rail, /<kbd id="verticalTabsNewShortcut">⌘T<\/kbd>/);
+  assert.doesNotMatch(rail.rail, /data-i18n/);
+  for (const rule of ['.native-window[data-tab-layout="vertical"] #pillDots {', '.native-window[data-tab-layout="vertical"] #pillNewTab {', '.native-window.mac .vertical-tabs-toolbar {', '.native-window.mac .vertical-tabs-toolbar .vertical-tabs-layout-button {', '.vertical-tab-row.active {']) {
+    assert.ok(rail.css.includes(rule), rule);
+  }
+  assert.match(rail.css, /url\("\/panel-left\.svg"\)/);
+
+  // States the app never draws fail at build time.
+  assert.throws(() => nativeWindowArt({...base, tab: {url: 'blanc://newtab/', shield: 1}, dots: {count: 1, active: 0}}), /only a site shows the shield/);
+  assert.throws(() => nativeWindowArt({...base, tab: {url: 'blanc://newtab/?private=1', private: true}, dots: {count: 1, active: 0}, popover: {host: 'x', count: 1}}), /popover opens from a regular tab/);
+  assert.throws(() => nativeWindowArt({...base, document: source.document.replace('<aside id="verticalTabsRail"', '<aside id="x"'), tab: {url: 'https://a.b/', favicon: '/f', shield: 'quiet'}, dots: {count: 1, active: 0}, rail: {active: 0, tabs: []}}), /Missing native vertical tabs markup/);
+});
+
+test('the archived v1.36.0 private Start Page remains intact and separate from the Blanc 2 demo', () => {
+  const crypto = require('node:crypto');
+  const capture = JSON.parse(read('docs/website-captures-v1.36.0.json')).privateStartPage;
+  const hash = file => crypto.createHash('sha256').update(fs.readFileSync(path.join(root, file))).digest('hex');
+  assert.equal(hash(capture.file), capture.sha256, capture.file);
+  assert.equal(hash(capture.webp.file), capture.webp.sha256, capture.webp.file);
+  const guide = read('site/src/pages/features/private-tabs.astro');
+  assert.ok(!guide.includes(capture.webp.file.replace('site/public', '')));
+  assert.match(guide, /island-controls\.svg#footerNewPrivate/);
+  assert.match(guide, /role="radiogroup" aria-label="Choose a sample tab"/);
+});
+
+test('every resting-Island figure on the site is the native window, not a hand-drawn pill', () => {
+  // The interactive Blanc 2 guide uses the same resting artwork as Home.
+  assert.match(read('site/src/pages/features/island.astro'), /<IslandGuideDemo/);
+  assert.match(read('site/src/components/IslandGuideDemo.astro'), /src="\/blanc-2\/Rest\.svg"/);
+  assert.match(read('site/src/pages/features/vertical-tabs.astro'), /<VerticalTabsDemo/);
+  assert.match(read('site/src/components/VerticalTabsDemo.astro'), /role="separator" aria-orientation="vertical"/);
+  const blocker = read('site/src/pages/features/ad-blocking.astro');
+  assert.match(blocker, /role="switch" aria-label="Ad &amp; tracker protection for this site"/);
+  assert.match(blocker, /src="\/blocker-shield-bronze\.webp"/);
+  const security = read('site/src/pages/features/security.astro');
+  assert.match(security, /class="connection-options" role="radiogroup"/);
+  assert.match(security, /siteSecurity\.certError\.title/);
+  assert.doesNotMatch(security, /<NativeWindowFigure\b|\/shots\/desktop\/github\.jpg/);
+  const walk = dir => fs.readdirSync(path.join(root, dir), {withFileTypes: true})
+    .flatMap(entry => entry.isDirectory() ? walk(`${dir}/${entry.name}`) : [`${dir}/${entry.name}`]);
+  for (const file of walk('site/src').filter(file => file.endsWith('.astro'))) {
+    const markup = read(file);
+    assert.doesNotMatch(markup, /<div class="pill">|class="site-controls-popover"|class="demo-rail"/, `${file} draws an Island the app doesn't`);
+    // Blanc is desktop only: no figure swaps in a phone layout of the page.
+    assert.doesNotMatch(markup, /shots\/mobile\//, `${file} shows a phone layout`);
+  }
 });

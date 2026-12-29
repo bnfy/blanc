@@ -21,6 +21,8 @@ for (const [label, executable] of [
 }
 
 const userDataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'blanc-stable-migration-'));
+const ecsMigration = process.env.BLANC_ECS_MIGRATION === '1';
+if (ecsMigration) fs.writeFileSync(path.join(userDataDir, 'ecs-candidate-profile.json'), JSON.stringify({ candidate: true }), { flag: 'wx', mode: 0o600 });
 const favoriteUrl = 'https://example.com/favorite';
 const sessionUrls = ['https://example.com/', 'https://www.wikipedia.org/'];
 const workspaceId = 'migration_workspace';
@@ -51,7 +53,8 @@ const launch = async (executablePath) => {
   app = await launchPackagedOverCdp({
     executablePath,
     args: [`--user-data-dir=${userDataDir}`],
-    env: { ...process.env, BLANC_TEST: '0' },
+    env: { ...process.env, BLANC_TEST: '0',
+      ...(ecsMigration ? { BLANC_ECS_FULL_PROFILE: userDataDir, BLANC_UPDATE_CHANNEL: 'ecs-migration-disabled' } : {}) },
   });
 };
 
@@ -66,7 +69,14 @@ const waitForRestoredUrls = async () => {
   assert.fail(`session URLs were not restored; saw ${JSON.stringify(urls)}`);
 };
 
-const waitForQuietRestore = async ({ label, expectQuiet, wakeQuiet }) => {
+// Group names keep the case typed since #877, and a candidate capitalizes an
+// all-lowercase saved name once. The group is therefore found ignoring case,
+// and a candidate must show the fixture's "research" as "Research". The public
+// baseline's spelling depends on its version, so it is not pinned.
+const savedGroupName = 'research';
+const recasedGroupName = 'Research';
+
+const waitForQuietRestore = async ({ label, expectQuiet, wakeQuiet, groupName }) => {
   const deadline = Date.now() + 15_000;
   let state = null;
   while (Date.now() < deadline) {
@@ -75,8 +85,9 @@ const waitForQuietRestore = async ({ label, expectQuiet, wakeQuiet }) => {
       state = await chrome.evaluate(() => window.browserAPI.getAllTabs());
       if (sessionUrls.every((expected) =>
         state.tabs.some((tab) => tab.url === expected))) {
-        const group = state.groups.find((entry) => entry.name === 'research');
+        const group = state.groups.find((entry) => entry.name.toLowerCase() === savedGroupName);
         assert.ok(group, `${label} should preserve the saved tab group`);
+        if (groupName) assert.equal(group.name, groupName, `${label} should show the saved group as “${groupName}”`);
         assert.ok(
           sessionUrls.every((url) => state.tabs.find((tab) => tab.url === url)?.groupId === group.id),
           `${label} should preserve tab membership in the saved group`,
@@ -199,7 +210,7 @@ try {
   // CDP page until activated. Assert the privileged chrome's authoritative
   // tab model first, then activate the quiet record and prove it wakes to the
   // saved URL instead of weakening the migration check to the one live tab.
-  await waitForQuietRestore({ label: 'candidate', expectQuiet: true, wakeQuiet: true });
+  await waitForQuietRestore({ label: 'candidate', expectQuiet: true, wakeQuiet: true, groupName: recasedGroupName });
 
   const settings = JSON.parse(
     fs.readFileSync(path.join(userDataDir, 'settings.json'), 'utf8')
@@ -228,7 +239,14 @@ try {
   const migratedWorkspace = workspaces.workspaces.find((entry) => entry.id === workspaceId);
   assert.ok(migratedWorkspace, 'saved Named Workspace should survive the public-to-candidate handoff');
   assert.equal(migratedWorkspace.name, workspaceName);
-  assert.deepEqual(migratedWorkspace.urls, sessionUrls);
+  // A feature update opens its What's New page once, in the window it
+  // updates (whats-new.js), once that page is live on blanc.day. Here that
+  // window is the saved Space, so the Space may gain exactly that one tab;
+  // every saved tab must still be there, in order.
+  const whatsNewPage = /^https:\/\/blanc\.day\/whats-new\/\d+\.\d+$/;
+  const addedUrls = migratedWorkspace.urls.filter((url) => !sessionUrls.includes(url));
+  assert.ok(addedUrls.length <= 1 && addedUrls.every((url) => whatsNewPage.test(url)), `only the What's New tab may join the Space: ${addedUrls.join(', ')}`);
+  assert.deepEqual(migratedWorkspace.urls.filter((url) => !whatsNewPage.test(url)), sessionUrls);
   assert.equal(workspaces.version, 2, 'candidate should migrate to the versioned workspace recovery format');
   const recoveryCopies = fs.readdirSync(userDataDir).filter((name) => name.startsWith('workspaces.json.before-repair-'));
   for (const [name, bytes] of originalRecoveryCopies) {
@@ -250,7 +268,7 @@ try {
   await app.close();
   app = null;
   await launch(candidateExecutable);
-  await waitForQuietRestore({ label: 'candidate restart', expectQuiet: false, wakeQuiet: false });
+  await waitForQuietRestore({ label: 'candidate restart', expectQuiet: false, wakeQuiet: false, groupName: recasedGroupName });
   let chrome = app.pages().find(isChromePage);
   const restarted = await chrome.evaluate(() => window.browserAPI.listWorkspaces());
   assert.equal(restarted.items.find((workspace) => workspace.id === 'migration_workspace')?.active, true, 'the saved binding must survive a packaged restart');
@@ -262,11 +280,11 @@ try {
   const futureBytes = Buffer.from(JSON.stringify({ version: 999, workspaces: [{ futureField: 'preserve this exact fixture' }] }, null, 2));
   fs.writeFileSync(path.join(userDataDir, 'workspaces.json'), futureBytes);
   await launch(candidateExecutable);
-  await waitForQuietRestore({ label: 'future-format startup', expectQuiet: false, wakeQuiet: false });
+  await waitForQuietRestore({ label: 'future-format startup', expectQuiet: false, wakeQuiet: false, groupName: recasedGroupName });
   chrome = app.pages().find(isChromePage);
   const refused = await chrome.evaluate(async () => ({
     list: await window.browserAPI.listWorkspaces(),
-    rename: await window.browserAPI.renameWorkspace('migration_workspace', 'Do not rewrite'),
+    rename: await window.browserAPI.updateWorkspace('migration_workspace', { name: 'Do not rewrite' }),
     remove: await window.browserAPI.removeWorkspace('migration_workspace'),
   }));
   assert.equal(refused.list.status, 'future-format');

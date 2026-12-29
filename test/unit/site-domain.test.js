@@ -45,7 +45,6 @@ const ALLOWED = {
 // Records of past work and generated font metadata keep what they shipped with.
 const SKIPPED = new Set([
   'site/src/data/releases.json',
-  'site/scripts/build-condensed-newsreader.py',
 ]);
 
 const TEXT = /\.(?:astro|mjs|js|json|css|html|txt|xml|md|py|toml|ya?ml)$|(?:^|\/)_(?:headers|redirects)$/;

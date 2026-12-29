@@ -7,7 +7,7 @@ const { waitForValue, openOverlaySurface } = require('./../support/poll');
 // or observable main-process state (so they are reliable without a live GUI run):
 //   F5  address normalization / search routing / OS hand-off
 //   F7-2 slash-command effects (/new, /downloads, /find)
-//   F17-1 Patron activation -> Named Workspaces
+//   F17-1 current app icon applies
 //
 // The F5 steps assert the app's *routing decision* (what it would navigate to /
 // hand off) via the real normalizeAddressInput + handoff predicate, rather than
@@ -20,6 +20,7 @@ const SEARCH_PREFIX = {
   google: 'https://www.google.com/search?q=',
   bing: 'https://www.bing.com/search?q=',
   brave: 'https://search.brave.com/search?q=',
+  kagi: 'https://kagi.com/search?q=',
 };
 
 async function openAutocompletePalette(world) {
@@ -30,6 +31,26 @@ async function openAutocompletePalette(world) {
 
 Given('the search engine is {string}', async function (engine) {
   await this.call('setSearchEngine', engine);
+});
+
+Given('the custom search address is {string}', async function (template) {
+  assert.strictEqual(await this.call('setCustomSearchEngine', template), 'custom');
+});
+
+When('I set the custom search address to {string}', async function (template) {
+  await this.call('setCustomSearchEngine', template);
+});
+
+Then('the selected search engine is {string}', async function (engine) {
+  assert.strictEqual(await this.call('searchEngine'), engine);
+});
+
+Then('the search submission goes to {string}', async function (url) {
+  await waitForValue(
+    () => this.call('capturedSearchSubmission'),
+    (value) => value?.url === url,
+    `search submission to ${url}`
+  );
 });
 
 When('I enter {string} in the command bar', function (input) {

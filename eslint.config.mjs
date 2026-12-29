@@ -4,6 +4,7 @@ import globals from 'globals';
 // Correctness checks for first-party shipped JavaScript. Generated catalogs
 // retain their source/byte parity checks; test fixtures are checked by tests.
 export default [
+  { ignores: ['src/renderer/pages/reader-*.generated.js'] },
   {
     files: ['src/**/*.js', 'cloudflare/**/src/**/*.js'],
     ...js.configs.recommended,
@@ -56,9 +57,27 @@ export default [
     languageOptions: { globals: { blancI18n: 'readonly' } },
   },
   {
-    // overlay.html loads workspace-ui.js first; it publishes window.WorkspaceUI.
+    // overlay.html loads workspace-ui.js, pages/bangs.js and
+    // pages/bangs-catalog.js first; they publish window.WorkspaceUI,
+    // window.Bangs and window.BangsCatalog.
     files: ['src/renderer/overlay.js'],
-    languageOptions: { globals: { WorkspaceUI: 'readonly' } },
+    languageOptions: { globals: { WorkspaceUI: 'readonly', Bangs: 'readonly', BangsCatalog: 'readonly', SpaceIdentity: 'readonly' } },
+  },
+  {
+    // settings.html loads bangs.js and bangs-catalog.js before settings.js.
+    files: ['src/renderer/pages/settings.js'],
+    languageOptions: { globals: { Bangs: 'readonly', BangsCatalog: 'readonly' } },
+  },
+  {
+    // index.html loads space-identity.js first; it publishes window.SpaceIdentity.
+    files: ['src/renderer/renderer.js'],
+    languageOptions: { globals: { SpaceIdentity: 'readonly' } },
+  },
+  {
+    // index.html and overlay.html load tab-sections.js first; it publishes
+    // window.TabSections (groups and runs of ungrouped tabs).
+    files: ['src/renderer/renderer.js', 'src/renderer/overlay.js', 'src/renderer/vertical-tabs.js'],
+    languageOptions: { globals: { TabSections: 'readonly' } },
   },
   {
     files: ['cloudflare/**/src/**/*.js'],

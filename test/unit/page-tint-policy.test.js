@@ -11,8 +11,24 @@ test('samples web pages and the Sunrise Start Page for the Island faux header', 
   assert.equal(shouldSamplePageTint({ url: 'blanc://newtab/?layout=billboard', private: false }), true);
 });
 
-test('leaves private tabs and other internal surfaces on their chrome theme', () => {
-  assert.equal(shouldSamplePageTint({ url: 'blanc://newtab/?private=1', private: true }), false);
+test('Mahjong matches its Sunrise backdrop like the Start Page', () => {
+  assert.equal(shouldSamplePageTint({ url: 'blanc://mahjong/', private: false }), true);
+  assert.equal(shouldSamplePageTint({ url: 'blanc://mahjong/?game=abc', private: false }), true);
+  assert.equal(shouldSamplePageTint({ url: 'blanc://mahjong/?private=1', private: true }), true);
+});
+
+test('the Favorites page, a tab of its own, matches its Sunrise backdrop', () => {
+  assert.equal(shouldSamplePageTint({ url: 'blanc://bookmarks/', private: false }), true);
+  assert.equal(shouldSamplePageTint({ url: 'blanc://bookmarks/', private: true }), true);
+});
+
+test('a private Start Page matches its wallpaper too', () => {
+  assert.equal(shouldSamplePageTint({ url: 'blanc://newtab/?private=1', private: true }), true);
+});
+
+test('leaves private websites and other internal surfaces on their chrome theme', () => {
+  assert.equal(shouldSamplePageTint({ url: 'https://example.com/', private: true }), false);
+  assert.equal(shouldSamplePageTint({ url: 'blanc://settings/', private: true }), false);
   assert.equal(shouldSamplePageTint({ url: 'blanc://settings/', private: false }), false);
   assert.equal(shouldSamplePageTint({ url: 'file:///tmp/page.html', private: false }), false);
   assert.equal(shouldSamplePageTint({ url: 'not a url', private: false }), false);

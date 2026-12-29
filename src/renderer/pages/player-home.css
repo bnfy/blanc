@@ -1,0 +1,255 @@
+/* Blanc, shared with the Blanc 2 browser and Blancmail. Player follows the
+   system. The separate playback Island always uses the dark appearance. */
+body.player-home {
+  color-scheme: light dark;
+  --canvas: light-dark(#FCFCFB, #151411);
+  --paper: light-dark(#FCFCFB, #151411);
+  --surface: light-dark(#FFFFFF, #26241F);
+  --muted-surface: light-dark(#ECEEF0, #302D27);
+  --selected: light-dark(#E0E3E7, #3A362F);
+  --row-hover: light-dark(#E9EBEE, #2D2A24);
+  --ink: light-dark(#231C11, #F5EFE1);
+  --secondary: light-dark(#605648, #C9BEAD);
+  --glyph: light-dark(#433B30, #E1D8C8);
+  --accent: light-dark(#231C11, #FFBD56);
+  --on-accent: light-dark(#FFFFFF, #151411);
+  --toggle-on: #F04A0A;
+  --separator: light-dark(#D5D7DB, #433F38);
+  --hairline: color-mix(in srgb, var(--secondary) 14%, transparent);
+  --card-border: light-dark(rgb(96 86 72 / .09), rgb(201 190 173 / .14));
+  --card-shadow: 0 4px 12px light-dark(rgb(0 0 0 / .06), rgb(0 0 0 / .22));
+  --font-text: "Allo", system-ui, sans-serif;
+  --text: var(--ink);
+  --text-dim: var(--secondary);
+  --border: var(--separator);
+  background: var(--canvas);
+  color: var(--ink);
+  font: 500 14px/1.35 var(--font-text);
+  letter-spacing: normal;
+  word-spacing: normal;
+  -webkit-app-region: drag;
+}
+
+.player-home, .player-home * {
+  font-variation-settings: "ROND" 50 !important;
+}
+.player-home h1 {
+  margin: 0;
+  font-variation-settings: "ROND" 10, "opsz" 14 !important;
+  font-feature-settings: "ss01", "ss05";
+  font-weight: 900;
+  line-height: .92;
+}
+.player-home h1::after {
+  content: "";
+  display: inline-block;
+  width: .17em;
+  height: .17em;
+  margin-left: .02em;
+  border-radius: 50%;
+  background: var(--toggle-on);
+}
+.player-home button {
+  font: inherit;
+  -webkit-app-region: no-drag;
+}
+.player-home :is(button, input, select):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.player-home-card {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  min-height: 390px;
+  padding: 40px 24px 22px;
+}
+.player-home-head {
+  position: relative;
+  padding: 6px 0 0 3px;
+}
+.player-home-head h1 {
+  font-size: 48px;
+  max-width: 3.6em;
+}
+.player-home-head p, .player-home-empty {
+  margin: 14px 0 0;
+  max-width: 55%;
+  color: var(--secondary);
+  text-wrap: pretty;
+}
+
+/* The carton and the three brush strokes from blanc.day/player. */
+.player-art {
+  position: absolute;
+  top: -13px;
+  right: 4%;
+  width: 37%;
+  pointer-events: none;
+  transform: rotate(8deg);
+}
+.player-art img { display: block; width: 100%; height: auto; }
+.player-art svg {
+  position: absolute;
+  top: 17%;
+  right: -13%;
+  width: 18%;
+  fill: var(--toggle-on);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .player-art { animation: player-settle .38s cubic-bezier(.2,.8,.2,1); }
+  @keyframes player-settle {
+    from { transform: translateY(6px) rotate(3deg); }
+  }
+}
+
+.player-home-label {
+  margin: 24px 0 9px 3px;
+  font-size: 15px;
+  font-weight: 730;
+}
+.player-home-card:has(#sites[hidden]) .player-home-label,
+.player-home-card:has(#sites[hidden]) .player-home-head p,
+.player-home-foot:has(button[hidden]) { display: none; }
+.player-home-card:has(#sites[hidden]) {
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+}
+.player-home-card:has(#sites[hidden]) .player-home-head { padding: 0; }
+.player-home-card:has(#sites[hidden]) .player-art {
+  position: relative;
+  inset: auto;
+  margin: 0 auto 28px;
+  width: 156px;
+}
+.player-home-card:has(#sites[hidden]) h1 { font-size: 38px; max-width: none; }
+.player-home-empty { max-width: 28ch; font-size: 15px; text-wrap: balance; }
+.player-home-card:has(#sites[hidden]) .player-home-foot { margin-top: 8px; }
+
+.player-home-sites {
+  list-style: none;
+  flex: 0 1 auto;
+  min-height: 76px;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  border: 1px solid var(--card-border);
+  border-radius: 18px;
+  box-shadow: var(--card-shadow);
+  background: var(--surface);
+  -webkit-app-region: no-drag;
+}
+.player-home-row { position: relative; display: flex; align-items: center; }
+.player-home-row + .player-home-row::before {
+  content: "";
+  position: absolute;
+  inset: 0 16px auto 58px;
+  height: 1px;
+  background: var(--hairline);
+}
+.player-home-row:has(.player-home-open:hover) { background: var(--row-hover); }
+.player-home-row .player-home-open {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  padding: 10px 8px 10px 14px;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  text-align: start;
+}
+.player-home-row .player-home-open:focus-visible { outline-offset: -3px; border-radius: 14px; }
+.player-home-initial {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  background: var(--muted-surface);
+  color: var(--glyph);
+  font-size: 16px;
+  font-weight: 760;
+}
+.player-home-open:is(:hover, :focus-visible) .player-home-initial {
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: 0;
+}
+.player-home-open:is(:hover, :focus-visible) .player-home-initial::before {
+  content: "";
+  width: 11px;
+  height: 13px;
+  margin-left: 2px;
+  background: currentColor;
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+}
+.player-home-text { min-width: 0; line-height: 1.24; }
+.player-home-name, .player-home-host {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.player-home-name { font-size: 15px; font-weight: 650; }
+.player-home-host { color: var(--secondary); font-size: 12px; }
+.player-home-remove {
+  flex: none;
+  width: 30px;
+  height: 30px;
+  margin-right: 10px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--secondary);
+  display: grid;
+  place-items: center;
+}
+.player-home-remove::before, .player-home-remove::after {
+  content: "";
+  grid-area: 1 / 1;
+  width: 14px;
+  height: 1.5px;
+  border-radius: 2px;
+  background: currentColor;
+  transform: rotate(45deg);
+}
+.player-home-remove::after { transform: rotate(-45deg); }
+.player-home-remove:hover { color: var(--ink); background: var(--muted-surface); }
+
+.player-home-foot {
+  display: flex;
+  justify-content: center;
+  margin-top: auto;
+  padding-top: 18px;
+}
+.player-home-foot .player-home-blanc {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 19px 10px 15px;
+  border: 0;
+  border-radius: 99px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: 15px;
+  font-weight: 660;
+}
+.player-home-blanc:hover { box-shadow: inset 0 0 0 99px color-mix(in srgb, var(--on-accent) 10%, transparent); }
+.player-home-blanc-mark {
+  width: 21px;
+  height: 22px;
+  background: url("player-blanc-2.svg") center / contain no-repeat;
+}
+@media (prefers-color-scheme: dark) {
+  .player-home-blanc-mark {
+    background: var(--on-accent);
+    mask: url("player-blanc-2.svg") center / contain no-repeat;
+  }
+}

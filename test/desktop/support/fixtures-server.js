@@ -2,8 +2,12 @@
 // network in tests). Any /site/<name> path returns a minimal page whose title
 // is <name> and whose body contains the word "widget" three times (used by the
 // find-in-page scenario when that step is implemented).
+const crypto = require('node:crypto');
 const http = require('node:http');
 const https = require('node:https');
+
+// How long a ?hold=slow page stays loading before its body arrives.
+const SLOW_HOLD_MS = 2500;
 
 function pageBody(req) {
   const raw = req.url || '/';
@@ -26,6 +30,12 @@ function pageBody(req) {
       : loginVariant === 'invisible'
         ? '<form><input type="password" autocomplete="current-password" style="opacity:0"></form>'
         : '';
+  // Glance links (F34): ?blanklink=<name> adds a target=_blank link to
+  // /site/<name>. The name is restricted so nothing reaches the markup raw.
+  const blankName = /[?&]blanklink=([a-z0-9-]{1,40})(?:&|$)/.exec(raw)?.[1];
+  const blankLink = blankName
+    ? `<p><a id="acceptance-blank" href="/site/${blankName}" target="_blank" style="display:inline-block;padding:16px">open ${blankName}</a></p>`
+    : '';
   // Drag-out probe (F3-15): records anything a page could learn from a tab
   // drag released over it. Read back with workspacePageScript.
   const dragProbe = raw.includes('dragprobe=1')
@@ -40,7 +50,9 @@ function pageBody(req) {
     `<body><h1>page</h1><script>` +
     `const fixtureName=decodeURIComponent(location.pathname.replace(/^\\/site\\//,'')||'page');` +
     `document.title=fixtureName;document.querySelector('h1').textContent=fixtureName;` +
-    `</script><p>widget widget widget</p>` +
+    `</script>` +
+    blankLink +
+    `<p>widget widget widget</p>` +
     loginForm +
     dragProbe +
     `<input id="acceptance-draft" aria-label="Unsaved draft">` +
@@ -49,6 +61,15 @@ function pageBody(req) {
     `<div id="acceptance-tall" style="height:5000px"></div>` +
     store +
     (raw.includes('probe=1') ? `<script src="/asset/probe.js"></script>` : '') +
+    // F39-9: a WebSocket to the page's own origin. An error after it opened
+    // (the fixture drops it) must not hide that it opened.
+    (raw.includes('socket=1')
+      ? `<script>window.__socketState='connecting';` +
+        `{const s=new WebSocket('wss://'+location.host+'/asset/socket');` +
+        `s.onopen=()=>{window.__socketState='open';};` +
+        `s.onerror=()=>{if(window.__socketState!=='open')window.__socketState='error';};}` +
+        `</script>`
+      : '') +
     `</body></html>`
   );
 }
@@ -156,12 +177,27 @@ function start() {
   const server = http.createServer((req, res) => {
     if (workspaceResponse(req, res)) return;
     if (handleAuthFixture(req, res)) return;
+    if (req.url === '/zoom.pdf') {
+      res.writeHead(200, { 'Content-Type': 'application/pdf' });
+      res.end('%PDF-1.4\n1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj\n2 0 obj<</Type/Pages/Kids[3 0 R]/Count 1>>endobj\n3 0 obj<</Type/Page/Parent 2 0 R/MediaBox[0 0 300 300]>>endobj\ntrailer<</Root 1 0 R>>\n');
+      return;
+    }
     const url = new URL(req.url || '/', 'http://fixture.invalid');
     if (url.searchParams.has('redirect-start')) {
       url.searchParams.delete('redirect-start');
       url.searchParams.set('redirected', '1');
       res.writeHead(302, { Location: `${url.pathname}?${url.searchParams}` });
       res.end();
+      return;
+    }
+    // ?hold=slow: headers now, body after a fixed delay, so a scenario can
+    // act while a quiet tab is still waking (its wake resolves on
+    // finish-load). The delay is a constant, never a request value (CodeQL
+    // js/resource-exhaustion).
+    if (url.searchParams.get('hold') === 'slow') {
+      res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
+      res.flushHeaders();
+      setTimeout(() => res.end(pageBody(req)), SLOW_HOLD_MS);
       return;
     }
     res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
@@ -191,6 +227,23 @@ function startSecure({ key, cert }) {
     res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
     res.end(pageBody(req));
   });
+  // F39-9: accept a WebSocket handshake on /asset/socket and hold it open
+  // until the fixture closes. No frames are exchanged.
+  const sockets = new Set();
+  server.on('upgrade', (req, socket) => {
+    if (!(req.url || '').startsWith('/asset/socket') || !req.headers['sec-websocket-key']) {
+      socket.destroy();
+      return;
+    }
+    const accept = crypto.createHash('sha1')
+      .update(`${req.headers['sec-websocket-key']}258EAFA5-E914-47DA-95CA-C5AB0DC85B11`).digest('base64');
+    sockets.add(socket);
+    socket.on('error', () => {});
+    socket.on('close', () => sockets.delete(socket));
+    socket.write('HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\n' +
+      `Connection: Upgrade\r\nSec-WebSocket-Accept: ${accept}\r\n\r\n`);
+  });
+  const dropSockets = () => { for (const socket of sockets) socket.destroy(); };
   return new Promise((resolve) => {
     server.listen(0, '127.0.0.1', () => {
       const { port } = server.address();
@@ -198,8 +251,8 @@ function startSecure({ key, cert }) {
         port,
         // Swap the presented certificate and drop live sockets so the next
         // request handshakes again (F39-3 / F39-7).
-        setCertificate: (next) => { server.setSecureContext(next); server.closeAllConnections(); },
-        close: () => new Promise((r) => server.close(r)),
+        setCertificate: (next) => { server.setSecureContext(next); server.closeAllConnections(); dropSockets(); },
+        close: () => { dropSockets(); return new Promise((r) => server.close(r)); },
       });
     });
   });

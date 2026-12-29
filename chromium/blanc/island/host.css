@@ -1,0 +1,503 @@
+@import "pages/typography.css";
+@import "pages/appearance.css";
+
+html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: transparent; }
+iframe { position: absolute; inset: 0; width: 100%; border: 0; }
+#strip { height: var(--strip-h, 68px); }
+/* Above the split divider, or the divider takes clicks on the panel's middle. */
+#overlay { height: 100%; z-index: 5; }
+/* The Glance card's chrome: placed by host.js, below the Island's surfaces. */
+#glanceCardFrame { inset: auto; background: transparent; z-index: 3; }
+/* The permission prompt: placed bottom-centre over the page by host.js. */
+#permission { inset: auto; background: transparent; }
+/* Auto-hide's floating pill (float style): a tight frame onto a copy of the
+   strip, placed by host.js as shipping places its float view. While the page
+   covers the strip, the strip keeps laying out (it reports the pill's place)
+   but shows only the vertical rail's column. */
+#floatPill { visibility: hidden; z-index: 4; }
+#floatPill.shown { visibility: visible; }
+:root[data-strip-covered] #strip { clip-path: inset(0 calc(100% - var(--rail-w, 0px)) 0 0); }
+:root[data-strip-covered] #headerBackdrop { display: none; }
+[hidden] { display: none !important; }
+#status {
+  position: fixed; left: 8px; right: 8px; bottom: 2px; z-index: 10;
+  border-radius: 4px; padding: 4px 8px; color: #742b13; background: #fff3d7;
+  font-size: 11.5px;
+}
+
+/* Only the strip (68px at the default Island size) is opaque. Expanded panels still float over the page. */
+:root { --header-fallback: var(--canvas); }
+#headerBackdrop {
+  position: absolute; inset: 0 0 auto; height: var(--strip-h, 68px);
+  background: var(--page-bg, var(--header-fallback));
+  transition: background-color 80ms linear;
+  pointer-events: none;
+}
+/* The Mac underlay already has the browser band's exact bounds. */
+.glass-band #headerBackdrop { height: 100%; background: transparent; }
+/* The band's copy of the Start Page's wallpaper (band-backdrop.js):
+   laid out from the window's corner, clipped to the band. */
+#headerBackdrop { overflow: hidden; }
+#bandBackdrop { position: absolute; left: 0; top: 0; }
+#bandBackdrop > div { position: absolute; inset: 0; }
+#bandBackdrop > div.fade { transition: opacity 2s ease; }
+#bandBackdrop > div.kickturn-fade { z-index: 1; transition: var(--kickturn-fade); }
+@media (prefers-reduced-motion: reduce) { #bandBackdrop > div.fade { transition: none; } }
+/* Match the page wash in both the Island host and the Mac glass underlay. */
+#bandSunrise {
+  position: absolute;
+  inset: 0;
+  animation-name: band-sunrise-sky, band-sunrise-out;
+  animation-duration: 1.5s;
+  animation-timing-function: linear;
+  animation-fill-mode: both;
+}
+@keyframes band-sunrise-sky { 0%, 12% { background-color: var(--canvas); } 24% { background-color: #211b12; } 38%, 100% { background-color: #151310; } }
+@keyframes band-sunrise-out { 0%, 76% { opacity: 1; } 100% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { #bandSunrise { display: none; } }
+
+#prototypeTooltip { position:fixed; z-index:1000; max-width:240px; padding:4px 8px;
+  border-radius:6px; background:var(--ink); color:var(--paper); font-size: 12px; line-height: 16px;
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis; pointer-events:none; }
+/* Auto-hide's how-to tip (shipping's .island-tip.intro): it wraps. */
+#prototypeTooltip.intro { max-width:300px; white-space:normal; }
+
+/* Find is a small capsule below the strip, not a page-covering scrim. */
+#overlay[data-mode="find"] { top: var(--strip-h, 68px); height: 160px; }
+
+/* Native Split View fixes the page inset (1px), gap and radius (8px).
+   Keep each corner's hit area exactly 7px inside its header. */
+#splitHeaders {
+  z-index: 1;
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  --split-bg: var(--canvas);
+  --split-line: color-mix(in srgb, var(--text) 15%, var(--split-bg));
+  --split-ink: color-mix(in srgb, var(--text) 76%, var(--split-bg));
+}
+.split-card-surround { position: absolute; box-sizing: border-box; border: 8px solid var(--split-bg); }
+.split-card-gap { position: absolute; background: var(--split-bg); }
+.split-pane-frame, .split-pane-header { position: absolute; box-sizing: border-box; --split-edge: var(--split-line); }
+.split-pane-frame[data-active="true"], .split-pane-header[data-active="true"] { --split-edge: var(--split-ink); }
+.split-pane-frame {
+  border: 1px solid var(--split-edge);
+  border-radius: 8px;
+  box-shadow: 0 0 0 8px var(--split-bg);
+}
+.split-pane-header { color: var(--text); font-size: 12px; }
+.split-corner-tab {
+  position: absolute;
+  inset: 7px 0 0 7px;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  padding-right: 2px;
+  border: 1px solid var(--split-edge);
+  border-radius: 14px 0 8px 0;
+  background: var(--split-bg);
+  pointer-events: auto;
+}
+.split-pane-header[data-active="true"] .split-corner-tab { padding: 0; justify-content: center; }
+.split-pane-header.measuring .split-corner-tab { right: auto; width: max-content; }
+.split-pane-header button { border: 0; color: inherit; font: inherit; padding: 0; background: transparent; }
+.split-pane-header button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.split-site {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+.split-pane-header .split-pane-title {
+  flex: auto;
+  height: 100%;
+  padding: 0 8px 0 10px;
+  border-radius: 14px 6px 6px 0;
+  font-weight: 600;
+}
+.split-pane-title:hover { background: var(--subtle-fill); }
+.split-site span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.split-site img, .split-site svg, #splitPaneMenu button svg { width: 15px; height: 15px; flex: none; }
+.split-site svg, .split-corner-close svg, #splitPaneMenu button svg { fill: none; stroke: currentColor; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) .split-site .monochrome { filter: invert(1); }
+}
+:is(:root[data-theme="dark"], :root[data-theme="private"], [data-private="true"]) .split-site .monochrome { filter: invert(1); }
+.split-corner-close svg { width: 14px; height: 14px; }
+.split-pane-header .split-corner-close {
+  width: 23px;
+  height: 23px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: var(--text-dim);
+  background: var(--subtle-fill);
+}
+.split-pane-header[data-active="true"] .split-corner-close, .split-pane-header .split-corner-close:hover {
+  background: var(--text);
+  color: var(--surface);
+  outline-color: var(--surface);
+  outline-offset: -4px;
+}
+.split-pane-header[data-active="true"] .split-corner-close:hover {
+  background: color-mix(in srgb, var(--text) 80%, var(--surface));
+}
+.split-corner-fillet { position: absolute; z-index: 1; width: 8px; height: 8px; background: radial-gradient(circle at 0 0, transparent 7px, var(--split-edge) 7px, var(--split-edge) 8px, var(--split-bg) 8px); }
+.split-corner-fillet.top { right: 0; top: 0; box-shadow: inset -1px 0 var(--split-edge); }
+.split-corner-fillet.left { left: 0; bottom: 0; box-shadow: inset 0 -1px var(--split-edge); }
+
+#splitDivider { position: absolute; z-index: 2; display: grid; place-items: center; cursor: col-resize; touch-action: none; }
+#splitDivider span {
+  width: 4px;
+  height: 44px;
+  border-radius: 999px;
+  background: var(--accent);
+  opacity: 0;
+  transform: scaleY(.6);
+  transition: opacity 120ms ease, transform 180ms ease;
+}
+:root:is([data-visual-theme="golden"], [data-visual-theme="champagne"], [data-visual-theme="sunrise"], :not([data-visual-theme])):not([data-store-theme]) #splitDivider span { background: light-dark(#ef4b0a, #ff641f); }
+#splitDivider:is(:hover, :active, :focus-visible) span { opacity: 1; transform: none; }
+#splitDivider:active span { transform: scaleY(1.35); }
+#splitDivider:focus-visible { outline: none; }
+#splitDivider:focus-visible span { outline: 1px solid var(--text); outline-offset: 1px; }
+
+#splitPaneMenu {
+  position: absolute;
+  z-index: 20;
+  box-sizing: border-box;
+  width: min(248px, 100vw - 16px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: color-mix(in srgb, var(--canvas) 76%, var(--surface));
+  color: var(--text);
+  border: var(--panel-edge);
+  border-radius: 20px;
+  padding: 7px;
+  box-shadow: var(--shadow-popover);
+}
+#splitPaneMenu .split-site {
+  margin: 0 6px 5px;
+  padding: 6px 6px 10px;
+  border-bottom: 1px solid var(--hairline);
+  font-size: 13px;
+  font-weight: 650;
+  gap: 10px;
+}
+#splitPaneMenu button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 34px;
+  padding: 6px 12px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 550;
+}
+#splitPaneMenu button svg { color: var(--glyph); }
+#splitPaneMenu button:hover, #splitPaneMenu button:focus-visible {
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--card-border), 0 2px 4px rgb(0 0 0 / 5%);
+}
+#splitPaneMenu button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+#splitPaneMenu [role="separator"] { margin: 5px 12px; border-top: 1px solid var(--hairline); }
+@media (prefers-reduced-motion: reduce) { #splitDivider span { transition: none; } }
+@media (forced-colors: active) {
+  #splitDivider span { background: Highlight; }
+  .split-pane-frame[data-active="true"], .split-pane-header[data-active="true"] { --split-edge: Highlight; }
+}
+
+:root[data-store-theme] #extensionsPanel { background:var(--surface); color:var(--text); --extension-muted:var(--text-dim); --extension-border:var(--border); }
+:root[data-store-theme] .extension-row[aria-selected="true"] { background:var(--accent-dim); }
+:root[data-store-theme] .extensions-footer button { color:var(--text); }
+:root[data-store-theme] #splitHeaders:not([data-private="true"]) { --split-bg:var(--surface); --split-line:var(--border); --split-ink:var(--text-dim); }
+:root[data-store-theme] #splitPaneMenu { background:var(--surface); color:var(--text); }
+
+/* Settings (S1.7): shipping's utility sheet card around Chromium's
+   chrome://settings, which native places over #settingsSheetBody. */
+#settingsSheet {
+  position: fixed;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 24px;
+  box-sizing: border-box;
+  background: light-dark(rgb(0 0 0 / .18), rgb(0 0 0 / .35));
+}
+#settingsSheet[hidden] { display: none; }
+.settings-sheet-card {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 900px;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 20px;
+  border: var(--panel-edge);
+  background: var(--canvas);
+  box-shadow: 0 30px 90px rgba(18, 16, 11, 0.22), 0 2px 10px rgba(18, 16, 11, 0.08);
+}
+.settings-sheet-card {
+  --sheet-ink: var(--ink); --sheet-dim: var(--secondary); --sheet-line: var(--separator);
+  --sheet-segment: var(--muted-surface); --sheet-raised: var(--surface);
+  --sheet-hover: var(--row-hover); --sheet-press: var(--selected);
+}
+/* Shipping's sheet header: the four pages, then Close, over a hairline. */
+.settings-sheet-head {
+  flex: 0 0 62px;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0 20px;
+  border-bottom: 1px solid var(--sheet-line);
+  font-family: var(--font-text);
+}
+.settings-sheet-tabs { display: inline-flex; gap: 2px; padding: 3px; border-radius: 999px; background: var(--sheet-segment); }
+.settings-sheet-tabs button {
+  height: 28px; padding: 0 13px; border: 0; border-radius: 999px; background: none;
+  color: var(--sheet-dim); font: inherit; font-size: 13.5px; font-weight: 500;
+  transition: color 120ms ease-out, background-color 120ms ease-out;
+}
+.settings-sheet-tabs button:hover { color: var(--sheet-ink); }
+.settings-sheet-tabs button:active { background: var(--sheet-hover); }
+.settings-sheet-tabs button.current { background: var(--sheet-raised); color: var(--sheet-ink); box-shadow: 0 1px 2px rgba(18, 16, 11, 0.14); }
+#settingsSheetClose {
+  display: grid; place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--sheet-hover);
+  color: var(--sheet-dim);
+  cursor: pointer;
+  transition: background-color 120ms ease-out, color 120ms ease-out;
+}
+#settingsSheetClose:hover { background: var(--sheet-press); color: var(--sheet-ink); }
+#settingsSheetClose:active { background: var(--sheet-press); }
+#settingsSheetBody { flex: 1 1 auto; min-height: 0; }
+@media (max-width: 700px), (max-height: 560px) { #settingsSheet { padding: 10px; } }
+
+/* Rail hover previews (fork; docs/superpowers/specs/2026-11-14-rail-hover-previews-design.md):
+   cards beside the vertical tab rail, in the Island panel's colors. The
+   picture card never takes the pointer; the list card does (hoverCardBounds). */
+.rail-card {
+  --card-line: color-mix(in srgb, var(--ink) 10%, transparent);
+  --card-tile: light-dark(color-mix(in srgb, var(--surface) 88%, var(--muted-surface)),
+    color-mix(in srgb, var(--ink) 8%, var(--surface)));
+  --card-lift: inset 0 0 0 1px var(--card-line), 0 2px 4px rgb(0 0 0 / 6%);
+  position: fixed;
+  z-index: 6;
+  box-sizing: border-box;
+  max-width: calc(100vw - 16px);
+  background: var(--surface-raised);
+  color: var(--ink);
+  border: var(--private-edge, 1px solid var(--card-line));
+  border-radius: 22px;
+  box-shadow: var(--shadow-popover);
+  font-size: 13px;
+  line-height: 18px;
+  opacity: 0;
+  transition: opacity 120ms ease-out;
+}
+.rail-card.shown { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .rail-card { transition: none; } }
+
+.rail-card-picture { width: 288px; padding: 9px; pointer-events: none; }
+.rail-card-heading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 5px;
+}
+.rail-card-copy { flex: 1; min-width: 0; }
+.rail-card-title {
+  font-size: 14px;
+  font-weight: 650;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+.rail-card-host {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 2px;
+  color: var(--secondary);
+  font-size: 12px;
+  line-height: 16px;
+}
+.rail-card-host bdi, .rail-card-state, .rail-card-row-title, .rail-card-group-title {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.rail-card-state {
+  flex: none;
+  max-width: 60%;
+  border-radius: 999px;
+  padding: 1px 7px;
+  background: var(--muted-surface);
+  color: var(--ink);
+  font-size: 11px;
+  font-weight: 600;
+}
+.rail-card[data-private="true"] { background: var(--surface); }
+.rail-card[data-private="true"] .rail-card-state { border: var(--private-edge); }
+.rail-card-image {
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  place-items: center;
+  box-sizing: border-box;
+  min-width: 0;
+  overflow: hidden;
+  border-radius: 14px;
+  border: 1px solid var(--card-line);
+  background: linear-gradient(140deg, var(--muted-surface), color-mix(in srgb, var(--accent) 12%, var(--muted-surface)));
+}
+/* Reserve space before decode. Keep both split previews landscape. */
+.rail-card-picture > :is(.rail-card-image, .rail-card-panes) {
+  margin-top: 7px;
+  aspect-ratio: 16 / 10;
+  max-height: max(48px, 100vh - 116px);
+}
+.rail-card-picture > .rail-card-panes {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 6px;
+  aspect-ratio: 3;
+}
+.rail-card-image > img { width: 100%; height: 100%; min-height: 0; object-fit: cover; object-position: top; }
+.rail-card-mark, .rail-card-placeholder, .rail-card-favicon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  background: var(--card-tile);
+  box-shadow: var(--card-lift);
+  font-weight: 650;
+}
+.rail-card-mark { width: 36px; height: 36px; border-radius: 11px; font-size: 15px; }
+.rail-card-mark img { width: 20px; height: 20px; border-radius: 4px; }
+.rail-card-picture:has(.rail-card-placeholder) .rail-card-mark { visibility: hidden; }
+.rail-card-placeholder { width: 56px; height: 56px; border-radius: 15px; font-size: 21px; }
+.rail-card-placeholder img { width: 30px; height: 30px; border-radius: 6px; }
+.rail-card-panes .rail-card-placeholder { width: 32px; height: 32px; border-radius: 10px; font-size: 14px; }
+.rail-card-panes .rail-card-placeholder img { width: 18px; height: 18px; border-radius: 3px; }
+.rail-card [data-initial]::before { content: attr(data-initial); }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) .rail-card img.monochrome { filter: invert(1); }
+}
+:root:is([data-theme="dark"], [data-theme="private"]) .rail-card img.monochrome { filter: invert(1); }
+
+.rail-card-list { width: 240px; padding: 7px; }
+.rail-card-name {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 7px 10px 9px;
+  font-size: 14px;
+  font-weight: 650;
+}
+.rail-card-dot { width: 9px; height: 9px; border-radius: 50%; flex: none; background: var(--group-color); }
+.rail-card-count {
+  flex: none;
+  margin-inline-start: auto;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--group-color, var(--ink)) 12%, var(--surface));
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.rail-card-rows {
+  max-height: min(408px, 100vh - 76px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  padding: 4px;
+  border-radius: 15px;
+  background: color-mix(in srgb, var(--group-color, transparent) 7%, var(--muted-surface));
+}
+.rail-card-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 34px;
+  padding: 0 8px;
+  border-radius: 11px;
+  cursor: pointer;
+}
+.rail-card-favicon { width: 22px; height: 22px; border-radius: 7px; font-size: 12px; }
+.rail-card-favicon img { width: 15px; height: 15px; border-radius: 3px; }
+.rail-card-row.active { font-weight: 650; }
+.rail-card-row.active::after {
+  content: '';
+  margin-inline-start: auto;
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+.rail-card-row:hover {
+  background: var(--card-tile);
+  box-shadow: var(--card-lift);
+}
+.rail-card-row:hover .rail-card-favicon { background: transparent; box-shadow: none; }
+@media (forced-colors: active) {
+  .rail-card-row:hover { outline: 2px solid Highlight; outline-offset: -2px; }
+}
+
+/* Begin Hairline weight (tools/hairline.mjs --apply). */
+/* Hairline Icons (fork, tools/hairline.mjs): the line weight of Blancmail's
+   Mac and iPhone apps, whatever a rule above gives the icon it replaced. */
+svg[data-hl="16"], svg[data-hl="16"] * { stroke-width: 1.4 !important; }
+svg[data-hl="20"], svg[data-hl="20"] * { stroke-width: 1.75 !important; }
+svg[data-hl] { stroke-linecap: round; stroke-linejoin: round; }
+/* End Hairline weight. */
+
+/* Only these parts of the host document sit in front of Island glass. */
+/* The browser paints the reserved band, wallpaper included, behind the
+   glass. Covering any of its shadow here leaves a seam at the page edge.
+   Keep the sliding strip while the browser hides its own band. */
+:root[data-native-glass="on"]:not([data-strip-hidden]) #headerBackdrop { display: none; }
+:root[data-native-glass="on"] #headerBackdrop { clip-path: var(--glass-band, none); }
+:root[data-native-glass="on"] {
+  --glass-secondary: color-mix(in srgb, var(--ink) 55%, var(--secondary));
+  --glass-accent: var(--accent);
+}
+@media (prefers-color-scheme: light) {
+  :root[data-native-glass="on"]:not([data-theme]) {
+    --glass-accent: color-mix(in srgb, var(--ink) 50%, var(--accent));
+  }
+}
+:root[data-native-glass="on"][data-theme="light"] {
+  --glass-accent: color-mix(in srgb, var(--ink) 50%, var(--accent));
+}
+:root[data-native-glass="on"] #extensionsPanel {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+  --secondary: var(--glass-secondary);
+  --text-dim: var(--glass-secondary);
+  --accent: var(--glass-accent);
+}
+:root[data-glass-solid] #extensionsPanel {
+  background: var(--surface);
+  border-color: var(--raised-edge);
+}
+@media (prefers-contrast: more) {
+  :root:is([data-native-glass="on"], [data-glass-solid]) #extensionsPanel {
+    border: 1.5px solid var(--ink);
+  }
+}

@@ -31,11 +31,17 @@ test("the October 2 transparency answers survive consolidation verbatim", () => 
       /const QUESTIONS = (\[[\s\S]*?\]);/,
     )[1],
   );
-  // The only reviewed wording changes since: the recorded Blanc Spaces rename.
-  // Each must still find its exact original text, so no stale exception lingers.
-  const { supportAnswers } = JSON.parse(
-    read("docs/website-blanc-spaces-rename-2026-10-11.json"),
-  );
+  // The only reviewed wording changes since, applied in order: the Blanc
+  // Spaces rename, free Blanc Spaces, the v1.34.0 memory re-run, 1Password on
+  // every platform, then the v1.43.0 castLabs Electron runtime. Each
+  // must still find its exact prior text, so no stale exception lingers.
+  const supportAnswers = [
+    "docs/website-blanc-spaces-rename-2026-10-11.json",
+    "docs/website-blanc-spaces-free-2026-10-14.json",
+    "docs/website-memory-rerun-2026-10-15.json",
+    "docs/website-1password-all-platforms-2026-10-16.json",
+    "docs/website-ecs-runtime-wording-2026-10-24.json",
+  ].flatMap((file) => JSON.parse(read(file)).supportAnswers);
   for (const { id, before, after } of supportAnswers) {
     const entry = original.find((candidate) => candidate.id === id);
     const field = ["q", "a"].find((key) =>
@@ -61,33 +67,53 @@ test("the October 2 transparency answers survive consolidation verbatim", () => 
 test("release evidence, audit status and known Sync findings stay visible outside disclosures", () => {
   const original = baseline("site/src/pages/features/security.astro");
   const evidence = read("site/src/components/ReleaseEvidence.astro");
+  // Re-checked against public v1.52.0 on November 23, 2026. Each reviewed
+  // change in docs/website-trust-v1.52-claims.json must find its exact prior
+  // text in one of the two sections, so no stale exception lingers.
+  const updates = JSON.parse(
+    read("docs/website-trust-v1.52-claims.json"),
+  ).releaseEvidenceUpdates.map(({ before, after }) => ({
+    before: comparisonText(before),
+    after: comparisonText(after),
+  }));
+  const used = new Set();
   for (const id of ["release-verification-title", "security-audit-title"]) {
     const section = original.match(
       new RegExp(`<section[^>]*aria-labelledby="${id}"[\\s\\S]*?</section>`),
     )[0];
+    let reviewed = comparisonText(
+      section
+        .replaceAll("v1.26.0", "v1.27.0")
+        .replaceAll("October 2, 2026", "October 3, 2026")
+        // Removed with the other filler eyebrows on October 8, 2026.
+        .replace('<p class="section-kicker">independent review</p>', ""),
+    );
+    for (const update of updates) {
+      if (!reviewed.includes(update.before)) continue;
+      reviewed = reviewed.replaceAll(update.before, update.after);
+      used.add(update);
+    }
     assert.ok(
-      comparisonText(evidence).includes(
-        comparisonText(
-          section
-            .replaceAll("v1.26.0", "v1.27.0")
-            .replaceAll("October 2, 2026", "October 3, 2026")
-            // Removed with the other filler eyebrows on October 8, 2026.
-            .replace('<p class="section-kicker">independent review</p>', ""),
-        ),
-      ),
+      comparisonText(evidence).includes(reviewed),
       `${id} loses reviewed evidence`,
     );
   }
+  for (const update of updates)
+    assert.ok(used.has(update), `obsolete reviewed change: ${update.before}`);
   const page = read("site/src/pages/trust.astro");
-  assert.match(page, /<ReleaseEvidence \/>/);
+  const visible = page.replace(/<details\b[\s\S]*?<\/details>/g, "");
+  assert.match(visible, /<TrustReleases \/>/);
+  assert.match(visible, /id="security-audit-title"[\s\S]*independent external security audit[\s\S]*account locator/);
+  const releases = read("site/src/components/TrustReleases.astro");
+  assert.match(releases, /id="release-verification-title"[\s\S]*SHA-256[\s\S]*href=\{release.releaseUrl\}[\s\S]*file.sha256/);
   assert.doesNotMatch(evidence, /<details/);
   assert.match(
     read("site/src/pages/download.astro"),
-    /Synced provider passkeys, including iCloud Keychain, are not supported/,
+    /<details class="dl-legacy"[^>]*>[\s\S]*?Blanc 1 doesn’t support general browser extensions or synced passkeys from providers like iCloud Keychain\.[\s\S]*?<\/details>/,
   );
 });
 test("home keeps product limits and links to detailed ownership, licensing and audit disclosures", () => {
-  const home = read("site/src/pages/index.astro").replace(/\s+/g, " ");
+  const home = read("site/src/pages/blanc-1/tour.astro").replace(/\s+/g, " ");
   for (const phrase of [
     "Chromium + Electron",
     "How they fit together",
@@ -100,8 +126,10 @@ test("home keeps product limits and links to detailed ownership, licensing and a
     "optional Google Analytics mirror",
     "Built by Bananify, an independent software studio.",
     "MIT for Blanc’s own code",
-    "Renaming and removing existing spaces",
-    "Off by default. Needs the 1Password app and account on macOS.",
+    "Blanc Patron is optional support at US$30 a year or US$4 a month, plus tax, and unlocks nothing.",
+    // 1Password fill on Windows and Linux announced October 16, 2026; the
+    // Windows on Arm limit travels with it.
+    "Off by default. Needs the 1Password app and account. Not on Windows on Arm.",
   ])
     assert.ok(home.includes(phrase), phrase);
   assert.match(home, /href="\/trust#engine"/);

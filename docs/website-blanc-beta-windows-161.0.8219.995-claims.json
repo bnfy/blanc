@@ -1,0 +1,104 @@
+{
+  "release": "161.0.8219.995",
+  "tag": "chromium-beta-windows-161.0.8219.995",
+  "sourceCommit": "b4a3a80229ee26ca1246a8122ee82b5b3a54afb1",
+  "publicRelease": "2026-12-29",
+  "releaseUrl": "https://github.com/bnfy/blanc/releases/tag/chromium-beta-windows-161.0.8219.995",
+  "releaseEvidence": "The release's own files (windows-release.json, windows-signature.json, update-package.json, RELEASE-MANIFEST.json, Sigstore-signed SHA256SUMS), its ten windows-release.mjs stages on chromium/next (signing run 52448428508, staging gate 52451749970, which installed this release on a clean runner from the staging update service, verify-public 52453765396), the passing night 20261228-1615 it was released from (636 cases, none rerun), native checks of the Blancmail button and the blocker's slow start on the night's prototype (run 52419487842), the signed installer installed over 161.0.8219.992 on Windows 11, and chromium/STATUS.md on chromium/next.",
+  "ownerDecisions": {
+    "approvedOn": "2026-12-28",
+    "decisions": [
+      "A Windows beta is its own GitHub pre-release, never latest, tagged chromium-beta-windows-<version>, version 158.0.8127.<build> (owner, 2026-11-19).",
+      "On /download it gets its own tile right after the Mac beta's, in the same dark style, never a platform choice (owner, 2026-11-21, from two layouts). The button goes to /dl/beta-win on the blanc-ping Worker, counted like the other /dl/* routes.",
+      "The tile's limits match the release notes the owner approved on 2026-11-21: no protected video, and some Blanc features behave differently on Windows.",
+      "158.0.8127.903 (owner, 2026-11-21: \"release the next Windows beta\"): the tile, its text and both limits stay as for 158.0.8127.902; only the release it names changes, matching the release notes the owner approved for it.",
+      "158.0.8127.904 (owner, 2026-11-21: \"release the next Windows beta\", release notes approved as written): the tile, its text and both limits stay as for 158.0.8127.903; only the release it names changes.",
+      "Compact release list (owner, 2026-11-23): the three betas share one dark panel across the row, headed Preview, Betas and one sentence, recorded in the Mac beta's ledger, so this row no longer repeats them; each beta is one row with its platform, its build number and Chromium major version and its download, and a Details control (closed by default) opens the full versions, the requirement and release day, what isn't in the beta yet and the release notes. The build number and Chromium lines appear twice, in the row and in the opened details, so they are recorded twice.",
+      "158.0.8127.907 (owner, 2026-11-22: \"Update the Windows site download after it publishes\"; release notes approved as written on 2026-11-23): the tile, its text and both limits stay as for 158.0.8127.904; only the release it names changes.",
+      "159.0.8154.910 (owner, 2026-11-25: \"go\" on shipping the first Chromium 159 betas; release notes approved as written): the tile, its text and both limits stay as for 158.0.8127.907; the release it names and its Chromium version (159.0.8154.33) change.",
+      "159.0.8154.913 (owner, 2026-11-28: \"Yes, both\" on releasing the night's Windows build; release notes approved as written): the tile, its text and both limits stay as for 159.0.8154.910; only the release it names changes.",
+      "159.0.8154.916 (owner, 2026-11-29: \"Can we release new Windows and Linux with the fixes we just implemented?\"; release notes approved as written): the tile, its text and both limits stay as for 159.0.8154.913; only the release it names changes.",
+      "159.0.8154.919 (owner, 2026-12-01: \"release the windows beta from last night\"; release notes approved as written): the tile, its text and both limits stay as for 159.0.8154.916; only the release it names changes.",
+      "159.0.8154.922 (owner, 2026-12-02: \"Release all three\"; release notes approved as written): the tile, its text and both limits stay as for 159.0.8154.919; only the release it names changes.",
+      "160.0.8195.934 (owner, 2026-12-06: the first Chromium 160 betas handed over to ship; release notes approved as written on 2026-12-07): the tile, its text and both limits stay as for 159.0.8154.922; the release it names and its Chromium version (160.0.8195.7) change.",
+      "160.0.8195.940 (owner, 2026-12-09: the #1842 Island tint fix handed over to ship; release notes approved as written): the tile, its text and both limits stay as for 160.0.8195.934; only the release it names changes.",
+      "160.0.8195.941 (owner, 2026-12-10: \"Release Windows 941\"; release notes approved as written): the tile, its text and both limits stay as for 160.0.8195.940; the release it names and its Chromium version (160.0.8195.19) change.",
+      "160.0.8195.942 (owner, 2026-12-11: \"let's release a new Mac build first, then Windows and Linux\"; release notes approved as drafted, \"Notes approved\"): the tile, its text and both limits stay as for 160.0.8195.941; only the release it names changes.",
+      "160.0.8195.948 (owner, 2026-12-13: \"Yes, do both\", releasing Windows from night 20261213-1446 while the Linux night is fixed; release notes approved as written): the tile, its text and both limits stay as for 160.0.8195.942; only the release it names changes.",
+      "160.0.8195.952 (owner, 2026-12-14: \"Also release Windows 952\"; release notes approved as written, \"Yes, both\"): the tile, its text and both limits stay as for 160.0.8195.948; only the release it names changes.",
+      "161.0.8219.958 (owner, 2026-12-18: \"start the Windows release\", then \"notes are good\" on its release notes, approved as written; the first Windows beta on Chromium 161.0.8219.4): the tile, its text and both limits stay as for 160.0.8195.952; the release it names and its Chromium version (161.0.8219.4) change.",
+      "161.0.8219.967 (owner, 2026-12-20: \"release the Windows beta\"; release notes approved as written): the tile, its text and both limits stay as for 161.0.8219.958; only the release it names changes.",
+      "161.0.8219.970 (owner, 2026-12-21: \"release Windows 970\"; release notes approved as written, \"notes approved\"): the tile, its text and both limits stay as for 161.0.8219.967; only the release it names changes.",
+      "161.0.8219.977 (owner, 2026-12-23: \"prepare the Windows beta too once its night passes\"; release notes approved as written on 2026-12-24, \"Approve the notes\"): the tile, its text and both limits stay as for 161.0.8219.970; only the release it names changes.",
+      "161.0.8219.992 (owner, 2026-12-28: release notes approved as written, \"Approve and start\"): the tile and its text stay as for 161.0.8219.977; the release it names changes, and the note that grouped pins appear with other pins goes, because this build keeps them with their group.",
+      "161.0.8219.995 (owner, 2026-12-28: \"release Windows first, then Linux\"; release notes approved as written, \"Approve the notes\"): the tile, its text and both limits stay as for 161.0.8219.992; only the release it names changes."
+    ]
+  },
+  "page": "site/src/pages/download.astro#beta-windows",
+  "claims": [
+    {
+      "text": "Windows",
+      "kind": "label"
+    },
+    {
+      "text": "Build 995",
+      "evidence": "windows-release.json build 995; the version's last number."
+    },
+    {
+      "text": "Chromium 161",
+      "evidence": "The fork's pinned Chromium 161.0.8219.4; chrome/VERSION is unchanged from upstream, and the Windows beta's version replaces only its last number at build time (patch 0103)."
+    },
+    {
+      "text": "Last updated:",
+      "kind": "label"
+    },
+    {
+      "text": "Build 995",
+      "evidence": "windows-release.json build 995; the version's last number."
+    },
+    {
+      "text": "161.0.8219.995",
+      "evidence": "windows-release.json version 161.0.8219.995, the version the installed beta and blanc.day's update server report."
+    },
+    {
+      "text": "Chromium 161",
+      "evidence": "The fork's pinned Chromium 161.0.8219.4; chrome/VERSION is unchanged from upstream, and the Windows beta's version replaces only its last number at build time (patch 0103)."
+    },
+    {
+      "text": "161.0.8219.4",
+      "evidence": "The fork's Chromium pin 161.0.8219.4 (chromium/lanes/desktop.json); the beta replaces only its last number with its build."
+    },
+    {
+      "text": "x64 Windows PCs · tested on Windows 11",
+      "evidence": "The release is windows-x64 (windows-release.json platform); its runner checks ran on Windows Server 2025 and the hand checks on Windows 11, matching the approved release notes (\"Made for x64 Windows PCs and tested on Windows 11\")."
+    },
+    {
+      "text": "Released December 29, 2026",
+      "evidence": "The GitHub pre-release chromium-beta-windows-161.0.8219.995 was published on 2026-12-29 at 05:03 UTC (12:03 a.m. EST)."
+    },
+    {
+      "text": "Download Blanc 2 beta for Windows",
+      "evidence": "/dl/beta-win redirects to the release's public Blanc-Beta-Setup-161.0.8219.995.exe (cloudflare/ping-worker/src/dl.js)."
+    },
+    {
+      "text": "Details",
+      "kind": "label"
+    },
+    {
+      "text": "What to know",
+      "kind": "label"
+    },
+    {
+      "text": "Use a separate app for Netflix or Spotify.",
+      "evidence": "The Windows beta is built without Widevine (enable_widevine = false in chromium/windows/args/beta-x64.gn); the approved release notes say protected video doesn't play. The separate player and supported platforms are listed in site/src/data/blanc-player.json."
+    },
+    {
+      "text": "Release notes",
+      "kind": "label"
+    },
+    {
+      "text": "Sync is still in testing. Check your settings before pairing.",
+      "evidence": "The approved release notes say Sync is still being checked against the live service. See docs/website-blanc-2-sync-claims.json."
+    }
+  ]
+}

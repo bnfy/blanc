@@ -1,0 +1,149 @@
+{
+  "about": "Windows evidence for rows the suite's own cases don't cover (chromium/tools/platform-rows.mjs --evidence). Each entry names its run and candidate; every stage is capped at the row's macOS stage.",
+  "rows": {
+    "F22": {
+      "stage": "implemented",
+      "basis": "Beta channel only: Blanc Beta for Windows updates itself through Chromium's updater from blanc.day, proven on every release by its staging gate and verify-public (159.0.8154.919: staging gate 46659803799, verify-public 46662721430). Not started: the replacement channel and the Electron bridge release"
+    },
+    "F49": {
+      "stage": "integrated",
+      "basis": "native-recheck-f49.mjs passes 4 of 4 checks on windows-x64-60d7b7d607614d33 (run 46697713349, 2026-12-01, fork 624dee881); manual accessibility/visual checklist pending for Verified"
+    },
+    "F50": {
+      "stage": "integrated",
+      "basis": "native-recheck-f50.mjs passes 4 of 4 checks on windows-x64-60d7b7d607614d33 (run 46697713349, 2026-12-01, fork 624dee881); manual accessibility/visual checklist pending for Verified"
+    },
+    "F51": {
+      "stage": "integrated",
+      "basis": "native-recheck-f51.mjs passes 4 of 4 checks on windows-x64-60d7b7d607614d33 (run 46697713349, 2026-12-01, fork 624dee881); manual accessibility/visual checklist pending for Verified"
+    },
+    "F54": {
+      "stage": "integrated",
+      "basis": "native-recheck-f54.mjs passes 7 of 7 checks on windows-x64-60d7b7d607614d33 (run 46697713349, 2026-12-01, fork 624dee881); manual accessibility/visual checklist pending for Verified"
+    },
+    "F58": {
+      "stage": "integrated",
+      "basis": "native-recheck-f58.mjs passes 2 of 2 checks on windows-x64-60d7b7d607614d33 (run 46697713349, 2026-12-01, fork 624dee881); manual accessibility/visual checklist pending for Verified"
+    },
+    "F59": {
+      "stage": "integrated",
+      "basis": "native-tab-switch.mjs (through the app's key events) and windows-tab-switch-keys.mjs (real keys: a tap lands on the previous tab, another app's focus cancels) pass in the Windows night 20261201-0400 (run 46614469543) on windows-x64-60d7b7d607614d33; manual accessibility/visual checklist pending for Verified"
+    },
+    "N1": {
+      "stage": "integrated",
+      "basis": "native-recheck-n1.mjs passes 5 of 5 checks on windows-x64-60d7b7d607614d33 (run 46697713349, 2026-12-01, fork 624dee881); manual accessibility/visual checklist pending for Verified"
+    },
+    "N10": {
+      "stage": "implemented",
+      "basis": "Windows hand check 4 (chromium/windows/hand-checks-w3.md, 2026-11-21, on the public 158.0.8127.902 in the owner's Windows 11 VM): Blanc Beta is listed in Settings \u2192 Default apps, Set default works and a link from another app opens in it. Not rechecked on the current candidate"
+    },
+    "N11": {
+      "scenarios": [
+        "spec/acceptance/newtab-layouts.feature:143",
+        "spec/acceptance/newtab-layouts.feature:150"
+      ],
+      "why": "The moving-in checklist is F35-7 and F35-8"
+    },
+    "N12": {
+      "scenarios": [
+        "spec/acceptance/newtab-layouts.feature:21",
+        "spec/acceptance/newtab-layouts.feature:35"
+      ],
+      "why": "Mahjong is F35-3 and F35-4 (sound cues not checked)"
+    },
+    "N13": {
+      "stage": "integrated",
+      "basis": "native-recheck-n13.mjs passes 4 of 4 checks on windows-x64-60d7b7d607614d33 (run 46697713349, 2026-12-01, fork 624dee881); manual accessibility/visual checklist pending for Verified"
+    },
+    "N14": {
+      "stage": "integrated",
+      "basis": "native-mouse-gestures.mjs passes 13 of 13 checks on windows-x64-60d7b7d607614d33 (run 46697713349, 2026-12-01, fork 624dee881); manual accessibility/visual checklist pending for Verified"
+    },
+    "N15": {
+      "stage": "implemented",
+      "basis": "native-local-files.mjs passes 9 of 9 checks on windows-x64-ace0a41b54b58401 (run 46709077163, 2026-12-01, the night's source plus the fix merged in 6acdaa020): a local HTML file opens in a tab that holds the grant for it, a symlink opens at its file's canonical address (it opened at link.html before the fix, run 46699962649), and the grant survives session restore, Reopen and Duplicate. tabs-and-groups.feature:292 passes in the night. Held at implemented as on macOS (no public.html association or isolated preview window)"
+    },
+    "N16": {
+      "stage": "integrated",
+      "basis": "native-trust-receipt.mjs passes 3 of 3 checks on windows-x64-60d7b7d607614d33 (run 46699962649, 2026-12-01, fork 41f5cf767): the receipt names Windows, the crash ledger records a renderer crash and Clear crash history empties it; manual accessibility/visual checklist pending for Verified"
+    },
+    "N17": {
+      "stage": "integrated",
+      "basis": "native-recheck-n17.mjs passes 2 of 2 checks on windows-x64-60d7b7d607614d33 (run 46697713349, 2026-12-01, fork 624dee881); manual accessibility/visual checklist pending for Verified"
+    },
+    "N18": {
+      "stage": "implemented",
+      "basis": "native-about.mjs passes 4 of 4 checks on windows-x64-60d7b7d607614d33 (run 46702994078, 2026-12-01): About opens in the Settings sheet, names Blanc with Chromium only in its credits, shows no importer row and, in a prototype, no update row. Check for Updates\u2026 on the Windows beta (patch 0111) was seen working in the owner's VM on 2026-11-21 (chrome.dll over the signed public .903; STATUS 'About on Windows'). Not checked: Chromium's taskbar jump list, Windows' counterpart of the Dock menu"
+    },
+    "N19": {
+      "scenarios": [
+        "spec/acceptance/navigation-and-context-menu.feature:108"
+      ],
+      "why": "Copy Clean Link is shipping case F19 :108 (Copy Clean Link strips tracking parameters, keeping the rest)"
+    },
+    "N2": {
+      "stage": "integrated",
+      "basis": "native-capture-indicator.mjs passes 5 of 5 checks on windows-x64-60d7b7d607614d33 (run 46697713349, 2026-12-01, fork 624dee881); shipping's permissions-and-auth.feature:13 (F13) passes in the night too; manual accessibility/visual checklist pending for Verified"
+    },
+    "N20": {
+      "stage": "integrated",
+      "basis": "native-tab-handoff.mjs passes 9 of 9 checks on windows-x64-60d7b7d607614d33 (run 46697713349, 2026-12-01, fork 624dee881); manual accessibility/visual checklist pending for Verified"
+    },
+    "N21": {
+      "scenarios": [
+        "spec/acceptance/island-and-commands.feature:621",
+        "spec/acceptance/island-and-commands.feature:632",
+        "spec/acceptance/island-and-commands.feature:640",
+        "spec/acceptance/island-and-commands.feature:651"
+      ],
+      "why": "Bang icons are shipping's F47 cases :621, :632, :640 and :651 (the icon server stubbed under the test hook; a real request to blanc.day isn't exercised)"
+    },
+    "N22": {
+      "stage": "integrated",
+      "basis": "startup-gate-smoke.mjs passes on windows-x64-60d7b7d607614d33 (run 46704140889, 2026-12-01): with the blocker engine's bundle missing, Blanc Blocker reports unavailable and no request a tab makes reaches the network (fails closed); manual accessibility/visual checklist pending for Verified"
+    },
+    "N3": {
+      "stage": "integrated",
+      "basis": "native-display-share.mjs passes 3 of 3 checks on windows-x64-60d7b7d607614d33 (run 46697713349, 2026-12-01, fork 624dee881); manual accessibility/visual checklist pending for Verified"
+    },
+    "N4": {
+      "stage": "integrated",
+      "basis": "document-policy-smoke.mjs passes 12 checks on windows-x64-60d7b7d607614d33 (run 46703889635, 2026-12-01): a page-opened tab keeps an opaque or same-origin sandbox live, after Reopen Closed Tab and after session restore, Duplicate is refused for it, and an unsandboxed child is never marked; manual accessibility/visual checklist pending for Verified"
+    },
+    "N6": {
+      "stage": "integrated",
+      "basis": "external-launch-smoke.mjs passes on windows-x64-60d7b7d607614d33 (run 46703889635, 2026-12-01): ms-settings:, search-ms:, ssh: and x-apple.systempreferences: links are refused by Blanc's rule, mailto:, zoommtg: and claude: reach Chromium's prompt, and the page stays; manual accessibility/visual checklist pending for Verified"
+    },
+    "N7": {
+      "stage": "implemented",
+      "basis": "native-passkeys.mjs passes 2 of 2 checks on windows-x64-60d7b7d607614d33 (run 46704590606, 2026-12-01): a site registers a discoverable platform passkey and signs in with it, in an ordinary and a private tab, through Chromium's WebAuthn with a DevTools virtual authenticator (the same check passes on macos-ab3ecb11680e7e34). Not checked: a real Windows Hello passkey (chromium/windows/hand-checks-w3.md check 5, the owner's)"
+    },
+    "N8": {
+      "stage": "integrated",
+      "basis": "network-privacy-smoke.mjs passes on windows-x64-60d7b7d607614d33 (run 46703889635, 2026-12-01): a new profile has secure DNS automatic and WebRTC default_public_interface_only, through Chromium's own preferences (V11); manual accessibility/visual checklist pending for Verified"
+    },
+    "R1": {
+      "scenarios": [
+        "spec/acceptance/newtab-layouts.feature:240"
+      ],
+      "why": "Launch Sunrise is F35-19"
+    },
+    "R2": {
+      "scenarios": [
+        "spec/acceptance/sync.feature"
+      ],
+      "why": "Desktop Sync (sync.feature, against the local Worker; production Sync with a real iPhone is the waived gate)"
+    },
+    "R3": {
+      "scenarios": [
+        "spec/acceptance/sync.feature:162",
+        "spec/acceptance/sync.feature:210"
+      ],
+      "why": "Pairing an iPhone is shipping's F27 cases :210 (Connect your iPhone shows the code as a QR) and :162 (the Add device sheet says when the new device joined), against the local Worker; a real iPhone is the waived gate production-sync-real-device"
+    },
+    "X2": {
+      "stage": "integrated",
+      "basis": "native-protected-media.mjs passes 25 of 25 checks on windows-x64-60d7b7d607614d33 (run 46697713349, 2026-12-01, fork 624dee881), including the Blanc Player notice and handoff with Player installed by the test; protected video itself doesn't play (no Widevine); manual accessibility/visual checklist pending for Verified"
+    }
+  }
+}

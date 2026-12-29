@@ -1,0 +1,16 @@
+diff --git a/chrome/browser/app_controller_mac.mm b/chrome/browser/app_controller_mac.mm
+index 0367eb4..e58f01b 100644
+--- a/chrome/browser/app_controller_mac.mm
++++ b/chrome/browser/app_controller_mac.mm
+@@ -2131,6 +2131,11 @@ class AppControllerProfileObserver : public ProfileAttributesStorage::Observer,
+   }
+   // Re-use an existing browser, or create a new one.
+   if (BrowserWindowInterface* browser = ActivateBrowser(profile)) {
++    // An Island window opens Settings in Blanc's sheet, as its Island
++    // button and IDC_OPTIONS do, not in a tab.
++    if (blanc_prototype::OpenUtilitySheet(browser, "settings")) {
++      return;
++    }
+     chrome::ShowSettings(browser);
+   } else {
+     chrome::OpenOptionsWindow(profile);

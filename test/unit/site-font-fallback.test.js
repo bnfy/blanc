@@ -6,53 +6,71 @@ const path = require('node:path');
 const ROOT = path.resolve(__dirname, '..', '..');
 const read = file => fs.readFileSync(path.join(ROOT, file), 'utf8');
 
-// The web fonts swap in after first paint. Without metric-matched fallbacks the
-// phone hero heading wrapped to two lines and then one, shifting the hero 46px
-// (CLS 0.06 measured on 2026-10-05). Every stack must name its fallback.
-test('every website Newsreader and Inter stack names its metric-matched fallback', () => {
+// The web fonts swap in after first paint. Without a metric-matched fallback
+// the phone hero heading wrapped to two lines and then one, shifting the hero
+// 46px (CLS 0.06 measured on 2026-10-05). The site's own type is Allo (Blanc
+// 2.0, December 2026), falling back to Arial matched to Allo's metrics; the
+// product replicas' Inter stacks name Inter's fallback.
+test('every website Allo and Inter stack names its metric-matched fallback, and none names Newsreader or Blubird', () => {
   const css = read('site/src/styles/site.css');
-  assert.match(css, /@font-face \{ font-family: "Newsreader Fallback"; src: local\("Georgia"\);[^}]*size-adjust:/);
   assert.match(css, /@font-face \{ font-family: "Inter Fallback"; src: local\("Arial"\)[^}]*size-adjust:/);
+  assert.match(css, /@font-face \{ font-family: "Allo Fallback"; src: local\("Arial"\)[^}]*size-adjust: 101\.91%;/);
+  assert.match(css, /@font-face \{ font-family: "Allo Text"; src: url\("\/fonts\/allo\/allo-text-latin\.woff2"\)/);
+  assert.match(css, /@font-face \{ font-family: "Allo Display"; src: url\("\/fonts\/allo\/allo-display-latin\.woff2"\)[^}]*font-weight: 900;/);
+  assert.match(css, /--font-site-text: "Allo Text", "Allo Fallback",/);
+  assert.match(css, /--font-site-display: "Allo Display", "Allo Display Fallback",/);
   const stacks = [...css.matchAll(/(?:font-family:|font:|--[a-z-]*font[a-z-]*:)[^;]*/g)].map(match => match[0]);
-  const newsreader = stacks.filter(stack => /Newsreader/.test(stack) && !/Newsreader Fallback";/.test(stack));
   const inter = stacks.filter(stack => /\bInter\b/.test(stack) && !/Inter Fallback";/.test(stack));
-  // Counts track the live stacks; unused legacy rules carried more until they were removed.
-  assert.ok(newsreader.length >= 2 && inter.length >= 3, 'the font stacks were found');
-  for (const stack of newsreader) assert.match(stack, /Newsreader Fallback/, stack);
+  assert.ok(inter.length >= 1, 'the Inter stack was found');
   for (const stack of inter) assert.match(stack, /Inter Fallback/, stack);
-  // Page stylesheets reuse the site.css stacks through their variables rather
-  // than restating a stack that could miss its fallback.
-  for (const file of ['site/src/styles/mail.css']) {
-    const pageStacks = [...read(file).matchAll(/(?:font-family:|font:)[^;}]*/g)].map(match => match[0]);
-    for (const stack of pageStacks.filter(stack => /Newsreader|\bInter\b/.test(stack))) {
-      assert.match(stack, /Newsreader Fallback|Inter Fallback/, `${file}: ${stack}`);
-    }
+  for (const file of ['site/src/styles/site.css', 'site/src/styles/mail.css', 'site/src/styles/revamp.css', 'site/src/styles/home.css']) {
+    const pageStacks = [...read(file).matchAll(/(?:font-family:|font:|--[a-z-]*font[a-z-]*:)[^;}]*/g)].map(match => match[0]);
+    for (const stack of pageStacks) assert.doesNotMatch(stack, /Newsreader|Blubird/, `${file}: ${stack}`);
+  }
+  // Both faces are committed (SIL OFL 1.1) and rebuilt byte for byte by
+  // site/scripts/build-site-fonts.py from the pinned Allo 1.2.3 release.
+  for (const face of ['allo-text-latin.woff2', 'allo-display-latin.woff2', 'OFL.txt']) {
+    assert.ok(fs.existsSync(path.join(ROOT, 'site/public/fonts/allo', face)), face);
   }
 });
 
-test('the page head preloads the condensed Newsreader latin file the headings use', () => {
+test('the page head preloads both Allo faces and loads no Blubird or Newsreader', () => {
   const layout = read('site/src/layouts/BaseLayout.astro');
-  assert.match(layout, /import newsreaderLatin from '\.\.\/fonts\/newsreader-condensed-latin-opsz-normal\.woff2\?url';/);
-  assert.match(layout, /<link rel="preload" href=\{newsreaderLatin\} as="font" type="font\/woff2" crossorigin>/);
+  for (const face of ['allo-text-latin', 'allo-display-latin']) {
+    assert.match(layout, new RegExp(`<link rel="preload" href="/fonts/allo/${face}\\.woff2" as="font" type="font/woff2" crossorigin>`), face);
+  }
+  assert.doesNotMatch(layout, /blubird|newsreader/i);
+  assert.equal(fs.existsSync(path.join(ROOT, 'site/src/styles/blubird.css')), false);
 });
 
-// The website's headings use Newsreader condensed to 92% (decision of 8 Oct
-// 2026, widened from 88% on 9 Oct because 88% read too tall and narrow) with
-// 0.02em tracking built in, generated from the pinned fontsource files. The display stack must not reach the wider upstream face, and the
-// Georgia fallback is matched to the condensed build's measured width.
-test('the display stack uses the condensed Newsreader build and a matching fallback', () => {
+// Every heading is Allo Display (Black, its one weight) at 0 tracking, and
+// text is Allo Text. Product replicas keep the app's faces (Instrument Sans
+// through --font-app, Inter through --font-ui) until Blanc 2.0 ships. Since
+// October 22, 2026 a small Display title (24px and under) may open up to
+// +0.03em; never negative.
+test('headings use Allo Display at weight 900 and 0 tracking, and text uses Allo Text', () => {
   const css = read('site/src/styles/site.css');
-  const script = read('site/scripts/build-condensed-newsreader.py');
-  assert.match(script, /^WIDTH = 0\.92$/m);
-  assert.match(script, /^TRACKING = 0\.02 /m);
-  assert.match(css, /--site-font-patron: "Newsreader Condensed", "Newsreader Fallback",/);
-  assert.doesNotMatch(css.match(/--site-font-patron:[^;]*/)[0], /Newsreader Variable/);
-  assert.match(css, /font-family: "Newsreader Fallback"; src: local\("Georgia"\); font-weight: 400; size-adjust: 91\.9%;/);
-  for (const file of ['newsreader-condensed.css', 'newsreader-condensed-italic.css']) {
-    const faces = read(`site/src/styles/${file}`);
-    const urls = [...faces.matchAll(/url\(\.\.\/fonts\/(newsreader-condensed-[a-z-]+\.woff2)\)/g)].map(m => m[1]);
-    assert.equal(urls.length, 3, file);
-    for (const url of urls) assert.ok(fs.existsSync(path.join(ROOT, 'site/src/fonts', url)), url);
-    assert.doesNotMatch(faces, /Newsreader Variable/, file);
+  assert.match(css, /--site-font-patron: var\(--font-brand-display\);/);
+  assert.match(css, /--site-font-display: var\(--font-brand-display\);/);
+  assert.match(css, /--font-brand-display: var\(--font-site-display\);/);
+  assert.match(css, /--font-brand-text: var\(--font-site-text\);/);
+  assert.match(css, /html, body \{[^}]*font-family: var\(--font-brand-text\);/);
+  assert.match(css, /--font-app: "Instrument Sans", var\(--font-ui\);/);
+  const sheets = fs.readdirSync(path.join(ROOT, 'site/src/styles')).filter(name => name.endsWith('.css'));
+  for (const name of sheets) {
+    for (const [, body] of read(`site/src/styles/${name}`).matchAll(/\{([^{}]*)\}/g)) {
+      if (!/var\(--site-font-(display|patron)\)|var\(--font-brand-display\)/.test(body)) continue;
+      const where = `${name}: ${body.trim().slice(0, 120)}`;
+      // Allo Display has one weight: a rule asks for the Black it draws.
+      assert.doesNotMatch(body, /font-weight:\s*[1-8]00\b|font:\s*[1-8]00\s/, where);
+      assert.doesNotMatch(body, /letter-spacing:\s*-/, where);
+      const tracking = body.match(/letter-spacing:\s*([\d.]+)(em|px)?/);
+      if (!tracking || Number(tracking[1]) === 0) continue;
+      // Positive tracking only on small titles, and only a little.
+      assert.equal(tracking[2], 'em', `${where}: positive tracking is set in em`);
+      assert.ok(Number(tracking[1]) <= 0.03, `${where}: at most +0.03em`);
+      const size = body.match(/font-size:\s*([\d.]+)px/);
+      assert.ok(size && Number(size[1]) <= 24, `${where}: positive tracking needs a fixed font-size of 24px or less`);
+    }
   }
 });

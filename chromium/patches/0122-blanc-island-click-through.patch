@@ -1,0 +1,16 @@
+diff --git a/chrome/browser/ui/views/frame/browser_view.cc b/chrome/browser/ui/views/frame/browser_view.cc
+index a9035d0..5e6a30b 100644
+--- a/chrome/browser/ui/views/frame/browser_view.cc
++++ b/chrome/browser/ui/views/frame/browser_view.cc
+@@ -4480,6 +4480,11 @@ bool BrowserView::ShouldDescendIntoChildForEventHandling(
+         !WidgetOwnedByAnchorContainsPoint(island_point)) {
+       return false;
+     }
++    // Blanc (#1808): where the Island draws nothing, its web view is not the
++    // target; the page beneath is.
++    if (blanc_prototype::IslandPassesThrough(this, child, location)) {
++      return false;
++    }
+   }
+ #endif
+   // Window for PWAs with window-controls-overlay display override should claim

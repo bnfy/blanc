@@ -1,0 +1,126 @@
+---
+interface Props {
+  tabs: { title: string; site: string; image: string; background: string }[];
+}
+const { tabs } = Astro.props;
+---
+<div class="vt-sample" role="group" aria-label="Try vertical tabs">
+  <div class="vt-window">
+    <div class="vt-list" id="vt-list" role="group" aria-label="Sample tabs">
+      <span class="vt-lights" aria-hidden="true"></span>
+      <span class="vt-label" aria-hidden="true">Tabs</span>
+      {tabs.map(({ title, site, image, background }, index) =>
+        <button type="button" aria-pressed={index === 0} class="vt-row">
+          <img src={`/blanc-2/${site}.png`} width="16" height="16" alt="" />
+          <span>{title}</span>
+          <span class="vt-peek" aria-hidden="true" hidden>
+            <img src={`/blanc-2/${image}-680.webp`} style={{background}} alt="" />
+            {title}
+          </span>
+        </button>
+      )}
+    </div>
+    <div class="vt-divider" role="separator" aria-orientation="vertical" aria-label="Sidebar width"
+      aria-controls="vt-list" tabindex="0" aria-valuemin="200" aria-valuemax="360" aria-valuenow="248"
+      aria-valuetext="248 pixels" aria-describedby="vt-resize-help"></div>
+    <div class="vt-posters" aria-hidden="true">
+      {tabs.map(({ title, image, background }, index) =>
+        <div class="vt-poster" hidden={index !== 0} style={{background}}>
+          <span>{title}</span>
+          <img src={`/blanc-2/${image}-680.webp`} alt="" />
+        </div>
+      )}
+    </div>
+  </div>
+  <div class="vt-controls">
+    <button type="button" aria-label="Narrow sidebar">−</button>
+    <button type="button" aria-label="Reset sidebar width" title="Reset sidebar width">248 px</button>
+    <button type="button" aria-label="Widen sidebar">+</button>
+  </div>
+</div>
+
+<script>
+  const sample = document.querySelector<HTMLElement>('.vt-sample')!;
+  const frame = sample.querySelector<HTMLElement>('.vt-window')!;
+  const divider = sample.querySelector<HTMLElement>('.vt-divider')!;
+  const [minus, reset, plus] = sample.querySelectorAll<HTMLButtonElement>('.vt-controls button');
+  const rows = sample.querySelectorAll<HTMLButtonElement>('.vt-row');
+  const posters = sample.querySelectorAll<HTMLElement>('.vt-poster');
+  let pending: number;
+  let preview: HTMLElement | undefined;
+  function dismiss() {
+    clearTimeout(pending);
+    if (preview) preview.hidden = true;
+    preview = undefined;
+  }
+  function peek(row: HTMLButtonElement) {
+    const delay = preview ? 0 : 500;
+    dismiss();
+    if (row.getAttribute('aria-pressed') === 'true') return;
+    pending = window.setTimeout(() => {
+      preview = row.querySelector<HTMLElement>('.vt-peek')!;
+      preview.hidden = false;
+    }, delay);
+  }
+  rows.forEach((row, index) => {
+    row.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') peek(row); });
+    row.addEventListener('focus', () => { if (row.matches(':focus-visible')) peek(row); });
+    row.addEventListener('pointerleave', e => {
+      if (!(e.relatedTarget instanceof Element && e.relatedTarget.closest('.vt-row'))) dismiss();
+    });
+    row.addEventListener('blur', dismiss);
+    row.addEventListener('click', () => {
+      dismiss();
+      rows.forEach((tab, i) => {
+        tab.setAttribute('aria-pressed', String(index === i));
+        posters[i].hidden = index !== i;
+      });
+    });
+  });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') dismiss(); });
+
+  // Scale the entire 720px example to fit the guide, including the drag distance.
+  const initial = 248;
+  let width = initial;
+  function resize(value: number) {
+    dismiss();
+    width = Math.min(360, Math.max(200, Math.round(value)));
+    frame.style.setProperty('--sidebar', width / 720 * 100 + '%');
+    divider.setAttribute('aria-valuenow', String(width));
+    divider.setAttribute('aria-valuetext', width + ' pixels');
+    reset.textContent = width + ' px';
+    minus.disabled = width === 200;
+    plus.disabled = width === 360;
+  }
+  minus.addEventListener('click', () => resize(width - 8));
+  plus.addEventListener('click', () => resize(width + 8));
+  reset.addEventListener('click', () => resize(initial));
+  divider.addEventListener('dblclick', () => resize(initial));
+  divider.addEventListener('keydown', e => {
+    const step = e.shiftKey ? 24 : 8;
+    switch (e.key) {
+      case 'ArrowLeft': resize(width - step); break;
+      case 'ArrowRight': resize(width + step); break;
+      case 'Home': resize(200); break;
+      case 'End': resize(360); break;
+      case ' ':
+      case 'Enter': resize(initial); break;
+      default: return;
+    }
+    e.preventDefault();
+  });
+  let startX = 0, startWidth = initial;
+  divider.addEventListener('pointerdown', e => {
+    if (e.button !== 0 || !e.isPrimary) return;
+    dismiss();
+    startX = e.clientX;
+    startWidth = width;
+    divider.setPointerCapture(e.pointerId);
+  });
+  divider.addEventListener('pointermove', e => {
+    if (divider.hasPointerCapture(e.pointerId)) {
+      resize(startWidth + (e.clientX - startX) * 720 / frame.clientWidth);
+    }
+  });
+  divider.addEventListener('pointercancel', () => resize(startWidth));
+</script>

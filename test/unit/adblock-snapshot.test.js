@@ -29,10 +29,10 @@ test('Git preserves byte-verified blocker inputs as LF on Windows', () => {
 test('release-pinned desktop lists match their manifest', () => {
   const snapshot = loadVerifiedAdblockSnapshot(SOURCES);
   assert.equal(snapshot.digest.length, 64);
-  assert.equal(snapshot.sourceDate, '2026-07-09');
+  assert.equal(snapshot.sourceDate, '2026-12-12');
   assert.equal(
     adblockCacheName(snapshot.digest, snapshot.resourceDigest),
-    'adblock-engine.v4.bd2ebb4f273205a0.bin'
+    'adblock-engine.v4.af7654aadb90fe35.bin'
   );
   assert.equal(snapshot.resourceDigest.length, 64);
 });
@@ -53,6 +53,43 @@ test('a modified bundled list fails closed before parsing', () => {
       () => loadVerifiedAdblockSnapshot(dir),
       /hash mismatch/
     );
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('loading the snapshot builds no list text; compiling reads verified text', () => {
+  const snapshot = loadVerifiedAdblockSnapshot(SOURCES);
+  for (const key of ['raw', 'resources']) {
+    const descriptor = Object.getOwnPropertyDescriptor(snapshot, key);
+    assert.equal(typeof descriptor.get, 'function', `${key} must be decoded only when used`);
+  }
+  const lists = ['easylist.txt', 'easyprivacy.txt']
+    .map((file) => fs.readFileSync(path.join(SOURCES, file), 'utf8'));
+  assert.equal(snapshot.raw, lists.join('\n'));
+  assert.equal(
+    snapshot.resources,
+    fs.readFileSync(path.join(SOURCES, 'ghostery-resources.json'), 'utf8')
+  );
+});
+
+test('a list modified after the startup check fails closed when compiled', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'blanc-adblock-snapshot-'));
+  try {
+    for (const file of [
+      'pinned.json',
+      'easylist.txt',
+      'easyprivacy.txt',
+      'ghostery-resources.json',
+    ]) {
+      fs.copyFileSync(path.join(SOURCES, file), path.join(dir, file));
+    }
+    const snapshot = loadVerifiedAdblockSnapshot(dir);
+    fs.appendFileSync(path.join(dir, 'easyprivacy.txt'), '\n||tampered.invalid^');
+    assert.throws(() => snapshot.raw, /hash mismatch/);
+    fs.copyFileSync(path.join(SOURCES, 'easyprivacy.txt'), path.join(dir, 'easyprivacy.txt'));
+    fs.appendFileSync(path.join(dir, 'ghostery-resources.json'), ' ');
+    assert.throws(() => snapshot.resources, /hash mismatch/);
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }

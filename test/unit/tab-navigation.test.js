@@ -2,11 +2,11 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { EventEmitter } = require('node:events');
-const { queueTabNavigation, shouldPresentTabLoadFailure, reloadContents } = require('../../src/main/tab-navigation');
+const { queueTabNavigation, shouldPresentTabLoadFailure, reloadContents, reloadOrRetry, errorPageRetryTarget } = require('../../src/main/tab-navigation');
 const turn = () => new Promise(resolve => setImmediate(resolve));
 function contents() {
   const wc = new EventEmitter();
-  Object.assign(wc, { loading: false, stops: 0, destroyed: false,
+  Object.assign(wc, { loading: false, stops: 0, destroyed: false, getURL: () => 'https://example.org/',
     isDestroyed: () => wc.destroyed, isLoadingMainFrame: () => wc.loading,
     stop: () => { wc.stops++; wc.loading = false; wc.finish?.(); wc.emit('did-stop-loading'); },
   });
@@ -83,4 +83,30 @@ test('a fresh guest starts before activation, while a subsequent navigation stay
   assert.deepEqual(calls, ['initial']);
   await Promise.all([first, second]);
   assert.deepEqual(calls, ['initial', 'next']);
+});
+
+const errorPage = params => `blanc://error/?${new URLSearchParams(params)}`;
+
+test('reload on an error page retries the failed address, never the error page itself', () => {
+  const page = 'https://example.org/a?b=1';
+  assert.equal(errorPageRetryTarget(errorPage({ url: page, code: '-20', desc: 'ERR_BLOCKED_BY_CLIENT', outage: 'abc' })), page);
+  assert.equal(errorPageRetryTarget(errorPage({ url: page, code: 'crashed' })), page);
+  assert.equal(errorPageRetryTarget(errorPage({ url: page, code: '-202', kind: 'certificate' })), page);
+  // Pages that offer no way to load the page, and addresses Reload must not open.
+  assert.equal(errorPageRetryTarget(errorPage({ url: page, kind: 'inert' })), null);
+  assert.equal(errorPageRetryTarget(errorPage({ url: 'file:///tmp/a.html', code: 'local-file' })), null);
+  assert.equal(errorPageRetryTarget(errorPage({ url: 'javascript:alert(1)', code: '-20' })), null);
+  assert.equal(errorPageRetryTarget(errorPage({ code: '-20' })), null);
+  assert.equal(errorPageRetryTarget(page), null);
+  assert.equal(errorPageRetryTarget('blanc://newtab/'), null);
+  assert.equal(errorPageRetryTarget('not a url'), null);
+
+  const calls = [];
+  const wc = { url: '', getURL: () => wc.url, reload: () => calls.push('reload'), reloadIgnoringCache: () => calls.push('hard'),
+    loadURL: url => { calls.push(url); return Promise.reject(new Error('ERR_BLOCKED_BY_CLIENT')); } };
+  wc.url = errorPage({ url: page, code: '-20' });
+  assert.equal(reloadOrRetry(wc, true), undefined);
+  wc.url = page;
+  reloadOrRetry(wc); reloadOrRetry(wc, true);
+  assert.deepEqual(calls, [page, 'reload', 'hard']);
 });

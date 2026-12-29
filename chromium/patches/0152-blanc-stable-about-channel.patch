@@ -1,0 +1,160 @@
+diff --git a/chrome/browser/resources/settings/about_page/about_page.ts b/chrome/browser/resources/settings/about_page/about_page.ts
+--- a/chrome/browser/resources/settings/about_page/about_page.ts
++++ b/chrome/browser/resources/settings/about_page/about_page.ts
+@@ -173,6 +173,7 @@ export class SettingsAboutPageElement extends SettingsAboutPageElementBase
+   // shows its status, and Check for Updates… runs its check again.
+   protected readonly windowsUpdater_ = loadTimeData.getBoolean('blancWindowsUpdater');
+   protected readonly profileImportAvailable_ = loadTimeData.getBoolean('blancProfileImportAvailable');
++  protected readonly previewBuild_ = loadTimeData.getBoolean('blancPreviewBuild');
+   protected windowsCheckBusy_(): boolean {
+     const status = this.currentUpdateStatusEvent_?.status;
+     return status === UpdateStatus.CHECKING || status === UpdateStatus.UPDATING;
+diff --git a/chrome/browser/resources/settings/about_page/about_page_action_rows.html.ts b/chrome/browser/resources/settings/about_page/about_page_action_rows.html.ts
+--- a/chrome/browser/resources/settings/about_page/about_page_action_rows.html.ts
++++ b/chrome/browser/resources/settings/about_page/about_page_action_rows.html.ts
+@@ -92,10 +92,12 @@ ${this.blancTrust_.map(item => html`
+     $i18n{blancDiagnosticsClear}
+   </cr-button>
+ </div>
++${this.previewBuild_ ? html`
+ <!-- Blanc: the preview's build details, status and support. -->
+ <cr-link-row class="hr" id="blancPreviewNotice" @click="${this.onBlancPreviewNoticeClick_}"
+     label="Version &amp; security" sub-label="Preview build details, status and how to report a problem">
+ </cr-link-row>
++` : ''}
+ <cr-link-row class="hr" id="help" @click="${this.onHelpClick_}"
+     label="$i18n{aboutGetHelpUsingChrome}" external>
+ </cr-link-row>
+diff --git a/chrome/browser/ui/webui/current_channel_logo.cc b/chrome/browser/ui/webui/current_channel_logo.cc
+--- a/chrome/browser/ui/webui/current_channel_logo.cc
++++ b/chrome/browser/ui/webui/current_channel_logo.cc
+@@ -28,9 +28,10 @@ int CurrentChannelLogoResourceId() {
+     case version_info::Channel::CANARY:
+     case version_info::Channel::DEV:
+     case version_info::Channel::BETA:
+-    case version_info::Channel::STABLE:
+       CHECK_IS_TEST();
+       [[fallthrough]];
++    // Blanc: a release says it is stable (channel_info_posix.cc).
++    case version_info::Channel::STABLE:
+ #endif
+     case version_info::Channel::UNKNOWN:
+       return IDR_PRODUCT_LOGO_32;
+diff --git a/chrome/browser/ui/webui/settings/settings_ui.cc b/chrome/browser/ui/webui/settings/settings_ui.cc
+--- a/chrome/browser/ui/webui/settings/settings_ui.cc
++++ b/chrome/browser/ui/webui/settings/settings_ui.cc
+@@ -282,6 +282,8 @@ SettingsUI::SettingsUI(content::WebUI* web_ui)
+   // Windows and Linux everywhere but the betas, whose import there has not
+   // been checked on a real install (the replacement imports on first launch).
+   html_source->AddBoolean("blancWindowsUpdater", blanc_prototype::IsPackagedWindowsBuild());
++  // The notice behind "Version & security" says the build isn't released.
++  html_source->AddBoolean("blancPreviewBuild", !blanc_prototype::IsPackagedBuild());
+ #if BUILDFLAG(IS_MAC)
+   html_source->AddBoolean("blancProfileImportAvailable", true);
+ #else
+diff --git a/chrome/browser/ui/webui/version/BUILD.gn b/chrome/browser/ui/webui/version/BUILD.gn
+--- a/chrome/browser/ui/webui/version/BUILD.gn
++++ b/chrome/browser/ui/webui/version/BUILD.gn
+@@ -49,7 +49,10 @@ source_set("version") {
+   if (is_android) {
+     deps += [ "//chrome/browser/ui/android" ]
+   } else {
+-    deps += [ "//chrome/browser/ui/webui:theme_source" ]
++    deps += [
++      "//blanc:release_version",
++      "//chrome/browser/ui/webui:theme_source",
++    ]
+   }
+ 
+   if (is_chromeos) {
+diff --git a/chrome/browser/ui/webui/version/version_ui.cc b/chrome/browser/ui/webui/version/version_ui.cc
+--- a/chrome/browser/ui/webui/version/version_ui.cc
++++ b/chrome/browser/ui/webui/version/version_ui.cc
+@@ -51,6 +51,7 @@
+ #include "base/android/apk_info.h"
+ #include "chrome/browser/ui/android/android_about_app_info.h"
+ #else
++#include "blanc/common/release_version.h"
+ #include "chrome/browser/ui/webui/theme_source.h"  // nogncheck
+ #endif
+ 
+@@ -338,9 +339,14 @@ void VersionUI::AddVersionDetailStrings(content::WebUIDataSource* html_source) {
+ #if !BUILDFLAG(IS_ANDROID)
+ // static
+ std::u16string VersionUI::GetAnnotatedVersionStringForUi() {
++  // Blanc: a release is named by its own version (2.0.0). chrome://version and
++  // the Runtime row in About keep Chromium's.
++  std::string_view version = blanc::ReleaseVersion();
++  if (version.empty()) {
++    version = version_info::GetVersionNumber();
++  }
+   return l10n_util::GetStringFUTF16(
+-      IDS_SETTINGS_ABOUT_PAGE_BROWSER_VERSION,
+-      base::UTF8ToUTF16(version_info::GetVersionNumber()),
++      IDS_SETTINGS_ABOUT_PAGE_BROWSER_VERSION, base::UTF8ToUTF16(version),
+       base::UTF8ToUTF16(GetVersionInformationalSuffix()),
+       l10n_util::GetStringUTF16(version_info::IsOfficialBuild()
+                                     ? IDS_VERSION_UI_OFFICIAL
+diff --git a/chrome/common/channel_info_posix.cc b/chrome/common/channel_info_posix.cc
+--- a/chrome/common/channel_info_posix.cc
++++ b/chrome/common/channel_info_posix.cc
+@@ -51,6 +51,10 @@ ChannelState GetChannelImpl() {
+   auto env = base::Environment::Create();
+   return {version_info::nix::GetChannel(*env),
+           version_info::nix::IsExtendedStable(*env)};
++#elif BUILDFLAG(IS_LINUX) && BUILDFLAG(BLANC_RELEASE_CHANNEL)
++  // Blanc: a release is stable however it was started. An unknown channel gets
++  // unfinished extension APIs and the push service's staging server.
++  return {version_info::Channel::STABLE, /*is_extended_stable=*/false};
+ #else
+   return {version_info::Channel::UNKNOWN, /*is_extended_stable=*/false};
+ #endif
+@@ -76,6 +80,9 @@ std::string GetChannelName(WithExtendedStable with_extended_stable) {
+       }
+       return std::string();
+   }
++#elif BUILDFLAG(IS_LINUX) && BUILDFLAG(BLANC_RELEASE_CHANNEL)
++  // Blanc: as in Chrome, stable has no name in version text.
++  return std::string();
+ #else   // BUILDFLAG(GOOGLE_CHROME_BRANDING)
+   return GetChannelEnv();
+ #endif  // BUILDFLAG(GOOGLE_CHROME_BRANDING)
+diff --git a/components/webui/version/resources/about_version.html b/components/webui/version/resources/about_version.html
+index 950b0a5c4..083948401 100644
+--- a/components/webui/version/resources/about_version.html
++++ b/components/webui/version/resources/about_version.html
+@@ -30,16 +30,24 @@
+     <div id="outer">
+       <div id="logo">
+ <if expr="not is_android and not is_ios">
+-        <!-- Version for themes. -->
+-        <picture>
+-          <source srcset="chrome://theme/IDR_PRODUCT_LOGO_WHITE,
+-                          chrome://theme/IDR_PRODUCT_LOGO_WHITE@2x 2x"
+-                  media="(prefers-color-scheme: dark)">
+-          <source srcset="chrome://theme/IDR_PRODUCT_LOGO,
+-                          chrome://theme/IDR_PRODUCT_LOGO@2x 2x"
+-                  media="(prefers-color-scheme: light), (prefers-color-scheme: no-preference)">
+-          <img alt="$i18n{logo_alt_text}" src="chrome://theme/IDR_PRODUCT_LOGO">
+-        </picture>
++        <svg role="img" aria-label="$i18n{logo_alt_text}" width="132" height="44"
++             viewBox="0 0 516 170">
++          <g transform="translate(0 30)"><g fill="currentColor" transform="translate(4 4)"><path fill-rule="evenodd" transform="translate(0.00 0)" d="M0 0H50C72 0 83 10 83 25C83 37 78 44 67 48C81 52 87 59 87 73C87 89 74 100 53 100H0Z M29 21V39H44C50 39 54 36 54 30C54 24 50 21 44 21Z M29 59V79H47C54 79 58 75 58 69C58 63 54 59 47 59Z"/><path fill-rule="evenodd" transform="translate(91.60 0)" d="M0 0H26V73Q26 79 32 79H35V100H11Q0 100 0 89Z"/><path fill-rule="evenodd" transform="translate(126.50 0)" d="M32 25C41 25 47 28 52 34V27H77V100H52V93C47 99 41 102 32 102C13 102 0 86 0 64C0 41 13 25 32 25Z M39 51a13 13 0 1 0 0 26a13 13 0 1 0 0 -26Z"/><path fill-rule="evenodd" transform="translate(210.00 0)" d="M0 27H25V35C30 28 37 25 47 25C66 25 76 37 76 57V100H50V61Q50 50 39 50Q26 50 26 64V100H0Z"/><path fill-rule="evenodd" transform="translate(289.50 0)" d="M76 55H51C49 50 45 48 39 48C31 48 26 55 26 64C26 73 31 79 39 79C45 79 50 76 52 71H77C74 90 59 102 39 102C16 102 0 86 0 64C0 41 16 25 39 25C60 25 74 37 76 55Z"/></g></g>
++          <g transform="translate(358 0) scale(.17)"><g stroke="#F04A0A" stroke-width="12" stroke-linejoin="round">
++          <g transform="translate(508 500) scale(.965) rotate(-8.1) translate(-500 -492)" fill="#F04A0A">
++            <path d="M187 440 C171 417 182 389 212 355 C290 272 463 203 614 209 C724 218 775 270 753 353 C722 475 530 595 390 657 C560 629 748 595 887 620 C921 626 939 663 914 671 Q876 675 796 690 C628 718 409 764 193 797 C150 803 105 749 107 711 C108 702 115 691 132 681 C282 593 609 406 608 326 C541 308 407 378 314 452 Q268 492 243 483 Q205 470 187 440Z"/>
++            <path d="M259 827 Q551 764 767 744 Q805 748 766 761 Q551 814 292 866 Q265 864 259 827Z"/>
++            <path d="M316 890 Q547 831 654 829 Q677 839 653 846 Q495 882 361 922 Q334 928 316 890Z"/>
++            <path d="M416 939 Q460 920 564 899 Q585 910 559 923 Q520 942 443 968 Q425 965 416 939Z"/>
++            <path d="M209 319 Q137 299 79 265 Q54 250 84 217 Q114 194 223 300 Q235 313 209 319Z"/>
++            <path d="M294 263 Q240 224 185 139 Q174 110 225 109 Q246 115 310 249 Q310 267 294 263Z"/>
++            <path d="M396 208 Q334 95 345 52 Q359 24 401 54 L419 194 Q418 211 396 208Z"/>
++            <path d="M505 169 Q511 58 542 25 Q573 9 596 39 Q560 120 525 176 Q513 184 505 169Z"/>
++            <path d="M642 161 Q703 70 766 60 Q792 79 767 103 Q707 139 654 174 Q640 181 642 161Z"/>
++            <path d="M761 200 Q837 146 890 158 Q909 184 891 195 Q834 205 766 214 Q754 212 761 200Z"/>
++          </g>
++          </g></g>
++        </svg>
+ </if>
+ <if expr="is_ios or is_android">
+         <picture>

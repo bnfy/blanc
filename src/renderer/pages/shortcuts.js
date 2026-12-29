@@ -8,6 +8,7 @@ const SLASH_COMMANDS = [
   ['/bring-tabs', 'slash.bringTabs.hint'],
   ['/save [folder]', 'slash.save.doc'],
   ['/history', 'slash.history.hint'],
+  ['/archive', 'slash.archive.hint'],
   ['/downloads', 'slash.downloads.hint'],
   ['/settings', 'slash.settings.hint'],
   ['/sync', 'slash.sync.hint'],
@@ -19,17 +20,24 @@ const SLASH_COMMANDS = [
   ['/pin', 'slash.pin.hint'],
   ['/mute', 'slash.mute.hint'],
   ['/sleep', 'slash.sleep.hint'],
+  ['/rename [name]', 'slash.rename.doc'],
   ['/group <name>', 'slash.group.doc'],
   ['/ungroup', 'slash.ungroup.hint'],
   ['/close-group', 'slash.closeGroup.hint'],
+  ['/send <device>', 'slash.send.doc'],
+  ['/copy [clean]', 'slash.copy.doc'],
+  ['/reader', 'slash.reader.hint'],
   ['/find', 'slash.find.hint'],
   ['/block-ads', 'slash.blockAds.hint'],
   ['/allow-ads', 'slash.allowAds.hint'],
   ['/dark-site', 'slash.darkSite.hint'],
+  ['/route [off]', 'slash.route.doc'],
   ['/1password', 'slash.1password.hint'],
   ['/theme [system|light|dark]', 'slash.theme.doc'],
   ['/patron', 'slash.patron.hint'],
   ['/space', 'slash.space.hint'],
+  ['/glance <text>', 'slash.glance.doc'],
+  ['/invite', 'slash.invite.hint'],
 ];
 
 /** One titled section of label/keys rows. */
@@ -71,5 +79,9 @@ function section(title, pairs) {
   for (const [title, pairs] of byCategory) root.appendChild(section(title, pairs));
   const slashCommands = SLASH_COMMANDS
     .filter(([cmd]) => onePasswordAvailable || cmd !== '/1password');
-  root.appendChild(section(t('shortcuts.slashCommands'), slashCommands.map(([cmd, key]) => [t(key), cmd])));
+  root.appendChild(section(t('shortcuts.slashCommands'), [
+    ...slashCommands.map(([cmd, key]) => [t(key), cmd]),
+    // Bangs sit with the slash commands: both are typed into the same input.
+    [t('shortcuts.bangs'), '!code words'],
+  ]));
 })();

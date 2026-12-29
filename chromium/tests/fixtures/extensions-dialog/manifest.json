@@ -1,0 +1,11 @@
+{
+  "manifest_version": 3,
+  "name": "Blanc dialog fixture",
+  "version": "1.0",
+  "description": "Exercises site access on the local test server.",
+  "host_permissions": ["http://127.0.0.1/*"],
+  "action": {
+    "default_title": "Open dialog fixture",
+    "default_popup": "popup.html"
+  }
+}

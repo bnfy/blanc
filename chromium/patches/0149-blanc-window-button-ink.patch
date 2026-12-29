@@ -1,0 +1,120 @@
+diff --git a/chrome/browser/ui/views/frame/browser_frame_view_linux_native.cc b/chrome/browser/ui/views/frame/browser_frame_view_linux_native.cc
+index 78eaeac..d569b16 100644
+--- a/chrome/browser/ui/views/frame/browser_frame_view_linux_native.cc
++++ b/chrome/browser/ui/views/frame/browser_frame_view_linux_native.cc
+@@ -5,6 +5,7 @@
+ #include "chrome/browser/ui/views/frame/browser_frame_view_linux_native.h"
+ 
+ #include "base/notreached.h"
++#include "blanc/browser/ui/blanc_prototype_ui.h"
+ #include "chrome/browser/ui/views/frame/browser_frame_view_layout_linux_native.h"
+ #include "chrome/browser/ui/views/frame/browser_view.h"
+ #include "ui/base/metadata/metadata_impl_macros.h"
+@@ -94,14 +95,29 @@ void BrowserFrameViewLinuxNative::PaintRestoredFrameBorder(
+ }
+ 
+ void BrowserFrameViewLinuxNative::MaybeUpdateCachedFrameButtonImages() {
++  // Blanc: the toolkit inks its buttons for its own title bar, but they sit on
++  // the Island's band, which a private tab or a dark site turns dark in a light
++  // window.
++  const auto band = blanc_prototype::WindowButtonBand(GetBrowserView());
++  if (button_band_ != band) {
++    button_band_ = band;
++    cache_ = std::nullopt;
++  }
+   views::DrawFrameButtonParams params{
+       GetTopAreaHeight() - layout()->FrameEdgeInsets(!IsMaximized()).top(),
+       IsMaximized(), ShouldPaintAsActive()};
++  const bool redraw = cache_ != params;
+   views::MaybeUpdateCachedFrameButtonImages(
+       nav_button_provider_.get(), params, cache_,
+       [this](ui::NavButtonProvider::FrameButtonDisplayType type) {
+         return GetButtonFromDisplayType(type);
+       });
++  if (redraw && band) {
++    for (views::Button* button : {minimize_button(), maximize_button(),
++                                  restore_button(), close_button()}) {
++      blanc_prototype::KeepWindowButtonReadable(button, *band);
++    }
++  }
+ }
+ 
+ views::Button* BrowserFrameViewLinuxNative::GetButtonFromDisplayType(
+diff --git a/chrome/browser/ui/views/frame/browser_frame_view_linux_native.h b/chrome/browser/ui/views/frame/browser_frame_view_linux_native.h
+index ba38e70..caee602 100644
+--- a/chrome/browser/ui/views/frame/browser_frame_view_linux_native.h
++++ b/chrome/browser/ui/views/frame/browser_frame_view_linux_native.h
+@@ -9,6 +9,7 @@
+ 
+ #include "base/memory/raw_ptr.h"
+ #include "chrome/browser/ui/views/frame/browser_frame_view_linux.h"
++#include "third_party/skia/include/core/SkColor.h"
+ #include "ui/base/metadata/metadata_header_macros.h"
+ #include "ui/linux/nav_button_provider.h"
+ #include "ui/linux/window_frame_provider.h"
+@@ -63,6 +64,9 @@ class BrowserFrameViewLinuxNative : public BrowserFrameViewLinux {
+   // Cache the last parameters with which the caption buttons were drawn.
+   // Parameters still need to be computed even if the buttons cannot be drawn.
+   std::optional<views::DrawFrameButtonParams> cache_;
++
++  // Blanc: the Island band the buttons were last inked for.
++  std::optional<SkColor> button_band_;
+ };
+ 
+ #endif  // CHROME_BROWSER_UI_VIEWS_FRAME_BROWSER_FRAME_VIEW_LINUX_NATIVE_H_
+diff --git a/chrome/browser/ui/views/frame/opaque_browser_frame_view.cc b/chrome/browser/ui/views/frame/opaque_browser_frame_view.cc
+index 2bec184..71a7793 100644
+--- a/chrome/browser/ui/views/frame/opaque_browser_frame_view.cc
++++ b/chrome/browser/ui/views/frame/opaque_browser_frame_view.cc
+@@ -12,6 +12,9 @@
+ #include "base/trace_event/trace_event.h"
+ #include "build/build_config.h"
+ #include "build/buildflag.h"
++#if BUILDFLAG(IS_LINUX)
++#include "blanc/browser/ui/blanc_prototype_ui.h"
++#endif
+ #include "chrome/browser/ui/color/chrome_color_id.h"
+ #include "chrome/browser/ui/frame/window_frame_util.h"
+ #include "chrome/browser/ui/layout_constants.h"
+@@ -707,6 +710,13 @@ void OpaqueBrowserFrameView::OnPaint(gfx::Canvas* canvas) {
+         background_color = color_utils::GetResultingPaintColor(
+             *caption_button_background, background_color);
+       }
++#if BUILDFLAG(IS_LINUX)
++      // Blanc: the buttons sit on the Island's band, which a private tab or a
++      // dark site turns dark in a light window.
++      background_color =
++          blanc_prototype::WindowButtonBand(GetBrowserView())
++              .value_or(background_color);
++#endif
+       frame_caption_button->SetBackgroundColor(background_color);
+     }
+   }
+diff --git a/chrome/browser/ui/views/frame/windows_caption_button.cc b/chrome/browser/ui/views/frame/windows_caption_button.cc
+index a24088e..8c408e7 100644
+--- a/chrome/browser/ui/views/frame/windows_caption_button.cc
++++ b/chrome/browser/ui/views/frame/windows_caption_button.cc
+@@ -8,6 +8,7 @@
+ 
+ #include "base/numerics/safe_conversions.h"
+ #include "base/win/windows_version.h"
++#include "blanc/browser/ui/blanc_prototype_ui.h"
+ #include "chrome/browser/themes/theme_properties.h"
+ #include "chrome/browser/ui/color/chrome_color_id.h"
+ #include "chrome/browser/ui/frame/window_frame_util.h"
+@@ -73,6 +74,15 @@ gfx::Size WindowsCaptionButton::CalculatePreferredSize(
+ }
+ 
+ SkColor WindowsCaptionButton::GetBaseForegroundColor() const {
++  // Blanc: the buttons sit on the Island's band, which a private tab or a dark
++  // site turns dark in a light window. The window's own colors don't know.
++  if (const auto band = blanc_prototype::WindowButtonBand(
++          frame_view_->GetBrowserView())) {
++    return color_utils::GetContrastRatio(SK_ColorWHITE, *band) >=
++                   color_utils::GetContrastRatio(SK_ColorBLACK, *band)
++               ? SK_ColorWHITE
++               : SK_ColorBLACK;
++  }
+   // On Windows, the caption buttons are always on the right. If the horizontal
+   // tab strip isn't rendered, then the caption buttons will always be on the
+   // toolbar.

@@ -1,0 +1,78 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Blanc2Header from '../components/Blanc2Header.astro';
+import Blanc2Footer from '../components/Blanc2Footer.astro';
+import '../styles/patron.css';
+
+// Both billing intervals share one checkout. See docs/polar-setup.md.
+const CHECKOUT = 'https://buy.polar.sh/polar_cl_auwRq39Q2hIVLJwANEqFWgWuZ8DGjdJmEI4mE0JaNDf';
+
+const questions = [
+  ['What does my subscription support?', 'Your subscription helps pay for the work of building Blanc. We have no venture funding and don’t sell ads. Every browser feature stays free, whether you subscribe or not.'],
+  ['Where do I enter my license key?', 'Keep the key you receive at checkout. The Blanc 2 desktop beta doesn’t have a place to enter it yet. You can still send priority requests from your checkout email address.', 'In Blanc 1 on desktop, open Settings → Blanc Patron, paste your key and choose Activate. Use the same key if you reinstall or switch computers.'],
+  ['Can I cancel anytime?', 'Yes. Your subscription renews automatically until you cancel through the payment provider. You keep your Patron benefits through the end of the billing period. Nothing changes in your browser.'],
+  ['I paid once as a Supporter. Do I need to subscribe?', 'No. Your original one-time Supporter purchase gives you lifetime Patron access. Thank you for backing Blanc early.'],
+  ['Is Blancmail included?', 'Blancmail has its own subscription. If you already have a Blanc Bundle subscription, it includes Patron benefits.'],
+  ['What data does Blanc receive?', 'The payment provider handles your card details. Bananify never receives your full card number. For subscriptions activated in Blanc 1, the browser checks the license about once a day using the license key, activation ID and organization ID. It never sends browsing data with that check.'],
+];
+---
+<BaseLayout
+  title="Blanc Patron — Support an independent browser"
+  description="Support Blanc for US$30 a year or US$4 a month, plus applicable tax. Patrons get priority for feature requests. Every browser feature stays free."
+  path="/patron"
+  page="patron"
+>
+  <link slot="head" rel="preload" as="image" href="/blanc-2/patron-heart.webp" />
+  <Blanc2Header slot="header" page="patron" />
+  <Blanc2Footer slot="footer" />
+  <main id="main-content" class="patron-page">
+    <header class="patron-hero">
+      <h1>Blanc <br />Patron<span aria-hidden="true"></span></h1>
+      <div class="patron-art" aria-hidden="true">
+        <div class="patron-balloon">
+          <svg class="patron-ribbon" viewBox="0 0 500 220" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="9">
+            <path d="M282 11 C238 92 424 98 442 47 C461 -12 251 110 201 122 C90 150 137 36 174 99 C200 145 91 178 9 208" />
+          </svg>
+          <img src="/blanc-2/patron-heart.webp" width="1254" height="1254" fetchpriority="high" alt="" />
+          <svg class="patron-sparks" viewBox="0 0 130 125" fill="currentColor">
+            <path d="M13 69 Q16 27 29 9 Q40 -3 35 23 L21 69 Q14 85 13 69Z M47 83 Q83 29 96 29 Q111 27 85 55 L52 89 Q39 98 47 83Z M70 108 Q116 90 124 99 Q133 109 72 115 Q55 115 70 108Z" />
+          </svg>
+        </div>
+      </div>
+      <div class="patron-offer">
+        <p class="patron-intro">Help keep Blanc independent and free for everyone. Patrons get priority on feature requests.</p>
+        <div class="patron-prices">
+          <p><strong>US$30</strong> a year<small>US$2.50 a month</small></p>
+          <p><strong>US$4</strong> a month<small>Billed monthly</small></p>
+        </div>
+        <a class="patron-button" href={CHECKOUT} target="_blank" rel="noopener" data-track="supporter_click" data-feature="patron" data-cta-position="patron-page">
+          Become a Patron <img src="/blanc-2/arrow-up-right.svg" width="20" height="20" alt="" />
+        </a>
+        <p class="patron-note">Choose a plan at checkout. Tax may apply.<br />Renews automatically. Cancel anytime.</p>
+      </div>
+    </header>
+
+    <section class="patron-priority" aria-labelledby="patron-perk">
+      <div>
+        <h2 id="patron-perk">Your ideas<br />go first. <img src="/blanc-2/Heart.svg" alt="" width="36" height="36" /></h2>
+        <p>Have a feature in mind? Email <!--email_off--><a href="mailto:support@blanc.day?subject=Patron%20feature%20request">support@blanc.day</a><!--/email_off--> from the address you used at checkout. We read and answer Patron requests before general requests.</p>
+      </div>
+    </section>
+
+    <section class="patron-faq" aria-labelledby="patron-questions">
+      <div>
+        <h2 id="patron-questions">Questions</h2>
+        <a href="/support#patron">Patron support</a>
+      </div>
+      <div>
+        {questions.map(([q, ...paragraphs]) => (
+          <details>
+            <summary>{q}</summary>
+            {paragraphs.map(answer => <p>{answer}</p>)}
+          </details>
+        ))}
+        <p class="patron-links"><a href="/terms">Terms</a><a href="/privacy">Privacy policy</a><!--email_off--><a href="mailto:support@blanc.day">Contact us</a><!--/email_off--></p>
+      </div>
+    </section>
+  </main>
+</BaseLayout>

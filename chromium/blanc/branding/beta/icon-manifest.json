@@ -1,0 +1,15 @@
+{
+  "note": "Blanc Beta’s Dock images, rendered by render-dock-icons.mjs from the packages branding/release/icon-manifest.json pins. The bundle icon and catalog are branding/release’s.",
+  "dock": {
+    "Ink-light.png": "773671ae07181b13814a581e9a2eb1d032ce77de5b77d738b590e09f434e205c",
+    "Ink-dark.png": "d2dc4d1f558b0d32afa929ccb4c0d4af7e142c7d135293bbdedbec4a16456a0e",
+    "Blanc2-light.png": "8410f6cf627aa5cfa9c35f4dd5cc2ca203c09a413cb49e77314657ec2400d17a",
+    "Blanc2-dark.png": "d1119040a9acf942447dd6377efd9a7077f0ed36003ad65a5abb4af15f4f3809",
+    "Blanc2Cream-light.png": "81bcddcf709b272c79255ba8d53117fd6f4173008275ad7a89ee2f637d74b63e",
+    "Blanc2Cream-dark.png": "d1119040a9acf942447dd6377efd9a7077f0ed36003ad65a5abb4af15f4f3809",
+    "Icon-light.png": "5d5c0079bcd61901fef65b940f7944c0481dcea7f86a2c11a60a62aeb8905fd2",
+    "Icon-dark.png": "5a9e61da2a031a02095722c1e10d3ac9c9a0a29a493af06782ff68eb178be691",
+    "SunriseDark-light.png": "c2bf9ff9051b472878e38c6bfc7cf317793b8c60f082204c6100cd7a6e08d744",
+    "SunriseDark-dark.png": "b33da07b2bd66120cd7c447f6e86a3105c90d5d7a5beb906628ad6a0b57dab81"
+  }
+}

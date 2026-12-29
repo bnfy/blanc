@@ -1,0 +1,49 @@
+---
+/* Individual kernels share one transparent photograph with the carton. Each
+   crop is in the source photo's coordinates. The landing pose stays visible
+   with reduced motion or without scripting. */
+const kernels = [
+  { x: 100, y: 145, w: 202, h: 187, cx: 190, cy: 408, scale: .76, roll: -24, dx: 267, dy: -92, lift: 144 },
+  { x: 325, y: 10, w: 180, h: 165, cx: 401, cy: 149, scale: .64, roll: -18, dx: 120, dy: 142, lift: 94 },
+  { x: 655, y: 0, w: 207, h: 197, cx: 817, cy: 107, scale: .75, roll: 22, dx: -83, dy: 169, lift: 75 },
+  { x: 846, y: 190, w: 179, h: 151, cx: 1064, cy: 320, scale: .82, roll: 37, dx: -215, dy: -13, lift: 122 },
+];
+---
+<figure class="player-art" aria-hidden="true">
+  <svg viewBox="0 0 1200 1120" class="player-popcorn">
+    <defs>
+      <image id="player-photo" width="1122" height="1402" href="/blanc-2/popcorn.webp" />
+      <clipPath id="player-carton"><path d="M0 340H305V176H505V160H655V202H842V344H1122V1402H0Z" /></clipPath>
+    </defs>
+    {kernels.map(({x, y, w, h, cx, cy, scale, roll, dx, dy, lift}, i) => (
+      <g transform={`translate(${cx} ${cy})`}>
+        <g class="player-kernel" style={`--delay:${i * 40}ms; --dx:${dx}px; --dy:${dy}px; --lift:${lift}px; --spin:${roll * -4}deg`}>
+          <g transform={`rotate(${roll}) scale(${scale})`}>
+            <svg x={-w / 2} y={-h / 2} width={w} height={h} viewBox={`${x} ${y} ${w} ${h}`} overflow="hidden">
+              <use href="#player-photo" />
+            </svg>
+          </g>
+        </g>
+      </g>
+    ))}
+    <g class="player-box">
+      <g transform="translate(656 897) rotate(6) scale(.61) translate(-695 -1386)">
+        <use href="#player-photo" clip-path="url(#player-carton)" />
+      </g>
+    </g>
+    <g class="player-rays" fill="var(--orange)">
+      <path d="M987 477Q1000 436 1027 413C1041 402 1053 414 1045 428Q1021 463 994 484Q983 491 987 477Z"/>
+      <path d="M1017 498Q1077 451 1132 440C1155 436 1155 463 1134 470Q1072 493 1022 505Q1008 508 1017 498Z"/>
+      <path d="M1025 529Q1064 520 1103 530C1123 535 1115 556 1099 552L1027 536Q1011 532 1025 529Z"/>
+    </g>
+  </svg>
+
+  <!-- The Player Island shows the three navigation controls, favicon and domain. -->
+  <div class="player-island">
+    <svg viewBox="0 0 16 16"><path d="M9.75 3.5 5.25 8l4.5 4.5"/></svg>
+    <svg viewBox="0 0 16 16"><path d="M6.25 3.5 10.75 8l-4.5 4.5"/></svg>
+    <svg viewBox="0 0 16 16"><path d="M12.42 10.35a5 5 0 1 1-4.42-7.35c1.4 0 2.74.56 3.74 1.53L13 5.78"/><path d="M13 3v2.78h-2.78"/></svg>
+    <img src="/blanc-2/netflix.com.png" width="32" height="32" alt="" />
+    netflix.com
+  </div>
+</figure>

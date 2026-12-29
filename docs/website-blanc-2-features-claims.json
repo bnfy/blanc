@@ -1,0 +1,51 @@
+{
+  "source": "site/src/components/FeaturesTour.astro",
+  "reviewed": "2026-12-23",
+  "claims": [
+    {
+      "exactWording": "Pin your favorite sites right below the address bar. Try switching tabs by picking a tile.",
+      "subject": "Blanc 2 desktop beta",
+      "evidence": [
+        "chromium-beta-2.0.0-beta.31:chromium/blanc/island/prototype.css",
+        "chromium-beta-2.0.0-beta.31:chromium/blanc/island/overlay.js",
+        "site/src/data/beta-releases.json"
+      ],
+      "qualification": "The preview uses eight example pins. Picking a tile changes only the selected site in the preview.",
+      "verdict": "qualified"
+    },
+    {
+      "exactWording": "Blanc 2 runs on Chromium. Add extensions from the Chrome Web Store and open them from the Island.",
+      "subject": "Blanc 2 desktop beta",
+      "evidence": [
+        "chromium-beta-2.0.0-beta.31:chromium/blanc/island/host.html",
+        "chromium-beta-2.0.0-beta.31:chromium/blanc/island/extensions.js",
+        "site/src/data/beta-releases.json"
+      ],
+      "qualification": "The installed list is illustrative. Availability depends on the extension.",
+      "verdict": "qualified"
+    },
+    {
+      "exactWording": "Blanc blocks ads and known trackers from your first tab. It’s on by default.",
+      "subject": "Blanc 2 desktop beta",
+      "evidence": [
+        "chromium-beta-2.0.0-beta.31:chromium/blanc/services/blocker/blocking_policy.inc",
+        "chromium-beta-2.0.0-beta.31:chromium/patches/0002-canonical-layout.patch",
+        "chromium-beta-2.0.0-beta.31:chromium/tests/fork-steps/island.mjs",
+        "site/src/data/beta-releases.json"
+      ],
+      "qualification": "Default settings only. Blocking does not cover every ad or tracker.",
+      "verdict": "qualified"
+    },
+    {
+      "exactWording": "Explore all 45 Blanc 1 demos",
+      "subject": "Blanc 1 desktop",
+      "evidence": [
+        "v1.56.1:site/src/pages/features.astro",
+        "v1.56.1:site/src/data/guide-topics.json",
+        "docs/release-incidents/2026-12-18-v1.56.1.md"
+      ],
+      "qualification": "The directory groups 16 desktop guides. The older demonstrations are separate from the beta preview.",
+      "verdict": "verified"
+    }
+  ]
+}

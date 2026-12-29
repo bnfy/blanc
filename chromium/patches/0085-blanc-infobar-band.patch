@@ -1,0 +1,214 @@
+diff --git a/chrome/browser/ui/views/frame/layout/browser_view_tabbed_layout_impl.cc b/chrome/browser/ui/views/frame/layout/browser_view_tabbed_layout_impl.cc
+index 295b8a2..a231b96 100644
+--- a/chrome/browser/ui/views/frame/layout/browser_view_tabbed_layout_impl.cc
++++ b/chrome/browser/ui/views/frame/layout/browser_view_tabbed_layout_impl.cc
+@@ -4,6 +4,7 @@
+
+ #include "chrome/browser/ui/views/frame/layout/browser_view_tabbed_layout_impl.h"
+ #include "blanc/browser/ui/blanc_prototype_ui.h"
++#include "ui/views/layout/layout_manager.h"
+
+ #include <algorithm>
+ #include <memory>
+@@ -1224,7 +1225,23 @@ BrowserViewTabbedLayoutImpl::CalculateProposedLayout(
+           gfx::Rect(params.visual_client_area.x(),
+                     params.visual_client_area.y() + additional_offset,
+                     params.visual_client_area.width(), infobar_height);
+-      params.SetTop(params.visual_client_area.y() + infobar_height);
++      views::View* notices = views().infobar_container;
++      const auto style = blanc_prototype::InfoBarStyleFor(notices);
++      if (style && style->over_wallpaper) {
++        // Limit the overlay hit area to the widest notice. The container's
++        // own trailing shadow view has no layout manager.
++        int span = 0;
++        for (views::View* child : notices->children()) {
++          if (const auto* manager = child->GetLayoutManager()) {
++            span = std::max(span, manager->GetPreferredSize(child).width());
++          }
++        }
++        if (span > 0) {
++          infobar_bounds.ClampToCenteredSize(gfx::Size(span, infobar_height));
++        }
++      } else {
++        params.SetTop(params.visual_client_area.y() + infobar_height);
++      }
+     }
+     layout.AddChild(views().infobar_container, infobar_bounds, infobar_visible);
+   }
+diff --git a/chrome/browser/ui/views/infobars/infobar_container_view.cc b/chrome/browser/ui/views/infobars/infobar_container_view.cc
+index c0466be..9ff53cf 100644
+--- a/chrome/browser/ui/views/infobars/infobar_container_view.cc
++++ b/chrome/browser/ui/views/infobars/infobar_container_view.cc
+@@ -8,6 +8,10 @@
+ #include <memory>
+ #include <numeric>
+
++#include "blanc/browser/ui/blanc_prototype_ui.h"
++#include "ui/views/background.h"
++#include "ui/views/layout/layout_manager.h"
++
+ #include "base/auto_reset.h"
+ #include "base/containers/adapters.h"
+ #include "base/feature_list.h"
+@@ -119,13 +123,28 @@ bool InfoBarContainerView::IsEmpty() const {
+ }
+
+ void InfoBarContainerView::Layout(PassKey) {
+-  const auto set_bounds = [this](int top, View* child) {
++  const auto style = blanc_prototype::InfoBarStyleFor(this);
++  content_shadow_->SetVisible(!style);
++  if (style) {
++    if (style->over_wallpaper) {
++      SetBackground(nullptr);
++    } else {
++      SetBackground(views::CreateSolidBackground(style->band));
++    }
++  }
++  const auto set_bounds = [this, &style](int top, View* child) {
+     const int height = static_cast<InfoBarView*>(child)->computed_height();
+     // Do not add separator dip if it's the first infobar. The first infobar
+     // should be flush with the top of InfoBarContainerView.
+     int add_separator_height =
+         (child == children().front()) ? 0 : kSeparatorHeightDip;
+-    child->SetBounds(0, top + add_separator_height, width(), height);
++    // Measure the live FlexLayout, including custom actions and queue count.
++    // InfoBarView's legacy preferred width omits the message on flex bars.
++    int span = width();
++    if (style && child->GetLayoutManager()) {
++      span = std::min(span, child->GetLayoutManager()->GetPreferredSize(child).width());
++    }
++    child->SetBounds((width() - span) / 2, top + add_separator_height, span, height);
+     return child->bounds().bottom();
+   };
+   CHECK_EQ(content_shadow_, children().back(), base::NotFatalUntil::M162);
+diff --git a/chrome/browser/ui/views/infobars/infobar_view.cc b/chrome/browser/ui/views/infobars/infobar_view.cc
+index c9c1ef5..a280012 100644
+--- a/chrome/browser/ui/views/infobars/infobar_view.cc
++++ b/chrome/browser/ui/views/infobars/infobar_view.cc
+@@ -48,6 +48,50 @@
+ #include "ui/views/view_class_properties.h"
+ #include "ui/views/widget/widget.h"
+
++#if __has_include("blanc/browser/ui/blanc_prototype_ui.h")
++#include "base/strings/string_util.h"
++#include "blanc/browser/ui/blanc_prototype_ui.h"
++#include "cc/paint/paint_flags.h"
++#include "ui/gfx/geometry/vector2d.h"
++#include "ui/gfx/shadow_value.h"
++#include "ui/gfx/skia_paint_util.h"
++#include "ui/color/color_id.h"
++#include "ui/color/color_provider.h"
++#include "ui/views/controls/button/md_text_button.h"
++#include "ui/views/view_utils.h"
++
++namespace {
++
++// Keep Chromium's native slide animation, controls and alert semantics. Paint
++// the capsule inside the animated layer, with room for a soft, local shadow.
++class BlancNoticeBackground final : public views::Background {
++ public:
++  explicit BlancNoticeBackground(SkColor surface) : surface_(surface) {
++    set_color(surface);
++  }
++
++  void Paint(gfx::Canvas* canvas, views::View* view) const override {
++    gfx::Rect rect = view->GetLocalBounds();
++    rect.Inset(gfx::Insets::VH(5, 6));
++    if (rect.IsEmpty()) {
++      return;
++    }
++    cc::PaintFlags paint;
++    paint.setAntiAlias(true);
++    paint.setColor(surface_);
++    paint.setLooper(gfx::CreateShadowDrawLooper(
++        {gfx::ShadowValue(gfx::Vector2d(0, 1), 5,
++                          SkColorSetA(SK_ColorBLACK, 45))}));
++    canvas->DrawRoundRect(rect, rect.height() / 2, paint);
++  }
++
++ private:
++  const SkColor surface_;
++};
++
++}  // namespace
++#endif
++
+ template <typename T>
+ void InfoBarView::AssignLabelDetails(T* view) const {
+   view->SizeToPreferredSize();
+@@ -296,6 +340,75 @@ void InfoBarView::OnThemeChanged() {
+   if (icon_) {
+     icon_->SetImage(delegate()->GetIcon());
+   }
++#if __has_include("blanc/browser/ui/blanc_prototype_ui.h")
++  if (const auto style = blanc_prototype::InfoBarStyleFor(this)) {
++    delegate()->set_dark_mode(color_utils::IsDark(style->background));
++    layer()->SetFillsBoundsOpaquely(false);
++    SetBackground(std::make_unique<BlancNoticeBackground>(style->background));
++    // The container centers the whole group, including the queue and close
++    // button. The original counterweight would leave a gap before the icon.
++    left_balancer_->SetVisible(false);
++    if (parent()) {
++      parent()->InvalidateLayout();
++    }
++    std::vector<views::View*> pending(children().begin(), children().end());
++    while (!pending.empty()) {
++      views::View* view = pending.back();
++      pending.pop_back();
++      if (auto* button = views::AsViewClass<views::MdTextButton>(view)) {
++        // Invert the current scheme for the primary action. Leave secondary
++        // actions and their disabled/hover label colors to the native button.
++        if (button->GetStyle() == ui::ButtonStyle::kProminent) {
++          const SkColor fill = color_utils::BlendForMinContrast(
++              style->foreground, style->background, std::nullopt, 3.0f).color;
++          button->SetCornerRadius(16);
++          button->SetBgColorOverride(fill);
++          button->SetEnabledTextColors(color_utils::BlendForMinContrast(
++              style->background, fill).color);
++          // On Mac a background window also uses the disabled text color.
++          // The overridden fill stays in place, so check that pairing too.
++          button->SetTextColor(
++              views::Button::STATE_DISABLED,
++              color_utils::BlendForMinContrast(
++                  GetColorProvider()->GetColor(ui::kColorLabelForegroundDisabled),
++                  fill).color);
++        }
++        continue;
++      }
++      if (auto* link = views::AsViewClass<views::Link>(view)) {
++        link->SetBackgroundColor(style->background);
++        link->SetEnabledColor(style->link);
++      } else if (auto* label = views::AsViewClass<views::Label>(view)) {
++        label->SetBackgroundColor(style->background);
++        label->SetEnabledColor(style->foreground);
++      } else if (auto* styled = views::AsViewClass<views::StyledLabel>(view)) {
++        styled->SetDisplayedOnBackgroundColor(style->background);
++      }
++      pending.insert(pending.end(), view->children().begin(), view->children().end());
++    }
++    if (close_button_) {
++      close_button_->SetProperty(views::kMarginsKey,
++                                 gfx::Insets::TLBR(0, 6, 0, 0));
++      close_button_->SetPreferredSize(gfx::Size(28, 28));
++      close_button_->SetBackground(views::CreateRoundedRectBackground(
++          SkColorSetA(style->foreground, 16), 14));
++      views::SetImageFromVectorIconWithColor(
++          close_button_,
++          features::IsRoundedIconsEnabled() ? vector_icons::kCloseIcon
++                                            : vector_icons::kCloseChromeRefreshOldIcon,
++          {style->foreground, style->foreground, kColorInfoBarButtonIconHovered});
++    }
++    const char* icon_name = delegate()->GetVectorIcon().name;
++    if (icon_ && icon_name &&
++        (base::EndsWith(icon_name, "kProductRefreshIcon") ||
++         base::EndsWith(icon_name, "kProductChromeRefreshOldIcon") ||
++         // Dark mode's product icon with rounded icons (owner, 2026-11-21).
++         base::EndsWith(icon_name, "kChromeProductIcon"))) {
++      const ui::ImageModel mark = blanc_prototype::InfoBarMark();
++      if (!mark.IsEmpty()) icon_->SetImage(mark);
++    }
++  }
++#endif
+ }
+
+ void InfoBarView::OnWillChangeFocus(View* focused_before, View* focused_now) {

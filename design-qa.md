@@ -1,3 +1,27 @@
+# Blancmail postage design QA · December 17, 2026
+
+**Final result** — passed
+
+## Visual checks
+
+- Compared the selected postage layout against the rendered page at 1536 × 1024 CSS pixels after its images and fonts loaded. The final headline reads “Look forward to the mail.” and the primary desktop action reads “Download Mac beta”.
+- Checked the transition into the tour at a viewport of 951 × 900 CSS pixels, scrolled 58% of the hero height. The poppy and pear extend over the perforated edge.
+- Set `MAIL_QA_DIR` when running the Mail browser tests to capture the images referenced below. Set `BLANC_SITE_URL` to the local site. The optional `MAIL_LOCAL_PREVIEW=1` checks require the paired offline survey preview.
+
+## Findings and corrections
+
+1. Checked the four postage motifs, centered title, two actions and Sunrise masthead against the selected design.
+2. Moving crops of the paper left a visible background attached to each print. Each print and the cancellation now has its own transparent WebP. The paper stays in place as the four prints translate and turn. See `scroll-1440.png` and `scroll-390.png`. The newly completed areas of the engravings have small differences from the cropped source.
+3. The last word of the introduction wrapped to a third line at 1536 pixels. Widening the copy and adjusting its size restored the two-line break in `hero-1536.png`. Allo Black and the original Sunrise and lettering match the product. The ink and cream contrast, grain and soft brown shadows are visible at both widths.
+4. On narrow and intermediate screens the upper images nearly touched the title. Limiting them by the available height and checking the breakpoints cleared the text. See `hero-320.png`, `hero-390.png`, `hero-700.png` and `hero-768.png`. The action changes from the iPhone beta to the Mac download above 700 CSS pixels.
+5. The straight cut clipped the poppy and pear. A perforated paper mask, a light cast shadow and space above the next heading let both stamps hang over the edge. The first motion pass briefly brought the swallow into the poppy. Its exit now travels farther out to the left. See `edge-390.png`, `edge-951.png` and `edge-1440.png`. A browser assertion checks both prints cross the edge and clear the title with and without motion.
+
+## Interaction checks
+
+The Mail suite passed 35 checks in Chromium and 34 in WebKit. The browser-specific reduced transparency check uses Chromium’s emulation protocol and skips WebKit. The suite checks scroll reversal, reduced motion, the tour, image loading, disclosure controls, comparison filters, mobile navigation, legal links and the local form flows. No local console or page errors appeared in the final hero checks. Astro development mimics the consent endpoint’s strict default locally. The offline reservation, release, beta feedback and pricing flows sent no live email, survey or checkout requests. The production build retains the existing product links and Worker integrations.
+
+---
+
 # Mahjong Burst momentum and hint design QA — 2026-08-31
 
 **Final result:** passed
@@ -79,7 +103,8 @@ There are no remaining actionable P0, P1, or P2 findings.
 - Fonts and typography: the final header uses the approved single-row
   `GLANCE | favicon + title` hierarchy. Picker heading, filter, rows, metadata,
   and keyboard hint now match the source's comfortable density while retaining
-  Blanc's bundled UI and mono families. Long live titles truncate without
+  Blanc's bundled UI sans (the eyebrow is no longer mono; amended October 16,
+  2026). Long live titles truncate without
   moving the actions.
 - Spacing and layout rhythm: the Island remains centered over the dominant
   pane; the reference has one flat header; the picker is a compact 420px-max
@@ -2563,3 +2588,41 @@ have an empty chrome strip; the native app screenshot is the Island comparison.
 Passed npm run ublock:check and npm run test:ublock-dashboard:desktop, including
 native controls, narrow layouts, real blocking and restart persistence. No runtime,
 filtering engine, provider gate, or user zoom changes. Corrected dev preview left open.
+
+## 2026-10-17 — Mahjong approved tile sheets and completion refresh
+
+Approved sources:
+
+- Porcelain: `/Users/anthonyjloria/.codex/generated_images/01a14c9a-be64-7660-811d-9f1dba33c9d2/exec-b11cd568-cd79-4dd0-9b7e-74a1c3e353b2.png`
+- Carved: `/Users/anthonyjloria/.codex/generated_images/01a14c9a-be64-7660-811d-9f1dba33c9d2/exec-93ed0b74-2f9d-4714-a42c-d530501e4112.png`
+- Inlay: `/Users/anthonyjloria/.codex/generated_images/01a14c9a-be64-7660-811d-9f1dba33c9d2/exec-c9fd0951-4c35-49ab-823d-6b51f3224a0d.png`
+- Board Cleared: `/Users/anthonyjloria/.codex/generated_images/01a14c9a-be64-7660-811d-9f1dba33c9d2/exec-b1f1bb90-58e8-4e54-b2b7-9e60edfb9f2a.png`
+
+The three tile sheets are committed intact and rendered as literal sprite crops;
+the rejected per-symbol approximations are not used. Ranks absent from the sheets
+reuse pips, bamboo sticks, motifs, material and ornaments cropped from those same
+approved sources, with only the new rank numeral set in Inter Bold.
+
+Verified at 1280 × 802 CSS pixels (DPR 2) in the real Electron dev instance:
+`output/playwright/mahjong-approved-porcelain-final.png`,
+`output/playwright/mahjong-exact-approved-carved-final.png`,
+`output/playwright/mahjong-exact-approved-inlay-final.png`,
+`output/playwright/mahjong-celebration-tile-echo-final.png`, and
+`output/playwright/mahjong-board-cleared-approved-final.png`.
+
+Required fidelity surfaces:
+
+- Tile artwork: the original linework, texture, palette, borders and ornaments.
+- Typography: Instrument Sans for every non-tile Mahjong surface; Inter Bold for
+  generated tile ranks.
+- Board shell: warm ivory Sunrise surfaces and authentic landscape art.
+- Celebrations: all three milestone directions, with Tile Echo using exact faces.
+- Completion: portrait Winning Tile layout, separated numerals and responsive
+  action hierarchy.
+
+Theme progression, celebration selection/cancel, Board Cleared rendering and
+action wiring were exercised. Score tracking computes to 2.2 px at the tested
+viewport. Final reload had zero console errors and zero failed requests. Focused
+Mahjong tests passed 114/114, lint passed, and `git diff --check` passed.
+
+final result: passed

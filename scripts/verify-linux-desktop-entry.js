@@ -14,9 +14,12 @@ function listValue(source, key) {
   return line.slice(key.length + 1).split(';').filter(Boolean);
 }
 
-function verifyLinuxDesktopEntry(file) {
+function readDesktopEntry(file) {
   if (!file) throw new Error('desktop entry path is required');
-  const source = fs.readFileSync(file, 'utf8');
+  return parseDesktopEntry(fs.readFileSync(file, 'utf8'));
+}
+
+function parseDesktopEntry(source) {
   const desktopEntry = source.split(/(?=^\[)/m)
     .find((section) => section.startsWith('[Desktop Entry]\n')
       || section.startsWith('[Desktop Entry]\r\n'));
@@ -28,6 +31,46 @@ function verifyLinuxDesktopEntry(file) {
     assert.doesNotMatch(line, UNSAFE_EXEC_SWITCH,
       'desktop entry Exec must not disable Chromium sandboxing');
   }
+  return { source, desktopEntry };
+}
+
+// Blanc Player (spec 2026-11-29) is never a browser: its own name and window
+// class, a media category, and no WebBrowser category or MIME claim at all.
+function verifyPlayerDesktopEntry(file) {
+  verifyPlayerEntry(readDesktopEntry(file).desktopEntry);
+}
+
+function verifyPlayerEntry(desktopEntry) {
+  assert.match(desktopEntry, /^Name=Blanc Player$/m, 'desktop entry must be named Blanc Player');
+  assert.match(desktopEntry, /^StartupWMClass=blanc-player$/m, 'desktop entry must use the blanc-player window class');
+  const categories = listValue(desktopEntry, 'Categories');
+  assert.ok(!categories.includes('WebBrowser'), 'Player desktop entry must not claim the WebBrowser category');
+  assert.ok(categories.includes('AudioVideo'), 'desktop entry is missing AudioVideo category');
+  assert.doesNotMatch(desktopEntry, /^MimeType=/m, 'Player desktop entry must not declare a MimeType');
+}
+
+function verifyPlayerPackageEntry(source) {
+  const { desktopEntry } = parseDesktopEntry(source);
+  verifyPlayerEntry(desktopEntry);
+  assert.deepEqual(source.match(/^Exec=.*$/gm), ['Exec="/opt/Blanc Player/blanc-ecs-launcher" %U']);
+  assert.doesNotMatch(source, /x-scheme-handler|WebBrowser/);
+}
+
+function verifyPlayerPackage(file) {
+  const { execFileSync } = require('node:child_process');
+  // Stream the package through tar instead of buffering the unpacked runtime.
+  const source = execFileSync('bash', ['-o', 'pipefail', '-c',
+    'dpkg-deb --fsys-tarfile "$1" | tar -xOf - ./usr/share/applications/blanc-player.desktop',
+    'player-desktop', file], { encoding: 'utf8' });
+  verifyPlayerPackageEntry(source);
+}
+
+function verifyLinuxDesktopEntry(file) {
+  const { desktopEntry } = readDesktopEntry(file);
+  // Links and local HTML files (#1630) reach Blanc only through Exec's field
+  // code: without %U a file manager's Open With launches Blanc with nothing.
+  assert.match(desktopEntry, /^Exec=.*\s%U(?:\s|$)/m,
+    'desktop entry Exec must pass URLs and files with %U');
   const categories = listValue(desktopEntry, 'Categories');
   const mimeTypes = listValue(desktopEntry, 'MimeType');
 
@@ -45,7 +88,10 @@ function verifyLinuxDesktopEntry(file) {
 
 if (require.main === module) {
   try {
-    verifyLinuxDesktopEntry(path.resolve(process.argv[2] || ''));
+    const [mode, file] = process.argv.slice(2);
+    if (mode === '--player-package') verifyPlayerPackage(path.resolve(file));
+    else if (mode === '--player') verifyPlayerDesktopEntry(file);
+    else verifyLinuxDesktopEntry(mode);
     console.log('verify-linux-desktop-entry: ok');
   } catch (error) {
     console.error(`verify-linux-desktop-entry: ${error.message}`);
@@ -53,4 +99,4 @@ if (require.main === module) {
   }
 }
 
-module.exports = { verifyLinuxDesktopEntry };
+module.exports = { verifyLinuxDesktopEntry, verifyPlayerDesktopEntry, verifyPlayerPackageEntry };

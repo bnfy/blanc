@@ -1,0 +1,41 @@
+diff --git a/chrome/browser/extensions/api/settings_private/prefs_util.cc b/chrome/browser/extensions/api/settings_private/prefs_util.cc
+index 2e4e237..920fd78 100644
+--- a/chrome/browser/extensions/api/settings_private/prefs_util.cc
++++ b/chrome/browser/extensions/api/settings_private/prefs_util.cc
+@@ -256,6 +256,7 @@ const PrefsUtil::TypedPrefMap& PrefsUtil::GetAllowlistedKeys() {
+       {"blanc.vertical_tabs.text_size", settings_api::PrefType::kString},
+       {"blanc.app_icon", settings_api::PrefType::kString},
+       {"blanc.island.hover_open", settings_api::PrefType::kBoolean},
++      {"blanc.island.approach_swell", settings_api::PrefType::kBoolean},
+       {"blanc.island.auto_hide", settings_api::PrefType::kBoolean},
+       {"blanc.island.auto_hide_style", settings_api::PrefType::kString},
+       {"blanc.bangs.enabled", settings_api::PrefType::kBoolean},
+diff --git a/chrome/browser/prefs/browser_prefs.cc b/chrome/browser/prefs/browser_prefs.cc
+index f5a5460..6035bdc 100644
+--- a/chrome/browser/prefs/browser_prefs.cc
++++ b/chrome/browser/prefs/browser_prefs.cc
+@@ -2405,6 +2405,8 @@ void RegisterProfilePrefs(user_prefs::PrefRegistrySyncable* registry,
+   // (protected_media.inc), per profile and never synced.
+   registry->RegisterListPref("blanc.protected_media.player_sites");
+   registry->RegisterBooleanPref("blanc.island.hover_open", false);
++  // The closed Island grows a little as the pointer approaches.
++  registry->RegisterBooleanPref("blanc.island.approach_swell", true);
+   registry->RegisterBooleanPref("blanc.island.auto_hide", false);
+   registry->RegisterStringPref("blanc.island.auto_hide_style", "float");
+   // Match site colors and search priority
+diff --git a/chrome/browser/resources/settings/appearance_page/appearance_page.html.ts b/chrome/browser/resources/settings/appearance_page/appearance_page.html.ts
+index 09c9567..e93a62d 100644
+--- a/chrome/browser/resources/settings/appearance_page/appearance_page.html.ts
++++ b/chrome/browser/resources/settings/appearance_page/appearance_page.html.ts
+@@ -232,6 +232,11 @@ export function getHtml(this: SettingsAppearancePageElement) {
+         label="$i18n{blancIslandHoverOpen}"
+         sub-label="$i18n{blancIslandHoverOpenHint}">
+     </settings-toggle-button>
++    <settings-toggle-button id="blancIslandApproachSwell" class="hr"
++        pref-key="blanc.island.approach_swell"
++        label="$i18n{blancIslandApproachSwell}"
++        sub-label="$i18n{blancIslandApproachSwellHint}">
++    </settings-toggle-button>
+     <settings-toggle-button id="blancIslandSiteColors" class="hr"
+         pref-key="blanc.island.site_colors"
+         label="$i18n{blancIslandSiteColors}"

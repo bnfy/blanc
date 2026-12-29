@@ -8,12 +8,16 @@ public enum BlancSearchEngine: String, CaseIterable {
     case google
     case bing
     case brave
+    case kagi
+    case custom
     public var label: String {
         switch self {
         case .duckduckgo: return "DuckDuckGo"
         case .google: return "Google"
         case .bing: return "Bing"
         case .brave: return "Brave Search"
+        case .kagi: return "Kagi"
+        case .custom: return "Custom"
         }
     }
 }
@@ -51,11 +55,17 @@ public enum BlancTabSleepDelay: String, CaseIterable { case off, m30 = "30m", h1
 
 public enum BlancAppIcon: String, CaseIterable {
     case sunrise
-    case sunriseDark
+    case sunriseDark = "sunrise-dark"
+    case sunriseGold = "sunrise-gold"
+    case sunriseSpectrum = "sunrise-spectrum"
+    case sunriseAmber = "sunrise-amber"
     public var label: String {
         switch self {
         case .sunrise: return "Sunrise"
         case .sunriseDark: return "Sunrise Dark"
+        case .sunriseGold: return "Sunrise Gold"
+        case .sunriseSpectrum: return "Sunrise Spectrum"
+        case .sunriseAmber: return "Sunrise Amber"
         }
     }
     public var isSupporterOnly: Bool {
@@ -67,10 +77,13 @@ public enum BlancAppIcon: String, CaseIterable {
 
 public struct BlancSettingsDefaults {
     public static let searchEngine: BlancSearchEngine = .duckduckgo
+    public static let searchEngineTemplate: String = ""
     public static let searchSuggestions: Bool = true
     public static let adblockEnabled: Bool = true
+    public static let bangsEnabled: Bool = true
     public static let homePage: String = ""
     public static let theme: BlancThemePreference = .system
+    public static let visualTheme: BlancVisualTheme = .golden
     public static let newtabDynamicWallpaper: Bool = false
     public static let newtabLayout: BlancNewtabLayout = .billboard
     public static let webrtcPolicy: BlancWebrtcPolicy = .standard

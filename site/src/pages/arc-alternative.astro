@@ -1,50 +1,94 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import Blanc2Header from '../components/Blanc2Header.astro';
+import Blanc2Footer from '../components/Blanc2Footer.astro';
+import ArcSwitch from '../components/ArcSwitch.astro';
+import '../styles/blanc-2/arc.css';
 ---
 <BaseLayout
-  title={"An Arc Browser Alternative for Mac, Windows and Linux | Blanc"}
-  description={"Moving on from Arc? Blanc is a free, minimal Chromium browser that can bring your Arc Spaces over, with tab groups, vertical tabs and built-in ad blocking."}
+  title="Switch from Arc to Blanc 2 | Bring your Spaces and tabs"
+  description="Move your Arc Spaces, folders and pinned tabs into the Blanc 2 desktop beta. See what transfers and how to use your Arc sidebar file on Mac, Windows or Linux."
   path="/arc-alternative"
   page="arc-alternative"
   current="features"
-  ogDescription={"What Blanc offers if you are looking at what to use after Arc, and what it does not do."}
 >
+  <Blanc2Header slot="header" page="arc-alternative" />
+  <Blanc2Footer slot="footer" />
   <script type="application/ld+json" is:inline slot="head">
-{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://blanc.day/"},{"@type":"ListItem","position":2,"name":"Arc alternative","item":"https://blanc.day/arc-alternative"}]}
-</script>
+    {"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://blanc.day/"},{"@type":"ListItem","position":2,"name":"Switching from Arc","item":"https://blanc.day/arc-alternative"}]}
+  </script>
 
-<main id="main-content" class="feature-page feature-detail-page">
-  <nav class="breadcrumb" aria-label="Breadcrumb"><a href="/">home</a><span aria-hidden="true">/</span><span aria-current="page">arc alternative</span></nav>
-  <section class="feature-hero feature-hero--detail feature-hero--text" aria-labelledby="arc-title">
-    <h1 id="arc-title">Looking for an Arc alternative? Here is what Blanc does.</h1>
-    <p>In May 2025, The Browser Company wrote that it had stopped actively building new features for Arc, while continuing Chromium upgrades and security fixes. If you are deciding what to use next, this page sets out what Blanc offers today, and what it does not.</p>
-    <a class="text-link" href="https://browsercompany.substack.com/p/letter-to-arc-members-2025">Read The Browser Company’s letter to Arc members <span aria-hidden="true">↗</span></a>
-  </section>
+  <main id="main-content" class="arc-page">
+    <section class="arc-hero" aria-labelledby="arc-title">
+      <div class="arc-intro">
+        <h1 id="arc-title">Welcome,<br /> <span>Arc users.<svg aria-hidden="true" viewBox="0 0 445 38" fill="currentColor">
+          <path d="M5 27C70 7 265 -7 400 6c20 2 38 5 41 9 3 3-2 5-12 4C312 7 159 16 25 36 5 39-6 31 5 27Z"/>
+          <path d="M58 35C139 19 280 9 370 16 239 14 150 28 58 35Z"/>
+        </svg></span></h1>
+        <p>Move your Spaces, folders and pinned tabs from Arc to Blanc 2.</p>
+        <div class="arc-actions">
+          <a class="arc-button" href="/download#betas" data-track="feature_cta_click" data-feature="arc-alternative" data-cta-position="hero">Download Blanc 2 beta <img src="/blanc-2/arrow-up-right.svg" alt="" /></a>
+          <a href="#arc-move-title">How to import <span aria-hidden="true">↓</span></a>
+        </div>
+      </div>
+      <ArcSwitch />
+    </section>
 
-  <section class="feature-copy-grid feature-copy-grid--top" aria-labelledby="arc-carry-title">
-    <div><h2 id="arc-carry-title">A calm browser built around one small island.</h2></div>
-    <div class="feature-copy-list">
-      <article><h3>Tabs down the side, if you want them.</h3><p>Switch on <a href="/features/vertical-tabs">optional vertical tabs</a> for a persistent, resizable tab list. The island stays your address bar and command surface.</p></article>
-      <article><h3>Sets of tabs for different work.</h3><p><a href="/features/tab-groups">Named tab groups</a> keep related tabs together and fold away when you want a quieter view. With Blanc Patron, <a href="/features/workspaces">Blanc Spaces</a> save a window’s tabs and groups so you can switch between sets in place.</p></article>
-      <article><h3>Two pages side by side.</h3><p><a href="/features/glance">Glance</a> keeps a reference tab beside the page you are using. Resize the split, swap the pages or close the reference.</p></article>
-      <article><h3>One shortcut for everything.</h3><p>Press ⌘L on a Mac or Ctrl+L on Windows and Linux to <a href="/features/command-palette">search the web, switch tabs, find history and favorites, or run slash commands</a>.</p></article>
-      <article><h3>Separate profiles.</h3><p><a href="/features/profiles">Local profiles</a> separate cookies, site data, Favorites, history and permissions, with no account required.</p></article>
-      <article><h3>Ads blocked from the first launch.</h3><p><a href="/features/ad-blocking">Blanc Blocker</a> is on by default. On supported builds you can choose full uBlock Origin for regular tabs instead.</p></article>
-    </div>
-  </section>
+    <section class="arc-map" aria-labelledby="arc-before-title">
+      <div class="arc-inner">
+        <h2 id="arc-before-title">What moves<br /> with you<span>.</span></h2>
+        <div>
+          <table aria-labelledby="arc-before-title">
+            <thead><tr><th scope="col">In Arc</th><th scope="col">In Blanc 2</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Selected Spaces</th><td>One Blanc Space for each Space you choose, up to 500 tabs per Space.</td></tr>
+              <tr><th scope="row">Pins outside folders</th><td>Pinned tiles below the Island’s address bar.</td></tr>
+              <tr><th scope="row">Folders</th><td>Tab groups. Tabs in nested folders join the top-level group.</td></tr>
+              <tr><th scope="row">Today tabs</th><td>Regular tabs in their Space. Pages load when you open them.</td></tr>
+              <tr><th scope="row">Top-row Favorites</th><td>A folder called Arc in Favorites, if you choose to include them.</td></tr>
+            </tbody>
+          </table>
+          <p><strong>What stays behind</strong><br />Sign-ins, passwords, history, archived tabs, Notes, Easels and non-web pages don’t transfer. You’ll need to sign in to your sites again.</p>
+        </div>
+      </div>
+    </section>
 
-  <section class="feature-copy-grid" aria-labelledby="arc-move-title">
-    <div><h2 id="arc-move-title">Bring your Arc Spaces with you.</h2></div>
-    <div class="feature-copy-list">
-      <article><h3>Your Spaces, pinned tabs and folders.</h3><p>Open Bring Your Tabs (type <code>/bring-tabs</code> in the ⌘L or Ctrl+L panel), choose Arc and pick the Spaces you want. Each one comes across with its pinned tabs, its Today tabs, and its folders as tab groups. With Blanc Patron, each Space becomes a space in <a href="/features/workspaces">Blanc Spaces</a>; without it, each Space opens in its own window. Tabs load only when you open them.</p></article>
-      <article><h3>What stays in Arc.</h3><p>Blanc reads Arc’s sidebar file on your computer and never changes it. Arc’s top-row Favorites can go into a Favorites folder named Arc. Sign-ins, passwords, history, archived tabs, Notes and Easels stay in Arc. Arc never came to Linux, so there you choose a <code>StorableSidebar.json</code> copied from a Mac or PC.</p></article>
-      <article><h3>Bookmarks from other browsers.</h3><p>Blanc can import bookmarks into Favorites from Chromium-based browsers installed on your computer, such as Chrome, Edge and Brave.</p></article>
-      <article><h3>Free, and open source.</h3><p>Blanc is free for macOS, Windows and Linux. Blanc’s own code is MIT-licensed and public on GitHub; its name, logos and third-party components keep their own terms.</p></article>
-    </div>
-  </section>
+    <section class="arc-inner arc-steps" aria-labelledby="arc-move-title">
+      <div>
+        <h2 id="arc-move-title">How to<br /> import<span>.</span></h2>
+        <p>Blanc reads your Arc sidebar file without changing it.</p>
+      </div>
+      <ol>
+        <li>
+          <h3>Open Bring Your Tabs</h3>
+          <p>In Blanc 2, press <kbd>⌘L</kbd> on Mac or <kbd>Ctrl+L</kbd> on Windows or Linux. Type <code>/bring-tabs</code> and press Enter.</p>
+        </li>
+        <li>
+          <h3>Find your sidebar</h3>
+          <p>On Mac or Windows, select <strong>Bring Spaces from Arc</strong>. If Blanc can’t find the sidebar, use <strong>Choose file…</strong> to open <code>StorableSidebar.json</code>.</p>
+          <p>On Linux, copy the file from your Mac or Windows PC first, then use <strong>Choose file…</strong> in Blanc.</p>
+        </li>
+        <li>
+          <h3>Pick your Spaces</h3>
+          <p>Check the tab and folder counts, choose your Spaces and decide whether to include Favorites. Confirm the import, then open a Space from the Island’s Spaces menu.</p>
+        </li>
+      </ol>
+    </section>
 
-  <aside class="truth-note" aria-labelledby="arc-note-title"><h2 id="arc-note-title">Blanc is not a copy of Arc.</h2><p>Blanc does not install extensions from the Chrome Web Store, bring over your Arc sign-ins, passwords or history, or include an AI assistant. If you rely on any of those, Blanc may not be the right fit today.</p></aside>
-
-  <section class="feature-close" aria-labelledby="arc-close-title"><h2 id="arc-close-title">See if one small island suits you.</h2><a class="cta" href="/download" data-track="feature_cta_click" data-feature="arc-alternative" data-cta-position="feature-close">download blanc</a></section>
-</main>
+    <section class="arc-inner arc-more" aria-labelledby="arc-carry-title">
+      <h2 id="arc-carry-title">Settle in<span>.</span></h2>
+      <div>
+        <p>Prefer your tabs down the side? Turn on vertical tabs in Blanc 2. You can also install Chrome Web Store extensions from the Island.</p>
+        <div class="arc-links">
+          <a href="/features">Explore Features <span aria-hidden="true">↗</span></a>
+          <a href="/compare">Compare browsers <span aria-hidden="true">↗</span></a>
+          <a href="/support?product=beta">Get support <span aria-hidden="true">↗</span></a>
+        </div>
+      </div>
+    </section>
+    <section class="arc-close" aria-labelledby="arc-close-title">
+      <h2 id="arc-close-title">Try Blanc <img src="/blanc-2/Paint-2.svg" alt="2" width="1000" height="1000" /></h2>
+      <a class="arc-button" href="/download#betas" data-track="feature_cta_click" data-feature="arc-alternative" data-cta-position="feature-close">Download Blanc 2 beta <img src="/blanc-2/arrow-up-right.svg" alt="" /></a>
+    </section>
+  </main>
 </BaseLayout>

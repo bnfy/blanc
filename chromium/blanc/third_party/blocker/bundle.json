@@ -1,0 +1,162 @@
+{
+  "note": "Provenance of the blocker engine bundle Blanc Beta embeds (Contents/Resources/blanc_blocker/engine.js). The bundle itself is not in git: experiments/chromium-extension-spike/native/blocker/bundle.mjs makes it from the reference app's unmodified npm modules and the pinned lists, and services/blocker/bundle_hash.h pins its SHA-256. These are its manifest's facts and the licence texts it carried; chromium/release/fork-notice.mjs and sbom.mjs read them.",
+  "bundleSha256": "ecdcb870d90d3570b31ebdaa2d016c60eb6c1c853b0bb70653a6d0db6748e213",
+  "engineVersion": "2.18.2",
+  "referenceAppSha256": "5b4b78c8790c3af193a2c893564c674f2b05c75481d1b5673c0428dde60203ab",
+  "filters": {
+    "combinedSha256": "365143d0f3604b6d46d445eb28320d2e424679c6ee47983367355247585cd21f",
+    "date": "2026-12-12",
+    "lists": [
+      {
+        "id": "easylist-data",
+        "file": "easylist.txt",
+        "sha256": "afd74b3814de6b600d8ceeaac2de630ea923dfe796c7a2341a29b06833fe8aaa"
+      },
+      {
+        "id": "easyprivacy-data",
+        "file": "easyprivacy.txt",
+        "sha256": "6a66c6b678f13cd24b9e3718c3b757ebf1461bc220b183b666587fb29bbb3826"
+      }
+    ]
+  },
+  "ghosteryResources": {
+    "id": "ghostery-resources",
+    "packageVersion": "2.20.3",
+    "commit": "6f0610bf5eec1f31c4975ce0e707cdf47023e5b5",
+    "sha256": "5ce0ce483f0e5514308ccb0240960a9dd7bfeab417debeef96960dce2c95f690"
+  },
+  "packages": [
+    {
+      "name": "@ghostery/adblocker-extended-selectors",
+      "version": "2.18.2",
+      "license": "MPL-2.0",
+      "source": "https://www.npmjs.com/package/@ghostery/adblocker-extended-selectors/v/2.18.2",
+      "licenseFiles": [
+        {
+          "file": "licenses/@ghostery_adblocker-extended-selectors-LICENSE",
+          "sha256": "9a5743e68333a1959b266bee6905ee8ef1250f799c01a5f1bd98211e00cddd3a"
+        }
+      ]
+    },
+    {
+      "name": "@ghostery/adblocker",
+      "version": "2.18.2",
+      "license": "MPL-2.0",
+      "source": "https://www.npmjs.com/package/@ghostery/adblocker/v/2.18.2",
+      "licenseFiles": [
+        {
+          "file": "licenses/@ghostery_adblocker-LICENSE",
+          "sha256": "9a5743e68333a1959b266bee6905ee8ef1250f799c01a5f1bd98211e00cddd3a"
+        }
+      ]
+    },
+    {
+      "name": "@ghostery/url-parser",
+      "version": "1.3.1",
+      "license": "MPL-2.0",
+      "source": "https://www.npmjs.com/package/@ghostery/url-parser/v/1.3.1",
+      "licenseFiles": [
+        {
+          "file": "licenses/@ghostery_url-parser-LICENSE",
+          "sha256": "6e3496aca922d1041d0795f9f654a322b2fad023bb90eeed0ea59d6ad7176d23"
+        }
+      ]
+    },
+    {
+      "name": "@remusao/guess-url-type",
+      "version": "2.1.0",
+      "license": "MPL-2.0",
+      "source": "https://www.npmjs.com/package/@remusao/guess-url-type/v/2.1.0",
+      "licenseFiles": [
+        {
+          "file": "licenses/@remusao_guess-url-type-LICENSE",
+          "sha256": "1f256ecad192880510e84ad60474eab7589218784b9a50bc7ceee34c2b91f1d5"
+        }
+      ]
+    },
+    {
+      "name": "@remusao/small",
+      "version": "2.1.0",
+      "license": "MPL-2.0",
+      "source": "https://www.npmjs.com/package/@remusao/small/v/2.1.0",
+      "licenseFiles": [
+        {
+          "file": "licenses/@remusao_small-LICENSE",
+          "sha256": "1f256ecad192880510e84ad60474eab7589218784b9a50bc7ceee34c2b91f1d5"
+        }
+      ]
+    },
+    {
+      "name": "@remusao/smaz-compress",
+      "version": "2.2.0",
+      "license": "MPL-2.0",
+      "source": "https://www.npmjs.com/package/@remusao/smaz-compress/v/2.2.0",
+      "licenseFiles": [
+        {
+          "file": "licenses/@remusao_smaz-compress-LICENSE",
+          "sha256": "1f256ecad192880510e84ad60474eab7589218784b9a50bc7ceee34c2b91f1d5"
+        }
+      ]
+    },
+    {
+      "name": "@remusao/smaz-decompress",
+      "version": "2.2.0",
+      "license": "MPL-2.0",
+      "source": "https://www.npmjs.com/package/@remusao/smaz-decompress/v/2.2.0",
+      "licenseFiles": [
+        {
+          "file": "licenses/@remusao_smaz-decompress-LICENSE",
+          "sha256": "1f256ecad192880510e84ad60474eab7589218784b9a50bc7ceee34c2b91f1d5"
+        }
+      ]
+    },
+    {
+      "name": "@remusao/smaz",
+      "version": "2.2.0",
+      "license": "MPL-2.0",
+      "source": "https://www.npmjs.com/package/@remusao/smaz/v/2.2.0",
+      "licenseFiles": [
+        {
+          "file": "licenses/@remusao_smaz-LICENSE",
+          "sha256": "1f256ecad192880510e84ad60474eab7589218784b9a50bc7ceee34c2b91f1d5"
+        }
+      ]
+    },
+    {
+      "name": "@remusao/trie",
+      "version": "2.1.0",
+      "license": "MPL-2.0",
+      "source": "https://www.npmjs.com/package/@remusao/trie/v/2.1.0",
+      "licenseFiles": [
+        {
+          "file": "licenses/@remusao_trie-LICENSE",
+          "sha256": "1f256ecad192880510e84ad60474eab7589218784b9a50bc7ceee34c2b91f1d5"
+        }
+      ]
+    },
+    {
+      "name": "tldts-experimental",
+      "version": "7.4.10",
+      "license": "MIT",
+      "source": "https://www.npmjs.com/package/tldts-experimental/v/7.4.10",
+      "licenseFiles": [
+        {
+          "file": "licenses/tldts-experimental-LICENSE",
+          "sha256": "c64182d48160db948b6aa97a984f1a32974ce4d2053900361264cd33853796cb"
+        }
+      ]
+    }
+  ],
+  "proceduralRenderer": {
+    "name": "Ghostery extended-selectors procedural renderer (adapted)",
+    "version": "2.18.2",
+    "license": "MPL-2.0",
+    "bundleSha256": "03c7e11627648bc85ac33e949906796ee0916036a302bb3876b0e43be1a75b4f",
+    "licenseFiles": [
+      {
+        "file": "licenses/procedural-renderer-LICENSE-MPL-2.0",
+        "sha256": "9a5743e68333a1959b266bee6905ee8ef1250f799c01a5f1bd98211e00cddd3a"
+      }
+    ]
+  }
+}

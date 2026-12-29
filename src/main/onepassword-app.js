@@ -41,7 +41,7 @@ function onePasswordAppCandidates({
     return candidates;
   }
   // The deb, rpm and tarball installs. The Snap is deliberately absent: pinned
-  // SDK 0.5.0 cannot load 1Password's IPC library from it, so reporting it as
+  // SDK (0.6.0) cannot load 1Password's IPC library from it, so reporting it as
   // installed would promise a fill that always fails.
   if (platform === 'linux') return ['/opt/1Password/1password'];
   return [];

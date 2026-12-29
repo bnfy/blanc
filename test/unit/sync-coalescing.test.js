@@ -5,6 +5,7 @@ const test = require('node:test');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
+const { trackJsonStores } = require('./support/track-json-stores');
 
 // Regression coverage for the handoff between an in-flight pass and the one
 // coalesced behind it. The follow-up must begin only after the outer guard is
@@ -71,19 +72,28 @@ fs.writeFileSync(path.join(tmp, 'sync.json'), JSON.stringify({
   syncTabs: false,
 }));
 
+const jsonStores = trackJsonStores();
 const sync = require('../../src/main/sync');
 sync.setTabStateReady(true);
 
-test('an in-flight trigger runs one follow-up pass after releasing the guard', async () => {
+test.after(async () => {
+  await jsonStores.settle();
+  fs.rmSync(tmp, { recursive: true, force: true });
+});
+
+test('an in-flight trigger queues a follow-up and both callers await their own operation', async () => {
   const first = sync.syncNow(['session']);
   await firstGetStarted;
 
-  const coalesced = await sync.syncNow(['session']);
-  assert.deepEqual(coalesced, { ok: true });
+  let completed=false;
+  const coalesced = sync.syncNow(['session']).then(result=>{completed=true;return result;});
+  await new Promise(resolve=>setImmediate(resolve));
+  assert.equal(completed,false,'queued work cannot report completion before its own operation');
   assert.equal(getCalls, 1, 'the second trigger is coalesced while the pass is active');
 
   releaseFirstGet();
   assert.deepEqual(await first, { ok: true });
+  assert.deepEqual(await coalesced, { ok: true });
   assert.equal(getCalls, 2, 'the queued follow-up performs its own pull');
   assert.equal(putCalls, 1, 'the follow-up recognizes the first pass as current');
 });

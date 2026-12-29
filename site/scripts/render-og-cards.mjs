@@ -8,17 +8,9 @@
  * BaseLayout told every crawler they were 1200x630, and the private-tabs and
  * tab-groups cards were a small pill stranded on an otherwise empty field.
  *
- * Every card is a Sunrise composition (docs/brand-usage.md): the original gold
- * Sunrise artwork with clear space and nothing behind it, an ivory or dark
- * Sunrise surface, a gold mono label naming the feature, the page's own
- * Newsreader headline, and the website's address. A soft gold horizon may glow
- * near the bottom edge, always away from the mark. The product is always real:
- * a released native capture framed as a window, or the feature page's OWN
- * Island figure, so a change to the Island reaches the share cards by
- * re-running this. Three compositions share that system:
- *
- *   horizon  og-image.png. Centered copy over the dawn Start Page, whose sun
- *            sits on the card's own gold horizon line.
+ *   launch   The Blanc 2 lockup, skateboarder and Island.
+ *   guide    A Blanc 2 guide’s own hero illustration and headline.
+ *   horizon  Legacy Blanc family artwork over the Start Page.
  *   window   Copy on the left, a native capture on the right.
  *   figure   An open panel beside the copy, or a resting pill standing on the
  *            horizon below it.
@@ -31,6 +23,7 @@ import http from 'node:http';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
+import { alloFontFaces } from './allo-card-fonts.mjs';
 
 const SITE_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DIST_ROOT = path.join(SITE_ROOT, 'dist');
@@ -38,114 +31,84 @@ const PUBLIC_ROOT = path.join(SITE_ROOT, 'public');
 
 const WIDTH = 1200;
 const HEIGHT = 630;
-/* Headlines are each page's own h1, so a shared link previews the sentence the
- * visitor is about to land on, and the label is the page's own eyebrow (the
- * Spaces page's names the feature, Blanc Spaces). og-image.png is the
- * site-wide default and takes the homepage hero's line and description. */
 const CARDS = [
   {
-    out: 'og-image.png',
+    out: 'blanc-family.png',
     layout: 'horizon',
-    capture: 'home-wallpaper-dawn-v1.31.0.png',
-    headline: 'A little less browser.',
-    sub: 'A minimal desktop browser, with ad and tracker blocking built in.',
+    capture: 'start-widgets-v1.51.0.webp',
+    sub: 'Blanc Browser and Blancmail',
+  },
+  {
+    out: 'og-image.png',
+    layout: 'launch',
   },
   {
     out: 'feature-start-page.png',
-    capture: 'billboard-v1.31.0.png',
-    kicker: 'start page',
-    headline: 'Four ways to begin. Mahjong when you want a break.',
+    layout: 'guide', slug: 'start-page', art: '.start-art', size: 125, top: 125, width: 590, artTop: 68,
   },
   {
     out: 'feature-glance.png',
-    capture: 'glance.png',
-    kicker: 'glance',
-    headline: 'Keep a reference beside the page you’re using.',
-    // The reference panel is the right-hand third of the window; running the
-    // window off the edge would cut away the very thing the card is about.
-    whole: true,
+    layout: 'guide', slug: 'glance', art: '.glance-art', size: 124, top: 171, width: 620, artTop: 78,
   },
   {
     out: 'feature-workspaces.png',
-    capture: 'workspaces.png',
-    kicker: 'blanc spaces',
-    headline: 'Save a whole window. Return to it by name.',
+    layout: 'guide', slug: 'spaces', art: '.spaces-art', size: 112, top: 174, width: 565, artTop: 54,
   },
   {
     out: 'feature-profiles.png',
-    capture: 'profiles.png',
-    kicker: 'profiles & windows',
-    headline: 'Separate browsing identities. Keep every window independent.',
+    layout: 'guide', slug: 'profiles', art: '.profile-art', size: 108, top: 174, width: 565, artTop: 60,
+  },
+  {
+    out: 'feature-bangs.png',
+    layout: 'guide', path: '/bangs', art: '.bangs-art', size: 125, top: 119, width: 555, artTop: 92,
   },
   {
     out: 'feature-reopen-closed-tabs.png',
-    capture: 'reopen-closed-tabs.png',
-    kicker: 'reopen closed tabs',
-    headline: 'Get the tab back, not just its address.',
+    layout: 'guide', slug: 'reopen-closed-tabs', art: '.reopen-art', size: 88, top: 146, width: 565, artTop: 79,
   },
   {
     out: 'feature-island.png',
-    page: '/features/island.html',
-    figure: '.island-figure',
-    kicker: 'the island',
-    headline: 'One small island. The whole browser.',
-    shape: 'pill',
-    identity: { domain: 'blanc.day', favicon: '/favicon.svg' },
+    layout: 'guide', slug: 'island', art: 'island-guide-demo', size: 122, top: 132, width: 509, artTop: 110,
+  },
+  {
+    out: 'feature-ublock-origin.png',
+    layout: 'guide', path: '/ublock-origin-after-chrome', art: '.ubo-art', size: 124, top: 132, width: 566, artTop: 65,
   },
   {
     out: 'feature-ad-blocking.png',
-    page: '/features/ad-blocking.html',
-    figure: '.island-figure--site-controls',
-    kicker: 'ad blocking',
-    headline: 'Ad blocking built in. uBlock Origin if you prefer it.',
+    layout: 'guide', slug: 'ad-blocking', art: '.blocker-art', size: 104, top: 116, width: 593, artTop: 105,
   },
   {
     out: 'feature-command-palette.png',
-    page: '/features/command-palette.html',
-    figure: '.island-figure--panel',
-    kicker: 'command palette',
-    headline: 'One shortcut to move through your whole session.',
+    layout: 'guide', slug: 'command-palette', art: '.key-art', size: 79, top: 126, width: 506, artTop: 119,
+  },
+  {
+    out: 'feature-mouse-gestures.png',
+    layout: 'guide', slug: 'mouse-gestures', art: '.gesture-mouse', size: 104, top: 139, width: 552, artTop: 110,
   },
   {
     out: 'feature-private-tabs.png',
-    page: '/features/private-tabs.html',
-    figure: '.island-figure',
-    kicker: 'private tabs',
-    headline: 'Private browsing tabs that stay out of the record.',
-    shape: 'pill',
+    layout: 'guide', slug: 'private-tabs', art: '.private-art', size: 114, top: 131, width: 585, artTop: 97,
+  },
+  {
+    out: 'feature-vertical-tabs.png',
+    layout: 'guide', slug: 'vertical-tabs', art: '.vertical-art', size: 102, top: 144, width: 570, artTop: 75,
   },
   {
     out: 'feature-tab-groups.png',
-    page: '/features/tab-groups.html',
-    figure: '.island-figure--panel',
-    kicker: 'tab groups',
-    headline: 'Named tab groups: keep the tabs you need. Tuck away the rest.',
+    layout: 'guide', slug: 'tab-groups', art: '.groups-art', size: 116, top: 135, width: 570, artTop: 66,
   },
   {
     out: 'feature-quiet-tabs.png',
-    page: '/features/quiet-tabs.html',
-    figure: '.island-figure',
-    kicker: 'quiet tabs',
-    headline: 'Tabs you are not using give their memory back.',
-    shape: 'pill',
-    theme: 'dark',
+    layout: 'guide', slug: 'quiet-tabs', art: '.quiet-art', size: 122, top: 129, width: 580, artTop: 69,
   },
   {
     out: 'feature-security.png',
-    page: '/features/security.html',
-    figure: '.island-figure',
-    kicker: 'security',
-    headline: 'Private by architecture.',
-    shape: 'pill',
-    theme: 'dark',
+    layout: 'guide', slug: 'security', art: '.security-art', size: 101, top: 178, width: 583, artTop: 78,
   },
   {
     out: 'feature-sync.png',
-    page: '/features/sync.html',
-    figure: '.island-figure--panel',
-    kicker: 'sync',
-    headline: 'Your favorites and settings on your other devices.',
-    theme: 'dark',
+    layout: 'guide', slug: 'sync', art: '.sync-art', size: 142, top: 158, width: 595, artTop: 86,
   },
 ];
 
@@ -160,7 +123,7 @@ function serve(root) {
     const types = {
       '.css': 'text/css', '.html': 'text/html', '.ico': 'image/x-icon',
       '.jpg': 'image/jpeg', '.js': 'text/javascript', '.png': 'image/png',
-      '.svg': 'image/svg+xml', '.woff2': 'font/woff2',
+      '.svg': 'image/svg+xml', '.webp': 'image/webp', '.woff2': 'font/woff2',
     };
     const server = http.createServer((request, response) => {
       const pathname = decodeURIComponent(new URL(request.url, 'http://127.0.0.1').pathname);
@@ -188,22 +151,23 @@ const browser = await chromium.launch({ channel: 'chrome', headless: true });
 
 // The original gold artwork, never a tint of the monochrome favicon.svg.
 const sunrise = dataUrl(path.join(PUBLIC_ROOT, 'sunrise-hero-mark.png'), 'image/png');
-const inter = dataUrl(path.join(SITE_ROOT, 'node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2'), 'font/woff2');
-// The site no longer depends on @fontsource/jetbrains-mono; use the face the app bundles.
-const mono = dataUrl(path.join(SITE_ROOT, '../src/renderer/pages/jetbrains-mono-latin.woff2'), 'font/woff2');
-const newsreader = dataUrl(path.join(SITE_ROOT, 'node_modules/@fontsource-variable/newsreader/files/newsreader-latin-opsz-normal.woff2'), 'font/woff2');
+// The stacked (S2) lockup master, unchanged, for the legacy family card.
+const stackedLockup = dataUrl(path.join(SITE_ROOT, '../docs/design-system/wordmark/blanc-wordmark-stacked-light.svg'), 'image/svg+xml');
+// The website's faces: titles in Allo Display, everything else in Allo Text.
+const allo = alloFontFaces();
 
-// The website's Sunrise tokens (site.css) and the dark surface the dusk
+// Champagne, Blanc 2.0's default theme (docs/design-system/DESIGN-SYSTEM.md),
+// as the website uses it: the warm canvas and the dark canvas the dusk
 // captures sit on. Gold on dark is the website's --site-gold-on-dark.
 const THEMES = {
   light: {
-    bg: '#F7F0E5', wash: 'none', ink: '#14110D', muted: '#6B6257', gold: '#805D28',
-    glow: 'rgba(212, 173, 102, 0.30)', line: 'rgba(184, 140, 72, 0.55)', shadow: 'rgba(96, 64, 24, 0.24)',
+    bg: '#F5EFE1', wash: 'none', ink: '#231C11', muted: '#645740', gold: '#825E16',
+    glow: 'rgba(229, 197, 123, 0.34)', line: 'rgba(130, 94, 22, 0.42)', shadow: 'rgba(70, 60, 42, 0.24)',
   },
   dark: {
-    bg: '#221C19', wash: 'linear-gradient(180deg, #1E1916 0%, #251E1B 55%, #2E231E 100%)',
-    ink: '#F7F0E5', muted: '#B9AE9F', gold: '#D4AD66',
-    glow: 'rgba(212, 173, 102, 0.24)', line: 'rgba(212, 173, 102, 0.45)', shadow: 'rgba(0, 0, 0, 0.55)',
+    bg: '#120E08', wash: 'linear-gradient(180deg, #120E08 0%, #1A150D 55%, #221C11 100%)',
+    ink: '#F8F3E8', muted: '#C1B49C', gold: '#E5C57B',
+    glow: 'rgba(229, 197, 123, 0.22)', line: 'rgba(229, 197, 123, 0.42)', shadow: 'rgba(0, 0, 0, 0.55)',
   },
 };
 
@@ -211,6 +175,62 @@ const THEMES = {
 // of stopping at a hard edge. Figures are sized by the Island itself, so this
 // room simply runs past their place on the card.
 const SHADOW_ROOM = 120;
+
+// Use the launch page assets and the built guides’ own illustrations.
+async function renderBlanc2(card) {
+  const page = await browser.newPage({ viewport: { width: WIDTH, height: HEIGHT }, reducedMotion: 'reduce' });
+  await page.route('**/*', route => route.request().url().startsWith(origin + '/') ? route.continue() : route.abort());
+  if (card.layout === 'guide') {
+    await page.goto(origin + (card.path ?? '/features/' + card.slug));
+    await page.evaluate(selector => {
+      const brand = document.querySelector('.dl-brand img');
+      const title = document.querySelector('.blanc-guide h1');
+      const art = document.querySelector(selector);
+      // Keep the shortcut illustration's platform selection when it leaves the guide.
+      art.querySelectorAll('.keys-mac, .keys-pc').forEach(key => {
+        if (getComputedStyle(key).display === 'none') key.remove();
+      });
+      art.querySelector('.ig-hint')?.remove();
+      document.body.replaceChildren(brand, title, art);
+    }, card.art);
+    await page.addStyleTag({ content: `
+      html, body { background: #f5efe1; }
+      body > img { position: absolute; left: 55px; top: ${card.top}px; width: 269px; height: auto; }
+      body > h1 { position: absolute; left: 61px; top: ${card.top + 117}px; font: 900 ${card.size}px/.96 var(--site-font-display); margin: 0; }
+      body > h1 span { color: var(--orange); }
+      body > island-guide-demo, body > .key-art { margin-right: 36px; }
+      ${card.art} { position: absolute; top: ${card.artTop}px; right: 54px; width: ${card.width}px; }
+    ` });
+  } else {
+    await page.setContent(`<!doctype html><style>
+      body { margin: 0; background: #f5efe1; }
+      img { position: absolute; }
+      .logo { width: 594px; left: 52px; top: 138px; }
+      .skater { width: 516px; top: 26px; left: 588px; }
+      .island { width: 1040px; left: 80px; top: 450px; transform: rotate(-7.45deg);
+        filter: drop-shadow(0 21px 17px #48341438) drop-shadow(0 3px 3px #48341433); }
+      svg { position: absolute; fill: #f04a0a; }
+    </style>
+    <img class="logo" src="${origin}/blanc-2/Blanc-2.svg">
+    <img class="island" src="${origin}/press/blanc-2/blanc-2-island-dark.svg">
+    <img class="skater" src="${origin}/blanc-2/skater-1400.webp">
+    <svg width="1200" height="630" viewBox="0 0 1200 630">
+      <path d="M674 354Q557 364 569 377Q574 388 674 354M689 369Q578 399 615 406Q628 405 689 369M1045 333C1078 262 1110 281 1045 333M1053 345C1130 289 1144 326 1053 345M1063 357C1147 337 1153 371 1063 357"/>
+    </svg>`);
+  }
+  await page.evaluate(async () => {
+    await Promise.all([...document.images].map(image => image.decode()));
+    await document.fonts.ready;
+  });
+  if (card.layout === 'guide') {
+    await page.evaluate(() => {
+      const [logo, title, art] = [...document.body.children].map(el => el.getBoundingClientRect());
+      if (logo.bottom >= title.top || title.right >= art.left) throw new Error('Overlapping guide card artwork');
+    });
+  }
+  await page.screenshot({ path: path.join(PUBLIC_ROOT, card.out) });
+  await page.close();
+}
 
 // Shoot a feature page's own Island figure at 3x, on a transparent ground so
 // it sits directly on the card's Sunrise surface. Panels and popovers are
@@ -238,11 +258,24 @@ async function shootFigure(card) {
     [data-og-backdrop] { background: transparent !important; border-color: transparent !important; box-shadow: none !important; outline: none !important; }
     [data-og-backdrop]::before, [data-og-backdrop]::after { display: none !important; }
   ` });
+  // A resting-Island figure draws a whole Blanc window from the app's own
+  // markup in a shadow root (NativeWindowFigure.astro); the card keeps only
+  // its Island and any open popover, with nothing clipped around them.
+  const native = await shooter.evaluate((sel) => {
+    const model = document.querySelector(sel)?.querySelector('blanc-native-window');
+    if (!model?.shadowRoot) return false;
+    const style = document.createElement('style');
+    style.textContent = '*, *::before, *::after { animation: none !important; transition: none !important; } .native-page, .vertical-tabs-rail { display: none !important; } .native-window, #strip { background: transparent !important; overflow: visible !important; }';
+    model.shadowRoot.append(style);
+    model.style.setProperty('overflow', 'visible', 'important');
+    document.querySelector(sel).style.setProperty('overflow', 'visible', 'important');
+    return true;
+  }, card.figure);
   // Isolate the Island: everything beside it on the way up to the document is
   // hidden (layout kept), and every element it sits in paints nothing, so the
   // shot's shadow room never picks up a caption, hairline or section fill.
   await shooter.evaluate((sel) => {
-    const island = document.querySelector(sel)?.querySelector('.demo-island');
+    const island = document.querySelector(sel)?.querySelector('.demo-island, blanc-native-window');
     for (let node = island; node?.parentElement; node = node.parentElement) {
       for (const sibling of node.parentElement.children) {
         if (sibling !== node) sibling.style.setProperty('visibility', 'hidden', 'important');
@@ -256,8 +289,9 @@ async function shootFigure(card) {
   if (card.identity) {
     await shooter.evaluate(({ sel, identity }) => {
       const figure = document.querySelector(sel);
-      const domain = figure?.querySelector('.domain');
-      const favicon = figure?.querySelector('.pill-fav');
+      const root = figure?.querySelector('blanc-native-window')?.shadowRoot ?? figure;
+      const domain = root?.querySelector('.domain, #pillDomain');
+      const favicon = root?.querySelector('.pill-fav, #pillFavicon');
       if (domain) domain.textContent = identity.domain;
       if (favicon) {
         favicon.style.backgroundImage = `url('${identity.favicon}')`;
@@ -271,7 +305,14 @@ async function shootFigure(card) {
 
   // Clip to the Island itself (plus room for its shadow), not the whole
   // figure — otherwise a short pill floats in a mostly empty frame.
-  const box = await shooter.evaluate(({ sel, pad }) => {
+  const box = native ? await shooter.evaluate(({ sel, pad }) => {
+    const root = document.querySelector(sel).querySelector('blanc-native-window').shadowRoot;
+    const rects = ['#islandPill', '#shieldPopPointer', '#shieldPop'].map(id => root.querySelector(id))
+      .filter(node => node && node.offsetParent !== null).map(node => node.getBoundingClientRect());
+    const left = Math.min(...rects.map(r => r.left)), top = Math.min(...rects.map(r => r.top));
+    const right = Math.max(...rects.map(r => r.right)), bottom = Math.max(...rects.map(r => r.bottom));
+    return { x: left - pad, y: top - pad, width: right - left + pad * 2, height: bottom - top + pad * 2 };
+  }, { sel: card.figure, pad: SHADOW_ROOM }) : await shooter.evaluate(({ sel, pad }) => {
     const figure = document.querySelector(sel);
     const island = figure.querySelector('.demo-island');
     // The Island's own border box covers the resting pill ONLY: its panel and
@@ -335,18 +376,16 @@ function placeFigure(art, { cx, cy, width, height }) {
 function compose(card, art) {
   const t = THEMES[card.theme || 'light'];
   const head = `
-    @font-face { font-family: Inter; src: url('${inter}') format('woff2'); font-weight: 100 900; }
-    @font-face { font-family: 'JetBrains Mono'; src: url('${mono}') format('woff2'); font-weight: 500; }
-    @font-face { font-family: Newsreader; src: url('${newsreader}') format('woff2-variations'); font-weight: 200 800; }
+    ${allo}
     * { box-sizing: border-box; margin: 0; }
     html, body { width: ${WIDTH}px; height: ${HEIGHT}px; overflow: hidden; }
     body { position: relative; background: ${t.bg}; background-image: ${t.wash};
-           color: ${t.ink}; font-family: Inter, sans-serif; -webkit-font-smoothing: antialiased; }
+           color: ${t.ink}; font-family: 'Allo Text', sans-serif; -webkit-font-smoothing: antialiased; }
     /* The Sunrise artwork at its own geometry: no badge, tint or glow. */
     .mark { display: block; width: 56px; height: 56px; }
-    .kicker { color: ${t.gold}; font: 500 14px/1 'JetBrains Mono', monospace; letter-spacing: 0.14em; text-transform: uppercase; }
-    h1 { font-family: Newsreader, serif; font-size: 64px; font-weight: 400; letter-spacing: -0.02em; line-height: 1.04;
-         font-optical-sizing: auto; text-wrap: balance; color: ${t.ink}; }
+    .kicker { color: ${t.gold}; font: 600 15px/1 'Allo Text', sans-serif; letter-spacing: 0.12em; text-transform: uppercase; }
+    h1 { font-family: 'Allo Display', sans-serif; font-size: 64px; font-weight: 900; letter-spacing: 0; line-height: 1.04;
+         text-wrap: balance; color: ${t.ink}; }
     .sub { color: ${t.muted}; font-size: 22px; line-height: 1.45; }
     .domain { position: absolute; left: 72px; bottom: 48px; color: ${t.gold}; font-size: 18px; font-weight: 500; letter-spacing: 0.01em; }
     .glow, .horizon { position: absolute; pointer-events: none; }
@@ -370,25 +409,21 @@ function compose(card, art) {
     // The window's sun sits 83% of the way down the dawn capture. The card's
     // horizon line runs through it, so the product rises on Blanc's horizon.
     const top = 262, width = 640, height = width * 10 / 16;
+    // The lockup's own box (its master's viewBox is 394.5 × 228).
+    const LOCKUP_H = 150;
     body = `
       <div class="glow" style="left: 0; right: 0; bottom: 0; height: 420px; background: radial-gradient(50% 70% at 50% 100%, ${t.glow}, transparent 75%);"></div>
       <div class="horizon" style="top: ${Math.round(top + height * 0.83)}px;"></div>
-      <img class="mark" src="${sunrise}" alt="" style="position: absolute; left: ${WIDTH / 2 - 28}px; top: 36px;" />
-      <h1 style="position: absolute; left: 0; right: 0; top: 104px; font-size: 78px; text-align: center;">${card.headline}</h1>
-      <p class="sub" style="position: absolute; left: 0; right: 0; top: 206px; text-align: center;">${card.sub}</p>
+      <img src="${stackedLockup}" alt="" style="position: absolute; left: ${(WIDTH - LOCKUP_H * 394.5 / 228) / 2}px; top: 30px; height: ${LOCKUP_H}px;" />
+      <p class="sub" style="position: absolute; left: 0; right: 0; top: 196px; text-align: center;">${card.sub}</p>
       <div class="window" style="left: ${(WIDTH - width) / 2}px; top: ${top}px; width: ${width}px;"><img src="${art.src}" alt="" /></div>`;
     fit = null;
   } else if (card.capture) {
-    // A native capture, framed as the window it is. Most run off the right
-    // edge so the window reads large; a card whose subject spans the whole
-    // window shows all of it instead.
-    const frame = card.whole
-      ? 'left: 584px; top: 142px; width: 560px;'
-      : 'left: 600px; top: 96px; width: 780px;';
+    // Run native captures off the right edge so the window reads large.
     body = `
       <div class="glow" style="inset: 0; background: radial-gradient(55% 60% at 82% 112%, ${t.glow}, transparent 70%);"></div>
       ${copy('left: 72px; top: 56px; bottom: 96px; width: 470px; justify-content: center;')}
-      <div class="window" style="${frame}"><img src="${art.src}" alt="" /></div>`;
+      <div class="window" style="left: 600px; top: 96px; width: 780px;"><img src="${art.src}" alt="" /></div>`;
     fit = { max: 64, min: 44, height: 210 };
   } else if (card.shape === 'pill') {
     // A resting pill stands on the horizon, below the copy, with the line
@@ -413,9 +448,14 @@ function compose(card, art) {
 try {
   for (const card of CARDS) {
     if (selectedOutput && card.out !== selectedOutput) continue;
+    if (card.layout === 'launch' || card.layout === 'guide') {
+      await renderBlanc2(card);
+      console.log(`Rendered ${card.out}`);
+      continue;
+    }
     // Native public-release pixels, never a recreated product state.
     const art = card.capture
-      ? { src: dataUrl(path.join(PUBLIC_ROOT, 'feature-captures', card.capture), 'image/png') }
+      ? { src: dataUrl(path.join(PUBLIC_ROOT, 'feature-captures', card.capture), card.capture.endsWith('.webp') ? 'image/webp' : 'image/png') }
       : await shootFigure(card);
     const { html, fit } = compose(card, art);
     const page = await browser.newPage({ viewport: { width: WIDTH, height: HEIGHT }, deviceScaleFactor: 1 });

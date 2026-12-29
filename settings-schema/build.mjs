@@ -17,6 +17,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SPEC = path.join(ROOT, 'settings-schema', 'schema.json');
 const OUT = path.join(ROOT, 'settings-schema', 'generated');
 const spec = JSON.parse(fs.readFileSync(SPEC, 'utf8'));
+const TOKENS = JSON.parse(fs.readFileSync(path.join(ROOT, 'tokens', 'tokens.json'), 'utf8'));
 
 const SWIFT_RESERVED = new Set(['default', 'class', 'enum', 'case', 'func', 'import', 'public', 'private', 'static', 'protocol', 'in', 'is', 'let', 'var']);
 const swiftCase = (id) => (SWIFT_RESERVED.has(id) ? `\`${id}\`` : id);
@@ -56,7 +57,9 @@ function genSwift() {
     .join(', ');
   out += `public enum BlancTabSleepDelay: String, CaseIterable { case ${sleepCases} }\n\n`;
   out += 'public enum BlancAppIcon: String, CaseIterable {\n';
-  for (const i of icons) out += `    case ${iconSwiftCase(i.id)}\n`;
+  // Hyphenated ids get an explicit raw value so `rawValue` is the stored id
+  // (`sunrise-dark`), not the Swift case name.
+  for (const i of icons) out += `    case ${iconSwiftCase(i.id)}${iconSwiftCase(i.id) === i.id ? '' : ` = "${i.id}"`}\n`;
   out += '    public var label: String {\n        switch self {\n';
   for (const i of icons) out += `        case .${iconSwiftCase(i.id)}: return ${JSON.stringify(i.label)}\n`;
   out += '        }\n    }\n';
@@ -67,10 +70,13 @@ function genSwift() {
   out += '        default: return false\n        }\n    }\n}\n\n';
   out += 'public struct BlancSettingsDefaults {\n';
   out += `    public static let searchEngine: BlancSearchEngine = .${swiftCase(spec.defaults.searchEngine)}\n`;
+  out += `    public static let searchEngineTemplate: String = ${JSON.stringify(spec.defaults.searchEngineTemplate)}\n`;
   out += `    public static let searchSuggestions: Bool = ${spec.defaults.searchSuggestions}\n`;
   out += `    public static let adblockEnabled: Bool = ${spec.defaults.adblockEnabled}\n`;
+  out += `    public static let bangsEnabled: Bool = ${spec.defaults.bangsEnabled}\n`;
   out += `    public static let homePage: String = ${JSON.stringify(spec.defaults.homePage)}\n`;
   out += `    public static let theme: BlancThemePreference = .${swiftCase(spec.defaults.theme)}\n`;
+  out += `    public static let visualTheme: BlancVisualTheme = .${iconSwiftCase(spec.defaults.visualTheme)}\n`;
   out += `    public static let newtabDynamicWallpaper: Bool = ${spec.defaults.newtabDynamicWallpaper}\n`;
   out += `    public static let newtabLayout: BlancNewtabLayout = .${swiftCase(spec.defaults.newtabLayout)}\n`;
   out += `    public static let webrtcPolicy: BlancWebrtcPolicy = .${swiftCase(spec.defaults.webrtcPolicy)}\n`;
@@ -105,10 +111,13 @@ function genKotlin() {
   out += icons.map((i) => `    ${iconUpper(i.id)}("${i.id}", ${JSON.stringify(i.label)}, ${i.sup})`).join(',\n') + ';\n}\n\n';
   out += 'object BlancSettingsDefaults {\n';
   out += `    val searchEngine = BlancSearchEngine.${upper(spec.defaults.searchEngine)}\n`;
+  out += `    const val searchEngineTemplate = ${JSON.stringify(spec.defaults.searchEngineTemplate)}\n`;
   out += `    const val searchSuggestions = ${spec.defaults.searchSuggestions}\n`;
   out += `    const val adblockEnabled = ${spec.defaults.adblockEnabled}\n`;
+  out += `    const val bangsEnabled = ${spec.defaults.bangsEnabled}\n`;
   out += `    const val homePage = ${JSON.stringify(spec.defaults.homePage)}\n`;
   out += `    val theme = BlancThemePreference.${upper(spec.defaults.theme)}\n`;
+  out += `    const val visualTheme = ${JSON.stringify(spec.defaults.visualTheme)}\n`;
   out += `    const val newtabDynamicWallpaper = ${spec.defaults.newtabDynamicWallpaper}\n`;
   out += `    val newtabLayout = BlancNewtabLayout.${upper(spec.defaults.newtabLayout)}\n`;
   out += `    val webrtcPolicy = BlancWebrtcPolicy.${upper(spec.defaults.webrtcPolicy)}\n`;
@@ -157,8 +166,10 @@ function parseSettingsJs() {
   const s = (re) => D.match(re)?.[1];
   const defaults = {
     searchEngine: s(/^\s*searchEngine:\s*'([^']*)'/m),
+    searchEngineTemplate: s(/^\s*searchEngineTemplate:\s*'([^']*)'/m),
     searchSuggestions: s(/^\s*searchSuggestions:\s*(true|false)/m),
     adblockEnabled: s(/^\s*adblockEnabled:\s*(true|false)/m),
+    bangsEnabled: s(/^\s*bangsEnabled:\s*(true|false)/m),
     homePage: s(/^\s*homePage:\s*'([^']*)'/m),
     theme: s(/^\s*theme:\s*'([^']*)'/m),
     newtabDynamicWallpaper: s(/^\s*newtabDynamicWallpaper:\s*(true|false)/m),
@@ -207,11 +218,19 @@ function check() {
     }
   }
 
+  // The visual theme's default is shared with tokens.json, which owns the
+  // theme ids; the Electron app has no such setting, so settings.js isn't read.
+  if (spec.defaults.visualTheme !== TOKENS.defaultVisualTheme) {
+    problems.push(`defaults.visualTheme: schema.json=${JSON.stringify(spec.defaults.visualTheme)} tokens.json defaultVisualTheme=${JSON.stringify(TOKENS.defaultVisualTheme)}`);
+  }
+
   const d = spec.defaults, jd = js.defaults;
   const eq = (k, got, want) => { if (got !== want) problems.push(`defaults.${k}: settings.js=${JSON.stringify(got)} schema.json=${JSON.stringify(want)}`); };
   eq('searchEngine', jd.searchEngine, d.searchEngine);
+  eq('searchEngineTemplate', jd.searchEngineTemplate, d.searchEngineTemplate);
   eq('searchSuggestions', jd.searchSuggestions, String(d.searchSuggestions));
   eq('adblockEnabled', jd.adblockEnabled, String(d.adblockEnabled));
+  eq('bangsEnabled', jd.bangsEnabled, String(d.bangsEnabled));
   eq('homePage', jd.homePage, d.homePage);
   eq('theme', jd.theme, d.theme);
   eq('newtabDynamicWallpaper', jd.newtabDynamicWallpaper, String(d.newtabDynamicWallpaper));

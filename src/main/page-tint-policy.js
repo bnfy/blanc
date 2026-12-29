@@ -1,17 +1,21 @@
 'use strict';
 
 // Website tabs use their rendered top edge as the Island strip's faux header.
-// The Start Page is the one internal surface that should participate too: its
+// The Start Page, Mahjong and the Favorites page (a tab of its own since
+// November 18, 2026) are the internal surfaces that participate too: their
 // Sunrise backdrop is the page itself, rather than utility chrome such as
-// Settings or History.
+// Settings or History. Private tabs match only those Sunrise backdrops;
+// private websites keep the private theme's own header.
+const SUNRISE_PAGES = new Set(['newtab', 'mahjong', 'bookmarks']);
+
 function shouldSamplePageTint(tab) {
-  if (!tab || tab.private || typeof tab.url !== 'string') return false;
+  if (!tab || typeof tab.url !== 'string') return false;
 
   try {
     const url = new URL(tab.url);
-    return url.protocol === 'http:'
-      || url.protocol === 'https:'
-      || (url.protocol === 'blanc:' && url.hostname === 'newtab');
+    const sunrisePage = url.protocol === 'blanc:' && SUNRISE_PAGES.has(url.hostname);
+    if (tab.private) return sunrisePage;
+    return url.protocol === 'http:' || url.protocol === 'https:' || sunrisePage;
   } catch {
     return false;
   }

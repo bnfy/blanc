@@ -1,0 +1,295 @@
+{
+  "reviewed": "2026-12-24",
+  "releases": {
+    "mac": {
+      "publicRelease": "chromium-beta-2.0.0-beta.31",
+      "sourceSha": "1768d68f1c5842fdbca098450a7546fefdbe6cbb",
+      "releaseEvidence": "docs/website-blanc-beta-2.0.0-beta.31-claims.json"
+    },
+    "windows": {
+      "publicRelease": "chromium-beta-windows-161.0.8219.977",
+      "sourceSha": "00e16b9b68dfdc90d2a89e8a7af89a3d8d20c887",
+      "releaseEvidence": "docs/website-blanc-beta-windows-161.0.8219.977-claims.json"
+    },
+    "linux": {
+      "publicRelease": "chromium-beta-linux-161.0.8219.982",
+      "sourceSha": "f787ecbd504d7a4eed8cc33170eb8fb2275e4067",
+      "releaseEvidence": "docs/website-blanc-beta-linux-161.0.8219.982-claims.json"
+    }
+  },
+  "evidenceGroups": {
+    "picker": {
+      "evidence": [
+        "chromium/blanc/island/host.js",
+        "chromium/blanc/island/overlay.js",
+        "chromium/blanc/island/adapter.js",
+        "chromium/blanc/island/shortcuts-table.js"
+      ],
+      "qualification": "The desktop toggle opens a picker for the current window or closes Glance. A slash argument filters eligible tabs by name, page title, domain or group. The picker excludes the active page, current Glance and visible split panes."
+    },
+    "link": {
+      "evidence": [
+        "chromium/blanc/browser/ui/blanc_prototype_ui.cc",
+        "chromium/blanc/island/host.js",
+        "chromium/patches/0032-blanc-link-glance.patch"
+      ],
+      "qualification": "The context menu action applies to HTTP and HTTPS links. Blanc creates a tab, returns to the main page and displays that tab in Glance."
+    },
+    "card": {
+      "evidence": [
+        "chromium/blanc/island/renderer.js",
+        "chromium/blanc/island/index.html",
+        "chromium/blanc/island/host.js",
+        "chromium/blanc/browser/ui/blanc_prototype_ui.cc",
+        "chromium/blanc/island/glance-card.js"
+      ],
+      "qualification": "Both pages accept input. The header moves the card and the edges and corners resize it. Keyboard control belongs to the Move or resize Glance handle. A header double-click resets the frame outside the controls."
+    },
+    "split": {
+      "evidence": [
+        "chromium/blanc/browser/ui/blanc_prototype_ui.cc",
+        "chromium/blanc/island/host.js",
+        "chromium/blanc/island/index.html",
+        "chromium/blanc/island/renderer.js",
+        "chromium/patches/0072-blanc-glance-over-split.patch"
+      ],
+      "qualification": "Keep as split converts a live eligible pair. Pinned tab checks can prevent conversion. When floating over an existing split, the card has no Keep as split button."
+    },
+    "closing": {
+      "evidence": [
+        "chromium/blanc/browser/ui/blanc_prototype_ui.cc",
+        "chromium/blanc/island/host.js"
+      ],
+      "qualification": "Escape here refers to focus in the card header with no other surface open. Closing Glance dismisses the temporary view. The frame is stored in local state. Ordinary tabs retain their own lifecycle."
+    },
+    "demo": {
+      "evidence": [
+        "chromium/blanc/island/index.html",
+        "chromium/blanc/island/renderer.js"
+      ],
+      "references": [
+        "site/src/components/GlancePlayground.astro",
+        "site/src/pages/download.astro",
+        "site/src/components/guides/glance.astro"
+      ],
+      "qualification": "The sample poster and lineup illustrate selected controls without accessing real tabs. The download is for the desktop beta. Support retains separate Blanc 1 help."
+    }
+  },
+  "retiredFrom": "site/src/pages/features/glance.astro",
+  "retiredWording": [
+    "Make room for the way you browse.",
+    "Bring another open tab into view.",
+    "Press ⌘⇧G on macOS or Ctrl+Shift+G on Windows and Linux, or choose View → Open Glance. Pick a tab from the current window; the picker stays within its local profile.",
+    "A temporary view for the task in front of you.",
+    "Both visible pages stay available",
+    "Keep the choice local",
+    "The picker uses tabs from this window and profile. It does not search history, Favorites, remote tabs, or another window.",
+    "Look at another tab without leaving your page.",
+    "Glance opens another open tab as a card over the page you’re on, and the page behind stays usable.",
+    "The card floats over your page. You choose the tab it shows.",
+    "Choose explicitly",
+    "Put it where you want it",
+    "Drag the card’s header to move it, or an edge to resize it, or use the arrow keys on its Move or resize control. Double-click the header to put it back. Blanc remembers where you left it on this device.",
+    "Change, open, or finish",
+    "Use Change to choose another tab, Open as tab to make it the current tab, or Keep as split to show the two side by side in Split View. Close Glance, or press Escape on its header, without closing either tab.",
+    "Selecting a quiet tab for Glance reloads it. While it is open in Glance, Quiet Tabs leaves it alone. The page behind the card stays usable, and switching to another tab closes Glance.",
+    "Glance is temporary.",
+    "Glance is never written to session restore or sync. Only the card’s size and place are remembered, on this device. The underlying ordinary tabs keep their usual browsing behavior.",
+    "Glance: Look at Another Tab Over Your Page | Blanc Browser",
+    "Open another tab as a card over your page with Blanc Glance. Move and resize it, keep using the page behind, or open it as a tab or a split.",
+    "A Glance card floating over a page in the signed Blanc app, with its Change, Open as tab and Keep as split controls."
+  ],
+  "metadata": {
+    "title": "Glance — Float a tab over your page in Blanc 2",
+    "description": "Open a link or another tab in a floating Glance card in Blanc 2. Try moving the card, resizing it and switching to Split View on Mac, Windows and Linux."
+  },
+  "claims": [
+    {
+      "id": "guide-1",
+      "source": "site/src/pages/features/glance.astro",
+      "exactWording": "Glance.",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "card"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-2",
+      "source": "site/src/pages/features/glance.astro",
+      "exactWording": "Open a link or another tab in a floating card. In Blanc 2, you can use both pages without switching tabs.",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "card",
+        "link"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-3",
+      "source": "site/src/pages/features/glance.astro",
+      "exactWording": "Try it.",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "demo"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-4",
+      "source": "site/src/pages/features/glance.astro",
+      "exactWording": "Check the lineup while you browse the event poster. Drag the card by its header or resize it from the corner.",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "demo",
+        "card"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-5",
+      "source": "site/src/pages/features/glance.astro",
+      "exactWording": "Choose Keep as split to put the pages side by side. Then float a third tab over both. This demo uses sample tabs.",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "demo",
+        "split"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-6",
+      "source": "site/src/pages/features/glance.astro",
+      "exactWording": "Open Glance.",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "picker"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-7",
+      "source": "site/src/pages/features/glance.astro",
+      "exactWording": "Press ⇧ ⌘ G on Mac or Ctrl Shift G on Windows and Linux. Pick another tab in this window. Press the same shortcut again to close the card.",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "picker"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-8",
+      "source": "site/src/pages/features/glance.astro",
+      "exactWording": "Right-click a web link and choose Open Link in Glance. Blanc opens the link in a new tab and shows it in the card. Closing the card leaves the tab open.",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "link",
+        "closing"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-9",
+      "source": "site/src/pages/features/glance.astro",
+      "exactWording": "For a tab you already have, choose Open in Glance from its tab menu. Or type /glance in the Island. Add a title, domain or group name to narrow the list.",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "picker"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-10",
+      "source": "site/src/pages/features/glance.astro",
+      "exactWording": "Drag the header to move the card or any edge or corner to resize it. Double-click an empty spot in the header to reset the size and position.",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "card"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-11",
+      "source": "site/src/pages/features/glance.astro",
+      "exactWording": "With Move or resize Glance focused, use the arrow keys to move. Hold Option on Mac or Alt on Windows and Linux to resize instead. Hold Shift for larger steps. Press Enter to reset.",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "card"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-12",
+      "source": "site/src/pages/features/glance.astro",
+      "exactWording": "Use Change to pick a different tab for the card. Choose Open as tab to make the card’s page your current tab.",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "card"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-13",
+      "source": "site/src/pages/features/glance.astro",
+      "exactWording": "For two unpinned tabs, Keep as split puts them side by side. If you’re already in Split View, you can float a third tab over both panes. The picker leaves out the visible panes and the card hides Keep as split.",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "split",
+        "picker"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-14",
+      "source": "site/src/pages/features/glance.astro",
+      "exactWording": "Choose Close Glance or press Esc with the card’s header focused. Both tabs stay open. Switching to an unrelated tab also dismisses the card.",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "closing"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-15",
+      "source": "site/src/pages/features/glance.astro",
+      "exactWording": "Blanc remembers the card’s size and position on this device. The floating view doesn’t sync or reopen after a restart.",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "closing"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-16",
+      "source": "site/src/pages/features/glance.astro",
+      "exactWording": "Try it in Blanc 2.",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "demo"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-17",
+      "source": "site/src/pages/features/glance.astro",
+      "exactWording": "Using Blanc 1? Read the original Glance guide.",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "demo"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "description",
+      "source": "site/src/pages/features/glance.astro",
+      "exactWording": "Open a link or another tab in a floating Glance card in Blanc 2. Try moving the card, resizing it and switching to Split View on Mac, Windows and Linux.",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "card",
+        "link",
+        "split"
+      ],
+      "verdict": "qualified"
+    }
+  ]
+}

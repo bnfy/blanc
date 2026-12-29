@@ -1,0 +1,49 @@
+<?xml version="1.0" ?>
+<!DOCTYPE translationbundle>
+<translationbundle lang="zh-HK">
+<translation id="4970950628035258848">你通常可經由安全連線前往此網站，但 Blanc 目前無法使用安全連線。攻擊者可能會試圖監視或修改你的網絡連線。<ph name="LEARN_MORE" /></translation>
+<translation id="8597192634576702508">你通常可經由安全連線前往網站，但 Blanc 目前無法使用安全連線。攻擊者可能會試圖監視或修改你的網絡連線。<ph name="LEARN_MORE" /></translation>
+<translation id="6724786711000016096">伺服器所用的安全性憑證未受 Blanc 或系統網絡流量加密設定的信任，因此無法證明屬於 <ph name="DOMAIN" /> 網域。這可能是由於設定錯誤，或有攻擊者攔截你的連線。<ph name="BEGIN_VIEW_CERTIFICATE_LINK" />查看憑證<ph name="END_VIEW_CERTIFICATE_LINK" /></translation>
+<translation id="8144044507408815364">如要建立安全連線，您時鐘的設定必須正確無誤；因為網站用於自我識別的憑證僅在特定時間內有效。由於您裝置的時鐘設定有誤，Blanc 無法驗證這些憑證。</translation>
+<translation id="7159535524348136013">&lt;h4&gt;步驟 1：從入口主頁登入&lt;/h4&gt;
+    &lt;p&gt;咖啡室或機場等地點的 Wi-Fi 網絡需要先登入才能使用。如要查看登入頁面，請瀏覽使用 &lt;code&gt;http://&lt;/code&gt; 的網頁。&lt;/p&gt;
+    &lt;ol&gt;
+    &lt;li&gt;前往網址開頭為 &lt;code&gt;http://&lt;/code&gt; 的任何網站，例如 &lt;a href="http://example.com" target="_blank"&gt;http://example.com&lt;/a&gt;。&lt;/li&gt;
+    &lt;li&gt;在隨即開啟的登入頁面中，登入即可使用互聯網。&lt;/li&gt;
+    &lt;/ol&gt;
+    &lt;h4&gt;步驟 2：在無痕模式下開啟網頁 (僅限電腦)&lt;/h4&gt;
+    &lt;p&gt;在無痕視窗中開啟您曾瀏覽的網頁。&lt;/p&gt;
+    &lt;p&gt;如果網頁可以順利開啟，即表示有 Blanc 擴充功能並未正常運作。如要修正此錯誤，請關閉該擴充功能。&lt;/p&gt;
+    &lt;h4&gt;步驟 3：更新作業系統&lt;/h4&gt;
+    &lt;p&gt;確定您的裝置已更新至最新版本的作業系統。&lt;/p&gt;
+    &lt;h4&gt;步驟 4：暫時關閉防毒軟件&lt;/h4&gt;
+    &lt;p&gt;如果您安裝了可提供「HTTPS 保護」或「HTTPS 掃瞄」功能的防毒軟件，便會看到此錯誤訊息。此類防毒軟件會阻止 Blanc 提供安全防護。&lt;/p&gt;
+    &lt;p&gt;如要修正此問題，請關閉防毒軟件。如果網頁在防毒軟件關閉後可正常運作，請在使用安全網站時關閉此軟件。&lt;/p&gt;
+    &lt;p&gt;事後請記得重新開啟防毒程式。&lt;/p&gt;
+    &lt;h4&gt;步驟 5：尋求更多協助&lt;/h4&gt;
+    &lt;p&gt;如果您仍然看到錯誤訊息，請聯絡網站擁有者。&lt;/p&gt;</translation>
+<translation id="6709140504347798527">&lt;p&gt;如果您在 Windows 電腦上安裝了 Superfish 軟件，便會看到此錯誤訊息。&lt;/p&gt;
+      &lt;p&gt;請按照以下步驟暫時停用軟件，以便連接至網絡。您需要管理員權限。&lt;/p&gt;
+      &lt;ol&gt;
+      &lt;li&gt;按一下 [開始]&lt;strong&gt;&lt;/strong&gt;，然後搜尋並選取 [查看本地服務]&lt;strong&gt;
+      &lt;li&gt;選取 [VisualDiscovery]&lt;strong&gt;&lt;/strong&gt;
+      &lt;li&gt;在「啟動類型」&lt;strong&gt;&lt;/strong&gt;下方，選取 [已停用]&lt;strong&gt;&lt;/strong&gt;
+      &lt;li&gt;在「服務狀態」&lt;strong&gt;&lt;/strong&gt;下方，按一下 [停止]&lt;strong&gt;&lt;/strong&gt;
+      &lt;li&gt;按一下 [套用]&lt;strong&gt;&lt;/strong&gt;，然後按一下 [確定]&lt;strong&gt;&lt;/strong&gt;
+      &lt;li&gt;前往 &lt;a href="https://support.google.com/chrome/answer/6098869"&gt;Blanc 說明中心&lt;/a&gt;，瞭解如何從您的電腦中永久移除有關軟件
+      &lt;/ol&gt;</translation>
+<translation id="3723878031728873525">「您電腦上的軟件正阻止 Blanc 建立安全網絡連線」(僅限 Windows 電腦)</translation>
+<translation id="6277940714055287001">Blanc 內置安全功能，可在你瀏覽網站時提供保護，例如「Google 安全瀏覽」。此功能最近曾在你嘗試瀏覽的網站上<ph name="BEGIN_LINK" />發現有害軟件<ph name="END_LINK" />。</translation>
+<translation id="6101813002199347308">如果你嘗試瀏覽的網站被攻擊，攻擊者可能會誘騙你安裝有害軟件，影響你的瀏覽方式，例如變更首頁，或在你瀏覽的網站上顯示額外廣告。Blanc 強烈建議你不要瀏覽這類網站，避免受攻擊。<ph name="BEGIN_LEARN_MORE_LINK" />進一步瞭解此警告訊息<ph name="END_LEARN_MORE_LINK" /></translation>
+<translation id="1595750899109895817">你通常可經由安全連線前往網站，但 Blanc 目前無法使用安全連線。攻擊者可能會試圖監視或修改你的網絡連線。<ph name="BEGIN_LEARN_MORE_LINK" />進一步瞭解此警告訊息<ph name="END_LEARN_MORE_LINK" /></translation>
+<translation id="2478887852680052282">你通常可經由安全連線前往此網站，但 Blanc 目前無法使用安全連線。攻擊者可能會試圖監視或修改你的網絡連線。<ph name="BEGIN_LEARN_MORE_LINK" />進一步瞭解此警告訊息<ph name="END_LEARN_MORE_LINK" /></translation>
+<translation id="2566950978803784372">此問題由您或其他人在裝置上安裝的憑證而導致。由於憑證曾用作監控及網絡攔截，因此不獲 Blanc 信任。雖然有些監控理由合理 (例如學校或公司網絡)，且無法停止有關監控，但 Blanc 仍希望就此通知您。任何使用網絡的瀏覽器和應用程式都可能受到監控。</translation>
+<translation id="5465799373566729312">Blanc 內置安全功能，可在你瀏覽網站時提供保護，例如「Google 安全瀏覽」。此功能最近曾在你嘗試瀏覽的網站上<ph name="BEGIN_LINK" />發現有害軟件<ph name="END_LINK" />。</translation>
+<translation id="179953318248952746">你嘗試瀏覽的網站受到攻擊，攻擊者可能會在你的裝置上安裝有害軟件，以竊取或刪除密碼、相片、訊息或信用卡號碼等資料。Blanc 強烈建議你不要瀏覽此網站。<ph name="BEGIN_LEARN_MORE_LINK" />進一步瞭解此警告訊息<ph name="END_LEARN_MORE_LINK" /></translation>
+<translation id="4188578826354286045">有應用程式令 Blanc 無法安全地連接至此網站</translation>
+<translation id="9215893682428464876">Blanc 內置安全功能，可在你瀏覽網站時提供保護，例如「Google 安全瀏覽」。此功能最近曾在你嘗試瀏覽的網站上<ph name="BEGIN_LINK" />發現仿冒詐騙內容<ph name="END_LINK" />。仿冒詐騙網站會偽裝成其他網站，藉此欺騙你。<ph name="NEW_LINE" />即使是平常可安心瀏覽的網站，有時亦會受攻擊者入侵。如果你認為我們的判斷有誤，且這個網站沒有危險，請<ph name="BEGIN_ERROR_LINK" />告訴我們<ph name="END_ERROR_LINK" />。</translation>
+<translation id="161192476529020096">如果你嘗試瀏覽的網站被攻擊，攻擊者可能會誘騙你安裝軟件或提供資料，例如密碼、電話號碼或信用卡號碼等資料。Blanc 強烈建議你不要瀏覽這類網站。<ph name="BEGIN_LEARN_MORE_LINK" />進一步瞭解此警告訊息<ph name="END_LEARN_MORE_LINK" /></translation>
+<translation id="1276041929512448348"><ph name="BEGIN_ENHANCED_PROTECTION_LINK" />開啟強化防護<ph name="END_ENHANCED_PROTECTION_LINK" />，即可享有 Blanc 最強大的安全防護</translation>
+<translation id="5020743091607744527">您目前無法瀏覽 <ph name="SITE" />，因為該網站傳送了 Blanc 無法處理的干擾憑證。網絡錯誤及攻擊行為通常是短暫性問題，因此這個網頁稍後應可正常運作。</translation>
+<translation id="1182193403952659309"><ph name="SITE" /> 通常會透過加密方式保護您的資料。Blanc 這次嘗試連線至 <ph name="SITE" /> 時，該網站傳回異常且錯誤的憑證。這可能是因為有攻擊者試圖偽裝成 <ph name="SITE" />，或 Wi-Fi 登入畫面導致連線中斷。請放心，Blanc 未有交換任何資料並已終止連線，所以您的資料仍然安全。</translation>
+</translationbundle>

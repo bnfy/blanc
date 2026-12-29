@@ -19,12 +19,21 @@
 }
 
 /* Header */
-.bento-head { max-width: 860px; margin: 0 auto; padding: 88px 0 48px; text-align: center; }
-.bento-head h1 { margin: 0; font-family: var(--site-font-display); font-size: clamp(44px, 6vw, 76px); font-weight: 400; letter-spacing: -0.035em; line-height: 1; }
-.bento-lead { max-width: 44ch; margin: 18px auto 0; color: var(--site-text-dim); font-size: clamp(18px, 1.5vw, 20px); font-weight: 600; letter-spacing: -.01em; line-height: 1.45; text-wrap: balance; }
-/* Wrap between the lede's two sentences, never inside one. */
-.bento-lead span { display: inline-block; }
-.bento-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; font-family: var(--site-font-display); font-weight: 400; }
+/* The header: the headline on the left, and the lead, Download and What's
+   new on the right, bottom-aligned (owner, November 23, 2026). */
+.bento-head { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: clamp(32px, 5vw, 64px); align-items: end; width: var(--W); margin: 0 calc(50% - var(--W) / 2); padding: 56px 0; }
+.bento-head h2 { margin: 0; font-family: var(--site-font-display); font-size: clamp(44px, 5.4vw, 72px); font-weight: 900; letter-spacing: 0; line-height: 1.02; text-wrap: balance; }
+.bento-lead { margin: 0; color: var(--site-text-dim); font-size: clamp(17px, 1.4vw, 19px); line-height: 1.55; text-wrap: pretty; }
+.bento-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 22px; margin-top: 24px; }
+.bento-download { display: inline-flex; align-items: center; min-height: 44px; padding: 0 22px; border-radius: 999px; background: var(--ink); color: var(--paper); font-size: 15px; font-weight: 500; text-decoration: none; }
+.bento-download:hover { background: #000; }
+.bento-new { color: var(--site-text); font-size: 15px; text-decoration: none; border-bottom: 1px solid var(--site-border); }
+.bento-new:hover { border-color: currentColor; }
+.bento-head a:focus-visible { outline: 1px solid rgb(65 64 61 / 0.55); outline-offset: 3px; }
+@media (max-width: 760px) {
+  .bento-head { grid-template-columns: 1fr; gap: 20px; padding: 32px 0 40px; }
+}
+.bento-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; font-family: var(--site-font-display); font-weight: 900; }
 
 /* Band: full-bleed surface behind the board, no added scroll */
 .bento-band { padding: calc(var(--bento-gap) * 4) 0 calc(var(--bento-gap) * 8); }
@@ -37,7 +46,7 @@
 .bento-C1 { grid-area: 1 / 3 / 5 / 5; } .bento-C2 { grid-area: 5 / 3 / 9 / 5; } .bento-C3 { grid-area: 9 / 3 / 11 / 4; }
 .bento-C4 { grid-area: 11 / 3 / 13 / 4; } .bento-C5 { grid-area: 9 / 4 / 13 / 5; }
 /* Right column 4 + 4 + 4: the two small tiles carry two-line labels and need
-   the extra row more than the Reopen panel does. */
+   the extra row more than the Bangs panel does. */
 .bento-R1 { grid-area: 1 / 5 / 5 / 6; } .bento-R2 { grid-area: 1 / 6 / 5 / 7; } .bento-R3 { grid-area: 5 / 5 / 9 / 7; }
 .bento-R4 { grid-area: 9 / 5 / 13 / 6; } .bento-R5 { grid-area: 9 / 6 / 13 / 7; }
 
@@ -55,7 +64,7 @@
 .bento-label { position: relative; padding: 0 8% calc(var(--bento-label) * 1.15); }
 .bento-tile--label-top .bento-label { padding: calc(var(--bento-label) * 1.15) 8% 0; }
 .bento-tile--label-center .bento-label { padding: 0 8%; }
-.bento-label h3, .bento-label p { margin: 0; font-family: var(--font-ui); font-size: var(--bento-label); font-weight: 500; letter-spacing: -.01em; line-height: 1.2; text-wrap: balance; }
+.bento-label h3, .bento-label p { margin: 0; font-family: var(--font-brand-text); font-size: var(--bento-label); font-weight: 500; letter-spacing: -.01em; line-height: 1.2; text-wrap: balance; }
 .bento-label p { margin-top: .3em; }
 .bento-tile--ink { background: radial-gradient(130% 100% at 50% 0%, #2B251A 0%, var(--bento-ink) 65%); }
 .bento-tile--ink, .bento-tile--photo { color: #FFFFFF; }
@@ -170,6 +179,31 @@
 .bento-R1[data-in-view] .ui-quiet { animation-play-state: running; }
 .ui-quiet--2 { animation-delay: .5s; }
 @keyframes bento-quiet { 0%, 25% { opacity: 1; } 45%, 85% { opacity: .28; } 100% { opacity: 1; } }
+/* Bangs tile: three bangs and their hint rows, one at a time. The loop runs
+   only on screen (feature-bento.js) and, without motion, rests on the first. */
+.ui-bangs { position: relative; min-height: 6.2em; }
+/* The tile and its popover demo draw the app, so they use its Instrument Sans
+   (declared on this page by the shield demo); each !code is the app's chip. */
+.ui-bangs, .demo-bangs { font-family: "Instrument Sans", var(--font-ui); font-variation-settings: "wdth" 98; letter-spacing: 0.01em; }
+.ui-bangs .ui-m, .demo-bangs .ui-m { font-family: var(--font-ui); font-variation-settings: normal; letter-spacing: 0; }
+.ui-bang-step { position: absolute; inset: 0; opacity: 0; }
+.ui-bang-step--1 { opacity: 1; }
+.ui-bang-in { margin: .7em .8em .3em; padding: .55em .8em; border: 1px solid rgba(18, 16, 11, .1); border-radius: .8em; background: #F7F7F7; }
+/* .demo-bangs scope: outranks .demo-cmd's fixed width and weight. */
+.ui-bang-code, .demo-bangs .demo-bang {
+  flex: none; min-width: 0; padding: 0 .55em; border-radius: .45em; background: color-mix(in srgb, #14120E 7%, transparent);
+  font-weight: 550; line-height: 1.6;
+}
+.ui-row.is-on .ui-bang-code, .demo-bangs .ui-row.is-on .demo-bang { background: color-mix(in srgb, #14120E 12%, transparent); font-weight: 600; }
+@media (prefers-reduced-motion: no-preference) {
+  /* Negative first delay: paused or not, the first bang is already showing. */
+  .ui-bang-step { animation: bento-bang 9s linear infinite; animation-play-state: paused; }
+  .ui-bang-step--1 { animation-delay: -1s; }
+  .ui-bang-step--2 { animation-delay: 2s; }
+  .ui-bang-step--3 { animation-delay: 5s; }
+  .bento-R3[data-in-view] .ui-bang-step { animation-play-state: running; }
+}
+@keyframes bento-bang { 0% { opacity: 0; } 4%, 30% { opacity: 1; } 34%, 100% { opacity: 0; } }
 .ui-chips { display: grid; gap: .45em; width: 100%; }
 .ui-chip { display: flex; align-items: center; justify-content: space-between; padding: .55em .8em; border-radius: .8em; font-weight: 600; }
 .ui-chip--1 { background: #F6E2BF; color: #7A4E12; } .ui-chip--2 { margin-left: 12%; background: #F4EFE7; color: #6B6257; } .ui-chip--3 { margin-left: 24%; background: #F4EFE7; color: #6B6257; }
@@ -179,8 +213,11 @@
 .ui-private-note { color: var(--bento-on-ink-dim); text-align: center; }
 
 /* Dense grid */
+/* The memory chart sits between the main tiles and the smaller details. */
+.bento-memory { width: var(--W); margin: calc(var(--bento-gap) * 8) 0 0; margin-inline: calc(50% - var(--W) / 2); }
+.bento-memory .memchart-section { padding-block: 0; }
 .bento-more { width: var(--W); margin: calc(var(--bento-gap) * 8) 0 0; margin-inline: calc(50% - var(--W) / 2); }
-.bento-more h2 { margin: 0 0 calc(var(--bento-gap) * 3); font-family: var(--site-font-display); font-size: clamp(30px, 3.4vw, 44px); font-weight: 400; letter-spacing: -0.035em; line-height: 1.05; text-align: center; }
+.bento-more h2 { margin: 0 0 calc(var(--bento-gap) * 3); font-family: var(--site-font-display); font-size: clamp(30px, 3.4vw, 44px); font-weight: 900; letter-spacing: 0; line-height: 1.05; text-align: center; }
 .bento-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: calc(var(--W) * .012); }
 .bento-small { display: flex; flex-direction: column; justify-content: space-between; aspect-ratio: 307 / 162; padding: 7.5%; border-radius: calc(var(--W) * .015); background: #FFFFFF; color: var(--site-text); text-decoration: none; transition: scale .45s cubic-bezier(.2, .8, .2, 1); }
 .bento-small:active { scale: .97; transition-duration: .12s; }
@@ -199,7 +236,7 @@
   .bento-small .bento-icon { transition: color .2s ease; }
   .bento-small:hover .bento-icon { color: var(--bento-accent-a); }
 }
-.bento-small h3 { margin: 0; font: 500 max(13.5px, calc(var(--W) * .0118))/1.25 var(--font-ui); letter-spacing: -.01em; }
+.bento-small h3 { margin: 0; font: 500 max(13.5px, calc(var(--W) * .0118))/1.25 var(--font-brand-text); letter-spacing: -.01em; }
 .bento-icon { display: block; aspect-ratio: 1; color: var(--site-text); }
 .bento-icon--tile { width: max(22px, calc(var(--W) * .02)); }
 .bento-icon--pop { width: 88px; }
@@ -211,7 +248,7 @@
 /* Patron band */
 .bento-patron { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(220px, .6fr); gap: clamp(40px, 7vw, 96px); align-items: end; padding: clamp(64px, 8vw, 96px) 0; color: var(--bento-on-ink); border-image: conic-gradient(var(--bento-ink) 0 0) fill 0 / / 0 100vw; }
 .bento-patron .section-kicker { color: var(--site-gold-on-dark); }
-.bento-patron-copy h2 { max-width: 13ch; margin: 0; font-family: var(--site-font-display); font-size: clamp(32px, 4vw, 50px); font-weight: 400; letter-spacing: -0.035em; line-height: 1.04; }
+.bento-patron-copy h2 { max-width: 13ch; margin: 0; font-family: var(--site-font-display); font-size: clamp(32px, 4vw, 50px); font-weight: 900; letter-spacing: 0; line-height: 1.04; }
 .bento-patron-copy > p:last-child { max-width: 54ch; margin: 22px 0 0; color: var(--bento-on-ink-dim); font-size: 15px; line-height: 1.65; }
 .bento-patron-offer { padding-left: 32px; border-left: 1px solid #3A3427; }
 .bento-patron-price { margin: 0; letter-spacing: -.035em; }
@@ -239,14 +276,16 @@
 .pop-hero-mark { position: relative; width: 132px; height: auto; margin-bottom: 40px; filter: drop-shadow(0 6px 18px rgba(120, 70, 20, .35)); }
 .pop-pair { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; width: 86%; height: 100%; }
 .pop-pair img { width: 100%; height: 100%; object-fit: cover; border-radius: 12px; }
+.pop-shot { width: 86%; height: 100%; }
+.pop-shot img { width: 100%; height: 100%; object-fit: cover; border-radius: 12px; }
 .pop-copy { padding: 28px 40px 8px; }
-.pop-copy h2 { max-width: 24ch; margin: 6px 0 0; font-family: var(--site-font-display); font-size: clamp(28px, 3.4vw, 40px); font-weight: 400; letter-spacing: -0.035em; line-height: 1.06; text-wrap: balance; }
+.pop-copy h2 { max-width: 24ch; margin: 6px 0 0; font-family: var(--site-font-display); font-size: clamp(28px, 3.4vw, 40px); font-weight: 900; letter-spacing: 0; line-height: 1.06; text-wrap: balance; }
 .pop-copy p:not(.pop-eyebrow) { max-width: 64ch; margin: 12px 0 0; color: var(--site-text-dim); font-size: 15px; line-height: 1.6; }
 .pop-copy .pop-note { font-size: 13px; }
 .pop-link { display: inline-flex; gap: 6px; margin-top: 16px; color: var(--site-text); font-weight: 600; font-size: 14px; text-decoration: none; }
 .pop-link span { color: var(--bento-accent-a); }
 .pop-nav { display: flex; justify-content: space-between; gap: 12px; padding: 18px 40px 24px; }
-.pop-nav button, .pop-close { height: 36px; padding: 0 15px; border: 0; border-radius: 99px; background: var(--bento-band); color: var(--site-text); font: 500 13px var(--font-ui); cursor: pointer; }
+.pop-nav button, .pop-close { height: 36px; padding: 0 15px; border: 0; border-radius: 99px; background: var(--bento-band); color: var(--site-text); font: 500 13px var(--font-brand-text); cursor: pointer; }
 .pop-nav button:active, .pop-close:active { transform: scale(.96); }
 .pop-nav button:focus-visible, .pop-close:focus-visible, .pop-link:focus-visible { outline: 1px solid var(--bento-accent-a); outline-offset: 2px; }
 .pop-close { position: absolute; top: 16px; right: 16px; z-index: 2; display: grid; place-items: center; width: 36px; padding: 0; background: rgba(255, 255, 255, .82); backdrop-filter: blur(10px); }
@@ -264,6 +303,8 @@
   .pop-hero-mark { width: 88px; margin-bottom: 28px; }
   .bento-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .bento-small { aspect-ratio: auto; min-height: 120px; gap: 18px; }
+  /* An odd count would leave the last tile alone in its row. */
+  .bento-small:last-child:nth-child(odd) { grid-column: 1 / -1; }
   .bento-icon--tile { width: 24px; }
   .pop-stage { height: 250px; padding: 20px; }
   /* The split keeps its two columns down to 721px; the copy column holds the

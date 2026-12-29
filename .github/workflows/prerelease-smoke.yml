@@ -70,8 +70,37 @@ jobs:
             exit 1
           }
       - name: Install AppImage runtime
+        timeout-minutes: 20
         run: |
-          sudo apt-get update
+          # Same mirror switch as release-windows-linux.yml (#1449):
+          # azure.archive.ubuntu.com, the hosted runners' default mirror,
+          # intermittently failed to resolve on November 11, 2026, and this job
+          # failed here for v1.48.0. apt still checks every package against
+          # Ubuntu's archive keys; only the download host changes.
+          if [ -f /etc/apt/apt-mirrors.txt ]; then
+            # kernel.org ranked first, as in #1452: unranked, apt tried a failing
+            # archive.ubuntu.com first. archive.ubuntu.com second, only for a file
+            # kernel.org's pool lacks (pango, December 17, 2026).
+            printf 'http://mirrors.edge.kernel.org/ubuntu/\tpriority:1\nhttp://archive.ubuntu.com/ubuntu/\tpriority:2\n' | sudo tee /etc/apt/apt-mirrors.txt >/dev/null
+          fi
+          for file in /etc/apt/sources.list /etc/apt/sources.list.d/*.list /etc/apt/sources.list.d/*.sources; do
+            if [ -f "$file" ]; then
+              sudo sed -E -i 's#https?://azure\.archive\.ubuntu\.com/ubuntu/?#http://mirrors.edge.kernel.org/ubuntu/#g' "$file"
+            fi
+          done
+          if grep -rqs 'azure\.archive\.ubuntu\.com' /etc/apt/apt-mirrors.txt /etc/apt/sources.list /etc/apt/sources.list.d; then
+            echo "azure.archive.ubuntu.com is still configured" >&2
+            exit 1
+          fi
+          printf 'Acquire::Retries "5";\nAcquire::http::Timeout "30";\n' | sudo tee /etc/apt/apt.conf.d/80-blanc-retries >/dev/null
+          # A stalled mirror hung apt-get update for six hours on December 17, 2026:
+          # give each try five minutes and try three times.
+          for attempt in 1 2 3; do
+            sudo timeout 300 apt-get update && break
+            if [ "$attempt" = 3 ]; then echo "apt-get update failed three times" >&2; exit 1; fi
+            echo "apt-get update failed or stalled (try $attempt); retrying" >&2
+            sleep 15
+          done
           sudo apt-get install --yes libfuse2 xvfb
       - name: Download published AppImage and manifest
         env:

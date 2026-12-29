@@ -1,0 +1,168 @@
+diff --git a/chrome/browser/resources/settings/blanc_settings_proxy.ts b/chrome/browser/resources/settings/blanc_settings_proxy.ts
+index 8cd2f5d..2c4b37d 100644
+--- a/chrome/browser/resources/settings/blanc_settings_proxy.ts
++++ b/chrome/browser/resources/settings/blanc_settings_proxy.ts
+@@ -429,7 +429,8 @@ export interface BlancSyncEvent {
+ 
+ export type BlancSyncMethod = 'desktop.spaces.status'|'desktop.spaces.armPairing'|'desktop.spaces.acknowledge'|'desktop.spaces.preview'|'desktop.spaces.apply'| 'sync.startNew'|'sync.joinWithCode'|
+     'sync.preflight'|'sync.enable'|'sync.syncNow'|'sync.disable'|'sync.status'|'sync.beginPairing'|'sync.cancelPairing'|'sync.pairingState'|
+-    'sync.setPairingWatch'|'sync.setSyncTabs'|'sync.setThisDeviceName'|'sync.copyRecoveryCode'|'sync.dismissRecoveryPrompt';
++    'sync.setPairingWatch'|'sync.setSyncTabs'|'sync.setThisDeviceName'|'sync.copyRecoveryCode'|'sync.dismissRecoveryPrompt'|
++    'sync.switchWithCode';
+ 
+ interface BlancSyncReply<T> {
+   ok: boolean;
+diff --git a/chrome/browser/resources/settings/blanc_sync_page/blanc_sync_page.html b/chrome/browser/resources/settings/blanc_sync_page/blanc_sync_page.html
+index 6d0094e..6de2c98 100644
+--- a/chrome/browser/resources/settings/blanc_sync_page/blanc_sync_page.html
++++ b/chrome/browser/resources/settings/blanc_sync_page/blanc_sync_page.html
+@@ -115,6 +115,25 @@
+             <p id="syncRecoveryRowHint" class="secondary">$i18n{blancSyncRecoveryRowHint}</p>
+           </div><cr-button id="syncRecoveryRowCopy" ?disabled="${this.busy_}"
+               aria-describedby="syncRecoveryRowLabel syncRecoveryRowHint" @click="${this.onRecoveryCopyClick_}">$i18n{blancSyncRecoveryRowCopy}</cr-button></div>
++          <div class="sync-heading sync-switch"><div>
++            <h2 id="syncSwitchLabel">$i18n{blancSyncSwitchOpen}</h2>
++            <p id="syncSwitchHint" class="secondary">$i18n{blancSyncSwitchHint}</p>
++          </div><cr-button id="syncSwitchOpen" ?hidden="${this.switching_}" ?disabled="${this.busy_}"
++              aria-describedby="syncSwitchLabel syncSwitchHint" @click="${this.onSwitchOpenClick_}">$i18n{blancSyncSwitchEnterCode}</cr-button></div>
++          <form id="syncSwitchForm" ?hidden="${!this.switching_}" aria-labelledby="syncSwitchTitle"
++              @submit="${this.onSwitchSubmit_}">
++            <h2 id="syncSwitchTitle">${this.text_('blancSyncSwitchTitle', {name: this.state_?.status?.handle ?? ''})}</h2>
++            <p id="syncSwitchBody" class="secondary">${this.text_('blancSyncSwitchBody', {name: this.state_?.status?.handle ?? ''})}</p>
++            <label for="syncSwitchCode">$i18n{blancSyncCodeTitle}</label>
++            <input id="syncSwitchCode" type="text" autocomplete="off" spellcheck="false"
++                maxlength="8192" aria-describedby="syncSwitchCodeHint syncError"
++                ?disabled="${this.busy_}" @input="${this.onSwitchCodeInput_}">
++            <p id="syncSwitchCodeHint" class="secondary">$i18n{blancSyncCodeHint}</p>
++            <button id="syncSwitchConnect" type="submit"
++                ?disabled="${this.busy_ || !this.switchValid_}">$i18n{blancSyncConnect}</button>
++            <cr-button id="syncSwitchCancel" ?disabled="${this.busy_}"
++                @click="${this.onSwitchCancelClick_}">$i18n{blancSyncCancel}</cr-button>
++          </form>
+           <div class="sync-heading sync-turn-off"><div>
+             <h2 id="syncTurnOffLabel">$i18n{blancSyncTurnOffTitle}</h2>
+             <p id="syncTurnOffHint" class="secondary">$i18n{blancSyncTurnOffHint}</p>
+diff --git a/chrome/browser/resources/settings/blanc_sync_page/blanc_sync_page.ts b/chrome/browser/resources/settings/blanc_sync_page/blanc_sync_page.ts
+index 466cd2d..d24d6d5 100644
+--- a/chrome/browser/resources/settings/blanc_sync_page/blanc_sync_page.ts
++++ b/chrome/browser/resources/settings/blanc_sync_page/blanc_sync_page.ts
+@@ -28,6 +28,7 @@ export interface BlancSyncPageElement {
+     syncCode: HTMLInputElement,
+     syncHandle: HTMLInputElement,
+     syncPassphrase: HTMLInputElement,
++    syncSwitchCode: HTMLInputElement,
+   };
+ }
+ 
+@@ -55,6 +56,8 @@ export class BlancSyncPageElement extends CrLitElement implements
+       recoveryNote_: {type: String},
+       codeValid_: {type: Boolean},
+       credentialsValid_: {type: Boolean},
++      switching_: {type: Boolean},
++      switchValid_: {type: Boolean},
+       confirming_: {type: Boolean},
+       pair_: {type: Object},
+       pairNow_: {type: Number},
+@@ -79,6 +82,8 @@ export class BlancSyncPageElement extends CrLitElement implements
+   protected accessor recoveryNote_: string = '';
+   protected accessor codeValid_: boolean = false;
+   protected accessor credentialsValid_: boolean = false;
++  protected accessor switching_: boolean = false;
++  protected accessor switchValid_: boolean = false;
+   protected accessor confirming_: boolean = false;
+   protected accessor pair_ = pairing.createPairingModel();
+   private accessor pairNow_: number = Date.now();
+@@ -136,6 +141,7 @@ export class BlancSyncPageElement extends CrLitElement implements
+       this.listener_ = null;
+     }
+     this.clearCredentials_();
++    this.closeSwitch_();
+   }
+ 
+   protected pairView_() { return pairing.pairingView(this.pair_, this.pairNow_); }
+@@ -407,7 +413,10 @@ export class BlancSyncPageElement extends CrLitElement implements
+       this.notice_ = this.errorText_(String(event.value));
+       this.confirming_ = false;
+     }
+-    if (status?.enabled === false) this.pairEvent_({type: 'dismiss'});
++    if (status?.enabled === false) {
++      this.pairEvent_({type: 'dismiss'});
++      this.closeSwitch_();
++    }
+     if (status?.enabled) {
+       this.path_ = '';
+       this.clearCredentials_();
+@@ -550,12 +559,69 @@ export class BlancSyncPageElement extends CrLitElement implements
+   }
+ 
+   protected onCodeInput_() {
+-    const raw = this.$.syncCode.value.trim();
++    this.codeValid_ = this.checkCode_(this.$.syncCode.value);
++  }
++
++  // Whether this reads as a pairing or recovery code; says so when it doesn't.
++  private checkCode_(value: string): boolean {
++    const raw = value.trim();
+     const normalized = raw.toUpperCase().replace(/[-\s]/g, '');
+-    this.codeValid_ = /^[ABCDEFGHJKMNPQRSTVWXYZ23456789]{8}$/.test(normalized) ||
++    const valid = /^[ABCDEFGHJKMNPQRSTVWXYZ23456789]{8}$/.test(normalized) ||
+         raw.startsWith('blanc-sync:');
+-    this.notice_ = raw && !this.codeValid_ ?
+-        blancString('blancSyncPairInvalid') : '';
++    this.notice_ = raw && !valid ? blancString('blancSyncPairInvalid') : '';
++    return valid;
++  }
++
++  // Moving to another sync (More options). Its code has a field of its own:
++  // the page empties the others at every sync event while Sync is on.
++  protected onSwitchOpenClick_() {
++    if (this.busy_) return;
++    this.switching_ = true;
++    this.notice_ = '';
++    void this.updateComplete.then(() => this.$.syncSwitchCode.focus());
++  }
++
++  protected onSwitchCancelClick_() {
++    if (this.busy_) return;
++    this.closeSwitch_();
++    this.notice_ = '';
++  }
++
++  protected onSwitchCodeInput_() {
++    this.switchValid_ = this.checkCode_(this.$.syncSwitchCode.value);
++  }
++
++  protected onSwitchSubmit_(event: Event) {
++    event.preventDefault();
++    if (this.busy_ || !this.switchValid_) return;
++    const code = this.$.syncSwitchCode.value.trim();
++    const synced = !!this.state_?.status?.lastSyncedAt;
++    void this.act_(async () => {
++      try {
++        const result = await blancSync.call<BlancSyncResult>('sync.switchWithCode', [code]);
++        // A refused code leaves this computer in its sync. A first sync that
++        // failed has already moved it: the new one has never synced here.
++        if (result.ok || result.status?.enabled === false ||
++            (synced && result.status && !result.status.lastSyncedAt)) {
++          this.closeSwitch_();
++          // Sharing Spaces belongs to the sync that was left.
++          this.spaces_ = await blancSync.call<SpacesStatus>('desktop.spaces.status').catch(() => ({}));
++        }
++        return result;
++      } finally {
++        this.clearSwitchCode_();
++      }
++    }, status => blancString('blancSyncConnectedTo', {name: status.handle}));
++  }
++
++  private clearSwitchCode_() {
++    if (this.hasUpdated) this.$.syncSwitchCode.value = '';
++    this.switchValid_ = false;
++  }
++
++  private closeSwitch_() {
++    this.clearSwitchCode_();
++    this.switching_ = false;
+   }
+ 
+   protected onCredentialsInput_() {

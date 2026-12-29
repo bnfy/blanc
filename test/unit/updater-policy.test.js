@@ -68,3 +68,34 @@ test('the Flatpak channel is honored only inside a Linux Flatpak sandbox', () =>
     isPackaged: false, env, platform: 'linux', isFlatpak: () => true,
   }).mode, 'disabled');
 });
+
+test("a Linux deb or rpm install takes updates from Blanc's repository", () => {
+  const options = { isPackaged: true, env: {}, platform: 'linux' };
+  for (const packageType of ['deb', 'rpm']) {
+    const policy = resolveUpdaterPolicy({ ...options, packageType });
+    assert.equal(policy.enabled, false);
+    assert.equal(policy.mode, 'linux-package');
+    assert.equal(policy.feed, null);
+    assert.equal(resolveUpdaterPolicy({ ...options, packageType, env: { BLANC_UPDATE_CHANNEL: 'staging' } }).mode, 'linux-package');
+    assert.equal(resolveUpdaterPolicy({ ...options, packageType, isPackaged: false }).mode, 'disabled');
+  }
+  assert.equal(resolveUpdaterPolicy({ ...options, packageType: 'deb', platform: 'darwin' }).mode, 'production');
+  assert.equal(resolveUpdaterPolicy({ ...options, packageType: null }).mode, 'production');
+});
+
+test('reads the package marker from the installed resources when available', (t) => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const dir = fs.mkdtempSync(path.join(require('node:os').tmpdir(), 'player-policy-'));
+  const original = process.resourcesPath;
+  t.after(() => {
+    if (original === undefined) delete process.resourcesPath;
+    else process.resourcesPath = original;
+    fs.rmSync(dir, { recursive: true, force: true });
+  });
+  process.resourcesPath = dir;
+  const mode = () => resolveUpdaterPolicy({ isPackaged: true, env: {}, platform: 'linux' }).mode;
+  assert.equal(mode(), 'production');
+  fs.writeFileSync(path.join(dir, 'package-type'), 'rpm\n');
+  assert.equal(mode(), 'linux-package');
+});

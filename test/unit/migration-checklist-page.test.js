@@ -14,8 +14,11 @@ test('start page carries one shared accessible migration checklist', () => {
 
   assert.equal((html.match(/id="migrationChecklistShell"/g) ?? []).length, 1);
   assert.match(html, /id="migrationChecklistTitle">ready to move in\?<\/h2>/);
+  assert.match(html, /<li id="migrationDefaultTask" hidden>\s*<button id="migrationDefaultAction"[^>]*>[\s\S]*?Make Blanc your default/,
+    'the default-browser task leads the list and starts hidden until main says it applies');
   assert.match(html, /id="migrationSyncAction"[^>]*>[\s\S]*?Set up Sync/);
   assert.match(html, /id="migrationTabsAction"[^>]*href="blanc:\/\/tab-import\/"[\s\S]*?Bring your tabs/);
+  assert.match(html, /id="migrationSpaceAction"[^>]*>[\s\S]*?Make your first space/);
   assert.match(html, /id="migrationChecklistCompact"[^>]*popovertarget="migrationChecklist"[^>]*aria-expanded="false">\s*<span id="migrationChecklistLabel" class="migration-compact-label">Finish setup<\/span>\s*<\/button>/,
     'the pill is plain sentence-case text, with no progress ring');
   assert.match(html, /<\/button>\s*<button id="migrationChecklistHide" class="start-pill-close" type="button" aria-label="Hide moving-in checklist">\s*<svg [^>]*aria-hidden="true"/,
@@ -27,19 +30,20 @@ test('start page carries one shared accessible migration checklist', () => {
   assert.doesNotMatch(html, /style="/);
 });
 
-test('one footer Patron pill names the upgrade and can be closed', () => {
+test('one footer Patron pill invites without promising an unlock, and can be closed', () => {
   const html = withoutInterfaceKeys(read('src/renderer/pages/newtab.html'));
   const css = read('src/renderer/pages/pages.css');
   const tokens = JSON.parse(read('tokens/tokens.json'));
-  const ctas = html.match(/<a href="blanc:\/\/settings\/#group-patron"><img class="patron-cta-mark" src="sunrise-mark\.png" alt="" \/><span>Upgrade to Blanc Patron<\/span><\/a>/g) ?? [];
+  const ctas = html.match(/<a href="blanc:\/\/settings\/#group-patron"><img class="patron-cta-mark" src="sunrise-mark\.png" alt="" \/><span>Become a Blanc Patron<\/span><\/a>/g) ?? [];
 
-  assert.equal(ctas.length, 1, 'one Patron upgrade serves every layout');
+  assert.equal(ctas.length, 1, 'one Patron pill serves every layout');
   assert.doesNotMatch(html, /patron-cta-arrow|ledger-patron|bb-patron|shelf-patron|tally-patron/);
   assert.doesNotMatch(html, />Support Blanc</);
+  assert.doesNotMatch(html, /Upgrade to Blanc Patron/);
   const footer = html.match(/<footer id="layoutFooter"[\s\S]*?<\/footer>/)[0];
   assert.match(footer, /<span class="footer-left">\s*<span id="footerLeft"><\/span>\s*<span id="version" class="ledger-version"><\/span>\s*<span id="migrationChecklistShell"[\s\S]*?<\/aside>\s*<\/span>\s*<span id="patronCallout" class="patron-pill js-patron-callout" hidden>/,
     'the Patron pill ends the footer\'s left group');
-  assert.match(footer, /<\/a>\s*<button id="patronCalloutHide" class="start-pill-close" type="button" aria-label="Hide the Blanc Patron upgrade for 90 days">/);
+  assert.match(footer, /<\/a>\s*<button id="patronCalloutHide" class="start-pill-close" type="button" aria-label="Hide the Blanc Patron invitation for 90 days">/);
   const chip = css.match(/\.js-patron-callout \{([\s\S]*?)\n\}/)?.[1] ?? '';
   assert.match(chip, /border: 1px solid color-mix\(in srgb, var\(--patron-gold\) 60%, transparent\);/,
     'the upgrade is an outlined pill edged in Sunrise gold');
@@ -78,11 +82,11 @@ test('checklist is a footer pill beside Customize whose popover opens upward, an
   assert.match(css, /@media \(prefers-reduced-motion: reduce\) \{[\s\S]{0,320}?animation: none;/);
 });
 
-test('moving-in checklist uses Newsreader and Inter without handwritten styling', () => {
+test('moving-in checklist uses the page face without handwritten styling', () => {
   const css = read('src/renderer/pages/pages.css');
 
-  assert.match(css, /\.migration-checklist-heading h2 \{[\s\S]{0,180}?font-family: var\(--font-display\)/);
-  assert.match(css, /\.migration-task-label \{[\s\S]{0,180}?font-family: var\(--font-ui\)/);
+  assert.match(css, /\.migration-checklist-heading h2 \{[\s\S]{0,180}?font-family: var\(--font-text\)/);
+  assert.match(css, /\.migration-task-label \{[\s\S]{0,180}?font-family: var\(--font-text\)/);
   const heading = css.match(/\.migration-checklist-heading h2 \{([\s\S]*?)\n\}/)?.[1] ?? '';
   const task = css.match(/\.migration-task-label \{([\s\S]*?)\n\}/)?.[1] ?? '';
   assert.doesNotMatch(heading, /Caveat|rotate/);
@@ -105,7 +109,12 @@ test('renderer reflects progress, keeps completed rows actionable, and retires a
   const js = read('src/renderer/pages/newtab.js');
 
   assert.match(js, /function renderMigrationChecklist\(checklist\)/);
-  assert.match(js, /previous\.completedCount < 2 && checklist\.completedCount === 2/);
+  assert.match(js, /previous\.completedCount < total && checklist\.completedCount === total/);
+  assert.match(js, /const migrationTaskCount = \(checklist\) => checklist\?\.taskCount \?\? 3;/,
+    'the task count comes from main\'s projection');
+  assert.match(js, /migrationDefaultTask\.hidden = checklist\.defaultAvailable !== true;/);
+  assert.match(js, /migrationDefaultAction\.addEventListener\('click', \(\) => \{\s*closeMigrationChecklistPopover\(\);\s*window\.bowserPages\?\.start\.setDefaultBrowser\(\)/);
+  assert.match(js, /start\.openSpaces\(\)/);
   assert.match(js, /document\.hasFocus\(\)/,
     'completion waits until the start-page WebContents regains focus');
   assert.match(js, /!migrationChecklistUtilitySheetVisible/,
@@ -114,7 +123,10 @@ test('renderer reflects progress, keeps completed rows actionable, and retires a
   assert.match(js, /migrationChecklistShell\.classList\.add\('is-completing'\)/);
   assert.match(js, /migrationChecklistLabel\.textContent = completing \? t\('newtab\.checklist\.doneLabel'\) : t\('newtab\.checklist\.label'\)/,
     'the footer pill itself confirms completion');
-  assert.doesNotMatch(js, /showPopover\(/, 'completion never opens the popover on its own');
+  // The only popover the page opens itself is the clock's Font & color, from
+  // its button in Customize.
+  assert.deepEqual(js.match(/\b\w+\.showPopover\(/g) ?? [], ['clockPopover.showPopover('],
+    'completion never opens the popover on its own');
   assert.doesNotMatch(js, /is-expanded/);
   assert.match(js, /window\.addEventListener\('focus', presentPendingMigrationChecklistCompletion\)/);
   assert.match(js, /setTimeout\(hideMigrationChecklist, 1500\)/);

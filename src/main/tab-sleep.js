@@ -70,6 +70,9 @@ function sleepCandidates(tabList, options) {
     if (tab.asleep || tab.sleeping || tab.waking || tab.isLoading) return;
     if (tab.audible || tab.muted || tab.usedMedia || tab.capturing || tab.displayShareBlocking || tab.pinned) return;
     if (tab.adopted || tab.restorableCommit !== true || tab.deepScrolled) return;
+    // Waking would need a fresh view, which a page-opened tab can't have
+    // (document-policy.js). An inert tab shows only Blanc's page and may rest.
+    if (tab.inheritsDocumentPolicy === true && tab.inert !== true) return;
     if (permissionPendingTabIds.has(tab.id)) return;
     if ((popupChildCounts.get(tab.id) ?? 0) !== 0) return;
     // Keep opener families together while both sides still exist. A stale
@@ -139,7 +142,22 @@ function mayDiscardRenderer(tab) {
   return tab?.displayShareBlocking !== true && tab?.capturing !== true;
 }
 
+/** At most one `start()` per key at a time: a call while one is in flight
+ * returns that same promise; the entry clears once it settles. Quiet Tabs
+ * uses it so overlapping requests never replace a teardown that a switch
+ * back is waiting on. */
+function singleFlight(inFlight, key, start) {
+  const existing = inFlight.get(key);
+  if (existing) return existing;
+  const run = start();
+  inFlight.set(key, run);
+  const clear = () => { if (inFlight.get(key) === run) inFlight.delete(key); };
+  run.then(clear, clear);
+  return run;
+}
+
 module.exports = {
+  singleFlight,
   sleepCandidates,
   mayDiscardRenderer,
   trimSnapshot,

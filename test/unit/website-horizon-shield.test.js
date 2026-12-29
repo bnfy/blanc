@@ -228,18 +228,33 @@ for (const [variant, modelFile, factory] of [
 
 test('provider copy resolves to the verified public release with bronze display artwork and native monochrome Island icon', async () => {
   const ledger = JSON.parse(read('docs/website-blocking-launch.json'));
-  const home = read(ledger.source).replace(/<br\s*\/?>/g, ' ').replace(/\s+/g, ' ');
+  // The verified Blanc 1 page moved. Keep the original source key for retired claims.
+  const familyPage = 'site/src/pages/blanc-1/tour.astro';
+  const home = read(familyPage).replace(/<br\s*\/?>/g, ' ').replace(/\s+/g, ' ');
   assert.equal(ledger.status, 'release-verified');
   assert.equal(ledger.publicRelease, 'v1.27.0');
   assert.equal(execFileSync('git', ['rev-parse', ledger.publicRelease], { cwd: root, encoding: 'utf8' }).trim(), ledger.publicSourceSha);
   const platforms = JSON.parse(execFileSync('git', ['show', `${ledger.publicRelease}:src/main/ublock-platforms.json`], { cwd: root, encoding: 'utf8' }));
   assert.deepEqual(ledger.verifiedPlatforms, Object.keys(platforms.platforms).filter(key => platforms.platforms[key].enabled));
   assert.match(ledger.excludedRuntime, /Rosetta/);
-  const privacy = home.slice(home.indexOf('id="privacy"'), home.indexOf('id="start"'));
+  const privacy = home.slice(home.indexOf('id="privacy"'), home.indexOf('id="tools"'));
+  assert.ok(privacy.length > 500, 'the homepage privacy section is found');
   assert.doesNotMatch(privacy, /In development|Upcoming|Preview of work in progress/);
+  // The bronze Blocker shield turns in the redesigned section, between its
+  // lead and the blocker grid, started by home.js.
+  assert.match(privacy, /class="lead privacy-lead"[\s\S]*<HorizonShield variant="blocker" \/>[\s\S]*class="privacy-grid/);
+  assert.match(read('site/src/scripts/home.js'), /initHorizonShield\(document\.querySelector\("\.horizon-study"\)/);
+  // The first-launch heading left the homepage. Still verify the release
+  // hashes for it below, and check its replacement in the family introduction.
+  const family = JSON.parse(read('docs/website-family-homepage-claims.json'));
+  const security = JSON.parse(read('docs/website-blanc-2-security-claims.json'));
+  assert.match(home, /Ad and tracker blocking is built in\./);
   for (const claim of ledger.claims) {
-    const source = read(claim.source || ledger.source).replace(/<br\s*\/?>/g, ' ').replace(/\s+/g, ' ');
-    assert.ok(source.includes(claim.exactWording), claim.exactWording);
+    if (family.retired.some(item => item.source === (claim.source || ledger.source)
+      && item.exactWording === claim.exactWording)) continue;
+    const source = read(claim.source || familyPage).replace(/<br\s*\/?>/g, ' ').replace(/\s+/g, ' ');
+    const retired = claim.source === security.retiredFrom && security.retiredWording.includes(claim.exactWording);
+    assert.equal(source.includes(claim.exactWording), !retired, claim.exactWording);
   }
   const publicLedger = JSON.parse(read('docs/website-revamp-claims-v1.27.json'));
   for (const claim of ledger.claims) {
@@ -262,7 +277,10 @@ test('provider copy resolves to the verified public release with bronze display 
   const nativeIcon = read(ledger.islandIcon.file).match(/id="pillShield"[\s\S]*?(<svg[\s\S]*?<\/svg>)/)[1];
   assert.equal(hash(nativeIcon), ledger.islandIcon.sha256);
   assert.equal(hash(fs.readFileSync(path.join(root, ledger.artwork.model.outline))), ledger.artwork.model.outlineSha256);
-  assert.equal(hash(fs.readFileSync(path.join(root, ledger.artwork.recolor.reference))), ledger.artwork.recolor.referenceSha256);
+  // The recolor matched the Sunrise mark as it was on October 3, before the
+  // mark was redrawn as a vector; check that reference, not today's file.
+  const recolorReference = execFileSync('git', ['show', `${ledger.artwork.recolor.referenceRevision}:${ledger.artwork.recolor.reference}`], { cwd: root });
+  assert.equal(hash(recolorReference), ledger.artwork.recolor.referenceSha256);
   await assertDisplayExport(master, artwork);
   assert.ok(read('ASSET-LICENSE.md').includes(ledger.artwork.file));
   const activeArtwork = ledger[ledger.activeArtwork];
@@ -273,7 +291,8 @@ test('provider copy resolves to the verified public release with bronze display 
   assert.equal(hash(fs.readFileSync(path.join(root, activeArtwork.model.outline))), activeArtwork.model.outlineSha256);
   await assertDisplayExport(blockerMaster, blockerExport);
   assert.ok(read('ASSET-LICENSE.md').includes(activeArtwork.file));
-  assert.match(home, /<HorizonShield variant="blocker"/);
-  assert.match(home, /href="\/trust#ad-blocking"/);
-  assert.match(home, /href="\/trust#connections"/);
+  // The homepage states the providers in words (the shield artwork stays on the
+  // Features board) and links the blocking and connection details.
+  assert.match(privacy, /href="\/trust#ad-blocking"/);
+  assert.match(privacy, /href="\/trust#connections"/);
 });

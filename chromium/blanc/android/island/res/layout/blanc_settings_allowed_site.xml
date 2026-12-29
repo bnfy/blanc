@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright 2026 Bananify Creative. MIT; see LICENSE. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:gravity="center_vertical"
+    android:minHeight="@dimen/blanc_sync_bar_height"
+    android:tag="allowed.site">
+
+    <ImageView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="@dimen/blanc_settings_header_gap"
+        android:importantForAccessibility="no"
+        android:src="@drawable/blanc_palette_globe"
+        android:tint="?attr/colorOnSurfaceVariant" />
+
+    <TextView
+        android:id="@+id/blanc_allowed_host"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:textColor="?attr/colorOnSurface"
+        android:textSize="@dimen/blanc_settings_dialog_row_size" />
+
+    <ImageButton
+        android:id="@+id/blanc_allowed_remove"
+        android:layout_width="@dimen/blanc_settings_dialog_touch"
+        android:layout_height="@dimen/blanc_settings_dialog_touch"
+        android:background="?android:attr/selectableItemBackgroundBorderless"
+        android:src="@drawable/blanc_palette_close"
+        android:tag="allowed.remove"
+        android:tint="?attr/colorOnSurfaceVariant" />
+</LinearLayout>

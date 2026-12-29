@@ -1,0 +1,132 @@
+.start-guide .guide-intro { padding-block: clamp(38px, 4vw, 68px) clamp(60px, 5.8vw, 90px); }
+.start-guide h1 { line-height: .89; margin-block: .16em .2em; }
+.start-guide .guide-split > div:first-child p { max-width: 33ch; text-wrap: pretty; }
+.start-guide .guide-split > div:first-child p + p { margin-top: .9em; }
+.start-guide :is(h2, summary) { scroll-margin-top: 2em; }
+.start-art {
+  position: relative;
+  container-type: inline-size;
+  aspect-ratio: 640 / 536;
+  user-select: none;
+  transform: rotate(-5deg);
+}
+.start-art img, .start-art svg { position: absolute; width: 100%; height: auto; left: 0; top: 0; fill: var(--orange); }
+.start-art .kick-clock { position: absolute; left: 50%; bottom: -7%; translate: -50% 0; font-size: 37cqw; }
+
+.start-art .kick-clock::after { display: none; }
+
+/* Kickturn's Allo face, painted colon and brush marks from the desktop clock. */
+.kick-clock {
+  display: flex;
+  align-items: center;
+  position: relative;
+  font: 900 15cqw/1 var(--site-font-display);
+  font-variation-settings: "ROND" 10;
+  font-feature-settings: "clig" 0, "calt" 0, "zero" 0, "tnum" 0;
+  font-kerning: none;
+  transform: skewX(-5deg);
+}
+.kick-clock i {
+  width: .157em;
+  height: .49em;
+  margin: .025em .035em 0 .039em;
+  overflow: hidden;
+  color: transparent;
+  background: var(--orange);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 100'%3E%3Cpath d='M.8 19C.5 6 14-2 24.7 1.7C36.7 6.1 31 25.3 17.6 30C8 33.5.9 28 .8 19ZM.6 88.5C-.3 78.2 10 67 22 68.7C37 70.7 33 91.2 17 98Q2.5 103 .6 88.5Z'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+.kick-clock::after {
+  content: "";
+  position: absolute;
+  width: .272em;
+  height: .297em;
+  right: -.169em;
+  top: -.116em;
+  transform: skewX(5deg);
+  background: var(--orange);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 72 78'%3E%3Cpath d='M1 47Q1 23 12 4C15-1 27 1 26 8Q18 33 6 49Q2 53 1 47ZM17 56Q35 24 52 18C59 15 67 25 62 30L21 60Q15 63 17 56ZM27 71Q48 59 65 59C73 59 73 72 67 73L29 76Q23 76 27 71Z'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+.start-try { background: var(--coal); color: var(--paper); }
+.start-try .guide-split { grid-template-columns: 32% 62%; align-items: center; }
+.start-try h2 { font-size: min(4.95vw, 78px); }
+.kick-preview { container-type: inline-size; }
+.kick-screen {
+  position: relative;
+  isolation: isolate;
+  aspect-ratio: 1672 / 941;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border-radius: 3cqw;
+  overflow: hidden;
+  background: #fae5cb;
+  color: var(--ink);
+  box-shadow: 0 0 0 1px #fff3, 0 12px 36px #0004;
+}
+.kick-screen > :is(img, svg) { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; fill: var(--orange); }
+.kick-date { font-size: 1.75cqw; font-weight: 680; }
+.kick-sites { display: flex; gap: .9cqw; margin-top: 2cqw; }
+.kick-sites span {
+  background: #fff9;
+  box-shadow: inset 0 1px 1px #fff8, 0 .24cqw .7cqw #4e26091a;
+  width: 6cqw;
+  height: 5cqw;
+  border-radius: 1.3cqw;
+  display: grid;
+  place-items: center;
+}
+.kick-sites img { width: 2.7cqw; height: 2.7cqw; object-fit: contain; }
+.kick-controls { display: grid; grid-template-columns: repeat(4, auto); justify-content: space-between; margin-top: 1em; font-size: clamp(15px, 2.5cqw, 19px); }
+.kick-controls label { min-height: 44px; display: flex; align-items: center; gap: .5em; cursor: pointer; font-weight: 620; }
+.kick-controls input {
+  appearance: none;
+  margin: 0;
+  display: block;
+  border-radius: 2em;
+  padding: .17em;
+  width: 2.36em;
+  background: #797671;
+  font-size: inherit;
+  cursor: pointer;
+}
+.kick-controls input::before { content: ""; display: block; width: 1em; height: 1em; border-radius: 50%; background: white; }
+.kick-controls input:checked { background: var(--orange); }
+.kick-controls input:checked::before { transform: translateX(100%); }
+.kick-controls input:focus-visible { outline-color: var(--paper); }
+.kick-preview:has([name="night"]:checked) {
+  .kick-screen { color: var(--paper); }
+  .kick-day { opacity: 0; }
+  .kick-screen svg { fill: var(--gold); }
+  .kick-sites span { background: #3c3530; box-shadow: inset 0 1px 1px #ffffff40; }
+  .kick-sites img[src*="github"] { filter: invert(1); }
+}
+.kick-preview:has([name="hour24"]:checked) .kick-clock span:first-child,
+.kick-preview:has([name="hour24"]:not(:checked)) .kick-clock span:nth-child(2),
+.kick-preview:has([name="shortcuts"]:not(:checked)) .kick-sites,
+.kick-preview:has([name="strokes"]:not(:checked)) .kick-screen svg,
+.kick-preview:has([name="strokes"]:not(:checked)) .kick-clock::after { display: none; }
+.start-photo { align-items: center; }
+.start-frame { position: relative; transform: rotate(4deg); }
+.start-frame img { display: block; width: 100%; height: auto; transform: rotate(-4deg); }
+.start-frame svg { position: absolute; inset: 5% 8%; width: 84%; height: 90%; stroke: var(--orange); stroke-width: 7; fill: none; stroke-linecap: round; }
+@media (prefers-reduced-motion: no-preference) {
+  .kick-day, .kick-screen, .kick-screen svg, .kick-sites span, .kick-controls input { transition: opacity .24s, background-color .24s, color .24s, fill .24s; }
+  .kick-controls input::before { transition: transform .16s; }
+}
+@media (forced-colors: active) {
+  .kick-controls input { appearance: auto; }
+  .kick-controls input::before { display: none; }
+  .kick-clock i { background: CanvasText; forced-color-adjust: none; }
+}
+@container (width < 550px) {
+  .kick-controls { grid-template-columns: 1fr 1fr; font-size: clamp(14px, 3.9cqw, 17px); }
+  .kick-date { font-size: 2.35cqw; }
+}
+@media (max-width: 800px) {
+  .start-guide .guide-intro { gap: 2.5em; }
+  .start-guide h1 { word-spacing: .07em; font-size: min(14.3vw, 90px); line-height: 1; }
+  .start-try .guide-split { grid-template-columns: 100%; }
+  .start-try h2 { font-size: min(10.7vw, 66px); }
+  .start-guide .guide-split > div:first-child p { max-width: 48ch; }
+}

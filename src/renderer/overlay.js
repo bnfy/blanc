@@ -15,6 +15,7 @@
   const panelAnchor = document.getElementById('panelAnchor');
   const islandPanel = document.getElementById('islandPanel');
   const addressInput = document.getElementById('addressInput');
+  const readerBtn = document.getElementById('readerBtn');
   const panelSiteInfo = document.getElementById('panelSiteInfo');
   const islandList = document.getElementById('islandList');
   const islandHint = document.getElementById('islandHint');
@@ -35,6 +36,10 @@
   const shieldPopNote = document.getElementById('shieldPopNote');
   const shieldPopDark = document.getElementById('shieldPopDark');
   const shieldPopDarkToggle = document.getElementById('shieldPopDarkToggle');
+  const shieldPopRoute = document.getElementById('shieldPopRoute');
+  const shieldPopRouteLabel = document.getElementById('shieldPopRouteLabel');
+  const shieldPopRouteToggle = document.getElementById('shieldPopRouteToggle');
+  const shieldPopRouteNote = document.getElementById('shieldPopRouteNote');
   const shieldPopSettings = document.getElementById('shieldPopSettings');
   const shieldPopLabel = document.getElementById('shieldPopLabel');
   const shieldPopProvider = document.getElementById('shieldPopProvider');
@@ -42,6 +47,7 @@
   const shieldPopProviderScope = document.getElementById('shieldPopProviderScope');
   const shieldPopAvailability = document.getElementById('shieldPopAvailability');
   const shieldPopUblock = document.getElementById('shieldPopUblock');
+  const shieldPopRestartUblock = document.getElementById('shieldPopRestartUblock');
   const shieldPopTitle = document.getElementById('shieldPopTitle');
   const shieldPopSummary = document.getElementById('shieldPopSummary');
   const shieldPopChooser = document.getElementById('shieldPopChooser');
@@ -52,10 +58,18 @@
   let shieldChoosing = false;
   let shieldDraft = null;
   let shieldSaving = false;
+  let shieldRestartingUblock = false;
   let shieldSaveGeneration = 0;
   const capturePop = document.getElementById('capturePop');
   const capturePopHead = document.getElementById('capturePopHead');
   const capturePopRows = document.getElementById('capturePopRows');
+  const switcherCard = document.getElementById('switcherCard');
+  const switcherTiles = document.getElementById('switcherTiles');
+  const switcherTitle = document.getElementById('switcherTitle');
+  const switcherHost = document.getElementById('switcherHost');
+  const switcherStatus = document.getElementById('switcherStatus');
+  /** The Ctrl+Tab card's last payload from main: `{ tabIds, pick }`. */
+  let switcherModel = null;
   const displayShareBackdrop = document.getElementById('displayShareBackdrop');
   const displaySharePicker = document.getElementById('displaySharePicker');
   const displayShareOrigin = document.getElementById('displayShareOrigin');
@@ -79,13 +93,13 @@
   const findCloseBtn = document.getElementById('findCloseBtn');
   const footerNewTab = document.getElementById('footerNewTab');
   const footerNewPrivate = document.getElementById('footerNewPrivate');
+  const footerDevices = document.getElementById('footerDevices');
+  const footerDevicesCount = document.getElementById('footerDevicesCount');
+  const islandDrawer = document.getElementById('islandDrawer');
   const footerWorkspace = document.getElementById('footerWorkspace');
-  const footerWorkspaceLabel = document.getElementById('footerWorkspaceLabel');
   const workspaceSwitcher = document.getElementById('workspaceSwitcher');
   const workspaceSwitcherList = document.getElementById('workspaceSwitcherList');
   const wsSwitcherSep = document.getElementById('wsSwitcherSep');
-  const wsSwitcherNew = document.getElementById('wsSwitcherNew');
-  const wsSwitcherSaveAs = document.getElementById('wsSwitcherSaveAs');
   const footerFavorites = document.getElementById('footerFavorites');
   const footerHistory = document.getElementById('footerHistory');
   const footerDownloads = document.getElementById('footerDownloads');
@@ -99,9 +113,14 @@
   const glancePickerLive = document.getElementById('glancePickerLive');
 
   let state = { tabs: [], activeTabId: null, glanceTabId: null, groups: [], closed: [] };
-  /** @type {null | 'panel' | 'palette' | 'glance' | 'find' | 'shield' | 'capture'} */
+  /** @type {null | 'panel' | 'palette' | 'glance' | 'find' | 'shield' | 'capture' | 'spaces' | 'group-menu'} */
   let mode = null;
   let glancePickerPurpose = null;
+  /** The tab the find capsule searches (overlay:show purpose). */
+  let findTabId = null;
+  // Advances on every fresh picker open and on hide, so a choice awaited
+  // across a dismissal never paints its outcome onto a later picker.
+  let glancePickerSession = 0;
   let glancePickerSelectedId = null;
   let glancePickerError = '';
   let glancePickerBusy = false;
@@ -109,6 +128,16 @@
    * (arrives in overlay:show's purpose payload; cleared once used, dismissed,
    * or the command is edited away from /group). */
   let pendingGroupTabId = null;
+  let pendingGroupTabIds = null;
+  // F46: the tab a menu-initiated "Rename Tab…" targets, like pendingGroupTabId.
+  let pendingRenameTabId = null;
+  // F46: the exact text a rename prompt was opened with. Enter on it unedited
+  // changes nothing, even if the page has retitled itself since.
+  let renamePrefill = null;
+  // A name prompt (spec 2026-10-16-island-lower-section §9.3): the address
+  // field edits a name instead of navigating. { kind: 'group', id, prefill,
+  // notice } — Rename Group… today, Rename Device… with Part 4.
+  let namePrompt = null;
   /** A click only reaches a row's handler when mousedown and mouseup land on
    * the same element. tabs:updated broadcasts arrive in bursts while any page
    * loads, and a replaceChildren between the two destroys the pressed row —
@@ -140,13 +169,55 @@
   // Quick Switcher corpora, refreshed each time the panel opens.
   let favorites = [];
   let historyEntries = [];
+  // F52: the profile's archived tabs (projected rows; never private).
+  let archivedEntries = [];
+  // A mini window's switcher also lists the profile's tabs elsewhere (#1734
+  // part 2): other windows and Spaces set aside; a pick that finds its tab
+  // gone leaves a notice until the input changes.
+  let elsewhereTabs = [];
+  let elsewhereNotice = '';
+  // Spec D6: the one-time first-archive notice ({count}), or null.
+  let archiveNotice = null;
   // Other devices' tab snapshots (tab sync). Renderer-local fold state —
   // devices start folded so the panel stays quiet (spec §2).
   let remoteDevices = [];
+  let sentItems = []; // pages other devices sent here (M7b)
   const unfoldedDevices = new Set();
   // Recently closed starts folded — one line like a synced device; unfold to
   // see the reopen rows (Claude island declutter iteration).
   let closedSectionOpen = false;
+  // The Other devices drawer; closed on every fresh open of the panel.
+  let devicesDrawerOpen = false;
+  // Bangs (`!yt lofi`): the settings main projects (switch, the person's own
+  // bangs, recents) and which picker sections are unfolded, for this window.
+  let bangsState = { enabled: true, custom: [], recent: [] };
+  const bangSectionsOpen = { recent: true, popular: true, all: true };
+  // Site icons for bang rows, by lowercased host: what main answered or
+  // pushed (icons from the person's visits, or from Blanc's icon server).
+  // Main decides what may be fetched; this only draws.
+  const bangIconCache = new Map();
+  // Rows must stay on screen this long before their icons are asked for
+  // (BANG icons policy VISIBLE_DELAY_MS in src/main/bang-icons-policy.js).
+  const BANG_ICON_VISIBLE_MS = 300;
+  const bangIconRequester = createBangIconRequester({
+    delayMs: BANG_ICON_VISIBLE_MS,
+    setTimer: (fn, ms) => setTimeout(fn, ms),
+    clearTimer: (timer) => clearTimeout(timer),
+    send: (hosts) => {
+      window.browserAPI.bangIcons(hosts)
+        .then((answers) => { for (const answer of answers || []) applyBangIconChange(answer); })
+        .catch(() => {});
+    },
+  });
+  // Bang icon cells on screen, by host: several codes can share one site,
+  // and its wait ends only when none of its rows is on screen.
+  const bangIconVisibleCells = new Map();
+  // Whether the active tab was private when the rows last asked: main
+  // decides per ask, so a switch lets them ask again.
+  let bangIconsPrivate = false;
+  // The document's viewport, not the list: a row scrolled out of the panel is
+  // clipped by its scrolling ancestor and so counts as off screen.
+  const bangIconObserver = new IntersectionObserver((entries) => bangIconVisibility(entries));
   // What Enter acts on — rebuilt on every list render.
   let visibleCommands = [];
   let visibleResults = [];
@@ -165,6 +236,9 @@
   // means the row shows the catalog's generic "search" tag.
   let searchProviderLabel = null;
   let suggestionDebounce = null;
+  // Settings → Island: search rows lead typed results even over a strong
+  // local match. Main sends it with every overlay:show.
+  let searchPriorityResults = false;
   let suggestionRequestGeneration = 0;
   let addressInputComposing = false;
   // A paste/drop or text entered while a private tab is active can contain
@@ -174,21 +248,38 @@
   // -1 means no explicit ArrowUp/ArrowDown choice; renderList still highlights
   // the result that bare Enter would choose.
   let selectedResultIndex = -1;
-  // Workspaces (Blanc Patron). Populated from listWorkspaces() when the
+  // Workspaces (Blanc Spaces). Populated from listWorkspaces() when the
   // panel opens (refreshSwitcherData) and kept fresh via onWorkspacesUpdated —
   // a pull-once list would keep showing a stale "active" row after a switch
   // that happened elsewhere (another window, or this window's own command).
-  let wsPatronActive = false;
   let wsWorkspaces = [];
+  // Other local profiles' Spaces (spec 2026-11-19-spaces-across-profiles):
+  // id, name, colour, symbol and tab count only.
+  let wsOtherProfiles = [];
   let workspaceSwitcherOpen = false;
   let pendingPostImportWorkspacePrompt = false;
+  // The theme space colours are drawn for: the private chrome is its own surface.
+  function spaceTheme() {
+    if (document.documentElement.dataset.theme === 'private') return 'private';
+    return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  }
   const workspaceUI = WorkspaceUI.create({
     document, window, api: window.browserAPI,
     popup: workspaceSwitcher, list: workspaceSwitcherList,
-    trigger: footerWorkspace, label: footerWorkspaceLabel,
+    commands: document.getElementById('workspaceSwitcherCommands'),
+    trigger: footerWorkspace,
     feedback: document.getElementById('workspaceFeedback'),
-    onOpenChange(open) { workspaceSwitcherOpen = open; window.browserAPI.setWorkspaceSwitcherOpen(open); },
+    theme: spaceTheme,
+    placement: () => (mode === 'spaces' ? 'view' : 'anchored'),
+    onOpenChange(open) {
+      workspaceSwitcherOpen = open; window.browserAPI.setWorkspaceSwitcherOpen(open);
+      // Opened as its own overlay (the rail's space mark, or a command) the
+      // menu is the whole overlay, so closing it closes the overlay and focus
+      // returns to the mark, or the Island when the mark is hidden.
+      if (!open && mode === 'spaces') window.browserAPI.closeOverlay('cancel');
+    },
   });
+  window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => workspaceUI.repaintTrigger());
 
   // --- Drag to reorder (tab-drag.js; spec 2026-10-07) ---
   const dragApi = window.blancTabDrag;
@@ -208,9 +299,13 @@
     const message = dragApi.describeMove(state, intent);
     let ok = false;
     try {
-      ok = intent.kind === 'group'
-        ? await window.browserAPI.reorderGroup(intent.id, intent.beforeGroupId)
-        : await window.browserAPI.moveTab(intent.id, { groupId: intent.groupId, beforeId: intent.beforeId });
+      if (intent.kind === 'group' && intent.id === dragApi.constants.CLOSED_SECTION_ID) {
+        ok = await window.browserAPI.moveClosedSection(intent.beforeGroupId);
+      } else {
+        ok = intent.kind === 'group'
+          ? await window.browserAPI.reorderGroup(intent.id, intent.beforeGroupId)
+          : await window.browserAPI.moveTab(intent.id, { groupId: intent.groupId, beforeId: intent.beforeId });
+      }
     } catch (error) {
       console.error('Island: move failed', error);
     }
@@ -226,12 +321,30 @@
     announce: announceIsland,
     onActiveChange(active) {
       window.browserAPI.setOverlayDragState(active);
+      if (active) window.browserAPI.selectTab(null, 'clear');
       if (!active && renderQueued && !pointerHeld) {
         renderQueued = false;
         renderList();
       }
     },
   });
+  islandList.addEventListener('click', (event) => {
+    const primary = event.target.closest('.row-primary[data-selection-tab-id]');
+    if (!primary || (!event.shiftKey && !(navigator.platform.includes('Mac') ? event.metaKey : event.ctrlKey))) return;
+    event.preventDefault(); event.stopImmediatePropagation();
+    primary.focus();
+    window.browserAPI.selectTab(primary.dataset.selectionTabId, event.shiftKey ? 'range' : 'toggle');
+  }, true);
+  islandList.addEventListener('keydown', (event) => {
+    if (!event.shiftKey || event.altKey || !['ArrowUp', 'ArrowDown'].includes(event.key)) return;
+    const primary = event.target.closest('.row-primary[data-selection-tab-id]');
+    if (!primary) return;
+    event.preventDefault(); event.stopImmediatePropagation();
+    primary.focus();
+    window.browserAPI.selectTab(primary.dataset.selectionTabId, event.key === 'ArrowUp' ? 'extend-up' : 'extend-down').then(id => {
+      requestAnimationFrame(() => islandList.querySelector(`[data-selection-tab-id="${CSS.escape(id ?? '')}"]`)?.focus());
+    });
+  }, true);
   islandList.addEventListener('keydown', (event) => {
     if (!event.altKey || !event.shiftKey || (event.key !== 'ArrowUp' && event.key !== 'ArrowDown')) return;
     if (!restingList()) return;
@@ -239,8 +352,8 @@
     const header = event.target.closest?.('[data-drag-header]');
     const row = event.target.closest?.('.island-row[data-tab-id]');
     const result = header
-      ? dragApi.keyboardGroupMove(state, header.dataset.groupId, direction)
-      : row ? dragApi.keyboardTabMove(state, row.dataset.tabId, direction) : null;
+      ? dragApi.keyboardGroupMove(state, header.dataset.groupId, direction, { withClosed: true })
+      : row ? dragApi.keyboardTabMove(state, row.dataset.tabId, direction, { withClosed: true }) : null;
     if (!result) return;
     event.preventDefault();
     event.stopPropagation();
@@ -258,7 +371,11 @@
     // every row in the list carries.
     stop: '<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="5"/><rect class="stop-mark" x="6.05" y="6.05" width="3.9" height="3.9" rx="0.8"/></svg>',
     close: '<svg viewBox="0 0 16 16"><path d="M4.75 4.75l6.5 6.5M11.25 4.75l-6.5 6.5"/></svg>',
+    // The group header's ⋮ (tab group colors spec §6).
+    more: '<svg viewBox="0 0 16 16"><circle cx="8" cy="3.75" r="1.1"/><circle cx="8" cy="8" r="1.1"/><circle cx="8" cy="12.25" r="1.1"/></svg>',
     pin: '<svg viewBox="0 0 16 16"><path d="M5 3h6l-1 5 2 2v1H4v-1l2-2z"/><path d="M8 11v3"/></svg>',
+    // A split row's disclosure (F53): points right when closed, down when open.
+    caret: '<svg viewBox="0 0 16 16"><path d="M6.25 4.5 9.75 8l-3.5 3.5"/></svg>',
     mute: '<svg viewBox="0 0 16 16"><path d="M2.75 6.25h2.5L9 3.25v9.5l-3.75-3H2.75z" stroke-linejoin="round"/><path d="M11.25 6.5l3 3M14.25 6.5l-3 3"/></svg>',
     search: '<svg viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.25"/><path d="m10.25 10.25 3 3"/></svg>',
     secure: '<svg viewBox="0 0 16 16"><rect x="3.25" y="7.25" width="9.5" height="6" rx="1.75"/><path d="M5.5 7.25V4.9a2.5 2.5 0 0 1 5 0v2.35"/></svg>',
@@ -267,6 +384,12 @@
     // Reopen: a leftward return arrow — drawn, not the Unicode ↶, which sits
     // baseline-low and renders unevenly across platforms.
     reopen: '<svg viewBox="0 0 16 16"><path d="M3.5 6.75h6a3 3 0 0 1 0 6h-3"/><path d="M6.25 4 3.5 6.75l2.75 2.75"/></svg>',
+    archive: '<svg viewBox="0 0 16 16"><rect x="2.25" y="3" width="11.5" height="3" rx="0.75"/><path d="M3.25 6v6.25c0 .4.35.75.75.75h8c.4 0 .75-.35.75-.75V6M6.5 8.5h3"/></svg>',
+    // Glance: a window split down the middle with the far half filled, "this
+    // tab goes in the other half". The earlier page-and-sliver glyph read as a
+    // video camera. The filled half keeps it apart from the footer's sidebar
+    // glyph (the tab-layout toggle), whose divider sits off-centre.
+    glance: '<svg viewBox="0 0 16 16"><rect x="2" y="3" width="12" height="10" rx="1.75"/><path d="M8 3v10"/><rect class="glance-mark" x="9.6" y="4.6" width="2.8" height="6.8" rx="0.6"/></svg>',
   };
   reloadBtn.innerHTML = ICONS.reload;
 
@@ -276,23 +399,107 @@
 
   const groupById = (id) => state.groups.find((g) => g.id === id) || null;
 
-  /** Cluster order: each non-empty group in group order, then ungrouped,
-   * unpinned tabs. Pins lead their named group; only ungrouped pins use the
-   * standalone shelf. (Keep in sync with main.js.) */
+  /** Cluster order: groups and runs of ungrouped tabs, in tab order
+   * (tab-sections.js, shared with main and the rail). Pins lead their named
+   * group; only ungrouped pins use the standalone shelf. */
   function clusterTabs() {
+    const byId = new Map(state.tabs.map((t) => [t.id, t]));
     const clusters = [];
-    for (const g of state.groups) {
-      const gtabs = state.tabs
-        .filter((t) => t.groupId === g.id)
-        .sort((a, b) => Number(b.pinned) - Number(a.pinned));
-      if (gtabs.length) clusters.push({ group: g, tabs: gtabs });
+    for (const section of TabSections.sectionsOf(state.tabs)) {
+      const group = section.groupId ? groupById(section.groupId) : null;
+      if (section.groupId && !group) continue;
+      clusters.push({ group, tabs: section.tabIds.map((id) => byId.get(id)) });
     }
-    const loose = state.tabs.filter((t) => !t.groupId && !t.pinned);
-    if (loose.length) clusters.push({ group: null, tabs: loose });
     return clusters;
   }
 
   const isFavoritable = (url) => /^https?:\/\//.test(url || '');
+
+  // ---- Split View (F53): one row per split ------------------------------
+  // A split's tabs collapse into one row (TabSections.rowsOf); its disclosure
+  // lists them as ordinary rows. Which splits are open is this document's.
+  const openSplitRows = new Set();
+
+  /** Row nodes for a run of tabs, a split drawn once. `inGroup` marks rows
+   *  indented under a group header. */
+  function tabRowsFor(tabs, { inGroup = false } = {}) {
+    const byId = new Map(tabs.map((t) => [t.id, t]));
+    return TabSections.rowsOf(tabs.map((t) => t.id), state.tabs).flatMap((row) => {
+      if (row.kind === 'tab') {
+        const node = tabRow(byId.get(row.id));
+        if (inGroup) node.classList.add('in-group');
+        return [node];
+      }
+      return splitRowNodes(row.splitId, row.tabIds.map((id) => byId.get(id)).filter(Boolean), { inGroup });
+    });
+  }
+
+  function splitRowNodes(splitId, tabs, { inGroup = false } = {}) {
+    const split = (state.splits ?? []).find((s) => s.id === splitId);
+    const titles = tabs.map((t) => t.title || blancI18n.t('tab.untitled'));
+    const label = titles.length > 2
+      ? blancI18n.t('split.rowLabelMore', { first: titles[0], count: titles.length - 1 })
+      : blancI18n.t('split.rowLabel', { first: titles[0], second: titles[1] ?? '' });
+    const row = document.createElement('div');
+    row.className = 'island-row split-row'
+      + (tabs.some((t) => t.id === state.activeTabId) ? ' active' : '')
+      + (inGroup ? ' in-group' : '')
+      + ((state.selectedTabIds ?? []).includes(tabs[0]?.id) ? ' selected' : '');
+    row.dataset.splitId = splitId;
+    row.dataset.tabId = tabs[0]?.id;
+    row.setAttribute('role', 'group');
+    row.setAttribute('aria-label', blancI18n.t('split.rowName', { titles: titles.join(' + ') }));
+    row.dataset.i18nIgnore = 'aria-label'; // page titles
+    const primary = document.createElement('button');
+    primary.type = 'button';
+    primary.className = 'row-primary split-row-primary';
+    primary.dataset.selectionTabId = tabs[0]?.id;
+    const icons = document.createElement('span');
+    icons.className = 'split-row-icons';
+    for (const tab of tabs.slice(0, 4)) {
+      const favicon = document.createElement('span');
+      setFavicon(favicon, tab);
+      icons.append(favicon);
+    }
+    const title = document.createElement('span');
+    title.className = 'row-title split-row-title';
+    title.textContent = label;
+    title.dataset.i18nIgnore = '';
+    primary.append(icons, title);
+    primary.setAttribute('aria-label', blancI18n.t('dot.switchTo', { title: label }) + ((state.selectedTabIds ?? []).includes(tabs[0]?.id) ? ', ' + blancI18n.t('rail.state.selected') : ''));
+    primary.dataset.i18nIgnore = 'aria-label';
+    const focused = tabs[Math.min(split?.focusedIndex ?? 0, tabs.length - 1)] ?? tabs[0];
+    primary.addEventListener('click', () => {
+      if (focused) window.browserAPI.switchTab(focused.id);
+      window.browserAPI.closeOverlay();
+    });
+    const open = openSplitRows.has(splitId);
+    const disclosure = document.createElement('button');
+    disclosure.type = 'button';
+    disclosure.className = 'split-row-disclosure' + (open ? ' open' : '');
+    disclosure.dataset.noDrag = '';
+    disclosure.innerHTML = ICONS.caret;
+    disclosure.setAttribute('aria-expanded', String(open));
+    disclosure.setAttribute('aria-label', blancI18n.t('split.showTabs'));
+    disclosure.dataset.tooltip = blancI18n.t('split.showTabs');
+    disclosure.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (openSplitRows.has(splitId)) openSplitRows.delete(splitId);
+      else openSplitRows.add(splitId);
+      renderList();
+    });
+    row.append(primary, disclosure);
+    const nodes = [row];
+    if (open) {
+      for (const tab of tabs) {
+        const node = tabRow(tab);
+        node.classList.add('in-split');
+        if (inGroup) node.classList.add('in-group');
+        nodes.push(node);
+      }
+    }
+    return nodes;
+  }
 
   function addressDisplayValue(tab) {
     if (!tab) return '';
@@ -310,28 +517,11 @@
   }
 
 
-  /** The page URL behind a `view-source:` URL, else null. Chromium's
-   * view-source: is a non-special scheme, so `new URL(...).host` is '' and
-   * the row would fall back to the literal "new tab".
-   * (Keep in sync with renderer.js.) */
-  function viewSourceTarget(url) {
-    if (!url?.startsWith('view-source:')) return null;
-    // A bare "view-source:" has no page behind it — null, not '', so callers
-    // can trust a truthy result to be a URL worth parsing.
-    return url.slice('view-source:'.length) || null;
-  }
-
   /** Short label for a tab's location: host for web pages (sans the noise
    * "www." carries in a list this dense), page name for internal ones,
    * empty for a blank new tab. */
   function tabDomain(tab) {
-    if (!tab?.url || tab.url.startsWith('blanc://newtab')) return '';
-    try {
-      const u = new URL(viewSourceTarget(tab.url) ?? tab.url);
-      return u.protocol === 'blanc:' ? `blanc://${u.host}` : u.host.replace(/^www\./, '');
-    } catch {
-      return tab.url;
-    }
+    return TabSections.locationLabel(tab?.url, { stripWww: true });
   }
 
   // `base` kept for parity with renderer.js's twin (the dot-peek reuses it
@@ -366,8 +556,13 @@
   // --- Dedicated Glance tab picker ---------------------------------------
 
   function eligibleGlanceTabs() {
+    // Pages already on screen can't be chosen: the main page, the current
+    // Glance, and the panes of a visible split, which Glance floats over
+    // (#1441). Taking a pane out of its split stays a tab-menu choice.
+    const shownSplit = (state.splits ?? []).find((s) => s.tabIds.includes(state.activeTabId));
     return state.tabs.filter((tab) =>
       tab.id !== state.activeTabId && tab.id !== state.glanceTabId
+      && !shownSplit?.tabIds.includes(tab.id)
     );
   }
 
@@ -377,7 +572,7 @@
     if (!query) return eligible;
     return eligible.filter((tab) => {
       const groupName = groupById(tab.groupId)?.name ?? '';
-      return [tab.title, tabDomain(tab), groupName]
+      return [tab.title, tab.pageTitle, tabDomain(tab), groupName]
         .filter(Boolean)
         .some((value) => value.toLowerCase().includes(query));
     });
@@ -401,13 +596,17 @@
     glancePickerBusy = true;
     glancePickerError = '';
     renderGlancePicker();
+    if (tab.asleep) glancePickerLive.textContent = blancI18n.t('glance.picker.opening');
+    const session = glancePickerSession;
     let selected = false;
     try {
       selected = await window.browserAPI.setGlanceTab(tab.id);
     } catch {
       selected = false;
     }
-    if (mode !== 'glance') return;
+    // A picker dismissed and re-opened while this choice awaited is a fresh
+    // picker: this outcome belongs to the one that is gone.
+    if (mode !== 'glance' || session !== glancePickerSession) return;
     glancePickerBusy = false;
     if (selected) {
       glancePickerLive.textContent = tab.title
@@ -452,20 +651,40 @@
       // picker impossible to use on a slow or long-lived navigation.
       title.textContent = tab.title || (tab.isLoading ? blancI18n.t('tab.loading') : blancI18n.t('tab.new'));
       if (tab.title) title.dataset.i18nIgnore = ''; // a page title is data
-      const metadata = [
-        tabDomain(tab),
-        groupById(tab.groupId)?.name,
-        tab.private ? blancI18n.t('rail.state.private') : '',
-        tab.asleep ? blancI18n.t('rail.state.quiet') : '',
-      ].filter(Boolean);
+      // The ⌘L panel's vocabulary: a quiet tab is dimmed (the word stays in
+      // the accessible name only), a private tab carries the chip, and the
+      // secondary line is the host and group.
+      const metadata = [tabDomain(tab), groupById(tab.groupId)?.name].filter(Boolean);
+      // Only a quiet tab has anything to wait for; an awake one attaches at once.
+      const opening = glancePickerBusy && tab.id === glancePickerSelectedId && !!tab.asleep;
       const sub = document.createElement('span');
       sub.className = 'glance-picker-option-sub';
-      sub.textContent = metadata.join(' · ') || blancI18n.t('glance.picker.openTab');
+      sub.textContent = opening
+        ? blancI18n.t('glance.picker.opening')
+        : metadata.join(' · ') || blancI18n.t('glance.picker.openTab');
       // Host and group name are data; the state words are translated.
-      if (tabDomain(tab) || tab.groupId) sub.dataset.i18nIgnore = '';
-      copy.append(title, sub);
+      if (!opening && metadata.length) sub.dataset.i18nIgnore = '';
+      const identity = document.createElement('span');
+      identity.className = 'glance-picker-option-identity';
+      identity.append(title);
+      if (tab.private) {
+        const chip = document.createElement('span');
+        chip.className = 'row-private';
+        chip.textContent = blancI18n.t('rail.state.private');
+        identity.append(chip);
+      }
+      copy.append(identity, sub);
       row.append(favicon, copy);
-      row.setAttribute('aria-label', blancI18n.t('glance.picker.optionLabel', { title: title.textContent, details: sub.textContent }));
+      row.classList.toggle('quiet', !!tab.asleep);
+      if (opening) row.dataset.opening = 'true';
+      row.title = [title.textContent, tabDomain(tab)].filter(Boolean).join(' — ');
+      const details = [
+        ...metadata,
+        tab.private ? blancI18n.t('rail.state.private') : '',
+      (state.selectedTabIds ?? []).includes(tab.id) ? blancI18n.t('rail.state.selected') : '',
+        tab.asleep ? blancI18n.t('rail.state.quiet') : '',
+      ].filter(Boolean).join(', ') || blancI18n.t('glance.picker.openTab');
+      row.setAttribute('aria-label', blancI18n.t('glance.picker.optionLabel', { title: title.textContent, details }));
       row.addEventListener('pointerdown', (event) => event.preventDefault());
       row.addEventListener('mousemove', () => {
         if (glancePickerSelectedId !== tab.id) selectGlanceResult(tab.id);
@@ -514,13 +733,14 @@
     if (!results.length) return;
     const current = Math.max(0, results.findIndex((tab) => tab.id === glancePickerSelectedId));
     let next = current;
+    // Home and End stay the text field's own (the caret); the list's ends
+    // are reached with the arrows. Moving the highlight announces nothing:
+    // the active descendant speaks for itself, and only typing re-counts.
     if (event.key === 'ArrowDown') next = (current + 1) % results.length;
     else if (event.key === 'ArrowUp') next = (current - 1 + results.length) % results.length;
-    else if (event.key === 'Home') next = 0;
-    else if (event.key === 'End') next = results.length - 1;
     else return;
     event.preventDefault();
-    selectGlanceResult(results[next].id, { announce: true });
+    selectGlanceResult(results[next].id);
     glancePickerList.querySelector(`#${CSS.escape(glanceOptionId(results[next].id))}`)
       ?.scrollIntoView({ block: 'nearest' });
   });
@@ -536,11 +756,13 @@
     if (reloadBtn.dataset.mode !== (wantStop ? 'stop' : 'reload')) {
       reloadBtn.dataset.mode = wantStop ? 'stop' : 'reload';
       reloadBtn.innerHTML = wantStop ? ICONS.stop : ICONS.reload;
-      reloadBtn.title = wantStop ? blancI18n.t('pill.stop') : blancI18n.t('pill.reload');
+      reloadBtn.dataset.tooltip = wantStop ? blancI18n.t('pill.stop') : blancI18n.t('pill.reload');
+      reloadBtn.setAttribute('aria-label', reloadBtn.dataset.tooltip);
     }
     heartBtn.disabled = !tab || !isFavoritable(tab.url);
     heartBtn.classList.toggle('favorited', !!tab?.bookmarked);
-    heartBtn.title = tab?.bookmarked ? blancI18n.t('pill.unfavorite') : blancI18n.t('panel.favoriteShortcut');
+    heartBtn.dataset.tooltip = tab?.bookmarked ? blancI18n.t('pill.unfavorite') : blancI18n.t('panel.favoriteShortcut');
+    heartBtn.setAttribute('aria-label', heartBtn.dataset.tooltip);
     const siteInfo = tab?.siteInfo;
     const visible = !!siteInfo && !tab?.isLoading && !['internal', 'neutral'].includes(siteInfo.state);
     panelSiteInfo.hidden = !visible;
@@ -548,13 +770,17 @@
     panelSiteInfo.innerHTML = ['insecure', 'certificate-error', 'certificate-exception'].includes(siteInfo?.state)
       ? ICONS.insecure
       : siteInfo?.state === 'local' ? ICONS.local : ICONS.secure;
-    panelSiteInfo.title = siteInfo?.title ?? blancI18n.t('panel.siteInfo');
+    panelSiteInfo.dataset.tooltip = siteInfo?.title ?? blancI18n.t('panel.siteInfo');
     panelSiteInfo.setAttribute('aria-label', siteInfo?.title ?? blancI18n.t('panel.siteInfo'));
     panelSiteInfo.setAttribute('aria-expanded', String(visible && siteInfoOpen));
     if (!visible) siteInfoOpen = false;
 
+    readerBtn.hidden = !tab?.readerAvailable && !tab?.readerActive;
+    readerBtn.setAttribute('aria-pressed', String(tab?.readerActive === true));
+    readerBtn.setAttribute('aria-label', blancI18n.t(tab?.readerActive ? 'reader.exit' : 'reader.enter'));
+    readerBtn.dataset.tooltip = blancI18n.t(tab?.readerActive ? 'reader.exit' : 'reader.enter');
     const verticalTabsActive = state.tabLayout === 'vertical';
-    footerTabLayout.title = verticalTabsActive
+    footerTabLayout.dataset.tooltip = verticalTabsActive
       ? blancI18n.t('rail.islandLayout')
       : blancI18n.t('footer.tabLayoutOn');
     footerTabLayout.setAttribute('aria-pressed', String(verticalTabsActive));
@@ -567,7 +793,8 @@
     row.className =
       'island-row tab-row' +
       (tab.id === state.activeTabId ? ' active' : '') +
-      (tab.asleep ? ' quiet' : '');
+      (tab.asleep ? ' quiet' : '') +
+      ((state.selectedTabIds ?? []).includes(tab.id) ? ' selected' : '');
     row.dataset.tabId = tab.id;
     row.dataset.dragTab = '';
     row.dataset.pinned = String(!!tab.pinned);
@@ -589,18 +816,23 @@
       faviconWrap.append(muteBadge);
     }
 
-    const label = tab.isLoading ? blancI18n.t('tab.loading') : tab.title || blancI18n.t('tab.untitled');
+    // A renamed tab keeps its name while it loads (F46); only a page title,
+    // which is about to change, gives way to "Loading…".
+    const showLoading = tab.isLoading && tab.pageTitle == null;
+    const label = showLoading ? blancI18n.t('tab.loading') : tab.title || blancI18n.t('tab.untitled');
     const title = document.createElement('span');
     title.className = 'row-title';
     title.textContent = label;
-    if (tab.title) title.title = tab.title;
-    if (tab.title && !tab.isLoading) title.dataset.i18nIgnore = ''; // a page title is data
+    // A renamed row's tooltip is the page's own title (F46).
+    if (tab.pageTitle || tab.title) title.title = tab.pageTitle || tab.title;
+    if (tab.title && !showLoading) title.dataset.i18nIgnore = ''; // a page title is data
     row.setAttribute('aria-label', label);
-    if (tab.title && !tab.isLoading) row.dataset.i18nIgnore = 'aria-label'; // the page title again
+    if (tab.title && !showLoading) row.dataset.i18nIgnore = 'aria-label'; // the page title again
 
     const primary = document.createElement('button');
     primary.type = 'button';
     primary.className = 'row-primary';
+    primary.dataset.selectionTabId = tab.id;
     // tabDomain() is '' for a blank new tab; filter rather than emit ", ,".
     // The word a person hears is quiet; the field name stays internal.
     const parts = [
@@ -608,10 +840,12 @@
       tabDomain(tab),
       tab.asleep ? blancI18n.t('rail.state.quiet') : '',
       tab.private ? blancI18n.t('rail.state.private') : '',
+      (state.selectedTabIds ?? []).includes(tab.id) ? blancI18n.t('rail.state.selected') : '',
     ].filter(Boolean);
     primary.setAttribute('aria-label', blancI18n.t('dot.switchTo', { title: parts.join(', ') }));
     if (tab.title) primary.dataset.i18nIgnore = 'aria-label'; // carries the page title
     primary.append(faviconWrap, title);
+    if(tab.syncNotSynced){const mark=document.createElement('span');mark.className='sync-not-synced';mark.textContent='•';mark.setAttribute('aria-label',blancI18n.t('sharedSpaces.unsyncedTab'));mark.title=blancI18n.t('sharedSpaces.unsyncedTab');primary.append(mark);}
     primary.addEventListener('click', () => {
       window.browserAPI.switchTab(tab.id);
       window.browserAPI.closeOverlay();
@@ -625,8 +859,8 @@
     const pin = document.createElement('button');
     pin.className = 'row-pin' + (tab.pinned ? ' on' : '');
     pin.dataset.noDrag = '';
-    pin.title = tab.pinned ? blancI18n.t('row.unpin') : blancI18n.t('row.pin');
-    pin.setAttribute('aria-label', pin.title);
+    pin.dataset.tooltip = tab.pinned ? blancI18n.t('row.unpin') : blancI18n.t('row.pin');
+    pin.setAttribute('aria-label', pin.dataset.tooltip);
     pin.innerHTML = ICONS.pin;
     pin.addEventListener('click', (e) => {
       e.stopPropagation();
@@ -638,8 +872,8 @@
       const mute = document.createElement('button');
       mute.className = 'row-mute' + (tab.muted ? ' on' : '');
       mute.dataset.noDrag = '';
-      mute.title = tab.muted ? blancI18n.t('row.unmute') : blancI18n.t('row.mute');
-      mute.setAttribute('aria-label', mute.title);
+      mute.dataset.tooltip = tab.muted ? blancI18n.t('row.unmute') : blancI18n.t('row.mute');
+      mute.setAttribute('aria-label', mute.dataset.tooltip);
       mute.innerHTML = ICONS.mute;
       mute.addEventListener('click', (e) => {
         e.stopPropagation();
@@ -648,14 +882,18 @@
       row.append(mute);
     }
 
-    if (tab.id !== state.activeTabId) {
+    // Glance floats over the page or over a whole visible split (#1441). A
+    // pane of a two-pane split leaves it for Glance (main's openTabMenuGlance,
+    // like the tab menu); a larger split's panes can't, so they get no button.
+    const shownSplit = (state.splits ?? []).find((s) => s.tabIds.includes(state.activeTabId));
+    if (tab.id !== state.activeTabId && !(shownSplit?.tabIds.includes(tab.id) && shownSplit.tabIds.length !== 2)) {
       const glance = document.createElement('button');
       const isGlance = tab.id === state.glanceTabId;
       glance.className = 'row-glance' + (isGlance ? ' on' : '');
       glance.dataset.noDrag = '';
-      glance.textContent = blancI18n.t('row.glance');
-      glance.title = isGlance ? blancI18n.t('glance.close') : blancI18n.t('row.glanceOpen');
-      glance.setAttribute('aria-label', blancI18n.t('row.actionLabel', { action: glance.title, title: label }));
+      glance.innerHTML = ICONS.glance;
+      glance.dataset.tooltip = isGlance ? blancI18n.t('glance.close') : blancI18n.t('row.glanceOpen');
+      glance.setAttribute('aria-label', blancI18n.t('row.actionLabel', { action: glance.dataset.tooltip, title: label }));
       if (tab.title) glance.dataset.i18nIgnore = 'aria-label'; // carries the page title
       glance.setAttribute('aria-pressed', String(isGlance));
       glance.addEventListener('click', async (e) => {
@@ -681,8 +919,8 @@
     const close = document.createElement('button');
     close.className = 'row-close';
     close.dataset.noDrag = '';
-    close.title = blancI18n.t('pill.closeTab');
-    close.setAttribute('aria-label', close.title);
+    close.dataset.tooltip = blancI18n.t('pill.closeTab');
+    close.setAttribute('aria-label', close.dataset.tooltip);
     close.innerHTML = ICONS.close;
     close.addEventListener('click', (e) => {
       e.stopPropagation();
@@ -710,19 +948,24 @@
   // provider name instead).
   const RESULT_TAGS = {
     tab: blancI18n.t('result.tag.tab'),
+    elsewhere: blancI18n.t('result.tag.tab'),
     favorite: blancI18n.t('result.tag.favorite'),
     history: blancI18n.t('result.tag.history'),
     group: blancI18n.t('result.tag.group'),
     remote: blancI18n.t('result.tag.remote'),
+    space: blancI18n.t('result.tag.space'),
   };
 
   /** Named-group band: present --surface tint behind header + member tabs.
    * Only named groups get this — pinned / loose / furniture stay flat. */
-  function groupBand(group, nodes) {
+  function groupBand(group, nodes, firstTabId) {
     const band = document.createElement('div');
     band.className = 'island-group-band';
     band.dataset.dragSection = 'group';
     band.dataset.groupId = group.id;
+    // The gap above a group names its first tab (tab-drag.js).
+    band.dataset.firstTabId = firstTabId;
+    TabSections.paintGroup(band, group, 'group-colored');
     band.dataset.collapsed = String(!!group.collapsed);
     band.append(...nodes);
     return band;
@@ -767,6 +1010,13 @@
     row.className = 'island-ghead';
     row.innerHTML = `${CARET}<span class="ghead-name"></span><span class="ghead-n"></span><span class="ghead-kbd">${modKey}${clusterIndex + 1}</span>`;
     row.querySelector('.caret').classList.toggle('open', !group.collapsed);
+    if (group.color) {
+      // The color dot before the name; the band carries --group-color.
+      const dot = document.createElement('span');
+      dot.className = 'group-color-dot';
+      dot.setAttribute('aria-hidden', 'true');
+      row.querySelector('.ghead-name').before(dot);
+    }
     row.querySelector('.ghead-name').textContent = group.name;
     row.querySelector('.ghead-name').dataset.i18nIgnore = ''; // a user-chosen group name
     row.querySelector('.ghead-n').textContent = String(count);
@@ -780,24 +1030,225 @@
     row.setAttribute('aria-expanded', String(!group.collapsed));
     row.addEventListener('click', () => window.browserAPI.toggleGroupCollapsed(group.id));
     row.addEventListener('keydown', (event) => {
+      if (event.target !== row) return;
       if (event.key === 'Enter' || event.key === ' ') {
         event.preventDefault();
         window.browserAPI.toggleGroupCollapsed(group.id);
       }
     });
+    // The group menu: this ⋮ or a right-click on the header (spec §6).
+    const more = document.createElement('button');
+    more.type = 'button';
+    more.className = 'ghead-more';
+    more.dataset.noDrag = '';
+    more.innerHTML = ICONS.more;
+    more.setAttribute('aria-label', blancI18n.t('groupMenu.options'));
+    more.setAttribute('aria-haspopup', 'dialog');
+    more.addEventListener('click', (event) => {
+      event.stopPropagation();
+      toggleGroupMenu(group.id, row);
+    });
+    more.addEventListener('keydown', (event) => event.stopPropagation());
+    row.querySelector('.ghead-kbd').before(more);
+    if (groupMenu?.groupId === group.id) row.classList.add('menu-open');
     return row;
   }
 
-  // --- Workspaces (Blanc Patron) ---
+  // --- Group menu (tab group colors spec §6) ---
+  // One menu per group: its name, its color and its actions. In the panel it
+  // floats in this document beside the header; from the side list main opens
+  // the 'group-menu' mode, a transparent layer over the window, and this
+  // document shows only the menu at the header main passed.
+  const groupMenuEl = document.getElementById('groupMenu');
+  /** @type {null | { groupId: string, host: 'panel' | 'mode', cancelled: boolean }} */
+  let groupMenu = null;
+  const GROUP_MENU_GAP = 4;
+  const GROUP_MENU_MARGIN = 8;
+  const GROUP_MENU_KEBAB = 30; // the ⋮ button and its inset
+
+  function toggleGroupMenu(groupId, header) {
+    if (groupMenu?.groupId === groupId && groupMenu.host === 'panel') { closeGroupMenu(); return; }
+    const r = header.getBoundingClientRect();
+    openGroupMenu(groupId, { right: r.right, top: r.top, bottom: r.bottom }, 'panel');
+  }
+
+  function openGroupMenu(groupId, anchor, host) {
+    const group = groupById(groupId);
+    if (!group) return;
+    if (groupMenu) closeGroupMenu();
+    groupMenu = { groupId, host, cancelled: false };
+    // Escape reaches this document while the menu is open in the panel.
+    if (host === 'panel') window.browserAPI.setWorkspaceSwitcherOpen(true);
+    buildGroupMenu(group);
+    groupMenuEl.hidden = false;
+    placeGroupMenu(anchor, host);
+    document.querySelector(`#islandList .island-ghead[data-group-id="${CSS.escape(groupId)}"]`)?.classList.add('menu-open');
+    const input = groupMenuEl.querySelector('.group-menu-name');
+    input.focus();
+    input.select();
+  }
+
+  /** Below the header (above it when there is no room). In the panel its
+   * right edge meets the header's; from the side list it starts at the ⋮
+   * and opens toward the page, as Helium's does. */
+  function placeGroupMenu(anchor, host) {
+    const width = groupMenuEl.offsetWidth;
+    const height = groupMenuEl.offsetHeight;
+    const wanted = host === 'mode' ? anchor.right - GROUP_MENU_KEBAB : anchor.right - width;
+    const left = Math.max(GROUP_MENU_MARGIN, Math.min(wanted, window.innerWidth - width - GROUP_MENU_MARGIN));
+    const below = anchor.bottom + GROUP_MENU_GAP;
+    const top = below + height <= window.innerHeight - GROUP_MENU_MARGIN
+      ? below
+      : Math.max(GROUP_MENU_MARGIN, anchor.top - GROUP_MENU_GAP - height);
+    groupMenuEl.style.setProperty('--group-menu-left', `${Math.round(left)}px`);
+    groupMenuEl.style.setProperty('--group-menu-top', `${Math.round(top)}px`);
+  }
+
+  function buildGroupMenu(group) {
+    groupMenuEl.replaceChildren();
+    groupMenuEl.setAttribute('aria-label', blancI18n.t('groupMenu.options'));
+    const name = document.createElement('input');
+    name.type = 'text';
+    name.className = 'group-menu-name';
+    name.value = group.name;
+    name.spellcheck = false;
+    name.setAttribute('aria-label', blancI18n.t('groupMenu.nameLabel'));
+    name.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter') {
+        event.preventDefault();
+        commitGroupName({ close: true });
+      }
+    });
+    const notice = document.createElement('div');
+    notice.className = 'group-menu-notice';
+    notice.setAttribute('role', 'status');
+    notice.hidden = true;
+
+    const colors = document.createElement('div');
+    colors.className = 'group-menu-colors';
+    colors.setAttribute('role', 'radiogroup');
+    colors.setAttribute('aria-label', blancI18n.t('groupMenu.colorLabel'));
+    const swatch = (hex, label) => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = hex ? 'ws-swatch' : 'ws-swatch none';
+      button.dataset.color = hex ?? '';
+      button.setAttribute('role', 'radio');
+      button.setAttribute('aria-label', label);
+      button.setAttribute('aria-checked', String((group.color ?? null) === hex));
+      if (hex) button.style.setProperty('--swatch', hex);
+      button.addEventListener('click', async () => {
+        for (const other of colors.children) other.setAttribute('aria-checked', String(other === button));
+        await window.browserAPI.setGroupColor(group.id, hex);
+      });
+      return button;
+    };
+    colors.append(swatch(null, blancI18n.t('groupMenu.colorNone')));
+    for (const preset of SpaceIdentity.PRESETS) colors.append(swatch(preset.hex, blancI18n.t(`spaces.color.${preset.id}`)));
+    colors.addEventListener('keydown', (event) => {
+      const items = [...colors.children];
+      const at = items.indexOf(document.activeElement);
+      const step = event.key === 'ArrowRight' || event.key === 'ArrowDown' ? 1
+        : event.key === 'ArrowLeft' || event.key === 'ArrowUp' ? -1 : 0;
+      if (!step || at === -1) return;
+      event.preventDefault();
+      items[(at + step + items.length) % items.length].focus();
+    });
+
+    const holdsEveryTab = state.tabs.length > 0 && state.tabs.every((tab) => tab.groupId === group.id);
+    const action = (label, run, { disabled = false } = {}) => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'ws-cmd group-menu-action';
+      button.textContent = label;
+      button.disabled = disabled;
+      button.addEventListener('click', async () => {
+        // A refused name keeps the menu open with its notice; nothing runs.
+        if (!(await commitGroupName({ close: false }))) return;
+        const box = button.getBoundingClientRect();
+        closeGroupMenu({ commit: false, closeOverlay: true });
+        run(box);
+      });
+      return button;
+    };
+    const actions = document.createElement('div');
+    actions.className = 'group-menu-actions';
+    actions.append(
+      action(blancI18n.t('groupMenu.newTab'), () => window.browserAPI.newTabInGroup(group.id)),
+      action(blancI18n.t('groupMenu.moveToNewWindow'), () => window.browserAPI.moveGroupToNewWindow(group.id), { disabled: holdsEveryTab }),
+    );
+    // Move Group to Space ▸ (D8): shown once the profile has a space, like
+    // Move to Space ▸ in the tab menu. Main lists the spaces in a native menu.
+    if (wsWorkspaces.length) {
+      actions.append(action(blancI18n.t('groupMenu.moveToSpace'),
+        (box) => window.browserAPI.openGroupSpaceMenu(group.id, { x: box.left, y: box.bottom })));
+    }
+    actions.append(
+      action(blancI18n.t('groupMenu.ungroup'), () => window.browserAPI.ungroupGroup(group.id)),
+      action(blancI18n.t('groupMenu.close'), () => window.browserAPI.closeGroup(group.id)),
+    );
+    groupMenuEl.append(name, notice, colors, actions);
+  }
+
+  /** Save the typed name if it changed. A name another group has keeps the
+   * menu open with the refusal; resolves false then. */
+  async function commitGroupName({ close }) {
+    if (!groupMenu) return true;
+    const group = groupById(groupMenu.groupId);
+    const input = groupMenuEl.querySelector('.group-menu-name');
+    const value = input?.value ?? '';
+    if (group && value.trim() && value !== group.name) {
+      const result = await window.browserAPI.renameGroup(group.id, value);
+      if (result && result.ok === false && result.error === 'duplicate') {
+        const notice = groupMenuEl.querySelector('.group-menu-notice');
+        if (notice && groupMenu) {
+          notice.textContent = blancI18n.t('groupMenu.duplicate', { name: value.trim() });
+          notice.hidden = false;
+          input.focus();
+        }
+        return false;
+      }
+    }
+    // Enter is a keyboard close: focus goes back to the header's ⋮.
+    if (close) closeGroupMenu({ commit: false, closeOverlay: true, reason: 'cancel' });
+    return true;
+  }
+
+  /** `commit` saves a changed name first; Escape passes false. */
+  function closeGroupMenu({ commit = true, closeOverlay = false, reason = null } = {}) {
+    if (!groupMenu) return;
+    const { host, groupId } = groupMenu;
+    if (commit) commitGroupName({ close: false });
+    groupMenu = null;
+    groupMenuEl.hidden = true;
+    groupMenuEl.replaceChildren();
+    document.querySelectorAll('#islandList .island-ghead.menu-open').forEach((el) => el.classList.remove('menu-open'));
+    if (host === 'panel') {
+      if (!workspaceSwitcherOpen) window.browserAPI.setWorkspaceSwitcherOpen(false);
+      document.querySelector(`#islandList .island-ghead[data-group-id="${CSS.escape(groupId)}"] .ghead-more`)?.focus();
+    } else if (closeOverlay && mode === 'group-menu') {
+      window.browserAPI.closeOverlay(reason ?? undefined);
+    }
+  }
+
+  document.addEventListener('mousedown', (event) => {
+    if (!groupMenu || event.target.closest('#groupMenu')) return;
+    if (groupMenu.host === 'panel' && event.target.closest('.ghead-more')) return; // its own toggle
+    const fromMode = groupMenu.host === 'mode';
+    closeGroupMenu({ commit: true });
+    if (fromMode) window.browserAPI.closeOverlay('cancel');
+  }, true);
+
+  // --- Workspaces (Blanc Spaces) ---
   //
   // Identity, switching, and every name/confirm editor live in the island
   // footer popover. The tab list never hosts workspace chrome — only the
   // scratch-guard confirm (about this window) still appears there.
 
   function commitWorkspacesPayload(payload) {
-    wsPatronActive = !!payload?.patronActive;
     wsWorkspaces = Array.isArray(payload?.items) ? payload.items : [];
-    workspaceUI.apply({ ...payload, patronActive: wsPatronActive, items: wsWorkspaces });
+    wsOtherProfiles = Array.isArray(payload?.otherProfiles) ? payload.otherProfiles : [];
+    workspaceUI.apply({ ...payload, items: wsWorkspaces });
   }
   function applyWorkspacesPayload(payload) {
     // A workspace status/autosave push can land between pointerdown and click.
@@ -816,11 +1267,12 @@
   function workspacePopoverEditing() { return workspaceUI.editing; }
   function closeWorkspaceSwitcher() { return workspaceUI.close(); }
   function layoutWorkspaceSwitcher() { workspaceUI.layout(); }
+  // From ⌘L the menu hangs from the panel's bottom edge (spec D18); keep it
+  // there as the panel reshapes under it (typing, results, a folded group).
+  new ResizeObserver(() => { if (workspaceSwitcherOpen) layoutWorkspaceSwitcher(); }).observe(islandPanel);
   function paintWorkspaceSwitcher() { workspaceUI.render(); }
   function openWorkspaceSwitcher() { workspaceUI.open(); }
   function toggleWorkspaceSwitcher() { workspaceUI.toggle(); }
-  function beginCreateWorkspace() { workspaceUI.begin('create'); }
-  function beginSaveWorkspace() { workspaceUI.begin('save'); }
   function switchToWorkspace(workspace) { workspaceUI.switchTo(workspace); }
 
   // --- Remote devices (tab sync) ---
@@ -866,12 +1318,78 @@
     const ns = row.querySelectorAll('.ghead-n');
     ns[0].textContent = String(device.tabs.length);
     ns[1].textContent = timeAgo(device.updatedAt);
-    ns[1].style.marginLeft = 'auto';
+    ns[1].classList.add('ghead-ago');
+    ns[1].dataset.i18nIgnore = ''; // Intl-formatted in the interface locale, not catalog text
     row.title = open ? blancI18n.t('device.fold') : blancI18n.t('device.unfold');
-    row.addEventListener('click', () => {
+    row.dataset.deviceId = device.deviceId;
+    row.tabIndex = 0;
+    row.setAttribute('role', 'button');
+    row.setAttribute('aria-expanded', String(open));
+    const flip = () => {
       if (open) unfoldedDevices.delete(device.deviceId);
       else unfoldedDevices.add(device.deviceId);
       renderList();
+    };
+    row.addEventListener('click', flip);
+    row.addEventListener('keydown', (event) => {
+      if (event.key !== 'Enter' && event.key !== ' ') return;
+      event.preventDefault();
+      flip();
+    });
+    return row;
+  }
+
+  /** "Sent to this device · 2": the inbox heading, which doesn't fold. */
+  function sentHeaderRow(count) {
+    const row = document.createElement('div');
+    row.className = 'island-ghead static sent-head';
+    row.innerHTML = '<span class="ghead-name"></span><span class="ghead-n"></span>';
+    row.querySelector('.ghead-name').textContent = blancI18n.t('sends.section');
+    row.querySelector('.ghead-n').textContent = String(count);
+    return row;
+  }
+
+  /** A page another device sent here: click opens it in a new tab (main
+   * hides it here), × dismisses it. */
+  function sentItemRow(item) {
+    const row = document.createElement('div');
+    row.className = 'island-row sent-row';
+    row.setAttribute('role', 'button');
+    row.tabIndex = 0;
+    row.dataset.sentId = item.id;
+    const favicon = document.createElement('span');
+    setFavicon(favicon, { url: item.url });
+    const text = document.createElement('span');
+    text.className = 'sent-text';
+    const title = document.createElement('span');
+    title.className = 'row-title';
+    title.textContent = item.title || item.url;
+    title.dataset.i18nIgnore = ''; // a page title is data
+    const from = document.createElement('span');
+    from.className = 'row-sub';
+    from.textContent = blancI18n.t('sends.from', { device: item.fromName, time: timeAgo(item.sentAt) });
+    text.append(title, from);
+    const dismiss = document.createElement('button');
+    dismiss.type = 'button';
+    dismiss.className = 'row-close sent-dismiss';
+    dismiss.dataset.tooltip = blancI18n.t('sends.dismiss');
+    dismiss.setAttribute('aria-label', blancI18n.t('row.actionLabel', { action: dismiss.dataset.tooltip, title: title.textContent }));
+    dismiss.dataset.i18nIgnore = 'aria-label'; // carries the page title
+    dismiss.innerHTML = ICONS.close;
+    dismiss.addEventListener('click', (event) => {
+      event.stopPropagation();
+      window.browserAPI.dismissSentItem(item.id);
+    });
+    row.append(favicon, text, dismiss);
+    const open = () => {
+      window.browserAPI.closeOverlay();
+      window.browserAPI.openSentItem(item.id);
+    };
+    row.addEventListener('click', open);
+    row.addEventListener('keydown', (event) => {
+      if (event.target !== row || (event.key !== 'Enter' && event.key !== ' ')) return;
+      event.preventDefault();
+      open();
     });
     return row;
   }
@@ -910,10 +1428,44 @@
 
   // --- Slash commands ---
 
+  /** A command's argument: whatever follows the command word as it was
+   * typed. The list runs a command for any prefix of its name or alias
+   * ("/gr" runs /group, "/work" runs /space), so stripping the full name would
+   * fold the typed word into the argument — a group called "/gr work". */
+  function commandArgument(input) {
+    return (input ?? '').replace(/^\/\S*\s*/, '').trim();
+  }
+
   function runWorkspaceCommand(input) {
-    const name = (input ?? '').replace(/^\/(?:space|workspace)\s*/, '').trim();
+    const name = commandArgument(input);
     if (!name) openWorkspaceSwitcher();
     else workspaceUI.command(name);
+  }
+
+  /** A shortened or bare /rename ("/ren", or the row clicked from "/") has
+   * no name to apply: it asks for one, as Rename Tab… does, rather than
+   * naming the tab after the command text or quietly resetting it. */
+  function renameNeedsName(input) {
+    return !commandArgument(input) && (input ?? '').trim() !== '/rename';
+  }
+
+  /** Leave the panel open with a command typed and the cursor after it,
+   * ready for its argument. */
+  function promptCommand(text) {
+    inputTouched = true;
+    addressInput.value = text;
+    renderList();
+    addressInput.focus();
+    addressInput.setSelectionRange(text.length, text.length);
+  }
+
+  function promptRename() {
+    const target = state.tabs.find((t) => t.id === (pendingRenameTabId ?? state.activeTabId));
+    if (!target) return;
+    const prefill = `/rename ${target.title || ''}`;
+    promptCommand(prefill);
+    renamePrefill = prefill;
+    addressInput.setSelectionRange('/rename '.length, prefill.length);
   }
 
   const COMMANDS = [
@@ -922,10 +1474,11 @@
     { cmd: '/favorites', hint: blancI18n.t('slash.favorites.hint'), run: () => window.browserAPI.openPage('bookmarks') },
     { cmd: '/bring-tabs', hint: blancI18n.t('slash.bringTabs.hint'), run: () => window.browserAPI.openPage('tab-import') },
     { cmd: '/save', hint: blancI18n.t('slash.save.hint'), run: (input) => {
-      const folder = (input ?? '').replace(/^\/save\s*/, '').trim();
+      const folder = commandArgument(input);
       window.browserAPI.saveFavorite(folder || null);
     } },
     { cmd: '/history', hint: blancI18n.t('slash.history.hint'), run: () => window.browserAPI.openPage('history') },
+    { cmd: '/archive', hint: blancI18n.t('slash.archive.hint'), run: () => window.browserAPI.openPage('history', 'archived') },
     { cmd: '/downloads', hint: blancI18n.t('slash.downloads.hint'), run: () => window.browserAPI.openPage('downloads') },
     { cmd: '/settings', hint: blancI18n.t('slash.settings.hint'), run: () => window.browserAPI.openPage('settings') },
     { cmd: '/sync', hint: blancI18n.t('slash.sync.hint'), run: () => window.browserAPI.openPage('settings', 'sync') },
@@ -937,12 +1490,28 @@
     { cmd: '/pin', hint: blancI18n.t('slash.pin.hint'), run: () => state.activeTabId && window.browserAPI.toggleTabPinned(state.activeTabId) },
     { cmd: '/mute', hint: blancI18n.t('slash.mute.hint'), run: () => state.activeTabId && window.browserAPI.toggleTabMuted(state.activeTabId) },
     { cmd: '/sleep', hint: blancI18n.t('slash.sleep.hint'), run: () => window.browserAPI.sleepBackgroundTabs(), keepOverlay: true, clearInput: true, resultNotice: (quieted) => Array.isArray(quieted) && quieted.length === 0 ? blancI18n.t('slash.sleep.none') : '' },
-    { cmd: '/group', hint: blancI18n.t('slash.group.hint'), run: (input) => {
-      const name = (input ?? '').replace(/^\/group\s*/, '').trim();
+    { cmd: '/rename', hint: blancI18n.t('slash.rename.hint'), keepOverlay: renameNeedsName, run: (input) => {
+      if (renameNeedsName(input)) { promptRename(); return; }
+      const name = commandArgument(input);
+      // "Rename Tab…" targets the right-clicked tab, even if it closed in the
+      // meantime (main then does nothing) — never silently the active tab.
+      // An empty name hands the tab back its page title.
+      const target = pendingRenameTabId ?? state.activeTabId;
+      if (target && input !== renamePrefill) window.browserAPI.renameTab(target, name);
+      pendingRenameTabId = null;
+      renamePrefill = null;
+    } },
+    { cmd: '/group', hint: blancI18n.t('slash.group.hint'), keepOverlay: (input) => !commandArgument(input), run: (input) => {
+      const name = commandArgument(input);
+      // No name yet ("/gr", or the row clicked from "/"): ask for one in
+      // place instead of closing on nothing. A New Group… target stays bound.
+      if (!name) { promptCommand('/group '); return; }
       // A context-menu "New Group…" targets the right-clicked tab, not the
       // active one (overlay:show's purpose payload sets the pending target).
       const target = pendingGroupTabId ?? state.activeTabId;
-      if (name && target) window.browserAPI.groupTabByName(target, name);
+      if (pendingGroupTabIds) window.browserAPI.groupTabsByName(pendingGroupTabIds, name);
+      else if (name && target) window.browserAPI.groupTabByName(target, name);
+      pendingGroupTabIds = null;
       pendingGroupTabId = null;
     } },
     { cmd: '/ungroup', hint: blancI18n.t('slash.ungroup.hint'), run: () => state.activeTabId && window.browserAPI.setTabGroup(state.activeTabId, null) },
@@ -950,21 +1519,67 @@
       const groupId = activeTab()?.groupId;
       if (groupId) window.browserAPI.closeGroup(groupId);
     } },
+    // Send to device (M7b): the argument names one of the account's other
+    // devices, matched without regard to case. Never offered in a private tab.
+    { cmd: '/send', hint: blancI18n.t('slash.send.hint'), keepOverlay: true,
+      get available() { return !activeTab()?.private; },
+      run: (input) => {
+        const name = commandArgument(input);
+        if (!name) { promptCommand('/send '); return null; }
+        const tabId = state.activeTabId;
+        // The notice shows on the resting list, so the typed command goes.
+        addressInput.value = '';
+        renderList();
+        return sendActiveTabTo(tabId, name);
+      },
+      resultNotice: (result) => sendNotice(result) },
+    // Copy Link (⌘⇧C / Ctrl+Shift+C); "/copy clean" is Copy Clean Link, which
+    // has a chord on macOS only. Main shows the pill's "copied" notice.
+    { cmd: '/copy', hint: blancI18n.t('slash.copy.hint'), run: (input) => {
+      window.browserAPI.copyActiveLink(commandArgument(input).toLowerCase() === 'clean');
+    } },
+    { cmd: '/reader', hint: blancI18n.t('slash.reader.hint'), run: () => window.browserAPI.toggleReaderMode(state.activeTabId) },
     { cmd: '/find', hint: blancI18n.t('slash.find.hint'), run: () => window.browserAPI.openFindBar(), keepOverlay: true },
     { cmd: '/block-ads', hint: blancI18n.t('slash.blockAds.hint'), run: () => window.browserAPI.toggleAdblock() },
     { cmd: '/allow-ads', hint: blancI18n.t('slash.allowAds.hint'), run: () => window.browserAPI.allowAdsOnActiveSite() },
     { cmd: '/dark-site', hint: blancI18n.t('slash.darkSite.hint'), run: () => window.browserAPI.toggleDarkSiteOnActiveSite() },
+    // Link routing (F60): links to this site from other apps open in this
+    // window's profile (and Space); "/route off" removes the rule.
+    { cmd: '/route', hint: blancI18n.t('slash.route.hint'), run: (input) => {
+      window.browserAPI.routeActiveSite(commandArgument(input).toLowerCase() === 'off' ? 'off' : 'on');
+    } },
     { cmd: '/1password', hint: blancI18n.t('slash.1password.hint'),
       available: typeof window.browserAPI.fillLoginFromOnePassword === 'function',
       run: () => window.browserAPI.fillLoginFromOnePassword() },
     { cmd: '/theme', hint: blancI18n.t('slash.theme.hint'), run: (input) => {
-      const requested = (input ?? '').replace(/^\/theme\s*/, '').trim();
+      const requested = commandArgument(input);
       window.browserAPI.cycleTheme(requested || null);
     } },
     { cmd: '/patron', hint: blancI18n.t('slash.patron.hint'), run: () => window.browserAPI.openPage('settings', 'patron') },
     // /workspace was the command before the Blanc Spaces rename; it still works.
     { cmd: '/space', hint: blancI18n.t('slash.space.hint'), aliases: ['/workspace'], keepOverlay: true, clearInput: true, run: runWorkspaceCommand },
+    { cmd: '/glance', hint: blancI18n.t('slash.glance.hint'), keepOverlay: true, run: (input) => window.browserAPI.openGlancePicker(commandArgument(input)) },
+    { cmd: '/invite', hint: blancI18n.t('slash.invite.hint'), run: () => window.browserAPI.inviteFriend(), keepOverlay: true, clearInput: true, resultNotice: (result) => result === 'copied' ? blancI18n.t('slash.invite.copied') : '' },
   ];
+
+  async function sendActiveTabTo(tabId, name) {
+    const targets = await window.browserAPI.listSendTargets();
+    if (!targets.length) return { notice: 'none' };
+    const wanted = name.toLocaleLowerCase();
+    const target = targets.find((t) => t.name.toLocaleLowerCase() === wanted);
+    if (!target) return { notice: 'noMatch', name };
+    const { status } = await window.browserAPI.sendTabToDevice(tabId, target.id);
+    return { status, device: target.name };
+  }
+
+  function sendNotice(result) {
+    if (!result) return '';
+    if (result.notice === 'none') return blancI18n.t('sends.none');
+    if (result.notice === 'noMatch') return blancI18n.t('sends.noMatch', { name: result.name });
+    if (result.status === 'sent') return blancI18n.t('sends.sent', { device: result.device });
+    if (result.status === 'unavailable') return blancI18n.t('sends.unavailable');
+    return blancI18n.t('sends.failed');
+  }
 
   function runCommand(command) {
     // Commands like "/group work" read their argument from the typed input.
@@ -973,7 +1588,10 @@
     commandNotice = '';
     // Close first: commands that open something (a page, a fresh tab) rely
     // on main re-showing the overlay in a clean state where needed.
-    if (!command.keepOverlay) window.browserAPI.closeOverlay();
+    const keepOverlay = typeof command.keepOverlay === 'function'
+      ? command.keepOverlay(input)
+      : command.keepOverlay;
+    if (!keepOverlay) window.browserAPI.closeOverlay();
     const result = command.run(input);
     // A command that stays open and leaves its own text typed keeps the list
     // on slash commands, so the rows it just changed are never on screen —
@@ -1032,28 +1650,63 @@
     return empty;
   }
 
-  /** "› recently closed 4" — one foldable line like a synced device. Clear
-   * stays reachable when unfolded. */
+  /** The Recently closed band (spec 2026-10-16 §4): a named group's band
+   * and header, placed among the groups where the user dragged it. It starts
+   * folded on every open, takes no ⌘ number, and holds no tabs. */
+  function closedBand(entries) {
+    const band = document.createElement('div');
+    band.className = 'island-group-band closed-band';
+    band.dataset.dragSection = 'closed';
+    band.dataset.groupId = dragApi.constants.CLOSED_SECTION_ID;
+    band.dataset.collapsed = String(!closedSectionOpen);
+    band.append(closedHeaderRow(entries.length));
+    if (closedSectionOpen) band.append(...entries.map(closedRow));
+    return band;
+  }
+
+  /** "› Recently closed 12": folds like a group header and drags like one.
+   * Clear all stays reachable when unfolded. */
   function closedHeaderRow(count) {
     const row = document.createElement('div');
     row.className = 'island-ghead';
-    row.innerHTML = `${CARET}<span class="ghead-name dim"></span><span class="ghead-n"></span>`;
-    row.querySelector('.ghead-name').textContent = blancI18n.t('closed.header');
-    row.querySelector('.caret').classList.toggle('open', closedSectionOpen);
-    row.querySelector('.ghead-n').textContent = String(count);
     row.title = closedSectionOpen ? blancI18n.t('closed.fold') : blancI18n.t('closed.unfold');
-    row.addEventListener('click', (e) => {
-      if (e.target.closest('button')) return;
+    row.dataset.dragHeader = '';
+    row.dataset.groupId = dragApi.constants.CLOSED_SECTION_ID;
+    row.dataset.dragTitle = blancI18n.t('closed.header');
+    // The row also holds Clear all, and a button's content is presentational
+    // to assistive tech, so the fold control is an inner button. Focusable so
+    // it folds from the keyboard and ⌥⇧↑/↓ can move the band.
+    const toggle = document.createElement('span');
+    toggle.className = 'ghead-toggle';
+    toggle.innerHTML = `${CARET}<span class="ghead-name"></span><span class="ghead-n"></span>`;
+    toggle.querySelector('.ghead-name').textContent = blancI18n.t('closed.header');
+    toggle.querySelector('.caret').classList.toggle('open', closedSectionOpen);
+    toggle.querySelector('.ghead-n').textContent = String(count);
+    toggle.tabIndex = 0;
+    toggle.setAttribute('role', 'button');
+    toggle.setAttribute('aria-expanded', String(closedSectionOpen));
+    row.append(toggle);
+    const flip = () => {
       closedSectionOpen = !closedSectionOpen;
       renderList();
+    };
+    row.addEventListener('click', (e) => {
+      if (e.target.closest('button')) return;
+      flip();
+    });
+    toggle.addEventListener('keydown', (event) => {
+      if (event.target !== toggle || (event.key !== 'Enter' && event.key !== ' ')) return;
+      event.preventDefault();
+      flip();
     });
     if (closedSectionOpen) {
       const clear = document.createElement('button');
       clear.type = 'button';
       clear.className = 'closed-clear';
+      clear.dataset.noDrag = '';
       clear.textContent = blancI18n.t('closed.clear');
-      clear.title = blancI18n.t('closed.clearAll');
-      clear.setAttribute('aria-label', clear.title);
+      clear.dataset.tooltip = blancI18n.t('closed.clearAll');
+      clear.setAttribute('aria-label', clear.dataset.tooltip);
       clear.addEventListener('click', (e) => {
         e.stopPropagation();
         window.browserAPI.clearClosedEntries();
@@ -1069,8 +1722,9 @@
    *  either proposed id, so a stale renderer action is a no-op. */
   function closedRow(entry) {
     const row = document.createElement('div');
-    row.className = 'island-row closed-row';
+    row.className = 'island-row closed-row in-group';
     row.setAttribute('role', 'button');
+    row.tabIndex = 0;
     row.title = blancI18n.t('closed.reopen');
     const glyph = document.createElement('span');
     glyph.className = 'closed-glyph';
@@ -1080,12 +1734,13 @@
     title.textContent = entry.tabCount > 1
       ? blancI18n.t('closed.groupTitle', { title: entry.title, count: entry.tabCount })
       : entry.title;
+    if(entry.fromName)title.textContent+=' · '+blancI18n.t('sharedSpaces.closedOn',{device:entry.fromName});
     title.dataset.i18nIgnore = ''; // a closed page or group title is data
     const forget = document.createElement('button');
     forget.type = 'button';
     forget.className = 'row-close closed-forget';
-    forget.title = blancI18n.t('closed.forget');
-    forget.setAttribute('aria-label', blancI18n.t('row.actionLabel', { action: forget.title, title: title.textContent }));
+    forget.dataset.tooltip = blancI18n.t('closed.forget');
+    forget.setAttribute('aria-label', blancI18n.t('row.actionLabel', { action: forget.dataset.tooltip, title: title.textContent }));
     forget.dataset.i18nIgnore = 'aria-label'; // carries the closed page title
     forget.innerHTML = ICONS.close;
     forget.addEventListener('click', (event) => {
@@ -1093,11 +1748,58 @@
       window.browserAPI.forgetClosedEntry(entry.id);
     });
     row.append(glyph, title, forget);
-    row.addEventListener('click', () => {
+    const reopen = () => {
       window.browserAPI.closeOverlay();
       window.browserAPI.reopenClosedEntry(entry.id);
+    };
+    row.addEventListener('click', reopen);
+    row.addEventListener('keydown', (event) => {
+      if (event.target !== row || (event.key !== 'Enter' && event.key !== ' ')) return;
+      event.preventDefault();
+      reopen();
     });
     return row;
+  }
+
+  /** Spec D6: "Blanc archived N tabs · View Archive ×", once per profile, at
+   *  the top of the resting list where a missing tab would be looked for.
+   *  Shaped like the Recently closed band; both actions end it for good. */
+  function archiveNoticeBand(notice) {
+    const band = document.createElement('div');
+    band.className = 'island-group-band archive-notice';
+    band.setAttribute('role', 'status');
+    const row = document.createElement('div');
+    row.className = 'island-row in-group';
+    const glyph = document.createElement('span');
+    glyph.className = 'closed-glyph';
+    glyph.innerHTML = ICONS.archive;
+    const title = document.createElement('span');
+    title.className = 'row-title';
+    title.textContent = blancI18n.t('archive.notice.title', { count: notice.count });
+    const view = document.createElement('button');
+    view.type = 'button';
+    view.className = 'closed-clear archive-notice-view';
+    view.textContent = blancI18n.t('archive.notice.view');
+    view.addEventListener('click', (event) => {
+      event.stopPropagation();
+      window.browserAPI.closeOverlay();
+      window.browserAPI.archiveNoticeDone('view');
+    });
+    const dismiss = document.createElement('button');
+    dismiss.type = 'button';
+    dismiss.className = 'row-close archive-notice-dismiss';
+    dismiss.setAttribute('aria-label', blancI18n.t('archive.notice.dismiss'));
+    dismiss.dataset.tooltip = blancI18n.t('archive.notice.dismiss');
+    dismiss.innerHTML = ICONS.close;
+    dismiss.addEventListener('click', (event) => {
+      event.stopPropagation();
+      window.browserAPI.archiveNoticeDone('dismiss');
+      archiveNotice = null;
+      renderList();
+    });
+    row.append(glyph, title, view, dismiss);
+    band.append(row);
+    return band;
   }
 
   function commandNoticeRow(text) {
@@ -1173,8 +1875,31 @@
     return /^(?!\.)[^\s./?#:]+(?:\.[^\s./?#:]+)+(?::\d+)?([/?#][^\s]*)?$/u.test(trimmed);
   }
 
+  // Move to Space (#1734): the tabs a mini window's move would take, for the
+  // New space… editor. The payload lists this window's tabs; an unused start
+  // page (no history either way, as main's newTabPageUsed) stays behind.
+  function movingTabCount(payload) {
+    return (payload.tabs ?? []).filter((tab) => !(tab.url === 'blanc://newtab/' && !tab.canGoBack && !tab.canGoForward)).length;
+  }
+
   function switcherResults(query) {
     const results = [];
+    // Spaces rank with groups: typing a space's name switches to it. The
+    // current space is already here, so it never appears. In a mini window
+    // a Space picked here is gone to; nothing moves (#1734 part 2).
+    for (const w of wsWorkspaces) {
+      if (w.active) continue;
+      const s = matchScore(query, w.name);
+      if (s) results.push({ kind: 'space', title: w.name, sub: blancI18n.t('result.groupCount', { count: w.tabCount }), workspace: w, score: s + 0.3 });
+    }
+    // Other profiles' Spaces open in a window of their profile; they rank
+    // just below this profile's.
+    for (const profile of wsOtherProfiles) {
+      for (const w of profile.items ?? []) {
+        const s = matchScore(query, w.name);
+        if (s) results.push({ kind: 'space', title: w.name, sub: blancI18n.t('ws.switcher.profileLabel', { profile: profile.name }), workspace: { ...w, profileId: profile.id, profileName: profile.name }, score: s + 0.2 });
+      }
+    }
     // Group names rank above their member tabs — "wor" jumps to the whole
     // work cluster, not one tab in it.
     for (const g of state.groups) {
@@ -1184,11 +1909,27 @@
       if (s) results.push({ kind: 'group', title: g.name, sub: blancI18n.t('result.groupCount', { count }), group: g, count, score: s + 0.3 });
     }
     for (const t of state.tabs) {
-      const s = matchScore(query, matchableText(t.title, t.url));
+      const s = matchScore(query, matchableText([t.title, t.pageTitle].filter(Boolean).join(' '), t.url));
       // Quiet is not shown here: it lives only on the row-level dim (panel row
       // and rail). The switcher sub is just the tab's domain.
       const sub = tabDomain(t);
       if (s) results.push({ kind: 'tab', title: t.title || blancI18n.t('tab.untitled'), sub, tab: t, score: s + 0.2 });
+    }
+    // A mini window's tabs elsewhere (#1734 part 2) rank just below its own
+    // tabs and above Favorites, saying which Space or window holds them.
+    if (state.miniWindow === true) {
+      for (const e of elsewhereTabs) {
+        const s = matchScore(query, matchableText(e.title, e.url));
+        if (s) results.push({
+          kind: 'elsewhere',
+          title: e.title,
+          sub: `${hostOfUrl(e.url)} · ${e.place ?? blancI18n.t('mini.switch.anotherWindow')}`,
+          url: e.url,
+          tab: { url: e.url, favicon: e.favicon },
+          key: e.key,
+          score: s + 0.15,
+        });
+      }
     }
     for (const f of favorites) {
       const s = matchScore(query, matchableText(f.title, f.url));
@@ -1213,6 +1954,16 @@
         if (s) results.push({ kind: 'remote', title: t.title || t.url, sub: `${hostOfUrl(t.url)} · ${device.name}`, url: t.url, tab: t, score: s + 0.05 });
       }
     }
+    // Archived tabs rank below remote tabs (+0.05) and above history (+0);
+    // the url-keyed dedup below keeps the archived row over a history row.
+    // A private tab's switcher never shows the Archive (F52).
+    const activePrivate = state.tabs.find((t) => t.id === state.activeTabId)?.private;
+    if (!activePrivate) {
+      for (const a of archivedEntries) {
+        const s = matchScore(query, matchableText(a.title, a.url));
+        if (s) results.push({ kind: 'archived', title: a.title || a.url, sub: `${stripUrl(a.url)} · ${blancI18n.t('result.archived')}`, url: a.url, tab: { url: a.url, favicon: a.favicon }, entryId: a.id, score: s + 0.02 });
+      }
+    }
     for (const h of historyEntries) {
       const s = matchScore(query, matchableText(h.title, h.url));
       if (s) results.push({ kind: 'history', title: h.title, sub: stripUrl(h.url), url: h.url, score: s });
@@ -1221,7 +1972,7 @@
     return results
       .sort((a, b) => b.score - a.score)
       .filter((r) => {
-        const key = r.kind === 'tab' ? `tab:${r.tab.id}` : r.kind === 'group' ? `group:${r.group.id}` : r.url;
+        const key = r.kind === 'tab' ? `tab:${r.tab.id}` : r.kind === 'group' ? `group:${r.group.id}` : r.kind === 'space' ? `space:${r.workspace.profileId ?? ''}:${r.workspace.id}` : r.kind === 'elsewhere' ? `elsewhere:${r.key}` : r.url;
         if (seen.has(key)) return false;
         seen.add(key);
         return true;
@@ -1260,12 +2011,13 @@
   }
 
   /** Keep six rows total. A confident local match retains the established
-   * Quick-Switcher top slot; otherwise exact search leads, followed by engine
-   * completions and then the weaker local guesses. */
+   * Quick-Switcher top slot unless Search priority results is on; otherwise
+   * exact search leads, followed by engine completions and then the local
+   * matches. */
   function blendedResults(query) {
     const local = switcherResults(query.toLowerCase());
     const search = searchResults(query);
-    if (local[0]?.score >= STRONG_MATCH_SCORE) {
+    if (!searchPriorityResults && local[0]?.score >= STRONG_MATCH_SCORE) {
       return [
         ...local.slice(0, 3),
         ...search.slice(0, 3),
@@ -1288,15 +2040,47 @@
   function resultKey(result) {
     if (!result) return '';
     if (result.kind === 'group') return `group:${result.group.id}`;
+    if (result.kind === 'space') return result.workspace.profileId ? `space:${result.workspace.profileId}:${result.workspace.id}` : `space:${result.workspace.id}`;
     if (result.kind === 'tab') return `tab:${result.tab.id}`;
+    if (result.kind === 'elsewhere') return `elsewhere:${result.key}`;
     if (result.kind === 'search') return `search:${result.query.toLowerCase()}`;
+    if (result.kind === 'bang') return `bang:${result.code}:${result.query}`;
+    if (result.kind === 'bangPick') return `bangPick:${result.code}`;
     return `${result.kind}:${result.url}`;
   }
 
   function pickResult(result) {
+    // The Spaces menu closes the overlay itself after a switch, and keeps it
+    // open when switching must first ask about this window's tabs.
+    if (result.kind === 'space') { workspaceUI.switchTo(result.workspace); return; }
+    // A picker row fills the input and keeps the panel open; the hint row
+    // sends the typed text, not the URL, so main resolves the bang itself.
+    if (result.kind === 'bangPick') { fillBang(result.code); return; }
+    if (result.kind === 'bang') {
+      if (state.activeTabId) window.browserAPI.navigate(state.activeTabId, result.text);
+      window.browserAPI.closeOverlay();
+      return;
+    }
+    // A tab elsewhere (#1734 part 2): main brings its window forward or opens
+    // its Space; the panel waits, and stays with a notice if it has gone.
+    if (result.kind === 'elsewhere') {
+      Promise.resolve(window.browserAPI.goToMiniSwitchTab(result.key)).then((reply) => {
+        if (reply?.ok) { window.browserAPI.closeOverlay(); return; }
+        // A tab that has gone leaves the list; a Space that couldn't open just
+        // now keeps its row for another try.
+        if (reply?.error === 'busy') elsewhereNotice = blancI18n.t('mini.switch.busy');
+        else {
+          elsewhereTabs = elsewhereTabs.filter((e) => e.key !== result.key);
+          elsewhereNotice = blancI18n.t('mini.switch.gone');
+        }
+        renderList();
+      }, () => {});
+      return;
+    }
     if (result.kind === 'group') window.browserAPI.focusGroup(result.group.id);
     else if (result.kind === 'tab') window.browserAPI.switchTab(result.tab.id);
     else if (result.kind === 'remote') window.browserAPI.createTab(result.url, { focusAddress: false });
+    else if (result.kind === 'archived') window.browserAPI.archiveRestore(result.entryId);
     else if (result.kind === 'search' && state.activeTabId) {
       window.browserAPI.search(state.activeTabId, result.query, result.providerId);
     }
@@ -1314,10 +2098,13 @@
     // search completions use a magnifier; every page-like result keeps the
     // shared favicon treatment.
     let leading;
-    if (result.kind === 'group') {
+    if (result.kind === 'space') {
+      leading = WorkspaceUI.makeTile(document, result.workspace, spaceTheme(), 'ws-tile row-space-tile');
+    } else if (result.kind === 'group') {
       leading = document.createElement('span');
       leading.className = 'row-group-mark';
       leading.innerHTML = CARET;
+      TabSections.paintGroup(leading, result.group, 'group-colored-mark');
       leading.setAttribute('aria-hidden', 'true');
     } else if (result.kind === 'search') {
       leading = document.createElement('span');
@@ -1341,7 +2128,7 @@
     sub.className = 'row-sub';
     sub.textContent = result.sub || '';
     // Domains, URLs and device names are data; a group's tab count is not.
-    if (result.kind !== 'group') sub.dataset.i18nIgnore = '';
+    if (result.kind !== 'group' && result.kind !== 'space') sub.dataset.i18nIgnore = '';
 
     const tag = document.createElement('span');
     tag.className = 'row-tag';
@@ -1358,6 +2145,254 @@
     return row;
   }
 
+  // --- Bangs: the hint row and the `!` picker ---
+
+  /** What the list shows for bang-shaped input, or null to fall through to
+   * the normal list: the hint row for a known code (with the Quick Switcher
+   * matches for the words under it), and, for a bare `!` or a bare code, the
+   * picker's sections and rows. Folded sections keep their header and
+   * count; only unfolded rows are drawn or selectable. */
+  function bangResults(value) {
+    if (!bangsState.enabled) return null;
+    const text = value.trim();
+    const parsed = Bangs.parseBang(text);
+    if (!parsed && text !== '!') return null;
+    const resolved = parsed ? Bangs.resolveBang(text, BangsCatalog, bangsState.custom) : null;
+    const record = resolved ? Bangs.findBang(resolved.code, BangsCatalog, bangsState.custom) : null;
+    const hint = resolved
+      ? {
+        kind: 'bang',
+        code: resolved.code,
+        name: resolved.name,
+        domain: record?.domain ?? '',
+        custom: record?.custom === true,
+        query: resolved.query,
+        url: resolved.url,
+        text,
+        title: resolved.query
+          ? blancI18n.t('bang.search', { site: resolved.name, query: resolved.query })
+          : blancI18n.t('bang.open', { site: resolved.name }),
+      }
+      : null;
+    // The picker lists while only a code (or nothing) follows the `!`.
+    const prefix = !parsed ? '' : parsed.query || parsed.position === 'end' ? null : parsed.code;
+    if (!hint && prefix === null) return null;
+    const sections = [];
+    const picks = [];
+    if (prefix !== null) {
+      const rows = Bangs.matchBangs(prefix, BangsCatalog, bangsState.custom, bangsState.recent, BangsCatalog.popular);
+      for (const section of ['recent', 'popular', 'all']) {
+        const inSection = rows.filter((row) => row.section === section);
+        if (!inSection.length) continue;
+        const open = bangSectionsOpen[section] !== false;
+        sections.push({ section, count: inSection.length, open });
+        if (open) picks.push(...inSection.map((row) => ({ kind: 'bangPick', ...row })));
+      }
+    }
+    const local = parsed && parsed.query ? switcherResults(parsed.query.toLowerCase()) : [];
+    return { hint, sections, picks, local };
+  }
+
+  /** Where the first Arrow Down lands: past row 0 when that row is already
+   * the bare-Enter target (search text, a strong local match, a bang hint),
+   * on row 0 when nothing is (address-shaped text, a picker). */
+  function arrowStartIndex() {
+    const first = visibleResults[0];
+    if (!first) return 0;
+    if (first.kind === 'bangPick') return 0;
+    if (first.kind !== 'bang' && looksLikeAddress(addressInput.value)) return 0;
+    return Math.min(1, visibleResults.length - 1);
+  }
+
+  /** A picker row was chosen: the code goes into the input, the words come next. */
+  function fillBang(code) {
+    addressInput.value = `!${code} `;
+    inputTouched = true;
+    selectedResultIndex = -1;
+    addressInput.focus();
+    addressInput.setSelectionRange(addressInput.value.length, addressInput.value.length);
+    scheduleSearchSuggestions();
+    renderList();
+  }
+
+  function bangIconHost(domain) {
+    return typeof domain === 'string' ? domain.toLowerCase() : '';
+  }
+
+  /** A bang row's leading site icon: the cached icon, else the site's letter
+   * (the same slot as Quick Switcher favicons). Decorative; the row's text
+   * names the site. */
+  function bangIconCell(domain) {
+    const host = bangIconHost(domain);
+    const cell = document.createElement('span');
+    cell.setAttribute('aria-hidden', 'true');
+    if (host) cell.dataset.bangHost = host;
+    setFavicon(cell, { url: `https://${host}/`, favicon: bangIconCache.get(host) || null });
+    return cell;
+  }
+
+  /** An icon arrived (or, with icon null, was withdrawn): repaint that host's
+   * rows in place, without redrawing the list. */
+  function applyBangIconChange(change) {
+    const host = bangIconHost(change?.host);
+    if (!host) return;
+    if (typeof change.icon === 'string' && change.icon) {
+      bangIconCache.set(host, change.icon);
+    } else {
+      bangIconCache.delete(host);
+      // Withdrawn (a history clear, or the server dropped it): a row on
+      // screen asks again, so an icon from Favorites or an open tab returns.
+      bangIconRequester.forget(host);
+      if (bangIconVisibleCells.has(host)) bangIconRequester.visible(host);
+    }
+    for (const cell of islandList.querySelectorAll(`[data-bang-host="${CSS.escape(host)}"]`)) {
+      setFavicon(cell, { url: `https://${host}/`, favicon: bangIconCache.get(host) || null });
+    }
+  }
+
+  /** Asks main for the icons of bang rows that stay on screen `delayMs`:
+   * rows typed or scrolled past sooner ask for nothing, and the rows that
+   * stayed go out as one batch. Each host is sent once per overlay open
+   * (main refreshes a stale copy on that ask). */
+  function createBangIconRequester({ delayMs, setTimer, clearTimer, send }) {
+    const waiting = new Map();
+    const sent = new Set();
+    let batch = [];
+    let flushTimer = null;
+    const flush = () => {
+      flushTimer = null;
+      const hosts = batch;
+      batch = [];
+      if (hosts.length) send(hosts);
+    };
+    return {
+      visible(host) {
+        if (!host || sent.has(host) || waiting.has(host)) return;
+        waiting.set(host, setTimer(() => {
+          waiting.delete(host);
+          sent.add(host);
+          batch.push(host);
+          if (flushTimer === null) flushTimer = setTimer(flush, 0);
+        }, delayMs));
+      },
+      hidden(host) {
+        if (!waiting.has(host)) return;
+        clearTimer(waiting.get(host));
+        waiting.delete(host);
+      },
+      /** The host may be asked for again this open. */
+      forget(host) {
+        sent.delete(host);
+      },
+      /** After a redraw: rows whose host is still listed keep their wait. */
+      retain(hosts) {
+        for (const host of [...waiting.keys()]) if (!hosts.has(host)) this.hidden(host);
+      },
+      reset() {
+        for (const timer of waiting.values()) clearTimer(timer);
+        waiting.clear();
+        sent.clear();
+        batch = [];
+      },
+    };
+  }
+
+  function bangIconVisibility(entries) {
+    for (const entry of entries) {
+      const host = entry.target.dataset.bangHost;
+      if (!host) continue;
+      const cells = bangIconVisibleCells.get(host) ?? new Set();
+      if (entry.isIntersecting) cells.add(entry.target);
+      else cells.delete(entry.target);
+      if (cells.size) {
+        bangIconVisibleCells.set(host, cells);
+        bangIconRequester.visible(host);
+      } else {
+        bangIconVisibleCells.delete(host);
+        bangIconRequester.hidden(host);
+      }
+    }
+  }
+
+  /** The active tab switched between private and normal: rows already asked
+   * for may ask again, and main answers by the new tab. */
+  function noteBangIconPrivacy() {
+    const isPrivate = activeTab()?.private === true;
+    if (isPrivate === bangIconsPrivate) return;
+    bangIconsPrivate = isPrivate;
+    bangIconRequester.reset();
+    observeBangIconRows();
+  }
+
+  /** After every list draw: watch the bang rows now listed. A host still
+   * listed keeps its wait; one that left cancels it. */
+  function observeBangIconRows() {
+    bangIconObserver.disconnect();
+    // The observer reports every watched cell afresh.
+    bangIconVisibleCells.clear();
+    const cells = [...islandList.querySelectorAll('[data-bang-host]')];
+    bangIconRequester.retain(new Set(cells.map((cell) => cell.dataset.bangHost)));
+    for (const cell of cells) bangIconObserver.observe(cell);
+  }
+
+  /** The hint row, drawn like a slash command: the code in accent ink, then
+   * a plain sentence. */
+  function bangRow(result, isActive, isEnterTarget) {
+    const row = document.createElement('div');
+    row.className = 'island-row' + (isActive ? ' active' : '');
+    const code = document.createElement('span');
+    code.className = 'row-cmd';
+    code.textContent = `!${result.code}`;
+    code.dataset.i18nIgnore = '';
+    const hint = document.createElement('span');
+    hint.className = 'row-hint';
+    hint.textContent = result.title;
+    row.append(bangIconCell(result.domain), code, hint);
+    if (isEnterTarget) row.append(enterGlyph());
+    row.addEventListener('click', () => pickResult(result));
+    return row;
+  }
+
+  function bangPickRow(result, isActive) {
+    const row = document.createElement('div');
+    row.className = 'island-row' + (isActive ? ' active' : '');
+    const code = document.createElement('span');
+    code.className = 'row-cmd';
+    code.textContent = `!${result.code}`;
+    code.dataset.i18nIgnore = '';
+    const name = document.createElement('span');
+    name.className = 'row-hint';
+    name.textContent = result.name;
+    name.dataset.i18nIgnore = '';
+    const sub = document.createElement('span');
+    sub.className = 'row-sub';
+    sub.textContent = result.custom ? blancI18n.t('bang.yours') : result.domain;
+    if (!result.custom) sub.dataset.i18nIgnore = '';
+    row.append(bangIconCell(result.domain), code, name, sub);
+    row.addEventListener('click', () => pickResult(result));
+    return row;
+  }
+
+  /** A picker section header: the group-header look, folded or not, bound
+   * to this window's bangSectionsOpen rather than to a tab group. */
+  function bangHeaderRow(section, count) {
+    const row = document.createElement('div');
+    row.className = 'island-ghead';
+    row.innerHTML = `${CARET}<span class="ghead-name dim"></span><span class="ghead-n"></span>`;
+    const label = section === 'recent'
+      ? blancI18n.t('bang.section.recent')
+      : section === 'popular' ? blancI18n.t('bang.section.popular') : blancI18n.t('bang.section.all');
+    row.querySelector('.ghead-name').textContent = label;
+    row.querySelector('.caret').classList.toggle('open', bangSectionsOpen[section] !== false);
+    row.querySelector('.ghead-n').textContent = String(count);
+    row.title = bangSectionsOpen[section] !== false ? blancI18n.t('bang.fold') : blancI18n.t('bang.unfold');
+    row.addEventListener('click', () => {
+      bangSectionsOpen[section] = bangSectionsOpen[section] === false;
+      renderList();
+    });
+    return row;
+  }
+
   // --- List area: tabs at rest, commands on "/", switcher while typing ---
 
   // A tab-row action (pin, mute, close, or a context-menu item) triggers a
@@ -1368,6 +2403,9 @@
   // menu key / VoiceOver open the row menu from the focused row).
   function focusedRowAnchor() {
     const el = document.activeElement;
+    // A synced device's header in the Other devices drawer.
+    const device = el?.closest?.('[data-device-id]');
+    if (device && islandDrawer.contains(device)) return { deviceId: device.dataset.deviceId };
     const header = el?.closest?.('[data-drag-header]');
     if (header && islandList.contains(header)) return { groupId: header.dataset.groupId };
     const row = el && el.closest && el.closest('.island-row[data-tab-id]');
@@ -1379,7 +2417,9 @@
   function restoreRowFocus(anchor) {
     if (!anchor) return;
     if (anchor.groupId) {
-      islandList.querySelector(`[data-drag-header][data-group-id="${CSS.escape(anchor.groupId)}"]`)?.focus();
+      const header = islandList.querySelector(`[data-drag-header][data-group-id="${CSS.escape(anchor.groupId)}"]`);
+      // The Recently closed header's focus target is its inner toggle.
+      (header && header.tabIndex >= 0 ? header : header?.querySelector('[role="button"]'))?.focus();
       return;
     }
     const row = islandList.querySelector(
@@ -1484,6 +2524,80 @@
         : blancI18n.t('siteInfo.hint.chromium');
   }
 
+  // Tooltips for the Island's buttons: the panel's actions, its footer and the
+  // tab rows' icons (pin, mute, Glance, close). They carry data-tooltip rather
+  // than a native title: the panel is rebuilt on every tab broadcast (a page
+  // loading, a title changing), which restarts the OS hover timer, so a native
+  // tooltip here came late or never, and it couldn't match the Island's look. This one waits
+  // a short beat on hover, shows at once on keyboard focus, and follows the
+  // rebuilt button under a still pointer. It is visual only; each button's
+  // aria-label or aria-description already says the same thing.
+  const islandTip = document.createElement('div');
+  islandTip.className = 'island-tip';
+  islandTip.setAttribute('aria-hidden', 'true');
+  document.body.append(islandTip);
+  const ISLAND_TIP_DELAY_MS = 350;
+  let islandTipTarget = null;
+  let islandTipTimer = 0;
+  let islandTipPointer = null;
+
+  function placeIslandTip(el) {
+    islandTip.textContent = el.dataset.tooltip;
+    const box = el.getBoundingClientRect();
+    const tip = islandTip.getBoundingClientRect();
+    const gap = 6;
+    let top = box.top - tip.height - gap;
+    if (top < 4) top = box.bottom + gap;
+    const left = Math.max(4, Math.min(window.innerWidth - tip.width - 4,
+      box.left + box.width / 2 - tip.width / 2));
+    islandTip.style.transform = `translate(${Math.round(left)}px, ${Math.round(top)}px)`;
+    islandTip.classList.add('show');
+  }
+
+  function hideIslandTip() {
+    clearTimeout(islandTipTimer);
+    islandTipTarget = null;
+    islandTip.classList.remove('show');
+  }
+
+  function aimIslandTip(el, delay) {
+    if (el === islandTipTarget) return;
+    hideIslandTip();
+    if (!el || !el.dataset.tooltip) return;
+    islandTipTarget = el;
+    if (delay) islandTipTimer = setTimeout(() => placeIslandTip(el), delay);
+    else placeIslandTip(el);
+  }
+
+  // After a rebuild the hovered button is a new element: carry the tip over
+  // to whatever button now sits under the pointer, or drop it.
+  function refreshIslandTip() {
+    if (!islandTipTarget || islandTipTarget.isConnected) return;
+    const shown = islandTip.classList.contains('show');
+    const under = islandTipPointer
+      && document.elementFromPoint(islandTipPointer.x, islandTipPointer.y)?.closest('[data-tooltip]');
+    hideIslandTip();
+    if (under) aimIslandTip(under, shown ? 0 : ISLAND_TIP_DELAY_MS);
+  }
+
+  document.addEventListener('pointermove', (e) => {
+    islandTipPointer = { x: e.clientX, y: e.clientY };
+    aimIslandTip(e.target.closest?.('[data-tooltip]') || null, ISLAND_TIP_DELAY_MS);
+  });
+  document.documentElement.addEventListener('pointerleave', () => {
+    islandTipPointer = null;
+    hideIslandTip();
+  });
+  document.addEventListener('pointerdown', hideIslandTip, true);
+  document.addEventListener('scroll', hideIslandTip, true);
+  document.addEventListener('focusin', (e) => {
+    const el = e.target.closest?.('[data-tooltip]');
+    if (el && el.matches(':focus-visible')) aimIslandTip(el, 0);
+  });
+  document.addEventListener('focusout', (e) => {
+    if (e.target === islandTipTarget) hideIslandTip();
+  });
+
   function renderList() {
     if (pointerHeld || islandDrag.isActive()) {
       renderQueued = true;
@@ -1496,9 +2610,53 @@
       : '';
     visibleCommands = [];
     visibleResults = [];
+    const bang = !siteInfoOpen && inputTouched && !value.startsWith('/') ? bangResults(value) : null;
+
+    // A name prompt owns the panel: one line saying what Enter does (or why
+    // a name was refused), and no switcher results for the name being typed.
+    if (namePrompt) {
+      const cue = namePrompt.kind === 'device' ? blancI18n.t('prompt.renameDevice') : blancI18n.t('prompt.renameGroup');
+      const row = emptyRow(namePrompt.notice || cue);
+      row.classList.add('command-notice', 'name-prompt');
+      islandList.replaceChildren(row);
+      renderDevicesDrawer(false);
+      islandHint.textContent = '';
+      observeBangIconRows();
+      refreshIslandTip();
+      return;
+    }
 
     if (siteInfoOpen) {
       renderSiteInfo();
+    } else if (bang) {
+      visibleResults = [...(bang.hint ? [bang.hint] : []), ...bang.picks, ...bang.local];
+      if (selectedKey) {
+        selectedResultIndex = visibleResults.findIndex((result) => resultKey(result) === selectedKey);
+      } else if (selectedResultIndex >= visibleResults.length) {
+        selectedResultIndex = -1;
+      }
+      // The hint row is the bare-Enter target; a picker has none until an
+      // arrow chooses a row.
+      const activeIndex = selectedResultIndex >= 0 ? selectedResultIndex : bang.hint ? 0 : -1;
+      const nodes = [];
+      let i = 0;
+      if (bang.hint) { nodes.push(bangRow(bang.hint, activeIndex === 0, activeIndex === 0)); i = 1; }
+      for (const { section, count, open } of bang.sections) {
+        nodes.push(bangHeaderRow(section, count));
+        if (!open) continue;
+        for (const pick of bang.picks.filter((p) => p.section === section)) {
+          nodes.push(bangPickRow(pick, i === activeIndex));
+          i += 1;
+        }
+      }
+      for (const result of bang.local) {
+        nodes.push(resultRow(result, i === activeIndex, i === activeIndex));
+        i += 1;
+      }
+      islandList.replaceChildren(...(nodes.length ? nodes : [emptyRow(blancI18n.t('list.noMatches'))]));
+      // The uncapped picker can outgrow the panel; an arrowed row must be
+      // where the person can see it, as the Glance picker already does.
+      islandList.querySelector('.island-row.active')?.scrollIntoView({ block: 'nearest' });
     } else if (inputTouched && value.startsWith('/')) {
       selectedResultIndex = -1;
       const slashWord = value.trim().split(/\s+/)[0];
@@ -1539,6 +2697,11 @@
           ? visibleResults.map((r, i) => resultRow(r, i === activeIndex, i === enterIndex))
           : [emptyRow(blancI18n.t('list.noMatches'))])
       );
+      if (elsewhereNotice) {
+        const notice = emptyRow(elsewhereNotice);
+        notice.classList.add('command-notice');
+        islandList.prepend(notice);
+      }
     } else {
       selectedResultIndex = -1;
       const pinned = state.tabs.filter((t) => t.pinned && !t.groupId);
@@ -1548,68 +2711,112 @@
       // which intercepts 'unsaved-scratch' before it ever becomes a plain
       // commandNotice string).
       if (commandNotice) rows.push(commandNoticeRow(commandNotice));
+      else if (archiveNotice) rows.push(archiveNoticeBand(archiveNotice));
       rows.push(pinned.length
-        ? dragSection('pinned', [pinnedHeaderRow(pinned.length), ...pinned.map(tabRow)])
+        ? dragSection('pinned', [pinnedHeaderRow(TabSections.rowsOf(pinned.map((t) => t.id), state.tabs).length), ...tabRowsFor(pinned)])
         : dragEmptyZone('pinned'));
 
       const clusters = clusterTabs();
       const shortcutOffset = pinned.length ? 1 : 0;
+      // Recently closed sits at its slot (main's closedSlot): the number of
+      // groups and ungrouped tabs above it, so it can split a run. Newest
+      // first; every entry Blanc keeps.
+      const closed = (state.closed ?? []).slice().reverse();
+      const closedSlot = dragApi.closedSlotIndex(state);
+      let closedPlaced = !closed.length;
+      let itemIndex = 0;
+      const placeClosed = () => {
+        if (closedPlaced) return;
+        rows.push(closedBand(closed));
+        closedPlaced = true;
+      };
+      const due = () => !closedPlaced && itemIndex >= closedSlot;
       for (const [clusterIndex, { group, tabs: gtabs }] of clusters.entries()) {
+        if (due()) placeClosed();
         if (group) {
           const bandNodes = [groupHeaderRow(group, gtabs.length, clusterIndex + shortcutOffset)];
           // Collapsed: header alone. Open: indent membership under the group.
-          if (!group.collapsed) {
-            for (const t of gtabs) {
-              const row = tabRow(t);
-              row.classList.add('in-group');
-              bandNodes.push(row);
-            }
-          }
-          rows.push(groupBand(group, bandNodes));
+          if (!group.collapsed) bandNodes.push(...tabRowsFor(gtabs, { inGroup: true }));
+          rows.push(groupBand(group, bandNodes, gtabs[0].id));
+          itemIndex += 1;
         } else {
-          rows.push(dragSection('loose', gtabs.map(tabRow)));
+          let chunk = [];
+          // A split is drawn once; Recently closed never lands inside one.
+          for (const row of TabSections.rowsOf(gtabs.map((t) => t.id), state.tabs)) {
+            if (due()) {
+              if (chunk.length) rows.push(dragSection('loose', chunk));
+              chunk = [];
+              placeClosed();
+            }
+            const members = row.kind === 'tab' ? [row.id] : row.tabIds;
+            chunk.push(...tabRowsFor(members.map((id) => gtabs.find((t) => t.id === id)).filter(Boolean)));
+            itemIndex += members.length;
+          }
+          if (chunk.length) rows.push(dragSection('loose', chunk));
         }
       }
-      if (!clusters.some(({ group }) => !group)) rows.push(dragEmptyZone('loose'));
+      placeClosed();
+      // Below a last group there is still a place for an ungrouped tab: the
+      // empty zone a drag reveals.
+      if (!clusters.length || clusters[clusters.length - 1].group) rows.push(dragEmptyZone('loose'));
 
-      const furniture = [];
-      for (const device of remoteDevices) {
-        furniture.push(remoteHeaderRow(device));
-        if (unfoldedDevices.has(device.deviceId)) {
-          furniture.push(...clusterRemoteTabs(device).map((t) => remoteTabRow(t, device)));
-        }
-      }
-      const closed = (state.closed ?? []).slice(-4).reverse(); // newest first
-      if (closed.length) {
-        furniture.push(closedHeaderRow(closed.length));
-        if (closedSectionOpen) furniture.push(...closed.map(closedRow));
-      }
-      if (furniture.length) {
-        const wrap = document.createElement('div');
-        wrap.className = 'island-furniture';
-        wrap.append(...furniture);
-        rows.push(wrap);
-      }
       islandList.replaceChildren(...rows);
       // Only the resting tab list preserves row focus; the "/" command and
       // switcher branches drive focus from the input, not the rows.
       restoreRowFocus(rowAnchor);
     }
 
+    // The drawer shows only beside the resting list: typing a query or a
+    // command steps it aside until the field is clear again.
+    renderDevicesDrawer(!siteInfoOpen && !(inputTouched && (value.startsWith('/') || value.trim())), rowAnchor);
 
+    // The hint line keeps only the bang hint while a bang is typed and the
+    // private-tab note (and the site-info notes, written by renderSiteInfo);
+    // the address field and the Shortcuts sheet already teach "/" and ⌘1–9.
     if (!siteInfoOpen) {
-      islandHint.textContent = activeTab()?.private
-        ? blancI18n.t('hint.private')
-        : state.groups.length
-          ? blancI18n.t('hint.groups', { mod: modKey })
-          : blancI18n.t('hint.default', { mod: modKey });
+      islandHint.textContent = bang
+        ? blancI18n.t('hint.bang')
+        : activeTab()?.private ? blancI18n.t('hint.private') : '';
     }
+    observeBangIconRows();
+    refreshIslandTip();
+  }
+
+  /** Other devices (spec 2026-10-16 §6): the footer toggle, hidden with no
+   * other device to show, and the drawer between the list and the footer. */
+  function renderDevicesDrawer(resting, anchor = null) {
+    // Pages waiting here show the drawer's button even with no device's tabs,
+    // and its count becomes theirs (M7b §5).
+    footerDevices.hidden = !remoteDevices.length && !sentItems.length;
+    footerDevices.classList.toggle('has-sent', sentItems.length > 0);
+    footerDevicesCount.textContent = String(sentItems.length || remoteDevices.length);
+    const show = resting && devicesDrawerOpen && !footerDevices.hidden;
+    footerDevices.setAttribute('aria-expanded', String(show));
+    islandDrawer.hidden = !show;
+    if (!show) {
+      islandDrawer.replaceChildren();
+      return;
+    }
+    const rows = [];
+    if (sentItems.length) rows.push(sentHeaderRow(sentItems.length), ...sentItems.map(sentItemRow));
+    for (const device of remoteDevices) {
+      rows.push(remoteHeaderRow(device));
+      if (unfoldedDevices.has(device.deviceId)) {
+        rows.push(...clusterRemoteTabs(device).map((t) => remoteTabRow(t, device)));
+      }
+    }
+    islandDrawer.replaceChildren(...rows);
+    // Unfolding a device, or any re-render while the drawer is open, keeps
+    // keyboard focus on the device header it was on.
+    if (anchor?.deviceId) islandDrawer.querySelector(`[data-device-id="${CSS.escape(anchor.deviceId)}"]`)?.focus();
   }
 
   function renderPanel() {
     // The private theme scope follows the active tab.
     if (activeTab()?.private) document.documentElement.dataset.theme = 'private';
     else delete document.documentElement.dataset.theme;
+    // The footer's Spaces button draws the space's tile for that theme.
+    workspaceUI.repaintTrigger();
     renderPanelChrome();
     renderList();
   }
@@ -1624,20 +2831,28 @@
     searchProviderLabel = null;
   }
 
+  /** Whether typed text may go to the suggestion service. Provider
+   * autocomplete is intentionally off in private tabs: typed prefixes stay
+   * local until the user explicitly submits a search. Bang-shaped text
+   * (known or not, bangs on or off) never goes: the words beside a bang are
+   * meant for one site. Main refuses the same text at its boundary. A name
+   * prompt (Rename Group…) is not a search at all. */
+  function suggestionsAllowed(query) {
+    return !namePrompt
+      && inputTouched
+      && query.length >= 2
+      && !query.startsWith('/')
+      && !looksLikeAddress(query)
+      && !activeTab()?.private
+      && !addressInputComposing
+      && !suppressProviderSuggestions
+      && Bangs.parseBang(query) === null;
+  }
+
   function scheduleSearchSuggestions() {
     resetSearchSuggestions();
     const query = addressInput.value.trim();
-    // Provider autocomplete is intentionally off in private tabs: typed
-    // prefixes stay local until the user explicitly submits a search.
-    if (
-      !inputTouched
-      || query.length < 2
-      || query.startsWith('/')
-      || looksLikeAddress(query)
-      || activeTab()?.private
-      || addressInputComposing
-      || suppressProviderSuggestions
-    ) return;
+    if (!suggestionsAllowed(query)) return;
 
     const generation = suggestionRequestGeneration;
     suggestionDebounce = setTimeout(async () => {
@@ -1743,9 +2958,15 @@
     renderQueued = false;
     mode = next;
     glancePickerPurpose = next === 'glance' ? purpose : null;
+    if (next === 'find') findTabId = purpose?.findTabId ?? state.activeTabId;
     document.body.dataset.mode = next ?? '';
     document.body.dataset.glancePurpose = glancePickerPurpose ?? '';
-    if (next !== 'panel' && next !== 'palette') closeWorkspaceSwitcher();
+    if (next !== 'panel' && next !== 'palette' && next !== 'spaces') closeWorkspaceSwitcher();
+    // A group menu belongs to the surface that opened it: the panel's goes
+    // when the panel does, the side list's when any other mode replaces it.
+    if (groupMenu && (groupMenu.host === 'mode' ? next !== 'group-menu' : next !== 'panel' && next !== 'palette')) {
+      closeGroupMenu({ commit: true });
+    }
     backdrop.hidden = next !== 'panel' && next !== 'palette';
     panelAnchor.hidden = next !== 'panel' && next !== 'palette';
     findBar.hidden = next !== 'find';
@@ -1753,6 +2974,8 @@
     shieldPop.hidden = next !== 'shield';
     shieldPopPointer.hidden = next !== 'shield' || !shieldConnected;
     capturePop.hidden = next !== 'capture';
+    switcherCard.hidden = next !== 'switcher';
+    if (next !== 'switcher') switcherModel = null;
     displayShareBackdrop.hidden = next !== 'display-share';
     if (next !== 'display-share') displayShareModel = null;
     glancePickerEl.hidden = next !== 'glance';
@@ -1760,7 +2983,13 @@
     if (next === 'panel' || next === 'palette') {
       if (!reshow) {
         siteInfoOpen = false;
+        closedSectionOpen = false;
+        devicesDrawerOpen = false;
         pendingGroupTabId = null;
+        pendingGroupTabIds = null;
+        pendingRenameTabId = null;
+        renamePrefill = null;
+        namePrompt = null;
         clearWorkspacePopoverEditors();
         closeWorkspaceSwitcher();
         addressInputComposing = false;
@@ -1777,6 +3006,29 @@
       // tab). Glance's string purposes fall through harmlessly.
       if (purpose && typeof purpose === 'object' && purpose.beginGroupTabId != null) {
         pendingGroupTabId = purpose.beginGroupTabId;
+        pendingGroupTabIds = null;
+        pendingRenameTabId = null;
+      }
+      if (Array.isArray(purpose?.beginGroupTabIds)) { pendingGroupTabIds = purpose.beginGroupTabIds; pendingGroupTabId = null; }
+      // "Rename Tab…" (F46): same atomic payload as New Group… above.
+      if (purpose && typeof purpose === 'object' && purpose.renameTabId != null) {
+        pendingRenameTabId = purpose.renameTabId;
+        pendingGroupTabId = null;
+        renamePrefill = prefill ?? null;
+      }
+      // "Rename Group…": the same atomic payload makes the field a name prompt.
+      if (purpose && typeof purpose === 'object' && purpose.renameGroupId != null) {
+        namePrompt = { kind: 'group', id: purpose.renameGroupId, prefill: prefill ?? '', notice: '' };
+        pendingGroupTabId = null;
+        pendingGroupTabIds = null;
+        pendingRenameTabId = null;
+      }
+      // "Rename Device…" from the Other devices drawer: the same prompt.
+      if (purpose && typeof purpose === 'object' && purpose.renameDeviceId != null) {
+        namePrompt = { kind: 'device', id: purpose.renameDeviceId, prefill: prefill ?? '', notice: '' };
+        pendingGroupTabId = null;
+        pendingGroupTabIds = null;
+        pendingRenameTabId = null;
       }
       // A workspace row's context menu (main process) has no other channel
       // back into an already-open panel — same atomic-payload reasoning as
@@ -1786,9 +3038,8 @@
       // confirm state, replacing whatever the last one was. Editors open
       // inside the footer popover.
       if (purpose && typeof purpose === 'object') {
-        if (purpose.renameWorkspaceId) workspaceUI.begin('rename', wsWorkspaces.find((w) => w.id === purpose.renameWorkspaceId));
-        if (purpose.deleteWorkspaceId) workspaceUI.begin('delete', wsWorkspaces.find((w) => w.id === purpose.deleteWorkspaceId));
-        if (purpose.postImportWorkspace) { pendingPostImportWorkspacePrompt = true; workspaceUI.begin('save'); }
+        if (purpose.postImportWorkspace) { pendingPostImportWorkspacePrompt = true; workspaceUI.begin('new', null, { start: 'window' }); }
+        if (purpose.openSpaces) openWorkspaceSwitcher();
       }
       if (prefill) {
         // A menu-triggered command (e.g. "New Group…") arrives pre-typed —
@@ -1810,7 +3061,17 @@
         // A pending workspace edit/confirm already claimed focus on its own
         // inline control — the address input must not steal it back.
         addressInput.focus();
-        if (prefill) addressInput.setSelectionRange(prefill.length, prefill.length);
+        if (prefill) {
+          // "Rename Tab…" selects only the current name, so typing replaces
+          // it and the arrow keys edit it; other prefills park the cursor.
+          // A name prompt selects the whole name, so typing replaces it.
+          const from = namePrompt
+            ? 0
+            : pendingRenameTabId != null && prefill.startsWith('/rename ')
+              ? '/rename '.length
+              : prefill.length;
+          addressInput.setSelectionRange(from, prefill.length);
+        }
         else if (!reshow || !inputTouched) addressInput.select();
       }
     } else if (next === 'find') {
@@ -1818,13 +3079,39 @@
       findInput.select();
     } else if (next === 'glance') {
       if (!reshow) {
-        glancePickerInput.value = '';
+        glancePickerSession += 1;
+        // /glance <text> opens the picker already filtered.
+        glancePickerInput.value = typeof prefill === 'string' ? prefill : '';
         glancePickerSelectedId = null;
         glancePickerError = '';
         glancePickerBusy = false;
       }
       renderGlancePicker({ announce: !reshow });
       glancePickerInput.focus();
+    } else if (next === 'group-menu') {
+      // The side list's group menu: the whole overlay is this one menu.
+      if (purpose?.groupId && purpose.anchor) openGroupMenu(purpose.groupId, purpose.anchor, 'mode');
+    } else if (next === 'spaces') {
+      // The menu is the whole overlay here; data refreshes behind the first paint.
+      refreshSwitcherData();
+      if (purpose?.spaceMoveError) {
+        workspaceUI.showMoveError(purpose.spaceMoveError.name, purpose.spaceMoveError.error, purpose.spaceMoveError.movedCount);
+      } else if (purpose?.spaceLinkError) {
+        workspaceUI.showLinkError(purpose.spaceLinkError.name, purpose.spaceLinkError.error);
+      } else if (purpose?.newSpaceLinkTitle != null) {
+        workspaceUI.begin('new', null, { start: 'link', tabTitle: purpose.newSpaceLinkTitle });
+      } else if (Array.isArray(purpose?.newSpaceTabIds)) {
+        // From Move Group to Space ▸ the editor names the group (user data).
+        workspaceUI.begin('new', null, { start: 'tabs', tabId: purpose.newSpaceTabIds,
+          tabTitle: typeof purpose.newSpaceGroupName === 'string' ? purpose.newSpaceGroupName : blancI18n.t('tabsMenu.header', { count: purpose.newSpaceTabIds.length }) });
+      } else if (purpose?.miniNewSpace) {
+        // File → Move to Space ▸ → New space… in a mini window (#1734).
+        workspaceUI.begin('new', null, { start: 'mini', thisProfile: true,
+          tabTitle: blancI18n.t('tabsMenu.header', { count: movingTabCount(state) }) });
+      } else if (purpose?.newSpaceTabId != null) {
+        const tab = state.tabs.find((item) => item.id === purpose.newSpaceTabId);
+        workspaceUI.begin('new', null, { start: 'tab', tabId: purpose.newSpaceTabId, tabTitle: tab?.customTitle || tab?.title || tab?.url || '' });
+      } else if (!reshow) openWorkspaceSwitcher();
     } else if (next === 'shield') {
       renderShieldPop();
       (shieldChoosing ? shieldPopProvider.querySelector('input:checked:not(:disabled)') || shieldPopBack : shieldPopToggle.hidden ? shieldPopChangeProvider.disabled ? shieldPopSettings : shieldPopChangeProvider : shieldPopToggle).focus();
@@ -1833,6 +3120,57 @@
     } else if (next === 'capture') {
       renderCapturePop();
       capturePopRows.querySelector('.capture-pop-stop, .display-share-stop')?.focus();
+    } else if (next === 'switcher') {
+      const previousPick = switcherModel ? switcherModel.tabIds[switcherModel.pick] : undefined;
+      switcherModel = purpose?.switcher ?? null;
+      renderSwitcher({ announce: reshow ? 'step' : 'open', previousPick });
+    }
+  }
+
+  // The Ctrl+Tab card draws main's order and pick as they are; it keeps no
+  // order of its own and never takes focus (main reads the keys). A click on a
+  // tile is the one thing it sends back.
+  function renderSwitcher({ announce = null, previousPick } = {}) {
+    const model = switcherModel;
+    const entries = (model?.tabIds ?? [])
+      .map((id) => state.tabs.find((tab) => tab.id === id))
+      .filter(Boolean);
+    const pickId = model?.tabIds[model.pick];
+    const tiles = entries.map((tab, index) => {
+      const li = document.createElement('li');
+      li.className = 'switcher-tile';
+      li.id = `switcher-tile-${index}`;
+      li.setAttribute('role', 'option');
+      li.setAttribute('aria-selected', String(tab.id === pickId));
+      li.setAttribute('aria-label', tab.title || blancI18n.t('tab.untitled'));
+      li.dataset.i18nIgnore = 'aria-label'; // a page title
+      const icon = document.createElement('span');
+      setFavicon(icon, tab);
+      li.append(icon);
+      li.addEventListener('mousedown', (event) => {
+        event.preventDefault();
+        window.browserAPI.switcherPick(tab.id);
+      });
+      return li;
+    });
+    switcherTiles.replaceChildren(...tiles);
+    const picked = entries.find((tab) => tab.id === pickId);
+    const pickIndex = entries.indexOf(picked);
+    if (pickIndex >= 0) {
+      switcherTiles.setAttribute('aria-activedescendant', `switcher-tile-${pickIndex}`);
+      tiles[pickIndex].scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    } else {
+      switcherTiles.removeAttribute('aria-activedescendant');
+    }
+    switcherTitle.textContent = picked ? picked.title || blancI18n.t('tab.untitled') : '';
+    switcherTitle.dataset.i18nIgnore = '';
+    switcherHost.textContent = picked ? tabDomain(picked) : '';
+    switcherHost.dataset.i18nIgnore = '';
+    // Opening and each step say where the pick is; a repaint for another
+    // reason (a tab's title loading) says nothing.
+    if (picked && (announce === 'open' || (announce === 'step' && previousPick !== pickId))) {
+      const params = { title: picked.title || blancI18n.t('tab.untitled'), position: pickIndex + 1, count: entries.length };
+      switcherStatus.textContent = blancI18n.t(announce === 'open' ? 'switcher.opened' : 'switcher.step', params);
     }
   }
 
@@ -1982,6 +3320,8 @@
     shieldPopAvailability.textContent = controls.availability;
     shieldPopAvailability.hidden = !controls.availability;
     shieldPopUblock.hidden = !controls.canOpenUblock;
+    shieldPopRestartUblock.hidden = !controls.canRestartUblock;
+    shieldPopRestartUblock.disabled = shieldRestartingUblock;
     shieldPopToggle.hidden = v.variant !== 'site';
     shieldPopToggle.classList.toggle('on', v.on);
     shieldPopToggle.setAttribute('aria-checked', String(v.on));
@@ -2005,6 +3345,17 @@
       shieldPopDarkToggle.setAttribute('aria-checked', String(dark.on));
       document.getElementById('shieldPopDarkNote').hidden = dark.appliesNow;
     }
+    // Link routing (F60): the same rule /route writes, for links from other apps.
+    const route = v.route;
+    shieldPopRoute.hidden = !route;
+    if (route) {
+      shieldPopRouteLabel.textContent = blancI18n.t(route.scope === 'space' ? 'shield.routeSpace' : 'shield.route');
+      shieldPopRouteToggle.classList.toggle('on', route.on);
+      shieldPopRouteToggle.setAttribute('aria-checked', String(route.on));
+      shieldPopRouteNote.textContent = route.elsewhere
+        ? blancI18n.t('shield.routeElsewhere', { destination: route.elsewhere })
+        : blancI18n.t('shield.routeNote');
+    }
   }
 
   shieldPopToggle.addEventListener('click', () => {
@@ -2016,6 +3367,9 @@
   });
   shieldPopDarkToggle.addEventListener('click', () => {
     window.browserAPI.toggleDarkSiteOnActiveSite();
+  });
+  shieldPopRouteToggle.addEventListener('click', () => {
+    window.browserAPI.routeActiveSite('toggle');
   });
   function providerName(provider) { return provider === 'ublock-origin' ? 'uBlock Origin' : 'Blanc Blocker'; }
 
@@ -2079,6 +3433,24 @@
   shieldPopUblock.addEventListener('click', () => {
     window.browserAPI.openBlockingPopup().catch(() => {});
   });
+  // Settings' Retry, one click from where the failure shows. The provider's
+  // state broadcast hides the button once uBO is starting again.
+  shieldPopRestartUblock.addEventListener('click', async () => {
+    if (shieldRestartingUblock) return;
+    shieldRestartingUblock = true;
+    renderShieldPop();
+    let restarted = false;
+    try {
+      restarted = await window.browserAPI.retryBlocking();
+    } catch {
+      // The status line reports a failure that remains.
+    }
+    shieldRestartingUblock = false;
+    // After a restart the provider's broadcast decides; until it lands the
+    // button stays hidden rather than offering a second, refused click.
+    if (restarted) shieldPopRestartUblock.hidden = true;
+    else if (mode === 'shield') renderShieldPop();
+  });
   document.getElementById('shieldPopClose').addEventListener('click', () => window.browserAPI.closeOverlay('escape'));
   shieldPopSettings.addEventListener('click', () => {
     window.browserAPI.closeOverlay();
@@ -2088,7 +3460,7 @@
   function resetFind() {
     findInput.value = '';
     findCount.textContent = '';
-    if (findLastQuery && state.activeTabId) window.browserAPI.stopFindInPage(state.activeTabId);
+    if (findLastQuery && findTabId) window.browserAPI.stopFindInPage(findTabId);
     findLastQuery = null;
   }
 
@@ -2120,6 +3492,17 @@
   const RETRACT_MS = 200; // keep in step with OVERLAY_RETRACT_MS in main.js
   let lastPillRect = null;
   let morphTimer = null;
+  // Closing, the Spaces menu fades back into the Island's mark from where it
+  // hung; body[data-closing] keeps that placement while main holds the view.
+  // The Glance picker shrinks back the same way, keeping its purpose's
+  // placement until main lets the view go.
+  let overlayExitTimer = null;
+  function endOverlayExit() {
+    clearTimeout(overlayExitTimer);
+    overlayExitTimer = null;
+    document.body.dataset.closing = '';
+    if (mode !== 'glance') document.body.dataset.glancePurpose = '';
+  }
   let morphFrame = 0;
   let morphGeneration = 0;
   let drawnGeneration = 0;
@@ -2151,9 +3534,9 @@
     // Scaling warps the corners: a round corner under a non-uniform scale
     // renders as an ellipse, and no amount of pre-compensating the radius
     // holds it steady, because the radius interpolates linearly while the
-    // scale does not. The panel moves from the resting island's canonical
-    // 17px corner to its own 18px corner, so the corner barely moves at all —
-    // and with real width and height it doesn't.
+    // scale does not. The panel moves from the resting island's 14px corner
+    // to its own 18px corner, a small ease that real width and height keep
+    // round all the way.
     //
     // It also means the contents are revealed rather than squashed, so they
     // never rubber out on the way in.
@@ -2227,8 +3610,52 @@
     shieldPopPointer.hidden = mode !== 'shield' || !shieldConnected;
     if (Number.isFinite(x)) shieldPopPointer.style.left = `${x}px`;
   });
-  window.browserAPI.onOverlayShow(({ mode: next, prefill, purpose, pillRect }) => {
+  // A panel opened by hover closes once the pointer leaves it, until it is
+  // used (hover-panel-leave.js). Capture phase: rows stop their own events.
+  const HoverPanelLeave = globalThis.blancHoverPanelLeave;
+  let hoverLeave = HoverPanelLeave.initialLeaveState();
+  let hoverLeaveTimer = null;
+  function stepHoverLeave(event) {
+    const next = HoverPanelLeave.leaveStep(hoverLeave, event);
+    hoverLeave = next.state;
+    if (next.effect) {
+      clearTimeout(hoverLeaveTimer);
+      hoverLeaveTimer = null;
+    }
+    if (next.effect === 'start') {
+      hoverLeaveTimer = setTimeout(() => {
+        hoverLeaveTimer = null;
+        stepHoverLeave({ type: 'fired' });
+      }, HoverPanelLeave.LEAVE_GRACE_MS);
+    }
+    if (next.effect === 'close') window.browserAPI.closeOverlay('hover-leave');
+  }
+  const onPanelCard = (event) => HoverPanelLeave.pointNearCard(
+    { x: event.clientX, y: event.clientY }, islandPanel.getBoundingClientRect());
+  document.addEventListener('pointermove', (event) => {
+    if (hoverLeave.watching) stepHoverLeave({ type: 'move', inside: onPanelCard(event) });
+  }, { capture: true, passive: true });
+  document.documentElement.addEventListener('mouseleave', () => {
+    if (hoverLeave.watching) stepHoverLeave({ type: 'exit' });
+  });
+  document.addEventListener('keydown', () => stepHoverLeave({ type: 'interact' }), true);
+  for (const type of ['pointerdown', 'wheel']) {
+    document.addEventListener(type, (event) => {
+      if (hoverLeave.watching && onPanelCard(event)) stepHoverLeave({ type: 'interact' });
+    }, { capture: true, passive: true });
+  }
+
+  window.browserAPI.onOverlayShow((show) => {
+    const { mode: next, prefill, purpose, pillRect } = show;
+    searchPriorityResults = show.searchPriorityResults === true;
+    // The panel's side margin (styles.css #islandPanel): main widens it where
+    // the macOS window buttons sit beside the panel.
+    if (Number.isFinite(show.panelSideClearance)) {
+      document.documentElement.style.setProperty('--panel-side-clear', `${show.panelSideClearance}px`);
+    }
+    stepHoverLeave({ type: 'open', hoverOpened: next === 'panel' && purpose?.hoverOpened === true });
     const wasOpen = mode === next;
+    endOverlayExit();
     // A quick close/reopen can arrive while the old retract timer is still
     // holding `pointer-events: none` on the panel. Cancel that stale exit
     // before constructing the new opening state, or the fresh panel renders
@@ -2243,6 +3670,13 @@
   // Main's overlay before-input owns Escape; when the workspace popover is
   // open it forwards here instead of hideOverlay so editors dismiss first.
   window.browserAPI.onOverlayEscape(() => {
+    if (state.selectedTabIds?.length && ['panel', 'palette'].includes(mode)) { window.browserAPI.selectTab(null, 'clear'); return; }
+    if (groupMenu) {
+      const fromMode = groupMenu.host === 'mode';
+      closeGroupMenu({ commit: false });
+      if (fromMode) window.browserAPI.closeOverlay('escape');
+      return;
+    }
     if (mode === 'shield') {
       if (shieldChoosing) cancelShieldChoice();
       else window.browserAPI.closeOverlay('escape');
@@ -2294,18 +3728,32 @@
   }
 
   window.browserAPI.onOverlayHide((payload) => {
+    stepHoverLeave({ type: 'close' });
     islandDrag.cancel();
+    hideIslandTip();
+    // Closing the overlay any other way than Escape keeps a typed name.
+    closeGroupMenu({ commit: true });
+    // The next open may ask again (main refreshes stale copies on an ask).
+    bangIconRequester.reset();
     drawnGeneration += 1;
     const retracting = payload?.retract && (mode === 'panel' || mode === 'palette')
       && retractPanelIntoPill();
     if (mode === 'find') resetFind();
+    const leaving = mode === 'spaces' || mode === 'glance' ? mode : null;
+    if (leaving) {
+      endOverlayExit();
+      document.body.dataset.closing = leaving;
+      overlayExitTimer = setTimeout(endOverlayExit, RETRACT_MS);
+    }
     mode = null;
     glancePickerPurpose = null;
+    glancePickerSession += 1;
     glancePickerSelectedId = null;
     glancePickerError = '';
     glancePickerBusy = false;
     document.body.dataset.mode = '';
-    document.body.dataset.glancePurpose = '';
+    // The leaving picker keeps its purpose's placement until the exit ends.
+    if (leaving !== 'glance') document.body.dataset.glancePurpose = '';
     backdrop.hidden = true;
     if (retracting) {
       // The anchor stays up until the panel has shrunk away. pointer-events
@@ -2321,6 +3769,9 @@
     shieldPopPointer.hidden = true;
     shieldConnected = false;
     glancePickerEl.hidden = true;
+    switcherCard.hidden = true;
+    switcherModel = null;
+    switcherStatus.textContent = '';
     inputTouched = false;
     siteInfoOpen = false;
     commandResultGeneration += 1;
@@ -2328,6 +3779,10 @@
     addressInputComposing = false;
     suppressProviderSuggestions = false;
     pendingGroupTabId = null;
+    pendingGroupTabIds = null;
+    pendingRenameTabId = null;
+    renamePrefill = null;
+    namePrompt = null;
     clearWorkspacePopoverEditors();
     closeWorkspaceSwitcher();
     selectedResultIndex = -1;
@@ -2362,6 +3817,7 @@
   });
   document.addEventListener('keydown', (e) => {
     if (e.key !== 'Escape') return;
+    if (state.selectedTabIds?.length && ['panel', 'palette'].includes(mode)) { e.preventDefault(); e.stopPropagation(); window.browserAPI.selectTab(null, 'clear'); return; }
     // Prefer the IPC path (overlay:escape from main) — main's before-input
     // consumes Escape before this listener would see it. Kept as a fallback
     // for harnesses that inject keydown into the document directly.
@@ -2376,7 +3832,9 @@
       e.stopPropagation();
       return;
     }
-    window.browserAPI.closeOverlay();
+    // An Escape, as main's own path reports it: a surface opened from a
+    // control (the Glance card's Change) hands focus back to it.
+    window.browserAPI.closeOverlay('escape');
   });
 
   /** Layered Esc for the footer workspace popover. Returns true if handled
@@ -2395,6 +3853,10 @@
       : window.browserAPI.reload(state.activeTabId);
   });
   heartBtn.addEventListener('click', () => window.browserAPI.toggleBookmark());
+  readerBtn.addEventListener('click', () => {
+    window.browserAPI.closeOverlay();
+    window.browserAPI.toggleReaderMode(state.activeTabId);
+  });
   panelSiteInfo.addEventListener('click', () => {
     if (panelSiteInfo.hidden) return;
     siteInfoOpen = !siteInfoOpen;
@@ -2406,9 +3868,16 @@
   // These moved out of the scrollable list so they stay put while it shows
   // slash commands or Quick-Switcher results. Platform-correct shortcut hints.
   document.getElementById('footerNewTabKbd').textContent = `${modKey}T`;
-  document.getElementById('footerNewPrivateKbd').textContent = `${modShiftKey}N`;
-  footerNewTab.title = blancI18n.t('pill.newTab.title', { shortcut: `${modKey}T` });
-  footerNewPrivate.title = blancI18n.t('footer.newPrivate.title', { shortcut: `${modShiftKey}N` });
+  // These keep their visible words as their name; the tooltip's fuller text
+  // (with the shortcut) is also their accessible description.
+  for (const [button, text] of [
+    [footerNewTab, blancI18n.t('pill.newTab.title', { shortcut: `${modKey}T` })],
+    [footerNewPrivate, blancI18n.t('footer.newPrivate.title', { shortcut: `${modShiftKey}N` })],
+    [footerDevices, blancI18n.t('footer.devices.title')],
+  ]) {
+    button.dataset.tooltip = text;
+    button.setAttribute('aria-description', text);
+  }
 
   // focusAddress:false keeps the panel closed and lands the user on the fresh
   // tab, rather than main re-summoning the launchpad (its default for ⌘T).
@@ -2419,6 +3888,10 @@
   footerNewPrivate.addEventListener('click', () => {
     window.browserAPI.closeOverlay();
     window.browserAPI.createTab(null, { private: true, focusAddress: false });
+  });
+  footerDevices.addEventListener('click', () => {
+    devicesDrawerOpen = !devicesDrawerOpen;
+    renderList();
   });
   // Each shortcut opens its internal page; close first so main can re-show
   // the overlay cleanly where needed (mirrors runCommand for /favorites etc).
@@ -2435,8 +3908,6 @@
     e.stopPropagation();
     toggleWorkspaceSwitcher();
   });
-  wsSwitcherNew.addEventListener('click', () => beginCreateWorkspace());
-  wsSwitcherSaveAs.addEventListener('click', () => beginSaveWorkspace());
   // Click outside the popover (and outside its trigger) dismisses it without
   // collapsing the island — backdrop/list clicks still reach their handlers.
   document.addEventListener('mousedown', (e) => {
@@ -2468,6 +3939,7 @@
     renderList();
   });
   addressInput.addEventListener('input', (e) => {
+    elsewhereNotice = '';
     // Typing switches the list out of its resting mode: end any drag first.
     islandDrag.cancel();
     siteInfoOpen = false;
@@ -2480,6 +3952,9 @@
     // /group meant for the active tab.
     if (pendingGroupTabId != null && !addressInput.value.startsWith('/group')) {
       pendingGroupTabId = null;
+    }
+    if (pendingRenameTabId != null && !addressInput.value.startsWith('/rename')) {
+      pendingRenameTabId = null;
     }
     if (!addressInput.value.trim()) {
       // Do not clear a paste/drop taint here. Delete followed by Undo restores
@@ -2498,8 +3973,38 @@
     }
     renderList();
   });
+  /** Enter in a name prompt: an unchanged name just closes the panel; a
+   * refused one says why and keeps the prompt open. A device saved with an
+   * empty name shows its published name again. */
+  async function submitNamePrompt() {
+    const prompt = namePrompt;
+    const value = addressInput.value;
+    if (value.trim() === prompt.prefill.trim()) {
+      window.browserAPI.closeOverlay();
+      return;
+    }
+    if (prompt.kind === 'device') {
+      await window.browserAPI.renameDevice(prompt.id, value);
+      if (namePrompt === prompt) window.browserAPI.closeOverlay();
+      return;
+    }
+    const result = await window.browserAPI.renameGroup(prompt.id, value);
+    if (namePrompt !== prompt) return; // dismissed while main answered
+    if (result?.ok === false && result.error === 'duplicate') {
+      prompt.notice = blancI18n.t('groupMenu.duplicate', { name: value.trim() });
+      renderList();
+      return;
+    }
+    window.browserAPI.closeOverlay();
+  }
+
   addressInput.addEventListener('keydown', (e) => {
     if (e.isComposing) return;
+    if (namePrompt && e.key === 'Enter') {
+      e.preventDefault();
+      submitNamePrompt();
+      return;
+    }
     const unmodifiedArrow = !e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey;
     if (
       unmodifiedArrow
@@ -2509,9 +4014,7 @@
       e.preventDefault();
       if (selectedResultIndex < 0) {
         selectedResultIndex = e.key === 'ArrowDown'
-          // Search text already highlights its bare-Enter target, so Down moves
-          // past it. Address-shaped input has no such target and starts at row 0.
-          ? (looksLikeAddress(addressInput.value) ? 0 : Math.min(1, visibleResults.length - 1))
+          ? arrowStartIndex()
           : visibleResults.length - 1;
       } else {
         const delta = e.key === 'ArrowDown' ? 1 : -1;
@@ -2527,6 +4030,13 @@
       // Arrow navigation is an explicit choice, so it may select a completion,
       // weak local match, or local result while address-shaped text is typed.
       pickResult(visibleResults[selectedResultIndex]);
+    } else if (visibleResults[0]?.kind === 'bang') {
+      // The hint row is the bare-Enter target whatever the words look like.
+      pickResult(visibleResults[0]);
+    } else if (visibleResults[0]?.kind === 'bangPick' && addressInput.value.trim() === '!') {
+      // The picker alone: Enter does nothing rather than search for "!".
+      // A bare unknown code (`!ddgbang`) falls through to the final branch
+      // and searches as typed, as an unknown bang with words would.
     } else if (
       visibleResults.length
       && !looksLikeAddress(addressInput.value)
@@ -2550,11 +4060,11 @@
 
   function runFind(options) {
     const query = findInput.value;
-    if (!state.activeTabId || !query) {
+    if (!findTabId || !query) {
       findCount.textContent = '';
       return;
     }
-    window.browserAPI.findInPage(state.activeTabId, query, options);
+    window.browserAPI.findInPage(findTabId, query, options);
     findLastQuery = query;
   }
 
@@ -2566,7 +4076,7 @@
     if (!findInput.value) {
       findCount.textContent = '';
       findLastQuery = null;
-      if (state.activeTabId) window.browserAPI.stopFindInPage(state.activeTabId);
+      if (findTabId) window.browserAPI.stopFindInPage(findTabId);
       return;
     }
     runFind({ forward: true, findNext: true });
@@ -2587,24 +4097,59 @@
   // --- State sync ---
 
   async function refreshSwitcherData() {
-    const [favoritesList, historyList, remoteList, workspacesPayload] = await Promise.all([
+    const [favoritesList, historyList, remoteList, workspacesPayload, bangsPayload, archivedList, notice, sentList, elsewhereList] = await Promise.all([
       window.browserAPI.listFavorites(),
       window.browserAPI.listHistory({ limit: 300 }),
       window.browserAPI.listRemoteTabs(),
       window.browserAPI.listWorkspaces(),
+      window.browserAPI.bangs(),
+      window.browserAPI.archiveList(),
+      window.browserAPI.archiveNotice(),
+      window.browserAPI.listSentToThisDevice(),
+      // Main answers [] outside a mini window; asking always also covers a
+      // first panel that opens before the tabs payload says it is one.
+      window.browserAPI.listMiniSwitchTabs(),
     ]);
+    elsewhereTabs = Array.isArray(elsewhereList) ? elsewhereList : [];
     favorites = favoritesList;
     historyEntries = historyList;
+    archivedEntries = Array.isArray(archivedList) ? archivedList : [];
+    archiveNotice = notice ?? null;
     remoteDevices = remoteList;
+    sentItems = Array.isArray(sentList) ? sentList : [];
     applyWorkspacesPayload(workspacesPayload);
+    bangsState = bangsPayload;
     // Data lands after the panel already rendered — refresh it.
     if (mode === 'panel' || mode === 'palette') renderList();
   }
 
+  // Island size (#1292): the panel grows out of, and back into, the resting
+  // pill's corner (--island-resting-radius), which differs by size.
+  const applyIslandSize = (size) => {
+    const next = size || 'default';
+    if (document.documentElement.dataset.islandSize !== next) document.documentElement.dataset.islandSize = next;
+  };
+
   window.browserAPI.onTabsUpdated((payload) => {
+    applyIslandSize(payload.islandSize);
+    // Mini Window (#1138): no Spaces button in a mini window (CSS).
+    document.documentElement.toggleAttribute('data-mini-window', payload.miniWindow === true);
+    // Move to Space (#1734): from a mini window the Spaces menu moves its tabs.
+    workspaceUI.setMoveMode(payload.miniWindow === true, { tabCount: movingTabCount(payload) });
     const activeTabChanged = payload.activeTabId !== state.activeTabId;
+    if (JSON.stringify(payload.selectedTabIds ?? []) !== JSON.stringify(state.selectedTabIds ?? [])) {
+      const count = payload.selectedTabIds?.length ?? 0;
+      announceIsland(blancI18n.t(count ? 'tabsSelection.count' : 'tabsSelection.cleared', { count }));
+    }
     state = payload;
+    noteBangIconPrivacy();
     islandDrag.notePayload(payload);
+    // A group that closed or dissolved under its open menu takes the menu along.
+    if (groupMenu && !groupById(groupMenu.groupId)) {
+      const fromMode = groupMenu.host === 'mode';
+      closeGroupMenu({ commit: false });
+      if (fromMode) window.browserAPI.closeOverlay('cancel');
+    }
     if (mode === 'panel' || mode === 'palette') {
       if (!inputTouched) addressInput.value = addressDisplayValue(activeTab());
       if (activeTabChanged) {
@@ -2618,6 +4163,7 @@
     if (mode === 'glance') renderGlancePicker();
     if (mode === 'shield') renderShieldPop();
     if (mode === 'capture') renderCapturePop();
+    if (mode === 'switcher') renderSwitcher();
   });
   // Cached-first: the panel renders the cache instantly, and this repaints
   // when the panel-open refresh's pull lands (tab sync).
@@ -2625,6 +4171,18 @@
     remoteDevices = devices;
     if (mode === 'panel' || mode === 'palette') renderList();
   });
+  window.browserAPI.onSentToThisDeviceUpdated((items) => {
+    sentItems = Array.isArray(items) ? items : [];
+    if (mode === 'panel' || mode === 'palette') renderList();
+  });
+  // The bang settings changed (Settings, Profile Sync, a bang used, history
+  // cleared): the hint row and picker follow without a relaunch.
+  window.browserAPI.onBangsChanged((payload) => {
+    bangsState = payload;
+    if (mode === 'panel' || mode === 'palette') renderList();
+  });
+  // A bang site's icon arrived from Blanc's icon server, or was withdrawn.
+  window.browserAPI.onBangIconsChanged(applyBangIconChange);
   // Freshness for the workspaces section: a switch/rename/delete anywhere
   // (another window, or this one) must not leave a pull-once list showing a
   // stale "active" row or a name that no longer matches.
@@ -2632,8 +4190,17 @@
     applyWorkspacesPayload(payload);
     if (mode === 'panel' || mode === 'palette') renderList();
   });
+  // A space row's right-click choice (main's native menu) runs in this menu.
+  window.browserAPI.onWorkspaceAction(({ kind, id }) => {
+    const workspace = wsWorkspaces.find((w) => w.id === id);
+    if (workspace && (kind === 'edit' || kind === 'delete')) workspaceUI.begin(kind, workspace);
+  });
   window.browserAPI.getAllTabs().then((payload) => {
     state = payload;
+    applyIslandSize(payload.islandSize);
+    document.documentElement.toggleAttribute('data-mini-window', payload.miniWindow === true);
+    // Move to Space (#1734): from a mini window the Spaces menu moves its tabs.
+    workspaceUI.setMoveMode(payload.miniWindow === true, { tabCount: movingTabCount(payload) });
     if (mode === 'glance') renderGlancePicker();
   });
 
@@ -2662,6 +4229,23 @@
     const workspaceRowEl = tabRowEl ? null : e.target.closest('.workspace-row[data-workspace-id]');
     window.__blancCtxRowTabId = tabRowEl?.dataset.tabId ?? null;
     window.__blancCtxWorkspaceId = workspaceRowEl?.dataset.workspaceId ?? null;
+    // A named group's header opens its group menu (tab group colors spec
+    // §6); the Recently closed band's header is not a group and has none.
+    const groupHeader = tabRowEl || workspaceRowEl
+      ? null
+      : e.target.closest('#islandList [data-drag-header][data-group-id]');
+    if (groupHeader && groupHeader.dataset.groupId !== dragApi.constants.CLOSED_SECTION_ID) {
+      e.preventDefault();
+      releasePointerHold();
+      const r = groupHeader.getBoundingClientRect();
+      openGroupMenu(groupHeader.dataset.groupId, { right: r.right, top: r.top, bottom: r.bottom }, 'panel');
+      return;
+    }
+    // A device header in the Other devices drawer gets Rename Device…
+    // (device-context-menu.js).
+    window.__blancCtxDeviceId = tabRowEl || workspaceRowEl
+      ? null
+      : e.target.closest('#islandDrawer .island-ghead[data-device-id]')?.dataset.deviceId ?? null;
     // A context-menu press never completes as a click, and a native menu
     // swallows its pointerup — macOS menus even keep key-window status, so
     // the blur fallback never fires either. Without this release, the
@@ -2673,6 +4257,7 @@
       !e.target.closest('#addressInput')
       && window.__blancCtxRowTabId == null
       && window.__blancCtxWorkspaceId == null
+      && window.__blancCtxDeviceId == null
     ) {
       e.preventDefault();
     }

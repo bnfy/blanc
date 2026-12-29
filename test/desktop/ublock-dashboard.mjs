@@ -8,6 +8,7 @@ import http from 'node:http';
 import { _electron } from 'playwright';
 import poll from './support/poll.js';
 import testCalls from './support/test-hook-call.js';
+import { inMainTurn } from './support/main-turn.js';
 const { waitForValue } = poll;
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'blanc-ubo-dashboard-'));
 fs.mkdirSync(dir + '-Dev');
@@ -57,7 +58,7 @@ async function launch({ settle = true } = {}) {
   await waitForValue(() => call('startupReady'), Boolean, 'browser restore ready', 20000);
   if (settle) await settleUpdater();
 }
-const inBackground = source => electron.evaluate(({ webContents }, code) => webContents.getAllWebContents()
+const inBackground = source => inMainTurn(electron, ({ webContents }, code) => webContents.getAllWebContents()
   .find(wc => wc.getType() === 'backgroundPage').executeJavaScript(code), source);
 // A fresh profile's bundled lists count as never updated, so uBO starts an
 // update cycle shortly after ready, and that cycle ends in its own
@@ -97,17 +98,21 @@ const engineEvents = since => inBackground('JSON.stringify(self.blancEngineEvent
   .then(json => (JSON.parse(json) ?? []).map(event => `${event.what} @${event.at - since}ms`)).catch(String);
 let fixtureOpenedAt = null;
 let dashboard;
+// The Dashboard selects a tab only once uBO's background page answers
+// readyToFilter, so it needs the same allowance as ublock-origin.mjs's
+// UBO_UI_LOAD_MS: 8 s was too short on a slow Windows runner (Dec 27, 2026).
+const UBO_UI_LOAD_MS = 30_000;
 async function openDashboard() {
   await call('blockingOpen', 'dashboard');
   dashboard = await waitForValue(async () => (await electron.windows()).find(page => page.url().includes('/dashboard.html')), Boolean, 'Dashboard');
   await call('focusWindow');
-  await dashboard.locator('.tabButton.selected').waitFor();
+  await dashboard.locator('.tabButton.selected').waitFor({ timeout: UBO_UI_LOAD_MS });
   await dashboard.waitForFunction(() => {
     const mark = document.querySelector('#dashboard-nav .logo img');
     return mark?.src === 'blanc://ubo-brand/sunrise.png' && mark.complete && mark.naturalWidth > 0;
   });
   // The restored last pane can still be loading after the outer tab becomes visible.
-  await dashboard.frameLocator('#iframe').locator('#blancPaneHeader h1').waitFor();
+  await dashboard.frameLocator('#iframe').locator('#blancPaneHeader h1').waitFor({ timeout: UBO_UI_LOAD_MS });
   await dashboard.frameLocator('#iframe').locator('#blancPaneHeader h1').evaluate(node => node.ownerDocument.fonts.ready);
 }
 async function select(pane) {

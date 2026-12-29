@@ -13,10 +13,10 @@ const path = require('node:path');
 const main = fs.readFileSync(path.join(__dirname, '../../src/main/main.js'), 'utf8');
 
 function functionBody(name) {
-  const start = main.indexOf(`\nfunction ${name}(`);
+  const start = main.search(new RegExp(`\\n(?:async )?function ${name}\\(`));
   assert.notEqual(start, -1, `${name} not found in main.js`);
-  const next = main.indexOf('\nfunction ', start + 1);
-  return main.slice(start, next === -1 ? undefined : next);
+  const next = main.slice(start + 1).search(/\n(?:async )?function /);
+  return main.slice(start, next === -1 ? undefined : start + 1 + next);
 }
 
 test('opening a utility sheet attaches it through the shared overlay lifecycle', () => {
@@ -65,4 +65,40 @@ test('the 1Password fill capsule shares the overlay lifecycle and never detaches
   assert.doesNotMatch(detach, /removeChildView/);
   const ensure = functionBody('ensureFillStatusView');
   assert.match(ensure.slice(ensure.indexOf("once('destroyed'")), /removeChildView\(view\)/);
+});
+
+// Tab views had the same failure on Linux (Wayland, X11 and xvfb): after
+// switching back, Glance, Reopen Closed Tab or returning to a space the page
+// drew few or no frames and barely scrolled, a storage-bearing quiet tab woke
+// dead, and a tab moved to a new window stayed stuck. Tab views must go through
+// tab-view-lifecycle.js: hidden but window-owned, and nudged on arrival.
+test('switching away hides a tab view through the tab lifecycle and never removes it directly', () => {
+  const body = functionBody('detachTabView');
+  assert.match(body, /releaseTabView\(rt\(\)\.window, tab\.view\)/);
+  assert.doesNotMatch(body, /removeChildView/);
+});
+
+test('showing a tab view goes through the tab lifecycle so an arriving view is nudged', () => {
+  assert.match(functionBody('attachTabViewToWindow'), /attachTabView\(rt\(\)\.window, tab\.view, \{ createView: \(\) => new View\(\) \}\)/);
+  for (const name of ['setActiveTab', 'setGlanceTab']) {
+    const body = functionBody(name);
+    assert.match(body, /attachTabViewToWindow\(/, `${name} must attach through the tab lifecycle`);
+    assert.doesNotMatch(body, /addChildView\((?:next|tab|glanceTab)\.view\)/, `${name} must not attach a tab view directly`);
+  }
+});
+
+// The same check on the real AppImage, in the native Linux job, for validation
+// and release runs alike. It must not go through Playwright (or
+// support/packaged-cdp.mjs, which connects with it): Playwright's focus
+// emulation keeps a stuck page drawing.
+test('the packaged AppImage is checked for drawing, without Playwright, in every Linux run', () => {
+  const native = fs.readFileSync(path.join(__dirname, '../../.github/workflows/release-windows-linux.yml'), 'utf8');
+  const linux = native.slice(native.indexOf('\n  linux:\n'));
+  assert.equal((linux.match(/xvfb-run -a node test\/desktop\/packaged-tab-view-drawing-smoke\.mjs/g) || []).length, 1);
+  assert.match(linux, /for smoke in [^\n]*packaged-tab-view-drawing-smoke\.mjs support\/fixtures-server\.js /);
+  const step = linux.slice(linux.indexOf('- name: Verify packaged tab views keep drawing'));
+  assert.doesNotMatch(step.slice(0, step.indexOf('\n      - name:')), /\n {8}if:/, 'the check must run in release mode too');
+  const smoke = fs.readFileSync(path.join(__dirname, '../desktop/packaged-tab-view-drawing-smoke.mjs'), 'utf8');
+  assert.doesNotMatch(smoke, /from 'playwright'|require\('playwright'\)|from '\.\/support\/packaged-cdp\.mjs'/);
+  assert.match(smoke, /process\.exit\(1\)/);
 });

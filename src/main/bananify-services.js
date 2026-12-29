@@ -9,8 +9,7 @@
 // The product name comes from the packaged package.json, the same value
 // Electron uses for app.getName(), so plain `node --test` can load this file.
 const { productName } = require('../../package.json');
-
-const OFFICIAL_APP_NAME = 'Blanc';
+const { OFFICIAL_APP_NAME, FLAVOR, isPlayer } = require('./flavor');
 
 function isBananifyServiceUrl(url) {
   let host;
@@ -27,8 +26,10 @@ function isBananifyServiceUrl(url) {
     || host.endsWith('.bnfy-441.workers.dev');
 }
 
-function bananifyServiceAllowed(url, appName = productName) {
-  return appName === OFFICIAL_APP_NAME || !isBananifyServiceUrl(url);
+// Blanc Player calls none of them either, whatever its name (spec: no Sync,
+// telemetry, tab relay or What's New in Player).
+function bananifyServiceAllowed(url, appName = productName, flavor = FLAVOR) {
+  return (appName === OFFICIAL_APP_NAME && !isPlayer(flavor)) || !isBananifyServiceUrl(url);
 }
 
 module.exports = { OFFICIAL_APP_NAME, isBananifyServiceUrl, bananifyServiceAllowed };

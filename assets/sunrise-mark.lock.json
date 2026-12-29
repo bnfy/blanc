@@ -1,0 +1,10 @@
+{
+  "svg": {
+    "file": "assets/sunrise-mark.svg",
+    "sha256": "b263a1fe29b4e7839c58ab5578dbb0a27fe87b87e000eecceca7e1f8a2a1b657"
+  },
+  "master": {
+    "file": "assets/sunrise-mark-4096.png",
+    "sha256": "65bea87624bb99b9af856db7d07397ed1d09eb3772cacc1ccb1783d0921e0e84"
+  }
+}

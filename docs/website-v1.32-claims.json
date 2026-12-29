@@ -99,83 +99,12 @@
       "verdict": "qualified"
     },
     {
-      "id": "site-132-arc-alternative-02",
-      "source": "site/src/pages/arc-alternative.astro",
-      "exactWording": "Bring your Arc Spaces with you.",
-      "subject": "Blanc",
-      "evidenceGroups": [
-        "arcImport"
-      ],
-      "verdict": "qualified"
-    },
-    {
-      "id": "site-132-arc-alternative-03",
-      "source": "site/src/pages/arc-alternative.astro",
-      "exactWording": "Your Spaces, pinned tabs and folders.",
-      "subject": "Blanc",
-      "evidenceGroups": [
-        "arcImport"
-      ],
-      "verdict": "qualified"
-    },
-    {
-      "id": "site-132-arc-alternative-04",
-      "source": "site/src/pages/arc-alternative.astro",
-      "exactWording": "Open Bring Your Tabs (type /bring-tabs in the ⌘L or Ctrl+L panel), choose Arc and pick the Spaces you want. Each one comes across with its pinned tabs, its Today tabs, and its folders as tab groups. With Blanc Patron, each Space becomes a space in Blanc Spaces; without it, each Space opens in its own window. Tabs load only when you open them.",
-      "subject": "Blanc",
-      "evidenceGroups": [
-        "arcImport"
-      ],
-      "verdict": "qualified"
-    },
-    {
-      "id": "site-132-arc-alternative-05",
-      "source": "site/src/pages/arc-alternative.astro",
-      "exactWording": "What stays in Arc.",
-      "subject": "Blanc",
-      "evidenceGroups": [
-        "arcImport"
-      ],
-      "verdict": "qualified"
-    },
-    {
-      "id": "site-132-arc-alternative-06",
-      "source": "site/src/pages/arc-alternative.astro",
-      "exactWording": "Blanc reads Arc’s sidebar file on your computer and never changes it. Arc’s top-row Favorites can go into a Favorites folder named Arc. Sign-ins, passwords, history, archived tabs, Notes and Easels stay in Arc. Arc never came to Linux, so there you choose a StorableSidebar.json copied from a Mac or PC.",
-      "subject": "Blanc",
-      "evidenceGroups": [
-        "arcImport"
-      ],
-      "verdict": "qualified"
-    },
-    {
       "id": "site-132-arc-alternative-07",
       "source": "site/src/pages/arc-alternative.astro",
       "exactWording": "Blanc can import bookmarks into Favorites from Chromium-based browsers installed on your computer, such as Chrome, Edge and Brave.",
       "subject": "Blanc",
       "evidenceGroups": [
         "importing"
-      ],
-      "verdict": "qualified"
-    },
-    {
-      "id": "site-132-arc-alternative-08",
-      "source": "site/src/pages/arc-alternative.astro",
-      "exactWording": "Blanc does not install extensions from the Chrome Web Store, bring over your Arc sign-ins, passwords or history, or include an AI assistant. If you rely on any of those, Blanc may not be the right fit today.",
-      "subject": "Blanc",
-      "evidenceGroups": [
-        "arcImport",
-        "foundations"
-      ],
-      "verdict": "qualified"
-    },
-    {
-      "id": "site-132-home-01",
-      "source": "site/src/pages/index.astro",
-      "exactWording": "It can also bring your Spaces over from Arc.",
-      "subject": "Blanc",
-      "evidenceGroups": [
-        "arcImport"
       ],
       "verdict": "qualified"
     },
@@ -212,36 +141,6 @@
       "verdict": "qualified"
     },
     {
-      "id": "site-132-features-02",
-      "source": "site/src/pages/features.astro",
-      "exactWording": "Five interface languages",
-      "subject": "Blanc",
-      "evidenceGroups": [
-        "interfaceLanguages"
-      ],
-      "verdict": "qualified"
-    },
-    {
-      "id": "site-132-features-06",
-      "source": "site/src/pages/features.astro",
-      "exactWording": "Use Blanc in German, Spanish, French or Portuguese.",
-      "subject": "Blanc",
-      "evidenceGroups": [
-        "interfaceLanguages"
-      ],
-      "verdict": "qualified"
-    },
-    {
-      "id": "site-132-features-07",
-      "source": "site/src/pages/features.astro",
-      "exactWording": "Blanc’s own interface is available in English, German, Spanish, French and Portuguese (Brazil). It follows your computer’s language when it matches one of them, or you can choose one in Settings → General → Language.",
-      "subject": "Blanc",
-      "evidenceGroups": [
-        "interfaceLanguages"
-      ],
-      "verdict": "qualified"
-    },
-    {
       "id": "site-132-features-08",
       "source": "site/src/pages/features.astro",
       "exactWording": "The translations are machine-made, and a change applies after you relaunch Blanc. Blanc does not translate web pages.",
@@ -262,45 +161,12 @@
       "verdict": "verified"
     },
     {
-      "id": "site-132-workspaces-01",
-      "source": "site/src/pages/features/workspaces.astro",
-      "exactWording": "Open the space control in the command panel or type /space. Active Patrons can save the current window or create a blank space.",
-      "subject": "Blanc",
-      "evidenceGroups": [
-        "spaceCommand",
-        "workspaces"
-      ],
-      "verdict": "qualified"
-    },
-    {
       "id": "site-132-workspaces-02",
       "source": "site/src/pages/features/workspaces.astro",
       "exactWording": "Bring your Spaces from Arc",
       "subject": "Blanc",
       "evidenceGroups": [
         "arcImport"
-      ],
-      "verdict": "qualified"
-    },
-    {
-      "id": "site-132-workspaces-03",
-      "source": "site/src/pages/features/workspaces.astro",
-      "exactWording": "In Bring Your Tabs (type /bring-tabs), choose Arc, and each Space you pick becomes a space here, with its pinned tabs, its Today tabs and its folders as tab groups. Without an active Patron membership, each Arc Space opens in its own window instead. Switching from Arc",
-      "subject": "Blanc",
-      "evidenceGroups": [
-        "arcImport",
-        "workspaces"
-      ],
-      "verdict": "qualified"
-    },
-    {
-      "id": "site-132-guide-workspaces-01",
-      "source": "site/src/components/guides/workspaces.astro",
-      "exactWording": "Open the space control in the command panel or type /space. Active Patrons can save the current window or create a blank space.",
-      "subject": "Blanc",
-      "evidenceGroups": [
-        "spaceCommand",
-        "workspaces"
       ],
       "verdict": "qualified"
     },
@@ -315,30 +181,9 @@
       "verdict": "qualified"
     },
     {
-      "id": "site-132-guide-workspaces-03",
-      "source": "site/src/components/guides/workspaces.astro",
-      "exactWording": "In Bring Your Tabs (type /bring-tabs), choose Arc, and each Space you pick becomes a space here, with its pinned tabs, its Today tabs and its folders as tab groups. Without an active Patron membership, each Arc Space opens in its own window instead.",
-      "subject": "Blanc",
-      "evidenceGroups": [
-        "arcImport",
-        "workspaces"
-      ],
-      "verdict": "qualified"
-    },
-    {
       "id": "site-132-support-01",
       "source": "site/src/data/support-questions.json",
       "exactWording": "Can I bring my Spaces from Arc?",
-      "subject": "Blanc",
-      "evidenceGroups": [
-        "arcImport"
-      ],
-      "verdict": "qualified"
-    },
-    {
-      "id": "site-132-support-02",
-      "source": "site/src/data/support-questions.json",
-      "exactWording": "Yes. Type /bring-tabs in the ⌘L or Ctrl+L panel, choose Arc, and pick the Spaces you want. Each Space comes across with its pinned tabs, its Today tabs, and its folders as tab groups. With Blanc Patron, each Space becomes a space in Blanc Spaces; without it, each Space opens in its own window. Tabs load only when you open them. You can also add Arc’s top-row Favorites to a Favorites folder named Arc.",
       "subject": "Blanc",
       "evidenceGroups": [
         "arcImport"
@@ -398,6 +243,62 @@
   ],
   "supersededClaims": [
     {
+      "id": "site-132-arc-alternative-02",
+      "source": "site/src/pages/arc-alternative.astro",
+      "exactWording": "Bring your Arc Spaces with you.",
+      "subject": "Blanc",
+      "evidenceGroups": [
+        "arcImport"
+      ],
+      "verdict": "qualified",
+      "reason": "Superseded by the owner-approved October 19 switching guide; replacement wording and current release evidence are in docs/website-arc-switching-claims-v1.38.json."
+    },
+    {
+      "id": "site-132-arc-alternative-03",
+      "source": "site/src/pages/arc-alternative.astro",
+      "exactWording": "Your Spaces, pinned tabs and folders.",
+      "subject": "Blanc",
+      "evidenceGroups": [
+        "arcImport"
+      ],
+      "verdict": "qualified",
+      "reason": "Superseded by the owner-approved October 19 switching guide; replacement wording and current release evidence are in docs/website-arc-switching-claims-v1.38.json."
+    },
+    {
+      "id": "site-132-arc-alternative-05",
+      "source": "site/src/pages/arc-alternative.astro",
+      "exactWording": "What stays in Arc.",
+      "subject": "Blanc",
+      "evidenceGroups": [
+        "arcImport"
+      ],
+      "verdict": "qualified",
+      "reason": "Superseded by the owner-approved October 19 switching guide; replacement wording and current release evidence are in docs/website-arc-switching-claims-v1.38.json."
+    },
+    {
+      "id": "site-132-arc-alternative-06",
+      "source": "site/src/pages/arc-alternative.astro",
+      "exactWording": "Blanc reads Arc’s sidebar file on your computer and never changes it. Arc’s top-row Favorites can go into a Favorites folder named Arc. Sign-ins, passwords, history, archived tabs, Notes and Easels stay in Arc. Arc never came to Linux, so there you choose a StorableSidebar.json copied from a Mac or PC.",
+      "subject": "Blanc",
+      "evidenceGroups": [
+        "arcImport"
+      ],
+      "verdict": "qualified",
+      "reason": "Superseded by the owner-approved October 19 switching guide; replacement wording and current release evidence are in docs/website-arc-switching-claims-v1.38.json."
+    },
+    {
+      "id": "site-132-arc-alternative-08",
+      "source": "site/src/pages/arc-alternative.astro",
+      "exactWording": "Blanc does not install extensions from the Chrome Web Store, bring over your Arc sign-ins, passwords or history, or include an AI assistant. If you rely on any of those, Blanc may not be the right fit today.",
+      "subject": "Blanc",
+      "evidenceGroups": [
+        "arcImport",
+        "foundations"
+      ],
+      "verdict": "qualified",
+      "reason": "Superseded by the owner-approved October 19 switching guide; replacement wording and current release evidence are in docs/website-arc-switching-claims-v1.38.json."
+    },
+    {
       "id": "site-132-features-01",
       "source": "site/src/pages/features.astro",
       "exactWording": "Bring your Arc Spaces",
@@ -440,6 +341,120 @@
       ],
       "verdict": "qualified",
       "reason": "October 13, 2026: the Features board folds its separate Arc Spaces tile into the import tile, so one tile and popover cover bookmarks and Arc Spaces. The replacement wording is recorded in docs/website-v1.32-claims.json; the original remains in git history."
+    },
+    {
+      "id": "site-132-arc-alternative-04",
+      "source": "site/src/pages/arc-alternative.astro",
+      "exactWording": "Open Bring Your Tabs (type /bring-tabs in the ⌘L or Ctrl+L panel), choose Arc and pick the Spaces you want. Each one comes across with its pinned tabs, its Today tabs, and its folders as tab groups. With Blanc Patron, each Space becomes a space in Blanc Spaces; without it, each Space opens in its own window. Tabs load only when you open them.",
+      "subject": "Blanc",
+      "evidenceGroups": [
+        "arcImport"
+      ],
+      "verdict": "qualified",
+      "reason": "October 14, 2026: public v1.33.0 made Blanc Spaces free for everyone; Blanc Patron is optional support and unlocks nothing (owner decision, docs/superpowers/specs/2026-10-13-blanc-spaces-redesign-design.md). The replacement wording is recorded in docs/website-v1.33-claims.json; the original remains in git history."
+    },
+    {
+      "id": "site-132-workspaces-01",
+      "source": "site/src/pages/features/workspaces.astro",
+      "exactWording": "Open the space control in the command panel or type /space. Active Patrons can save the current window or create a blank space.",
+      "subject": "Blanc",
+      "evidenceGroups": [
+        "spaceCommand",
+        "workspaces"
+      ],
+      "verdict": "qualified",
+      "reason": "October 14, 2026: public v1.33.0 made Blanc Spaces free for everyone; Blanc Patron is optional support and unlocks nothing (owner decision, docs/superpowers/specs/2026-10-13-blanc-spaces-redesign-design.md). The replacement wording is recorded in docs/website-v1.33-claims.json; the original remains in git history."
+    },
+    {
+      "id": "site-132-workspaces-03",
+      "source": "site/src/pages/features/workspaces.astro",
+      "exactWording": "In Bring Your Tabs (type /bring-tabs), choose Arc, and each Space you pick becomes a space here, with its pinned tabs, its Today tabs and its folders as tab groups. Without an active Patron membership, each Arc Space opens in its own window instead. Switching from Arc",
+      "subject": "Blanc",
+      "evidenceGroups": [
+        "arcImport",
+        "workspaces"
+      ],
+      "verdict": "qualified",
+      "reason": "October 14, 2026: public v1.33.0 made Blanc Spaces free for everyone; Blanc Patron is optional support and unlocks nothing (owner decision, docs/superpowers/specs/2026-10-13-blanc-spaces-redesign-design.md). The replacement wording is recorded in docs/website-v1.33-claims.json; the original remains in git history."
+    },
+    {
+      "id": "site-132-guide-workspaces-01",
+      "source": "site/src/components/guides/workspaces.astro",
+      "exactWording": "Open the space control in the command panel or type /space. Active Patrons can save the current window or create a blank space.",
+      "subject": "Blanc",
+      "evidenceGroups": [
+        "spaceCommand",
+        "workspaces"
+      ],
+      "verdict": "qualified",
+      "reason": "October 14, 2026: public v1.33.0 made Blanc Spaces free for everyone; Blanc Patron is optional support and unlocks nothing (owner decision, docs/superpowers/specs/2026-10-13-blanc-spaces-redesign-design.md). The replacement wording is recorded in docs/website-v1.33-claims.json; the original remains in git history."
+    },
+    {
+      "id": "site-132-guide-workspaces-03",
+      "source": "site/src/components/guides/workspaces.astro",
+      "exactWording": "In Bring Your Tabs (type /bring-tabs), choose Arc, and each Space you pick becomes a space here, with its pinned tabs, its Today tabs and its folders as tab groups. Without an active Patron membership, each Arc Space opens in its own window instead.",
+      "subject": "Blanc",
+      "evidenceGroups": [
+        "arcImport",
+        "workspaces"
+      ],
+      "verdict": "qualified",
+      "reason": "October 14, 2026: public v1.33.0 made Blanc Spaces free for everyone; Blanc Patron is optional support and unlocks nothing (owner decision, docs/superpowers/specs/2026-10-13-blanc-spaces-redesign-design.md). The replacement wording is recorded in docs/website-v1.33-claims.json; the original remains in git history."
+    },
+    {
+      "id": "site-132-support-02",
+      "source": "site/src/data/support-questions.json",
+      "exactWording": "Yes. Type /bring-tabs in the ⌘L or Ctrl+L panel, choose Arc, and pick the Spaces you want. Each Space comes across with its pinned tabs, its Today tabs, and its folders as tab groups. With Blanc Patron, each Space becomes a space in Blanc Spaces; without it, each Space opens in its own window. Tabs load only when you open them. You can also add Arc’s top-row Favorites to a Favorites folder named Arc.",
+      "subject": "Blanc",
+      "evidenceGroups": [
+        "arcImport"
+      ],
+      "verdict": "qualified",
+      "reason": "October 14, 2026: public v1.33.0 made Blanc Spaces free for everyone; Blanc Patron is optional support and unlocks nothing (owner decision, docs/superpowers/specs/2026-10-13-blanc-spaces-redesign-design.md). The replacement wording is recorded in docs/website-v1.33-claims.json; the original remains in git history."
+    },
+    {
+      "id": "site-132-home-01",
+      "source": "site/src/pages/index.astro",
+      "exactWording": "It can also bring your Spaces over from Arc.",
+      "subject": "Blanc",
+      "evidenceGroups": [
+        "arcImport"
+      ],
+      "verdict": "qualified",
+      "reason": "October 15, 2026 cinematic homepage redesign (owner request; draft PR, not deployed): the homepage was rebuilt from the Switch-page brainstorm, and this wording no longer renders. The replacement copy is recorded in docs/website-cinematic-homepage-claims-v1.34.json."
+    },
+    {
+      "id": "site-132-features-02",
+      "source": "site/src/pages/features.astro",
+      "exactWording": "Five interface languages",
+      "subject": "Blanc",
+      "evidenceGroups": [
+        "interfaceLanguages"
+      ],
+      "verdict": "qualified",
+      "reason": "October 16, 2026: Italian has been selectable since public v1.33.0, so the Features page lists six interface languages; the new wording is in docs/website-v1.35-claims.json."
+    },
+    {
+      "id": "site-132-features-06",
+      "source": "site/src/pages/features.astro",
+      "exactWording": "Use Blanc in German, Spanish, French or Portuguese.",
+      "subject": "Blanc",
+      "evidenceGroups": [
+        "interfaceLanguages"
+      ],
+      "verdict": "qualified",
+      "reason": "October 16, 2026: Italian has been selectable since public v1.33.0, so the Features page lists six interface languages; the new wording is in docs/website-v1.35-claims.json."
+    },
+    {
+      "id": "site-132-features-07",
+      "source": "site/src/pages/features.astro",
+      "exactWording": "Blanc’s own interface is available in English, German, Spanish, French and Portuguese (Brazil). It follows your computer’s language when it matches one of them, or you can choose one in Settings → General → Language.",
+      "subject": "Blanc",
+      "evidenceGroups": [
+        "interfaceLanguages"
+      ],
+      "verdict": "qualified",
+      "reason": "October 16, 2026: Italian has been selectable since public v1.33.0, so the Features page lists six interface languages; the new wording is in docs/website-v1.35-claims.json."
     }
   ]
 }

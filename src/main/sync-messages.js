@@ -19,11 +19,18 @@ const ERROR_KEYS = {
   conflict: 'sync.error.conflict',
   server: 'sync.error.server',
   'server-error': 'sync.error.serverError',
+  'erasure-pending': 'sync.error.erasurePending',
+  'account-quota': 'sharedSpaces.accountFull',
   offline: 'sync.error.offline',
   'sync-off': 'sync.error.off',
   'local-key-protect': 'sync.error.localKeyProtect',
   'local-key-unlock': 'sync.error.localKeyUnlock',
   'wipe-offline': 'sync.error.wipeOffline',
+  'pair-not-found': 'sync.error.pairNotFound',
+  'pair-unavailable': 'sync.error.pairUnavailable',
+  'pair-invalid': 'sync.error.pairInvalid',
+  'sync-on': 'sync.error.syncOn',
+  'not-ready': 'settings.sync.sheet.notReady',
 };
 
 // SyncKeyStorageError codes (sync-key-storage.js, sync.js).

@@ -1,0 +1,293 @@
+{
+  "source": "site/src/pages/index.astro",
+  "reviewed": "2026-12-27",
+  "claims": [
+    {
+      "exactWording": "Explore the new Island, Chrome extensions and built-in ad blocking in Blanc 2. Try the desktop beta for Mac, Windows and Linux, or discover Blancmail.",
+      "subject": "Blanc 2 desktop beta",
+      "evidence": [
+        "docs/website-blanc-beta-2.0.0-beta.29-claims.json",
+        "docs/website-blanc-beta-windows-161.0.8219.970-claims.json",
+        "docs/website-blanc-beta-linux-161.0.8219.997-claims.json",
+        "v1.56.1:package.json",
+        "chromium-beta-2.0.0-beta.29:chromium/blanc/island/host.html",
+        "chromium-beta-2.0.0-beta.29:chromium/lanes/desktop.json"
+      ],
+      "qualification": "The three desktop downloads are betas. Blanc 1 uses Electron.",
+      "verdict": "qualified"
+    },
+    {
+      "exactWording": "Meet Blanc 2. The browser built around one little Island, now on full Chromium.",
+      "subject": "Blanc 2 desktop beta",
+      "evidence": [
+        "docs/website-blanc-beta-2.0.0-beta.29-claims.json",
+        "docs/website-blanc-beta-windows-161.0.8219.970-claims.json",
+        "docs/website-blanc-beta-linux-161.0.8219.997-claims.json",
+        "v1.56.1:package.json",
+        "chromium-beta-2.0.0-beta.29:chromium/blanc/island/host.html",
+        "chromium-beta-2.0.0-beta.29:chromium/lanes/desktop.json"
+      ],
+      "qualification": "The three desktop downloads are betas. Blanc 1 uses Electron.",
+      "verdict": "qualified"
+    },
+    {
+      "exactWording": "Coming in late January",
+      "subject": "Blanc 2 launch plan",
+      "evidence": [
+        "December 23 launch brief and approval",
+        "docs/chromium-upgrade-schedule.md"
+      ],
+      "qualification": "The date is the planned stable launch. Today the page offers the beta. The last line is the social card.",
+      "verdict": "aspirational"
+    },
+    {
+      "exactWording": "Blanc 2 arrives in late January. Get a first look with the desktop beta.",
+      "subject": "Blanc 2 launch plan",
+      "evidence": [
+        "December 23 launch brief and approval",
+        "docs/chromium-upgrade-schedule.md"
+      ],
+      "qualification": "The date is the planned stable launch. Today the page offers the beta. The last line is the social card.",
+      "verdict": "aspirational"
+    },
+    {
+      "exactWording": "Full Chromium. Late January.",
+      "subject": "Blanc 2 launch plan",
+      "evidence": [
+        "December 23 launch brief and approval",
+        "docs/chromium-upgrade-schedule.md"
+      ],
+      "qualification": "The date is the planned stable launch. Today the page offers the beta. The last line is the social card.",
+      "verdict": "aspirational"
+    },
+    {
+      "exactWording": "Pin sites, group tabs by project and reopen recently closed pages, all from the Island. Try a tile or a tab.",
+      "subject": "Blanc 2 desktop beta",
+      "evidence": [
+        "chromium-beta-2.0.0-beta.29:chromium/blanc/island/prototype.css",
+        "chromium-beta-2.0.0-beta.29:chromium/blanc/island/tab-drag.js",
+        "chromium-beta-2.0.0-beta.29:chromium/blanc/island/overlay.js",
+        "site/src/components/HomeIsland.astro",
+        "site/src/scripts/blanc-2/story.js",
+        "site/src/data/beta-releases.json"
+      ],
+      "qualification": "The preview uses eight ungrouped pins and two sample tab groups. Selecting a tile or tab updates the preview address. Recently closed and the toolbar illustrate browser features without accessing browsing history or opening sites.",
+      "verdict": "qualified"
+    },
+    {
+      "exactWording": "We rebuilt Blanc directly on Chromium. Add your favorite extensions from the Chrome Web Store and open them from the Island.",
+      "subject": "Blanc 2 desktop beta",
+      "evidence": [
+        "chromium-beta-2.0.0-beta.29:chromium/blanc/island/host.html",
+        "chromium-beta-2.0.0-beta.29:chromium/blanc/island/extensions.js",
+        "site/src/data/beta-releases.json"
+      ],
+      "qualification": "The example catalog illustrates the store flow. No guarantee of compatibility with every extension. Site access depends on permissions.",
+      "verdict": "qualified"
+    },
+    {
+      "exactWording": "Blocks ads and known trackers from your first tab. It’s on by default.",
+      "subject": "Blanc 2 desktop beta",
+      "evidence": [
+        "chromium-beta-2.0.0-beta.29:chromium/blanc/services/blocker/blocking_policy.inc",
+        "chromium-beta-2.0.0-beta.29:chromium/tests/fork-steps/island.mjs",
+        "docs/website-family-homepage-claims.json"
+      ],
+      "qualification": "Default protection applies to known trackers and does not claim to catch every ad.",
+      "verdict": "qualified"
+    },
+    {
+      "exactWording": "Connect up to five accounts on Mac. Get your own encrypted inbox.day mailbox on Mac, iPhone and the web.",
+      "subject": "Blancmail",
+      "evidence": [
+        "docs/website-family-homepage-claims.json",
+        "site/src/data/mail-mac-release.json",
+        "site/src/data/mail-iphone-beta.json",
+        "site/src/pages/mail.astro",
+        "site/src/pages/mail/address.astro",
+        "docs/website-mail-redesign-2026-12-04.md"
+      ],
+      "qualification": "The Mac limit includes a connected Blancmail mailbox. The iPhone beta uses Blanc addresses. Hosted storage and message delivery are explained separately on /mail/address.",
+      "verdict": "qualified"
+    },
+    {
+      "exactWording": "We’re targeting Chromium 161 for Blanc 2.0. After launch, we plan to follow each Chrome Stable milestone , usually every two weeks. Our targets start with the first Stable release that includes a change, excluding Early Stable previews.",
+      "subject": "Blanc 2 update plan",
+      "evidence": [
+        "docs/chromium-upgrade-schedule.md",
+        "docs/chromium-updates.md",
+        "https://developer.chrome.com/blog/chrome-two-week-start"
+      ],
+      "qualification": "Desktop targets from the first applicable Stable release, excluding Early Stable. These are plans, not measured historical turnaround times.",
+      "verdict": "aspirational"
+    },
+    {
+      "exactWording": "7 days For new milestones and routine security patches.",
+      "subject": "Blanc 2 update plan",
+      "evidence": [
+        "docs/chromium-upgrade-schedule.md",
+        "docs/chromium-updates.md",
+        "https://developer.chrome.com/blog/chrome-two-week-start"
+      ],
+      "qualification": "Desktop targets from the first applicable Stable release, excluding Early Stable. These are plans, not measured historical turnaround times.",
+      "verdict": "aspirational"
+    },
+    {
+      "exactWording": "72 hours For fixes when Google reports that attackers are already exploiting a flaw.",
+      "subject": "Blanc 2 update plan",
+      "evidence": [
+        "docs/chromium-upgrade-schedule.md",
+        "docs/chromium-updates.md",
+        "https://developer.chrome.com/blog/chrome-two-week-start"
+      ],
+      "qualification": "Desktop targets from the first applicable Stable release, excluding Early Stable. These are plans, not measured historical turnaround times.",
+      "verdict": "aspirational"
+    },
+    {
+      "exactWording": "Check your beta’s Chromium version.",
+      "subject": "Blanc 2 desktop beta",
+      "evidence": [
+        "docs/website-blanc-beta-2.0.0-beta.29-claims.json",
+        "docs/website-blanc-beta-windows-161.0.8219.970-claims.json",
+        "docs/website-blanc-beta-linux-161.0.8219.997-claims.json",
+        "site/src/pages/download.astro",
+        "site/src/data/beta-releases.json"
+      ],
+      "qualification": "Mac requires Apple silicon. Each desktop beta has a separate profile. Protected playback is excluded and site compatibility is an expectation.",
+      "verdict": "qualified"
+    },
+    {
+      "exactWording": "Yes. The beta has its own profile and passkeys. You can keep using Blanc 1 while you try it.",
+      "subject": "Blanc 2 desktop beta",
+      "evidence": [
+        "docs/website-blanc-beta-2.0.0-beta.29-claims.json",
+        "docs/website-blanc-beta-windows-161.0.8219.970-claims.json",
+        "docs/website-blanc-beta-linux-161.0.8219.997-claims.json",
+        "site/src/pages/download.astro",
+        "site/src/data/beta-releases.json",
+        "chromium-beta-2.0.0-beta.29:chromium/tests/native-passkeys.mjs",
+        "site/src/data/support-questions.json"
+      ],
+      "qualification": "Mac requires Apple silicon. Each desktop beta has a separate profile. Protected playback is excluded and site compatibility is an expectation. The Mac beta.2 notes and current beta tests cover separate credentials. Touch ID depends on a compatible Mac.",
+      "verdict": "qualified"
+    },
+    {
+      "exactWording": "All features, including Blanc Spaces, are free. Blanc Patron supports development and doesn’t unlock any features.",
+      "subject": "Blanc Browser",
+      "evidence": [
+        "v1.56.1:src/main/patron-model.js",
+        "docs/website-family-homepage-claims.json",
+        "site/src/pages/patron.astro"
+      ],
+      "qualification": "Applies to the browser. Blancmail has separate pricing.",
+      "verdict": "verified"
+    },
+    {
+      "exactWording": "On desktop, yes. Click the puzzle piece in the Island and choose Discover to browse the Chrome Web Store. Under Installed , you can review site access or turn an extension off. See the demo.",
+      "subject": "Blanc 2 desktop beta",
+      "evidence": [
+        "chromium-beta-2.0.0-beta.29:chromium/blanc/island/host.html",
+        "chromium-beta-2.0.0-beta.29:chromium/blanc/island/extensions.js",
+        "site/src/data/beta-releases.json",
+        "docs/website-blanc-2-trust-claims.json"
+      ],
+      "qualification": "The example catalog illustrates the store flow. No guarantee of compatibility with every extension. Site access depends on permissions.",
+      "verdict": "qualified"
+    },
+    {
+      "exactWording": "Most sites that work in Chrome should work in Blanc 2. On Mac and Windows, download Blanc Player for Netflix and Spotify. This separate app requires an Apple silicon Mac or Windows x64. The Linux beta doesn’t support protected playback yet.",
+      "subject": "Blanc 2 desktop beta and Blanc Player",
+      "evidence": [
+        "docs/website-blanc-beta-2.0.0-beta.30-claims.json",
+        "docs/website-blanc-beta-windows-161.0.8219.970-claims.json",
+        "docs/website-blanc-beta-linux-161.0.8219.997-claims.json",
+        "docs/release-incidents/2026-12-22-player-v1.0.0.md",
+        "docs/website-blanc-player-1.0.1-claims.json",
+        "site/src/data/blanc-player.json",
+        "build/player.config.cjs"
+      ],
+      "qualification": "Compatibility varies by site. Protected playback uses a separate Electron app on Apple silicon Macs and Windows x64. Netflix and Spotify were checked on Player 1.0.0. No automatic installation or Linux Player download is promised.",
+      "verdict": "qualified"
+    },
+    {
+      "exactWording": "With search suggestions on, your provider can receive part of your search as you type, except in private tabs. Your provider still gets the search you submit.",
+      "subject": "Blanc 2 desktop beta",
+      "evidence": [
+        "docs/website-blanc-2-trust-claims.json",
+        "site/src/pages/trust.astro",
+        "chromium-beta-2.0.0-beta.36:chromium/blanc/browser/ui/browser_api/search.cc",
+        "chromium-beta-2.0.0-beta.36:chromium/blanc/browser/ui/browser_api/suggestion_policy.cc",
+        "chromium-beta-windows-161.0.8219.970:chromium/blanc/browser/ui/browser_api/search.cc",
+        "chromium-beta-windows-161.0.8219.970:chromium/blanc/browser/ui/browser_api/suggestion_policy.cc",
+        "chromium-beta-linux-161.0.8219.997:chromium/blanc/browser/ui/browser_api/search.cc",
+        "chromium-beta-linux-161.0.8219.997:chromium/blanc/browser/ui/browser_api/suggestion_policy.cc"
+      ],
+      "qualification": "Suggestions start enabled. The provider, private context, filters and cache can prevent a request. The example assumes a supported provider and an ordinary submitted search, distinct from typing.",
+      "verdict": "qualified"
+    },
+    {
+      "exactWording": "“Help improve Blanc” lets Mac beta 36, Windows build 995 and Linux build 997 send one launch report per session. It excludes searches, pages you visit and feature use.",
+      "subject": "Blanc 2 desktop beta",
+      "evidence": [
+        "docs/website-blanc-2-trust-claims.json",
+        "site/src/pages/trust.astro",
+        "site/src/pages/privacy.astro",
+        "cloudflare/ping-worker/src/index.js",
+        "cloudflare/ping-worker/src/first-seen.js",
+        "chromium-beta-2.0.0-beta.36:chromium/blanc/browser/ui/first_run.inc",
+        "chromium-beta-2.0.0-beta.36:chromium/blanc/browser/ui/telemetry.inc",
+        "chromium-beta-windows-161.0.8219.995:chromium/blanc/browser/ui/first_run.inc",
+        "chromium-beta-windows-161.0.8219.995:chromium/blanc/browser/ui/telemetry.inc",
+        "chromium-beta-linux-161.0.8219.997:chromium/blanc/browser/ui/first_run.inc",
+        "chromium-beta-linux-161.0.8219.997:chromium/blanc/browser/ui/telemetry.inc"
+      ],
+      "qualification": "Mac 36, Windows 995 and Linux 997 use TelemetryVersion for the beta launch and disable feature-use and first-day events (the same telemetry.inc). This distinction is specific to the published tags. The collector separates beta counts and excludes them from the Google Analytics mirror.",
+      "verdict": "qualified"
+    },
+    {
+      "exactWording": "Both settings start on. You can turn either off during setup or later in Settings.",
+      "subject": "Blanc 2 desktop beta",
+      "evidence": [
+        "docs/website-blanc-2-trust-claims.json",
+        "site/src/pages/trust.astro",
+        "chromium-beta-2.0.0-beta.36:chromium/blanc/browser/ui/browser_api/search.cc",
+        "chromium-beta-2.0.0-beta.36:chromium/blanc/browser/ui/browser_api/suggestion_policy.cc",
+        "chromium-beta-windows-161.0.8219.995:chromium/blanc/browser/ui/browser_api/search.cc",
+        "chromium-beta-windows-161.0.8219.995:chromium/blanc/browser/ui/browser_api/suggestion_policy.cc",
+        "chromium-beta-linux-161.0.8219.997:chromium/blanc/browser/ui/browser_api/search.cc",
+        "chromium-beta-linux-161.0.8219.997:chromium/blanc/browser/ui/browser_api/suggestion_policy.cc",
+        "site/src/pages/privacy.astro",
+        "cloudflare/ping-worker/src/index.js",
+        "cloudflare/ping-worker/src/first-seen.js",
+        "chromium-beta-2.0.0-beta.36:chromium/blanc/browser/ui/first_run.inc",
+        "chromium-beta-2.0.0-beta.36:chromium/blanc/browser/ui/telemetry.inc",
+        "chromium-beta-windows-161.0.8219.995:chromium/blanc/browser/ui/first_run.inc",
+        "chromium-beta-windows-161.0.8219.995:chromium/blanc/browser/ui/telemetry.inc",
+        "chromium-beta-linux-161.0.8219.997:chromium/blanc/browser/ui/first_run.inc",
+        "chromium-beta-linux-161.0.8219.997:chromium/blanc/browser/ui/telemetry.inc"
+      ],
+      "qualification": "Suggestions start enabled. The provider, private context, filters and cache can prevent a request. The example assumes a supported provider and an ordinary submitted search, distinct from typing. Mac 36, Windows 995 and Linux 997 use TelemetryVersion for the beta launch and disable feature-use and first-day events (the same telemetry.inc). This distinction is specific to the published tags. The collector separates beta counts and excludes them from the Google Analytics mirror.",
+      "verdict": "qualified"
+    },
+    {
+      "exactWording": "Blanc 1.56.1",
+      "subject": "Blanc 1",
+      "evidence": [
+        "docs/release-incidents/2026-12-18-v1.56.1.md",
+        "v1.56.1:package.json"
+      ],
+      "qualification": "The legacy download menu identifies the stable release by version.",
+      "verdict": "verified"
+    },
+    {
+      "exactWording": "Get Blanc updates and release notes in your inbox.",
+      "subject": "Blanc newsletter",
+      "evidence": [
+        "site/src/components/NewsletterForm.astro",
+        "cloudflare/newsletter-worker/src/index.js"
+      ],
+      "qualification": "Requires an email confirmation.",
+      "verdict": "verified"
+    }
+  ]
+}

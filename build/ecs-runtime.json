@@ -1,0 +1,13 @@
+{
+  "version": "45.5.0+wvcus",
+  "chromium": "156.0.8078.109",
+  "vendorCommit": "8e5ec3a25bf03b02c8bb6a67712b7982e9affaca",
+  "release": "https://github.com/castlabs/electron-releases/releases/tag/v45.5.0%2Bwvcus",
+  "publishedAt": "2026-12-03T16:12:51Z",
+  "archives": {
+    "darwin-arm64": "5c711801edb571493a88c7810496b7c0fbf7b17d190abfc473fd60ca19e6134e",
+    "darwin-x64": "6e864854a9690ff4f21af9592f70ba7fa87ac9e1e9110bffa6eab18ace78ab3f",
+    "linux-x64": "e935b347a661ad4f12714fae91bdc63d3be650bc2742d20485114f13a600914f",
+    "win32-x64": "395da63f026e8327dee5dde28f493290ffd8ef6fa7b428dc46fbcd5ab9913dc5"
+  }
+}

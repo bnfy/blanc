@@ -1,0 +1,1202 @@
+/* These Electron services are not implemented by the Chromium prototype. */
+#startupCard, #obBringTabs,
+#version { display: none !important; }
+
+/* The fork has no Spaces model yet; fixed preset colors remain available. */
+#colorWallpaperFollow, #colorWallpaperFollowHint { display: none !important; }
+
+/* Color-only themes have no artwork. Image themes retain the shipping
+   wallpaper scrim, wash slider and Light/Dark/Spotlight styles. */
+html[data-store-theme] body { background:var(--bg) !important; color:var(--text) !important; }
+html[data-store-theme] .start-wallpaper-layer { display:none !important; }
+.ledger-body[data-store-wallpaper] .start-wallpaper-layer {
+  background-position:center, center, var(--store-wallpaper-position, center bottom);
+  background-repeat:no-repeat, no-repeat, var(--store-wallpaper-repeat, no-repeat);
+  background-size:cover, cover, auto;
+}
+
+#storeThemeAttribution { position:fixed; right:12px; bottom:72px; max-width:30vw; max-height:15vh; pointer-events:none; }
+
+.wallpaper-seg:has(#storeThemeWallpaperPick:not([hidden])) { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); }
+.wallpaper-seg:has(#storeThemeWallpaperPick) > button { min-width:0; padding-inline:4px; white-space:nowrap; }
+
+.preview-notice-button { border:0; padding:5px 0; background:none; color:inherit; font:inherit; text-align:left; text-decoration:underline; text-underline-offset:3px; cursor:pointer; }
+.preview-notice-button:focus-visible { outline:2px solid var(--accent,#8a6530); outline-offset:3px; border-radius:4px; }
+#previewStatusLink { display:block; width:100%; margin-top:10px; padding:9px 0 0; border-top:1px solid var(--border,#7775); font-size:12px; }
+.preview-notice { box-sizing:border-box; width:min(600px,calc(100vw / var(--blanc-page-zoom, 1) - 32px)); max-height:calc(100dvh / var(--blanc-page-zoom, 1) - 32px); margin:auto; padding:24px; overflow:auto; border:var(--panel-edge); border-radius:14px; background:var(--surface-raised); color:var(--text,#24211d); box-shadow:0 14px 60px #0005; font-family:var(--font-text); font-size:14px; line-height:1.5; }
+.preview-notice::backdrop { background:#0008; }
+.preview-notice-heading { display:flex; align-items:flex-start; justify-content:space-between; gap:16px; }
+.preview-notice-heading h2 { margin:0; font-size:24px; line-height:1.2; }
+.preview-notice-eyebrow { margin:0 0 6px; font-size:12px; }
+.preview-notice-heading button { border:1px solid var(--border,#7775); border-radius:7px; background:transparent; color:inherit; padding:6px 10px; font:inherit; cursor:pointer; }
+.preview-notice-status { font-weight:650; padding:10px 12px; border:1px solid currentColor; border-radius:8px; }
+.preview-notice-build { margin:18px 0; }
+.preview-notice-build div { display:grid; grid-template-columns:110px 1fr; gap:12px; margin:6px 0; }
+.preview-notice-build dt { opacity:.8; }
+.preview-notice-build dd { margin:0; overflow-wrap:anywhere; }
+.preview-notice h3 { font-size:16px; margin:20px 0 6px; }
+.preview-notice p { margin:12px 0; }
+.preview-notice a { color:inherit; text-decoration:underline; text-underline-offset:3px; }
+.preview-notice :focus-visible { outline:2px solid currentColor; outline-offset:4px; }
+.preview-notice-profile code { overflow-wrap:anywhere; font-size:12px; }
+@media (max-width:420px) { .preview-notice { padding:16px; } .preview-notice-build div { grid-template-columns:1fr; gap:0; } }
+
+.preview-notice-button { border:0; padding:5px 0; background:none; color:inherit; font:inherit; text-align:left; text-decoration:underline; text-underline-offset:3px; cursor:pointer; }
+.preview-notice-button:focus-visible { outline:2px solid var(--accent,#8a6530); outline-offset:3px; border-radius:4px; }
+#previewStatusLink { display:block; width:100%; margin-top:10px; padding:9px 0 0; border-top:1px solid var(--border,#7775); font-size:12px; }
+.preview-notice { box-sizing:border-box; width:min(600px,calc(100vw / var(--blanc-page-zoom, 1) - 32px)); max-height:calc(100dvh / var(--blanc-page-zoom, 1) - 32px); margin:auto; padding:24px; overflow:auto; border:var(--panel-edge); border-radius:14px; background:var(--surface-raised); color:var(--text,#24211d); box-shadow:0 14px 60px #0005; font-family:var(--font-text); font-size:14px; line-height:1.5; }
+.preview-notice::backdrop { background:#0008; }
+.preview-notice-heading { display:flex; align-items:flex-start; justify-content:space-between; gap:16px; }
+.preview-notice-heading h2 { margin:0; font-size:24px; line-height:1.2; }
+.preview-notice-eyebrow { margin:0 0 6px; font-size:12px; }
+.preview-notice-heading button { border:1px solid var(--border,#7775); border-radius:7px; background:transparent; color:inherit; padding:6px 10px; font:inherit; cursor:pointer; }
+.preview-notice-status { font-weight:650; padding:10px 12px; border:1px solid currentColor; border-radius:8px; }
+.preview-notice-build { margin:18px 0; }
+.preview-notice-build div { display:grid; grid-template-columns:110px 1fr; gap:12px; margin:6px 0; }
+.preview-notice-build dt { opacity:.8; }
+.preview-notice-build dd { margin:0; overflow-wrap:anywhere; }
+.preview-notice h3 { font-size:16px; margin:20px 0 6px; }
+.preview-notice p { margin:12px 0; }
+.preview-notice a { color:inherit; text-decoration:underline; text-underline-offset:3px; }
+.preview-notice :focus-visible { outline:2px solid currentColor; outline-offset:4px; }
+.preview-notice-profile code { overflow-wrap:anywhere; font-size:12px; }
+@media (max-width:420px) { .preview-notice { padding:16px; } .preview-notice-build div { grid-template-columns:1fr; gap:0; } }
+
+.layout-preview[aria-disabled="true"] { opacity:.6; cursor:wait; }
+
+.launch-sunrise {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+.launch-sunrise[hidden] { display: none; }
+.launch-sunrise-sky {
+  position: absolute;
+  inset: 0;
+}
+/* Both surfaces begin on the browser canvas while the glass underlay
+   starts. The shared wash reaches ink before the signature writes on. */
+.launch-sunrise-mark {
+  position: relative;
+  width: min(64vw, 66vh, 410px);
+  color: #f5efe1;
+  animation: signature-out 140ms 1.05s ease-in both;
+}
+@keyframes signature-out { to { opacity: 0; transform: scale(1.025); } }
+.launch-sunrise, .launch-sunrise-sky {
+  animation-duration: 1.5s;
+  animation-timing-function: linear;
+  animation-fill-mode: both;
+}
+.launch-sunrise { animation-name: launch-sunrise-out; }
+.launch-sunrise-sky { animation-name: launch-sunrise-sky; }
+.launch-sunrise-horizon { animation: launch-sunrise-horizon 250ms 275ms cubic-bezier(.2,.8,.3,1) both; }
+.launch-sunrise-disc { animation: launch-sunrise-disc 125ms 300ms ease-out both; }
+@keyframes launch-sunrise-horizon { from { opacity: 0; transform: translateY(12%); } }
+@keyframes launch-sunrise-disc { from { opacity: 0; } }
+@keyframes launch-sunrise-sky { 0%, 12% { background-color: var(--canvas); } 24% { background-color: #211b12; } 38%, 100% { background-color: #151310; } }
+@keyframes launch-sunrise-out { 0%, 76% { opacity: 1; } 100% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .launch-sunrise { display: none; }
+}
+
+/* Finish setup, compact (owner, November 9, 2026): a small title with the
+   count beside it and plain rows. Shipping's ring and headline looked empty
+   with the one or two tasks this build offers. */
+.migration-checklist {
+  min-width: 232px;
+  padding: 12px 8px 8px;
+  border-radius: 12px;
+}
+.migration-checklist-heading {
+  justify-content: space-between;
+  gap: 16px;
+  padding: 0 8px;
+}
+.migration-checklist-heading h2 {
+  font-size: 13px; font-weight: 600; line-height: 1.3;
+  letter-spacing: 0.01em;
+}
+.migration-checklist-heading h2::first-letter { text-transform: uppercase; }
+.migration-progress-ring {
+  order: 1;
+  width: auto;
+  height: auto;
+  border: 0;
+  border-radius: 0;
+  color: var(--text-dim);
+  font-size: 11.5px; font-weight: 500; line-height: 1;
+}
+.migration-checklist-tasks { gap: 0; margin: 8px 0 0; }
+.migration-task {
+  grid-template-columns: 16px minmax(0, 1fr);
+  gap: 10px;
+  padding: 7px 8px;
+  border-radius: 8px;
+  transition: background-color 120ms ease;
+}
+.migration-task:hover { background: color-mix(in srgb, var(--text) 7%, transparent); }
+.migration-task:active { background: color-mix(in srgb, var(--text) 11%, transparent); }
+.migration-task:focus-visible { outline-offset: -1px; }
+.migration-task-check {
+  width: 16px;
+  height: 16px;
+  border-color: var(--text-dim);
+  opacity: 1;
+}
+.migration-task-label { font-size: 13px; font-weight: 450; }
+.migration-checklist-tasks li.is-complete .migration-task-check { border-color: var(--accent); color: var(--accent); }
+.migration-checklist-tasks li.is-complete .migration-task-check::after {
+  left: 4.5px;
+  top: 1.5px;
+  width: 4px;
+  height: 8px;
+  border-width: 0 1.5px 1.5px 0;
+}
+
+/* ---------------------------------------------------------------------------
+   V24 (fork only): Billboard is the one Start Page layout. What Ledger, Shelf
+   and Tally showed comes back as optional widgets, switched on in Customize.
+   ------------------------------------------------------------------------- */
+.bb-widgets {
+  display: flex; align-items: flex-start; gap: 14px; box-sizing: border-box;
+  width: min(760px, calc(100vw - 96px)); margin-top: 30px;
+}
+/* The two columns: side by side under the clock on a narrow window... */
+.bb-rail { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 14px; }
+.bb-rail[data-empty="true"] { display: none; }
+body.widget-dragging .bb-rail { display: flex; min-height: 96px; }
+/* ...and one each side of the Start Page on a wide one, beside the clock,
+   level with each other, clear of the header and the footer. They belong to
+   the page, so they scroll with its clock and shortcuts (owner, 2026-12-04). */
+@media (min-width: 1200px) {
+  .bb-widgets { display: contents; }
+  .bb-rail {
+    position: absolute; z-index: 2;
+    top: calc(var(--start-header-h, 96px) + 24px);
+    width: clamp(240px, 20vw, 300px);
+    max-height: calc(100vh - var(--start-header-h, 96px) - var(--start-footer-h, 64px) - 48px);
+  }
+  /* An empty column draws nothing here, and stays a place to drop a card. */
+  .bb-rail[data-empty="true"] { display: flex; }
+  /* A column fits between the header and the footer whatever it holds: the
+     cards that can scroll (Favorites, other devices) give up height
+     and scroll inside; the others keep theirs. */
+  .bb-rail > .bb-widget, .bb-rail > .bb-widget-holder { flex: none; }
+  .bb-rail > #remoteSection.widget-on:not([hidden]) {
+    display: flex; flex-direction: column; flex: 0 1 auto; min-height: 0;
+  }
+  .bb-rail > #remoteSection #remoteList.remote-grouped { flex: 1 1 auto; min-height: 132px; max-height: none; }
+  .bb-rail[data-side="left"] { left: var(--start-edge); }
+  .bb-rail[data-side="right"] { right: var(--start-edge); }
+  body.widget-dragging .bb-rail { min-height: calc(100vh - var(--start-header-h, 96px) - var(--start-footer-h, 64px) - 48px); }
+  /* The header holds only the Sunrise and the date, on the left, so the right
+     column rises to the header's own top line (owner, 2026-11-13) and ends
+     level with the left one. It sits above the header's empty right half,
+     which would otherwise take its clicks. */
+  .bb-rail[data-side="right"] {
+    --rail-top: clamp(30px, 5vh, 48px);
+    top: var(--rail-top); z-index: 7;
+    max-height: calc(100vh - var(--rail-top) - var(--start-footer-h, 64px) - 24px);
+  }
+  body.widget-dragging .bb-rail[data-side="right"] { min-height: calc(100vh - var(--rail-top) - var(--start-footer-h, 64px) - 24px); }
+  /* The left column ends above the Blancmail card or its pill (pages.css;
+     newtab.js publishes --start-promo-h), as in shipping. */
+  .bb-rail[data-side="left"] {
+    max-height: calc(100vh - var(--start-header-h, 96px) - var(--start-footer-h, 64px) - var(--start-promo-h, 0px) - 48px);
+  }
+}
+/* Shortcuts wrap into centered rows; newtab.js sets how many fit in a row
+   (shipping's single row never wraps, at most six tiles there). */
+#bbFavorites { flex-wrap: wrap; justify-content: center; }
+
+/* Billboard's icon-only shortcuts. Keep Android's labeled touch grid and
+   the other Start Page layouts independent of the desktop tile size. */
+:root:not([data-platform="android"], [data-platform="ios"]) #bbFavorites {
+  --shortcut-size: clamp(42px, min(6.8vh, 5vw), 80px);
+  --shortcut-paper: light-dark(#fffcf5, #2f2720);
+  --shortcut-edge: light-dark(rgb(91 56 19 / 10%), rgb(255 222 191 / 11%));
+  --shortcut-ink: light-dark(#231c11, #fff2d9);
+  --shortcut-day: 0 3px 7px #6328000b, 0 10px 20px -10px #60200647;
+  --shortcut-night: 0 3px 9px #08050336, 0 12px 28px -10px #06040075;
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme]) & { --shortcut-invert: 1; --shortcut-shadow: var(--shortcut-night); }
+  }
+  :root[data-theme="dark"] & { --shortcut-invert: 1; --shortcut-shadow: var(--shortcut-night); }
+  /* A custom wallpaper can override the window's color scheme. */
+  .ledger-body:is([data-wallpaper-style="dark"], [data-wallpaper-ink="light"]) & {
+    --shortcut-invert: 1; --shortcut-shadow: var(--shortcut-night);
+  }
+  .ledger-body:is([data-wallpaper-style="light"], [data-wallpaper-ink="dark"]) & {
+    --shortcut-invert: 0; --shortcut-shadow: var(--shortcut-day);
+  }
+  gap: clamp(8px, 1.1vw, 22px);
+  margin-top: clamp(22px, 4.5vh, 64px);
+
+  /* layoutShortcutRows measures the slot, including during a hover. */
+  .bb-site { display: block; flex: none; width: var(--shortcut-size); }
+  .bb-fav {
+    aspect-ratio: 1;
+    border-radius: 30%;
+    background: var(--shortcut-paper);
+    box-shadow: var(--shortcut-shadow, var(--shortcut-day)), inset 0 0 0 1px var(--shortcut-edge);
+  }
+  .bb-fav .label { display: none; }
+  .bb-fav .tile {
+    width: 100%; height: 100%;
+    border: 0; border-radius: inherit; box-shadow: none;
+    background-color: transparent; background-size: 49%;
+    color: var(--shortcut-ink); font-size: calc(var(--shortcut-size) * .42);
+    font-weight: 680;
+  }
+  .tile.monochrome { filter: invert(var(--shortcut-invert, 0)); }
+  .bb-fav:focus-visible { outline: 2px solid var(--shortcut-ink); outline-offset: 3px; }
+  .bb-site-pin, .bb-site-dismiss {
+    top: -6px; right: -4px;
+    background: var(--shortcut-paper); color: var(--shortcut-ink);
+    border-color: var(--shortcut-edge);
+  }
+  .bb-site-pin { left: -4px; right: auto; }
+  :is(.bb-site-pin, .bb-site-dismiss):hover { border-color: currentColor; }
+  /* The saved pin stays filled. Show controls on hover, focus or touch. */
+  @media (hover: hover) {
+    .bb-site.pinned:not(:hover, :focus-within) .bb-site-pin {
+      opacity: 0; pointer-events: none; transform: scale(.88);
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .bb-fav { transition: transform .2s cubic-bezier(.19, 1.7, .35, 1), background-color .5s; }
+    .bb-fav:is(:hover, :focus-visible):not(:active) { transform: translateY(-5px) scale(1.08); }
+  }
+  @media (max-aspect-ratio: 1/1) {
+    --shortcut-size: clamp(31px, 10.5vw, 61px);
+    margin-top: 3.6vh;
+  }
+  @media (max-height: 560px) {
+    --shortcut-size: clamp(28px, 8.4vh, 41px);
+    margin-top: 3.8vh;
+  }
+}
+
+/* Too little room beside the columns for three shortcuts (newtab.js
+   layoutShortcutRows): the columns go under the clock as on a narrow window. */
+@media (min-width: 1200px) {
+  body[data-rails-stacked] .bb-widgets { display: flex; }
+  body[data-rails-stacked] .bb-rail[data-side] {
+    position: static; width: auto; top: auto; left: auto; right: auto; z-index: auto; max-height: none;
+  }
+  body[data-rails-stacked] .bb-rail[data-empty="true"] { display: none; }
+}
+#bbWidgets [data-widget]:not(.widget-on) { display: none; }
+body:not(.widget-dragging) .bb-widgets:not(:has(> .bb-rail[data-empty="false"])) { display: none; }
+/* No week's data to show (private, or statistics unavailable): no empty card. */
+.bb-widget.ledger-section { margin: 0; }
+.bb-widget { position: relative; min-width: 0; padding: 14px 18px 16px; text-align: start; }
+/* The grip: on show while the card is hovered or focused; drag it, or use
+   its arrow keys, to move the card. */
+.bb-widget-grip {
+  position: absolute; top: 10px; right: 10px; display: grid; place-items: center;
+  width: 22px; height: 26px; padding: 0; border: 0; border-radius: 6px;
+  background: transparent; color: var(--text-dim); cursor: grab; touch-action: none;
+  opacity: 0; transition: opacity 120ms ease, background-color 120ms ease;
+}
+.bb-widget-grip svg { fill: currentColor; }
+.bb-widget:hover > .bb-widget-grip, .bb-widget-grip:focus-visible, .bb-widget.dragging > .bb-widget-grip { opacity: 1; }
+.bb-widget-grip:hover { background: color-mix(in srgb, var(--text) 8%, transparent); }
+.bb-widget-grip:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.bb-widget.dragging { cursor: grabbing; box-shadow: 0 22px 48px -20px rgb(0 0 0 / 0.5); transform: scale(1.02); }
+/* A tall card lifts as a short preview of itself, fading out at the bottom,
+   so it and its slot fit wherever it is carried. */
+.bb-widget.dragging.drag-clipped { overflow: hidden; mask-image: linear-gradient(to bottom, #000 calc(100% - 56px), transparent); }
+.bb-widget-holder {
+  border: 1.5px dashed color-mix(in srgb, var(--text-dim) 45%, transparent); border-radius: 18px;
+  background: color-mix(in srgb, var(--text) 4%, transparent);
+}
+@media (prefers-reduced-motion: reduce) { .bb-widget-grip { transition: none; } .bb-widget.dragging { transform: none; } }
+.bb-widget .start-empty-hint { text-wrap: balance; }
+.bb-widget .ledger-list { margin-top: 10px; gap: 10px; }
+/* Favorites in columns (four across a full-width card, two beside the
+   chart), so a page with widgets fits a normal window without scrolling. */
+#bbWidgets #favoritesList { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 6px 14px; }
+#bbWidgets #favoritesList > * { min-width: 0; }
+/* In a column the page's name wins: it takes the room and the address,
+   which the name already stands for, is left out, as on Shelf's tiles. */
+#bbWidgets #favoritesList .fav .name { min-width: 0; }
+#bbWidgets #favoritesList .fav .host { display: none; }
+.bb-widget .tally-right { position: static; width: auto; margin: 0; padding: 0; }
+.bb-widget .tally-count { font-size: 40px; margin-top: 8px; }
+.bb-widget .tally-chart { height: 52px; margin-top: 12px; }
+.bb-widget .tally-caption { margin-top: 10px; }
+/* The blocked line one step heavier than body text (owner). */
+#bbBlocked { font-weight: 500; }
+/* The week's chart replaces Billboard's one-line count. */
+
+/* Customize (option 3, owner 2026-11-13). Each widget is a skeleton of its
+   card in the old Layout picker's style (a small frame of gray bars), two up,
+   its name beneath; a widget that is on takes the gold outline. Shortcuts is
+   a 1-12 stepper, the clock keeps its live sample card, and the wallpaper
+   sits in a second column where there is room. The popover never covers the
+   clock (its height is capped by the page script) and scrolls inside. */
+.start-customize-popover { width: max-content; overflow: hidden; }
+.start-customize-popover:popover-open { display: flex; flex-direction: column; }
+/* The columns scroll inside the popover (its border, corners and shadow stay
+   whole), with a soft fade at an edge that has more beyond it (owner,
+   2026-11-18: sized to its content, never over the clock, scrolling when it
+   needs more). */
+.customize-cols {
+  display: grid; grid-template-columns: min(300px, calc(100vw - 64px)); gap: 0;
+  flex: 0 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin;
+  /* Scrolling clips at the padding edge, so leave room for the rings drawn
+     outside a control (a chosen widget's 3px ring) without moving the content. */
+  padding-inline: 4px; margin-inline: -4px;
+}
+.customize-cols[data-fade-end="true"] { mask-image: linear-gradient(to bottom, #000 calc(100% - 28px), transparent); }
+.customize-cols[data-fade-start="true"] { mask-image: linear-gradient(to bottom, transparent, #000 28px); }
+.customize-cols[data-fade-start="true"][data-fade-end="true"] {
+  mask-image: linear-gradient(to bottom, transparent, #000 28px, #000 calc(100% - 28px), transparent);
+}
+.customize-col { display: flex; flex-direction: column; min-width: 0; }
+.customize-col-wallpaper { margin-top: 14px; padding-top: 14px; border-top: 1px solid color-mix(in srgb, var(--border) 80%, transparent); }
+/* A slightly shorter preview lets Color's options fit a 1280 × 800 window
+   without scrolling. */
+.customize-col-wallpaper .wallpaper-cover { height: 110px; }
+@media (min-width: 760px) {
+  .customize-cols { grid-template-columns: 300px 300px; column-gap: 22px; }
+  .customize-col-wallpaper { margin-top: 0; padding-top: 0; border-top: 0; padding-inline-start: 22px;
+    border-inline-start: 1px solid color-mix(in srgb, var(--border) 80%, transparent); }
+}
+.widget-switches { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 2px; }
+.widget-tile {
+  display: flex; flex-direction: column; align-items: stretch; gap: 7px; min-width: 0; padding: 0;
+  border: 0; background: none; color: var(--text-dim); font-size: 12px; font-weight: 500; line-height: 1.3; text-align: start;
+  cursor: pointer; -webkit-tap-highlight-color: transparent;
+}
+.widget-tile-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; transition: color 120ms ease-out; }
+.widget-tile:hover, .widget-tile[aria-checked="true"] { color: var(--text); }
+.widget-tile:focus-visible { outline: none; }
+.widget-tile:focus-visible .widget-thumb { outline: 2px solid var(--accent); outline-offset: 2px; }
+.widget-tile[aria-disabled="true"] { cursor: progress; }
+.widget-thumb {
+  display: grid; gap: 4px; height: 64px; padding: 9px; box-sizing: border-box;
+  border: 1px solid var(--border); border-radius: 9px; background: var(--surface-raised, #fff);
+  transition: outline-color 140ms ease-out, transform 100ms ease-out;
+  outline: 2px solid transparent; outline-offset: 1px;
+}
+.widget-thumb i, .widget-thumb b { display: block; min-width: 0; min-height: 0; border-radius: 2px; }
+.widget-thumb i { background: color-mix(in srgb, var(--text-dim) 30%, transparent); }
+.widget-thumb b { background: color-mix(in srgb, var(--text-dim) 55%, transparent); }
+.widget-tile:hover .widget-thumb { border-color: color-mix(in srgb, var(--text-dim) 45%, var(--border)); }
+.widget-tile:active .widget-thumb { transform: scale(0.97); }
+.widget-tile[aria-checked="true"] .widget-thumb { outline-color: var(--patron-gold); }
+.widget-tile[aria-checked="true"] .widget-thumb b { background: color-mix(in srgb, var(--patron-gold) 75%, transparent); }
+/* Favorites: icons beside lines. */
+.widget-thumb[data-thumb="favorites"] { grid-template-columns: 9px 1fr; grid-template-rows: repeat(4, 1fr); }
+.widget-thumb[data-thumb="favorites"] i:nth-of-type(2) { width: 70%; }
+.widget-thumb[data-thumb="favorites"] i:nth-of-type(3) { width: 85%; }
+.widget-thumb[data-thumb="favorites"] i:nth-of-type(4) { width: 60%; }
+/* Other devices: a device's name over its tabs, then the next device. */
+.widget-thumb[data-thumb="devices"] { grid-template-columns: 1fr; grid-template-rows: 5px 1fr 1fr 5px 1fr; }
+.widget-thumb[data-thumb="devices"] b:nth-of-type(1) { width: 50%; }
+.widget-thumb[data-thumb="devices"] b:nth-of-type(2) { width: 40%; }
+.widget-thumb[data-thumb="devices"] i:nth-of-type(2) { width: 75%; }
+.widget-thumb[data-thumb="devices"] i:nth-of-type(3) { width: 80%; }
+/* A row: a label at the start, its control at the end. */
+.customize-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 14px; }
+.customize-row-label { color: var(--text); font-size: 13px; font-weight: 500; line-height: 1.3; }
+/* The stepper: minus, the count, plus, in one pill. */
+.shortcut-stepper { display: inline-flex; align-items: center; gap: 2px; padding: 2px; border-radius: 999px;
+  background: color-mix(in srgb, var(--text) 7%, transparent); }
+.shortcut-step { display: grid; place-items: center; width: 28px; height: 26px; padding: 0; border: 0; border-radius: 999px;
+  background: transparent; color: var(--text); cursor: pointer; transition: background-color 100ms ease-out, transform 100ms ease-out; }
+.shortcut-step:hover:not([aria-disabled="true"]) { background: var(--surface-raised, #fff); }
+.shortcut-step:active:not([aria-disabled="true"]) { transform: scale(0.92); }
+.shortcut-step[aria-disabled="true"] { color: color-mix(in srgb, var(--text-dim) 45%, transparent); cursor: default; }
+.shortcut-step:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.shortcut-count { min-width: 24px; text-align: center; color: var(--text); font-size: 13px; font-weight: 600; line-height: 1; font-variant-numeric: tabular-nums; }
+@media (prefers-reduced-motion: reduce) {
+  .widget-thumb, .widget-tile-name, .shortcut-step { transition: none; }
+  .widget-tile:active .widget-thumb, .shortcut-step:active:not([aria-disabled="true"]) { transform: none; }
+}
+
+/* ---------------------------------------------------------------------------
+   Over your image or a theme's image (owner, 2026-11-13): the image stays
+   untouched. The widgets sit on one glass tray, the small text keeps a soft
+   shadow opposite its ink, the footer sits in a fade, and the clock keeps its
+   own shadow (clock-art.js). Tray and fade inks keep 4.5:1 or more over pure
+   black and pure white behind them (start-plates.test.mjs). Each scheme
+   follows the page's light or dark ink.
+   ------------------------------------------------------------------------- */
+.ledger-body {
+  --start-tray: color-mix(in srgb, var(--surface-raised) 90%, transparent);
+  --start-tray-ink: var(--ink);
+  --start-tray-ink-dim: color-mix(in srgb, var(--secondary) 70%, var(--ink));
+  --start-tray-accent: var(--accent);
+  --start-footer-fade: var(--paper);
+}
+
+/* Each widget card is glass in the Island's material family (its panel
+   radius, a blurred translucent surface), lighter than the Island itself. */
+.bb-widget {
+  --text: var(--start-tray-ink);
+  --text-dim: var(--start-tray-ink-dim);
+  --accent: var(--start-tray-accent);
+  color: var(--start-tray-ink);
+  background: var(--start-tray);
+  border: var(--private-edge, 1px solid var(--card-border));
+  border-radius: 18px;
+  -webkit-backdrop-filter: blur(28px) saturate(1.5);
+  backdrop-filter: blur(28px) saturate(1.5);
+  box-shadow: var(--card-shadow);
+}
+
+/* Small text over an image: no backing and no wash. newtab-adapter.js reads
+   the image behind each piece and sets data-ink to the ink that stands out
+   more against it (owner: the Lock Screen's way); a faint shadow in the
+   opposite tone gives it a little lift. */
+.ledger-body[data-wallpaper-style] [data-ink="light"] {
+  color: #f7f0e5 !important;
+  text-shadow: 0 0 1px rgb(0 0 0 / 0.3), 0 1px 8px rgb(0 0 0 / 0.35);
+}
+.ledger-body[data-wallpaper-style] [data-ink="dark"] {
+  color: #12100b !important;
+  text-shadow: 0 0 1px rgb(255 255 255 / 0.3), 0 1px 8px rgb(255 255 255 / 0.4);
+}
+/* Match the light date over dark photos. Elsewhere keep Sunrise 2 in color. */
+.ledger-body[data-wallpaper-style] .start-brand:has(.start-brand-date[data-ink="light"]) .start-brand-mark {
+  filter: brightness(0) invert(0.95) sepia(0.12) drop-shadow(0 1px 6px rgb(0 0 0 / 0.35));
+}
+
+/* The footer over an image: a fade up from the window's bottom edge, strong
+   under the footer's text and gone a little above it. Its items keep their
+   own styles. */
+.ledger-body[data-wallpaper-style] #layoutFooter {
+  --text-dim: var(--start-tray-ink-dim);
+  color: var(--start-tray-ink-dim);
+}
+/* ::after: shipping's ::before is the footer's scroll fade. */
+.ledger-body[data-wallpaper-style] #layoutFooter::after {
+  content: ""; position: absolute; inset: auto 0 0 0; z-index: -1; pointer-events: none;
+  height: calc(var(--start-footer-h, 64px) + 96px);
+  background: linear-gradient(to top,
+    rgb(from var(--start-footer-fade) r g b / 0.9) 0,
+    rgb(from var(--start-footer-fade) r g b / 0.82) var(--start-footer-h, 64px),
+    rgb(from var(--start-footer-fade) r g b / 0) 100%);
+}
+
+/* The original links remain as the fallback for the mobile footer. */
+#patronCallout { display: none !important; }
+.mahjong-pill {
+  display: inline-flex; align-items: center; min-height: 28px;
+  border: 1px solid color-mix(in srgb, var(--patron-gold) 60%, transparent);
+  border-radius: 999px; background: transparent; font-family: var(--font-text);
+  transition: transform 120ms var(--start-ease), border-color 120ms ease;
+}
+.mahjong-pill:hover { border-color: var(--patron-gold); }
+.mahjong-pill a {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 26px;
+  padding: 3px 11px 3px 8px; border-radius: 999px;
+  color: var(--text); font-weight: 600; text-decoration: none; white-space: nowrap;
+}
+.mahjong-pill a:hover { color: var(--text); background: transparent; }
+.mahjong-pill a:focus-visible { outline: 1px solid var(--text-dim); outline-offset: 0; }
+.mahjong-pill:has(> a:active) { transform: translateY(1px); }
+.mahjong-pill-mark { flex: 0 0 auto; fill: none; stroke: var(--patron-gold); stroke-width: 1.3; }
+.mahjong-pill-mark rect:last-child { fill: color-mix(in srgb, var(--patron-gold) 18%, transparent); }
+.paint-pill-mark { stroke-linecap: round; stroke-linejoin: round; }
+.paint-pill-mark path:last-child { fill: color-mix(in srgb, var(--patron-gold) 18%, transparent); }
+@media (prefers-reduced-motion: reduce) { .mahjong-pill, .mahjong-pill:has(> a:active) { transition: none; transform: none; } }
+
+/* The clock centred on its ink (newtab.js sets --clock-optical). */
+.bb-clock-row {
+  transform: translateX(var(--clock-optical, 0px)) scale(var(--customize-clock-scale, 1));
+  transform-origin: top center;
+}
+/* While Customize is open the clock gives way (newtab.js
+   fitCustomizeBelowClock): it scales from its top and the line under it
+   moves up with it. It grows back only after Customize has gone. */
+#bbBlocked { transform: translateY(var(--customize-clock-lift, 0px)); }
+body.customize-clock-easing .bb-clock-row,
+body.customize-clock-easing #bbBlocked { transition: transform 240ms var(--start-ease); }
+.start-customize-popover.closing-now { transition: none; }
+@media (prefers-reduced-motion: reduce) {
+  body.customize-clock-easing .bb-clock-row,
+  body.customize-clock-easing #bbBlocked { transition: none; }
+}
+
+
+/* On your other devices, grouped by device (fork redesign, 2026-11-13): the
+   device once, as a small header with its glyph and tab count; under it
+   two-line rows (the whole title, the site beneath) that highlight as one
+   rounded row, and a quiet link for the rest. */
+#remoteList.remote-grouped {
+  display: flex; flex-direction: column; gap: 14px; margin-top: 12px;
+  max-height: clamp(220px, calc(100vh - 360px), 620px); overflow-y: auto; overscroll-behavior: contain;
+  /* A thin scrollbar that shows on hover and while the list scrolls (a
+     finger, a wheel or the keyboard), invisible otherwise; its gutter is kept
+     so nothing shifts. No :focus-within rule and no transition on the
+     scrollbar's color: with both, a row taking focus froze the page's
+     painting in this Chromium (found 2026-11-13). A finger pans the list with momentum and a contained bounce;
+     a pinch still zooms the page. */
+  scrollbar-width: thin; scrollbar-color: transparent transparent; scrollbar-gutter: stable;
+  touch-action: pan-y pinch-zoom;
+  margin-inline: -4px; padding-inline: 4px 0;
+  --fade-top: #000; --fade-bottom: #000;
+  mask-image: linear-gradient(to bottom, var(--fade-top), #000 24px, #000 calc(100% - 32px), var(--fade-bottom));
+}
+#remoteList.remote-grouped[data-fade-start="true"] { --fade-top: transparent; }
+#remoteList.remote-grouped[data-fade-end="true"] { --fade-bottom: transparent; }
+#remoteList.remote-grouped:hover, #remoteList.remote-grouped[data-scrolling="true"] {
+  scrollbar-color: color-mix(in srgb, var(--text) 32%, transparent) transparent;
+}
+.remote-device { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.remote-device-head {
+  display: flex; align-items: center; gap: 7px; padding: 0 8px 4px;
+  color: var(--text-dim); font-size: 11.5px; font-weight: 600; line-height: 1.2; letter-spacing: 0.01em;
+}
+.remote-device-glyph {
+  width: 14px; height: 14px; flex: none;
+  fill: none; stroke: currentColor; stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round;
+}
+.remote-device-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text); }
+.remote-device-count { margin-inline-start: auto; flex: none; font-weight: 500; font-variant-numeric: tabular-nums; }
+.remote-device-tabs { display: flex; flex-direction: column; }
+#remoteList .fav.remote-tab {
+  width: 100%; max-width: none; box-sizing: border-box; gap: 11px; padding: 6px 8px; border-radius: 10px;
+  transition: background-color 120ms ease-out, transform 100ms ease-out;
+}
+@media (hover: hover) {
+  #remoteList .fav.remote-tab:hover { background: color-mix(in srgb, var(--text) 6%, transparent); }
+  .remote-device-more:hover { background: color-mix(in srgb, var(--accent) 10%, transparent); }
+}
+#remoteList .fav.remote-tab:active { transform: scale(0.985); background: color-mix(in srgb, var(--text) 9%, transparent); }
+#remoteList .fav.remote-tab:focus-visible { outline: 2px solid var(--accent); outline-offset: 0; }
+#remoteList .fav.remote-tab:hover .name { color: var(--text); }
+#remoteList .remote-tab .tile { width: 28px; height: 28px; border-radius: 7px; }
+#remoteList .remote-tab .tile.has-icon { background-size: 16px; }
+.remote-tab-text { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+#remoteList .remote-tab .name { font-size: 14px; font-weight: 500; line-height: 1.25; letter-spacing: -0.005em; }
+#remoteList .remote-tab .host { font-size: 12px; line-height: 1.2; overflow: hidden; text-overflow: ellipsis; }
+.remote-device-more {
+  align-self: flex-start; margin: 2px 0 0 39px; padding: 3px 8px; border: 0; border-radius: 999px;
+  background: transparent; color: var(--accent); font-size: 12px; font-weight: 500; line-height: 1.3; cursor: pointer;
+}
+.remote-device-more:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+/* Desktop companion cards use the same inset groups and device tiles as
+   the Island. Leave the mobile layouts and native material alone. */
+:root:not([data-platform="android"], [data-platform="ios"]) {
+  & :is(#remoteSection, #sentSection) .ledger-label {
+    max-width: calc(100% - 24px);
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: normal;
+    color: var(--text);
+  }
+  & #remoteList, & #sentList { gap: 6px; margin-top: 10px; }
+  & .remote-device, & .sent-item {
+    padding: 5px;
+    border-radius: 16px;
+    background: color-mix(in srgb, var(--surface) 64%, transparent);
+  }
+  & .remote-device-head { padding: 4px 7px; font-size: 12.5px; font-weight: 650; letter-spacing: normal; }
+  & .remote-device-glyph {
+    box-sizing: border-box;
+    width: 26px;
+    height: 26px;
+    padding: 5px;
+    border-radius: 9px;
+    background: var(--surface-raised);
+    color: var(--kickturn-paint);
+  }
+  & .remote-device-count {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 3px 7px;
+    border-radius: 99px;
+    background: color-mix(in srgb, var(--text) 7%, transparent);
+  }
+  & .sent-item { box-sizing: border-box; width: 100%; padding: 8px 10px; }
+  & .sent-item .fav {
+    display: grid;
+    grid-template-columns: 28px minmax(0, 1fr);
+    flex: 1;
+    gap: 2px 10px;
+    border-radius: 8px;
+  }
+  & .sent-item .tile { grid-row: span 2; width: 28px; height: 28px; border-radius: 8px; }
+  & .sent-item .name { font-size: 14px; font-weight: 650; }
+  & .sent-item .host { overflow: hidden; text-overflow: ellipsis; }
+  & .sent-item .sent-dismiss { opacity: 1; pointer-events: auto; width: 24px; height: 24px; }
+  & .sent-item .fav:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+}
+/* A touchscreen: rows and the more link grow to finger-sized targets, and
+   the grips stay visible, since there is no hover to reveal them. A touch
+   drag on a grip moves its card (the grip takes the finger: touch-action). */
+@media (pointer: coarse) {
+  #remoteList .fav.remote-tab { min-height: 52px; padding-block: 8px; }
+  #remoteList .remote-tab .tile { width: 32px; height: 32px; border-radius: 8px; }
+  .remote-device-more { min-height: 44px; padding-inline: 12px; }
+  #remoteList .fav.remote-tab, .remote-device-more { -webkit-tap-highlight-color: transparent; }
+  .bb-widget-grip { opacity: 1; width: 32px; height: 36px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #remoteList .fav.remote-tab { transition: none; }
+  #remoteList .fav.remote-tab:active { transform: none; }
+}
+
+/* Resizable scrolling cards (owner, 2026-11-13): the bottom edge is a
+   handle with a small grabber, shown on hover, focus and while resizing
+   (always on a touchscreen). A sized card takes one of the fixed sizes
+   (--card-size, outer height) and its list or panel fills it; while it is
+   resized a dashed outline shows the size it will settle on. */
+.bb-widget-resize {
+  position: absolute; left: 24px; right: 24px; bottom: 0; height: 16px;
+  display: grid; place-items: center; border-radius: 8px;
+  cursor: ns-resize; touch-action: none; z-index: 2;
+}
+.bb-widget-resize > span {
+  width: 36px; height: 4px; border-radius: 2px;
+  background: color-mix(in srgb, var(--text) 28%, transparent);
+  opacity: 0; transition: opacity 120ms ease-out, width 160ms ease-out, background-color 120ms ease-out;
+}
+.bb-widget:hover > .bb-widget-resize > span, .bb-widget-resize:focus-visible > span,
+.bb-widget[data-resizing="true"] > .bb-widget-resize > span { opacity: 1; }
+.bb-widget-resize:hover > span, .bb-widget[data-resizing="true"] > .bb-widget-resize > span {
+  width: 48px; background: color-mix(in srgb, var(--text) 48%, transparent);
+}
+.bb-widget-resize:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+body.widget-resizing, body.widget-resizing * { cursor: ns-resize !important; user-select: none; }
+.bb-widget-snap {
+  position: fixed; z-index: 3; pointer-events: none; box-sizing: border-box;
+  border: 1.5px dashed color-mix(in srgb, var(--text-dim) 55%, transparent); border-radius: 18px;
+  transition: height 140ms ease-out;
+}
+#bbWidgets #remoteSection.widget-on:not([hidden])[data-size],
+#bbWidgets #favoritesWidget.widget-on:not([hidden])[data-size] {
+  display: flex; flex-direction: column; box-sizing: border-box;
+  height: var(--card-size); flex: 0 1 var(--card-size); min-height: 0;
+}
+#bbWidgets #remoteSection[data-size] #remoteList.remote-grouped { flex: 1 1 auto; min-height: 0; max-height: none; }
+/* A sized Favorites card lists every favorite and scrolls the way the
+   devices list does: edge fades, a scrollbar on hover and while it moves,
+   a finger pans it. */
+#bbWidgets #favoritesWidget[data-size] #favoritesList {
+  flex: 1 1 auto; min-height: 0; align-content: start; overflow-y: auto; overscroll-behavior: contain;
+  scrollbar-width: thin; scrollbar-color: transparent transparent; scrollbar-gutter: stable;
+  touch-action: pan-y pinch-zoom; margin-inline: -4px; padding: 2px 0 8px 4px;
+  --fade-top: #000; --fade-bottom: #000;
+  mask-image: linear-gradient(to bottom, var(--fade-top), #000 20px, #000 calc(100% - 28px), var(--fade-bottom));
+}
+#bbWidgets #favoritesWidget[data-size] #favoritesList[data-fade-start="true"] { --fade-top: transparent; }
+#bbWidgets #favoritesWidget[data-size] #favoritesList[data-fade-end="true"] { --fade-bottom: transparent; }
+#bbWidgets #favoritesWidget[data-size] #favoritesList:hover,
+#bbWidgets #favoritesWidget[data-size] #favoritesList[data-scrolling="true"] {
+  scrollbar-color: color-mix(in srgb, var(--text) 32%, transparent) transparent;
+}
+@media (pointer: coarse) {
+  .bb-widget-resize { height: 28px; }
+  .bb-widget-resize > span { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bb-widget-resize > span, .bb-widget-snap { transition: none; }
+}
+
+/* Shortcuts in Customize: the Wallpaper section's segmented control, two
+   choices, and a quiet note when Billboard has fewer sites than chosen. */
+.customize-hint { margin: 8px 2px 0; font-size: 12px; font-weight: 400; line-height: 1.4; color: var(--text-dim); text-wrap: pretty; }
+
+
+/* The Island's band continues the wallpaper (owner, 2026-11-13). While native
+   reports a band (newtab-adapter.js sets data-island-band and the two sizes),
+   the wallpaper is laid out from the window's top-left corner, under the
+   band and the vertical-tab rail, and the Island host paints the band's slice
+   of the same layers. The body's own background (Sunrise's image, a Color
+   fill) is repeated on a fixed ::before laid out the same way; it paints over
+   the body's and under the wallpaper layers. */
+:root[data-island-band] .start-wallpaper-layer {
+  top: calc(-1 * var(--island-band-h, 0px));
+  left: calc(-1 * var(--island-rail-w, 0px));
+}
+:root[data-island-band] body.ledger-body::before {
+  content: "";
+  position: fixed;
+  top: calc(-1 * var(--island-band-h, 0px));
+  left: calc(-1 * var(--island-rail-w, 0px));
+  right: 0;
+  bottom: 0;
+  /* Below both wallpaper layers, including the outgoing one at -2. */
+  z-index: -3;
+  pointer-events: none;
+  background: inherit;
+  background-attachment: scroll;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-kickturn-swap] .start-wallpaper-layer.is-fading {
+    transition: var(--kickturn-fade);
+  }
+  /* Swap surfaces with their ink at halfway. Keep hover and entry motion. */
+  :root [data-kickturn-swap] #bbFavorites .bb-fav { transition-property: transform; }
+  :root [data-kickturn-swap] #blancmailPromoPill { transition-property: opacity, transform, filter; }
+}
+
+/* Kickturn shares the wallpaper layers with the Island's top band. The
+   strokes use the same crop as the photo, even with a vertical tab rail. */
+.start-wallpaper-layer[data-wallpaper-phase^="kickturn"] {
+  background-image: var(--wallpaper-image);
+  background-position: right 54%;
+  background-size: cover;
+}
+.start-wallpaper-layer[data-wallpaper-image^="start-page-kickturn-carve"] {
+  background-position: 80% bottom;
+}
+.start-wallpaper-layer[data-wallpaper-phase^="kickturn"]:where(:not([data-wallpaper-image*="-carve"]))::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--kickturn-paint);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1672 940.5'%3E %3Cpath d='M1465 616Q1432 625 1401 625C1392 625 1393 619 1400 618Q1429 618 1465 614Z'/%3E %3Cpath d='M1472 621Q1434 641 1420 640C1411 639 1413 634 1419 633Q1443 628 1472 619Z'/%3E %3Cpath d='M1476 627Q1464 639 1449 646C1440 649 1441 642 1445 640Q1459 635 1476 625Z'/%3E %3C/svg%3E") right 54% / cover no-repeat;
+}
+.start-wallpaper-layer[data-wallpaper-phase="kickturn-night"]::after { background: #ffbf56; }
+/* Keep Customize and the first-run previews independent of the 4K layers. */
+:root {
+  --kickturn-light: url("start-page-kickturn-thumb.webp");
+  --kickturn-dark: url("start-page-kickturn-night-thumb.webp");
+  --carve-light: url("start-page-kickturn-carve-thumb.webp");
+  --carve-dark: url("start-page-kickturn-carve-night-thumb.webp");
+}
+#kickturnArtwork:not([hidden]) {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 13px 0 4px;
+}
+[data-kickturn-art] {
+  padding: 0; border: 0; background: none; color: var(--text-dim);
+  font-size: 12px; font-weight: 500; text-align: start; cursor: pointer;
+  &::before {
+    content: ""; display: block; aspect-ratio: 16 / 9; border-radius: 9px; margin-bottom: 7px;
+    background: var(--light) center / cover; box-shadow: inset 0 0 0 1px rgb(0 0 0 / 8%);
+  }
+  &:hover, &[aria-pressed="true"] { color: var(--text); }
+  &[aria-pressed="true"]::before { outline: 2px solid var(--patron-gold); outline-offset: 1px; }
+  &:focus-visible { outline-offset: 3px; }
+}
+[data-kickturn-art="original"] { --light: var(--kickturn-light); --dark: var(--kickturn-dark); }
+[data-kickturn-art="carve"] { --light: var(--carve-light); --dark: var(--carve-dark); }
+[data-wallpaper-phase="kickturn-night"] [data-kickturn-art]::before { background-image: var(--dark); }
+#wallpaperSourcePicker:has(#kickturnWallpaperPick:not([hidden])) {
+  display: flex;
+  flex-wrap: wrap;
+  border-radius: 14px;
+  button { flex: 1 0 auto; }
+}
+
+/* Use the selected visual theme for UI surfaces. Only the default palette
+   gets the launch artwork's warm paper and orange clock accents. */
+:root:not([data-platform="android"], [data-platform="ios"]) {
+  --kickturn-paint: var(--accent);
+  --extras-paper: var(--paper);
+}
+:root:not([data-platform="android"], [data-platform="ios"]):is(:not([data-visual-theme]), [data-visual-theme="sunrise"], [data-visual-theme="golden"], [data-visual-theme="champagne"]):not([data-store-theme]) {
+  --kickturn-paint: light-dark(#f04a0a, #ff641f);
+}
+:root[data-visual-theme="champagne"]:not([data-store-theme], [data-platform="android"], [data-platform="ios"]) {
+  --extras-paper: light-dark(#fff9ee, #1d1814);
+}
+:root:is([data-store-theme], :not([data-visual-theme="champagne"])):not([data-platform="android"], [data-platform="ios"]) #bbFavorites {
+  --shortcut-paper: var(--surface);
+  --shortcut-edge: var(--card-border);
+  --shortcut-ink: var(--ink);
+}
+
+/* Leave the actual glyphs, metrics and effects of Liquid Glass to the
+   existing renderer. A user-selected solid ink also keeps its color. */
+:is([data-kickturn], [data-private-start]) .bb-clock[data-font="allo"][data-style="solid"] {
+  display: flex;
+  align-items: center;
+  position: relative;
+  transform: skewX(-5deg);
+  font-size: min(25.8vh, 20.4vw, 356px);
+  font-variation-settings: "ROND" 10;
+  font-feature-settings: "clig" 0, "calt" 0, "zero" 0, "tnum" 0;
+  font-kerning: none;
+  letter-spacing: -.002em;
+  line-height: 1;
+  white-space: nowrap;
+  &:not([data-ink]) { color: var(--ink); text-shadow: none; }
+  .bb-colon {
+    display: block;
+    width: .157em;
+    height: .49em;
+    margin: .025em .035em 0 .039em;
+    overflow: hidden;
+    color: transparent;
+    text-shadow: none;
+    background: var(--kickturn-paint);
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 100'%3E %3Cpath d='M.8 19C.5 6 14-2 24.7 1.7C36.7 6.1 31 25.3 17.6 30C8 33.5.9 28 .8 19ZM.6 88.5C-.3 78.2 10 67 22 68.7C37 70.7 33 91.2 17 98Q2.5 103 .6 88.5Z'/%3E%3C/svg%3E") center / contain no-repeat;
+  }
+  &::after {
+    content: "";
+    position: absolute;
+    width: .272em;
+    height: .297em;
+    right: -.169em;
+    top: -.116em;
+    transform: skewX(5deg);
+    background: var(--kickturn-paint);
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 72 78'%3E %3Cpath d='M1 47Q1 23 12 4C15-1 27 1 26 8Q18 33 6 49Q2 53 1 47Z'/%3E %3Cpath d='M17 56Q35 24 52 18C59 15 67 25 62 30L21 60Q15 63 17 56Z'/%3E %3Cpath d='M27 71Q48 59 65 59C73 59 73 72 67 73L29 76Q23 76 27 71Z'/%3E%3C/svg%3E") center / contain no-repeat;
+  }
+}
+:is([data-kickturn], [data-private-start]) #startDate {
+  color: var(--ink);
+  font-size: clamp(16px, min(2.45vh, 2.1vw), 32px);
+  line-height: 1.2;
+  font-weight: 620;
+  letter-spacing: -.03em;
+}
+[data-kickturn] #startDate { transform: translateY(var(--customize-clock-lift, 0px)); }
+@media (max-aspect-ratio: 1) {
+  .start-wallpaper-layer[data-wallpaper-image^="start-page-kickturn-carve"] {
+    background-position: 82% center;
+    background-size: 160% 100%;
+  }
+  /* Hold the rider above the ramp in narrow windows and split panes. */
+  .start-wallpaper-layer[data-wallpaper-phase^="kickturn"]:where(:not([data-wallpaper-image*="-carve"])) {
+    --sky: #fae5cb;
+    --crop: min(131vh, 284vw);
+    background: linear-gradient(var(--sky), transparent 20%) right bottom / var(--crop) calc(var(--crop) * .5625) no-repeat,
+      var(--wallpaper-image) right bottom / var(--crop) auto no-repeat var(--sky);
+    &::after { mask-position: right bottom; mask-size: var(--crop) auto; }
+  }
+  .start-wallpaper-layer[data-wallpaper-phase="kickturn-night"] { --sky: #090405; }
+  [data-kickturn][data-layout="billboard"] #startContent { padding-bottom: 26vh; }
+  :is([data-kickturn], [data-private-start]) .bb-clock[data-font="allo"][data-style="solid"] { font-size: min(21vh, 25vw); }
+}
+@media (forced-colors: active) {
+  :is([data-kickturn], [data-private-start]) .bb-clock[data-font="allo"][data-style="solid"] .bb-colon {
+    color: CanvasText; mask: none; background: none; height: auto; width: auto;
+  }
+}
+
+/* A single in-flow footprint prevents the opened launcher from pushing
+   Blancmail, What's New or the Customize control around. */
+.extras-slot, #startExtras { display: contents; }
+:root:not([data-platform="android"], [data-platform="ios"]) {
+  .footer-left { --footer-pill-height: 46px; }
+  .extras-slot { position: relative; display: block; width: 132px; height: var(--footer-pill-height); flex: none; }
+  #startExtras, #blancmailPromoPill, .js-patron-callout {
+    box-sizing: border-box;
+    height: var(--footer-pill-height);
+    background: var(--extras-paper);
+    color: var(--ink);
+    border: 0;
+    border-radius: 24px;
+    box-shadow: 0 3px 14px #2f0f0226, inset 0 0 0 1px var(--card-border);
+  }
+  /* Patron matches Extras and Blancmail beside it. */
+  .js-patron-callout {
+    flex: none;
+    white-space: nowrap;
+    &:has(> a:hover) { background: var(--row-hover); }
+    > a {
+      box-sizing: border-box;
+      height: 100%;
+      padding: 0 4px 0 13px;
+      border-radius: 24px;
+      color: inherit;
+      font: 600 14px/1.2 var(--font-text);
+      &:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+    }
+    .start-pill-close { width: 28px; height: 28px; margin-right: 9px; color: var(--glyph); }
+  }
+  .patron-cta-mark { width: 20px; height: 20px; }
+  #blancmailPromoPill {
+    /* Keep the rim aligned with Extras through entry and press. */
+    transform: none;
+    padding: 0 16px 0 13px;
+    &:hover { background: var(--row-hover); }
+    --letter-height: 14px;
+    svg { display: none; }
+  }
+  #startExtras {
+    display: flex;
+    align-items: center;
+    position: absolute;
+    z-index: 2;
+    bottom: 0; left: 0;
+    width: 100%;
+    padding: 3px 4px;
+    .mahjong-pill { display: contents; }
+    .mahjong-pill-mark, .extra-detail { display: none; }
+    &:not(.is-open) :is(.migration-checklist-shell, .js-whats-new) { display: none; }
+    a, button {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-sizing: border-box;
+      border: 0;
+      border-radius: 20px;
+      padding: 0;
+      color: inherit;
+      font: inherit;
+      background: transparent;
+      cursor: pointer;
+      text-decoration: none;
+      &:hover { background: var(--subtle-fill); }
+      &:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+    }
+    a { flex: 1; height: 100%; min-width: 0; }
+    a::before { content: ""; flex: none; width: 33px; height: 33px; background: url("extras-brush.svg") center / contain no-repeat; }
+    #mahjongLink::before {
+      width: 22px; height: 28px;
+      background: url("mahjong-exact-porcelain-dragonRed.png") center / 100% 100% no-repeat;
+      border-radius: 21%;
+      box-shadow: 0 2.4px 0 #a2834c, 0 3px 0 #683f12, 0 4px 4px #42180032;
+      transform: rotate(-11deg) translateY(-1px);
+    }
+    #extrasToggle {
+      order: 1;
+      position: relative;
+      width: 31px; height: 31px;
+      margin-left: 4px;
+      color: var(--glyph);
+    }
+    #extrasToggle::before { content: ""; background: var(--hairline); width: 1px; height: 18px; position: absolute; left: -2px; }
+    &.has-news:not(.is-open) #extrasToggle::after {
+      content: ""; position: absolute; top: 3px; right: 3px;
+      width: 8px; height: 8px; border-radius: 50%;
+      background: var(--kickturn-paint);
+      box-shadow: 0 0 0 2px var(--extras-paper);
+    }
+    &:not(.is-open) #extrasToggle span { position: absolute; clip-path: inset(50%); }
+    &.is-open {
+      flex-direction: column;
+      align-items: stretch;
+      width: min(278px, calc(100vw - 48px));
+      height: auto;
+      max-height: calc(100vh - 48px);
+      overflow: auto;
+      padding: 10px;
+      box-shadow: 0 16px 44px #29120336, 0 2px 6px #29120314, inset 0 0 0 1px var(--hairline);
+      #extrasToggle {
+        order: -1;
+        width: 100%; margin: 0 0 4px;
+        padding: 0 10px;
+        justify-content: space-between;
+        font-size: 14px; font-weight: 640;
+        color: var(--secondary);
+      }
+      #extrasToggle::before { display: none; }
+      #extrasToggle svg { transform: rotate(180deg); }
+      a { flex: none; height: auto; min-height: 63px; gap: 14px; padding: 6px 10px; border-radius: 15px; justify-content: flex-start; }
+      #mahjongLink::before { margin-inline: 5.5px; }
+      .extra-detail { display: block; font-size: 17px; font-weight: 745; line-height: 1.2; letter-spacing: -.01em; }
+      small { display: block; margin-top: 2px; color: var(--secondary); font-size: 13px; font-weight: 480; }
+      /* Finish setup and What's new: the same rows, each ending in its ×. */
+      :is(.migration-checklist-shell, .js-whats-new):not([hidden]) {
+        display: flex; align-items: center;
+        min-height: 0;
+        border: 0; border-radius: 15px;
+        background: transparent;
+        &:has(> :first-child:hover) { background: var(--subtle-fill); }
+        > :first-child { background: transparent; }
+      }
+      .migration-checklist-compact {
+        flex: 1; min-width: 0; min-height: 63px;
+        gap: 14px; padding: 6px 0 6px 10px;
+        justify-content: flex-start; text-align: start;
+        border-radius: 15px;
+        color: var(--ink);
+      }
+      .js-whats-new a { flex: 1; min-width: 0; padding-right: 0; color: var(--ink); }
+      .js-whats-new a::before { height: 33px; background-image: url("kickturn-sun.svg"); }
+      .js-whats-new a::after { display: none; }
+      .extra-progress {
+        box-sizing: border-box; flex: none;
+        width: 33px; height: 33px;
+        display: grid; place-items: center;
+        border: 2px solid var(--kickturn-paint); border-radius: 50%;
+        font-size: 11px; font-weight: 700; font-variant-numeric: tabular-nums;
+      }
+      .migration-checklist-compact small::first-letter { text-transform: uppercase; }
+      .start-pill-close { flex: none; width: 28px; height: 28px; margin: 0 5px 0 4px; color: var(--glyph); }
+      a::after { content: "↗" / ""; margin-left: auto; font-size: 17px; color: var(--secondary); }
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      a::before { transition: translate .24s var(--start-ease), scale .24s var(--start-ease); }
+      a:is(:hover, :focus-visible)::before { translate: 0 -2px; scale: 1.09; }
+      &.is-open { transform-origin: bottom left; animation: extras-in .24s var(--start-ease); }
+    }
+  }
+}
+:root:not([data-platform="android"], [data-platform="ios"]) {
+  .extras-slot { anchor-name: --start-checklist; }
+  .migration-checklist-shell { anchor-name: none; }
+  .migration-checklist {
+    margin-bottom: 9px;
+    border: 0;
+    border-radius: 22px;
+    background: var(--extras-paper);
+    box-shadow: 0 16px 44px #29120336, 0 2px 6px #29120314, inset 0 0 0 1px var(--hairline);
+  }
+  #startExtras:has(> .is-completing) ~ .migration-checklist { animation: migration-checklist-retire 200ms 1.3s ease forwards; }
+}
+@keyframes extras-in { from { opacity: 0; transform: translateY(5px) scale(.92); } }
+@media (min-width: 560px) {
+  :root:not([data-platform="android"], [data-platform="ios"]) #startExtras.is-open { bottom: calc(100% + 9px); max-height: calc(100vh - 110px); }
+}
+
+/* Kickturn keeps the native Island clear and leaves the center to time,
+   date and shortcuts. The weekly count moves into Customize with its options. */
+.ledger-body:is([data-kickturn], [data-private-start]) {
+  --start-edge: clamp(16px, 2vw, 40px);
+  .start-brand, .footer-right { display: none; }
+  #layoutFooter {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px var(--start-edge) round(nearest, clamp(16px, 3.1vh, 36px), 1px);
+  }
+  .footer-left { order: 0; gap: 10px; }
+  .footer-appearance { flex: none; gap: 9px; margin-inline-start: auto; }
+  #kickturnSwap, #customizeButton {
+    box-sizing: border-box;
+    display: grid; place-items: center;
+    width: 42px; height: 42px; min-width: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: var(--extras-paper);
+    box-shadow: 0 3px 14px #2f0f0226, inset 0 0 0 1px var(--card-border);
+    color: var(--ink);
+    cursor: pointer;
+    &:hover { background: var(--row-hover); }
+    &:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+  }
+  #kickturnSwap svg {
+    width: 21px; height: 21px;
+    fill: none; stroke: currentColor; stroke-width: 1.9;
+    stroke-linecap: round; stroke-linejoin: round;
+  }
+  &:not([data-wallpaper-phase="kickturn-night"]) #kickturnSwap .sun,
+  &[data-wallpaper-phase="kickturn-night"] #kickturnSwap .moon { display: none; }
+  #customizeButton { font-size: 0; position: relative; }
+  #customizeButton::before {
+    content: ""; position: absolute;
+    width: 21px; height: 21px;
+    background: currentColor;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 16 12-12a2.85 2.85 0 0 1 4 4L8 20l-5 1zm10-10 4 4'/%3E%3C/svg%3E") center / contain no-repeat;
+  }
+  #customizePopover {
+    position-area: top span-left;
+    justify-self: end;
+    border-radius: 22px;
+    transform-origin: bottom right;
+    background: var(--extras-paper);
+  }
+  #kickturnOptions { display: grid; gap: 6px; margin-top: 8px; }
+  #bbBlocked { margin: 0; color: var(--secondary); text-shadow: none; }
+  &[data-kickturn] #bbBlocked { transform: none; }
+  &[data-hide-shortcuts] #bbFavorites { display: none; }
+  &[data-hide-strokes] :is(.start-wallpaper-layer, .bb-clock)::after { display: none; }
+  .bb-clock.wide-time[data-font="allo"][data-style="solid"] { font-size: min(25vh, 17.8vw, 340px); }
+  @media (max-aspect-ratio: 1) {
+    .bb-clock.wide-time[data-font="allo"][data-style="solid"] { font-size: min(21vh, 24.5vw); }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    &[data-kickturn].customize-clock-easing #startDate { transition: transform 240ms var(--start-ease); }
+    .bb-clock.strike::after { animation: kickturn-strike .54s cubic-bezier(.22, 1, .36, 1); transform-origin: 0 92%; }
+    :is(#kickturnSwap, #customizeButton):hover { translate: 0 -2px; }
+  }
+  @media (max-width: 460px) {
+    #layoutFooter { gap: 6px; }
+    .footer-left { gap: 6px; }
+    #blancmailPromoPill { padding-inline: 9px; }
+    .footer-appearance { gap: 6px; }
+  }
+}
+/* Private shares the clock and controls, never the profile's wallpaper.
+   The Island band mirrors this same canvas, including behind Mac glass. */
+:root[data-theme='private'] .ledger-body[data-private-start] {
+  background: radial-gradient(ellipse at 50% 105%, var(--selected), transparent 75%), var(--canvas);
+  #bbBlocked {
+    display: grid;
+    justify-items: center;
+    gap: clamp(12px, 2.6vh, 24px);
+    text-align: center;
+    text-wrap: balance;
+  }
+  #footerLeft {
+    max-width: min(56ch, 85vw);
+    white-space: pre-line;
+    font-size: 13px;
+    line-height: 1.5;
+    font-weight: 450;
+    &::before {
+      content: '';
+      display: inline-block;
+      vertical-align: -.26em;
+      width: 1.3em;
+      height: 1.3em;
+      margin-inline-end: .5em;
+      background: currentColor;
+      mask: url('data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="black" stroke-width="1.4" stroke-linecap="round"%3E%3Cpath d="M2.6 2.6l10.8 10.8M6.9 3.5C10 3 12.6 5 14.2 7.3Q14.7 8 14.2 8.7L13 10M3.4 5.5L1.8 7.3Q1.3 8 1.8 8.7C4 12 7.5 13.8 11 11.8M6 6.9a2.3 2.3 0 0 0 3.1 3.1"/%3E%3C/svg%3E') center / contain no-repeat;
+    }
+  }
+}
+@keyframes kickturn-strike {
+  from { transform: skewX(5deg) scale(.36) rotate(-11deg); opacity: .25; }
+  67% { transform: skewX(5deg) scale(1.1) rotate(2deg); }
+}
+
+/* Both mobile apps serve this sheet. Their native Island can be on either
+   edge, and the clock's actual height includes the user's stretch setting. */
+html:is([data-platform="android"], [data-platform="ios"]) .ledger-body[data-kickturn] {
+  --extras-paper: var(--surface);
+  --kickturn-paint: var(--accent);
+  --mobile-clock-top: var(--ios-clock-top, var(--android-clock-top));
+  --mobile-clock-height: var(--ios-clock-height, var(--android-clock-height, 100px));
+  --mobile-clock-fit: var(--ios-clock-fit, var(--android-clock-fit, 1));
+  --mobile-tile: clamp(48px, 13vw, 64px);
+  &:not(:has(#clockPopover:popover-open)) #startDate {
+    position: absolute;
+    inset: calc(var(--mobile-clock-top) + var(--mobile-clock-height) * var(--mobile-clock-fit) / 2 + 10px) 16px auto;
+    margin: 0;
+    text-align: center;
+  }
+  &:has(#clockPopover:popover-open) #startDate { display: none; }
+  .bb-clock[data-font="allo"][data-style="solid"] {
+    font-size: min(26vw, 19dvh, 176px);
+    &.wide-time { font-size: min(24vw, 19dvh, 162px); }
+  }
+  #bbFavorites:not(:has(.empty)) {
+    grid-template-columns: repeat(4, var(--mobile-tile));
+    justify-content: center;
+    gap: 14px clamp(10px, 3.8vw, 22px);
+    @media (min-width: 620px) { grid-template-columns: repeat(auto-fit, var(--mobile-tile)); }
+  }
+  .bb-fav .tile {
+    width: var(--mobile-tile);
+    height: var(--mobile-tile);
+    border-radius: 30%;
+    border: none;
+    background-color: var(--extras-paper);
+    background-size: 50%;
+    box-shadow: 0 5px 12px #3019081c, inset 0 0 0 1px var(--card-border);
+  }
+  .bb-fav .label { display: none; }
+  .bb-fav .monochrome { background-color: #fffcf5; }
+  #layoutFooter { padding: 10px 16px; justify-content: center; }
+  .footer-appearance { margin-inline: 0; }
+  #kickturnSwap, #customizeButton { width: 44px; height: 44px; }
+  #customizePopover:popover-open { position-area: none; justify-self: auto; }
+  #kickturnOptions #bbBlocked { position: static; text-align: start; }
+}
+html:is([data-platform="android"], [data-platform="ios"]):is(:not([data-visual-theme]), [data-visual-theme="sunrise"], [data-visual-theme="golden"], [data-visual-theme="champagne"]) .ledger-body[data-kickturn] {
+  --kickturn-paint: light-dark(#f04a0a, #ff641f);
+}
+html:is([data-platform="android"], [data-platform="ios"])[data-visual-theme="champagne"] .ledger-body[data-kickturn] {
+  --extras-paper: light-dark(#fff9ee, #2f2720);
+}

@@ -1,0 +1,25 @@
+---
+import MailAccess from './MailAccess.astro';
+---
+<section id="download" aria-labelledby="download-title">
+  <div class="download-copy">
+    <h2 id="download-title">Get <img src="/mail/wordmark/blancmail-lettering-light.svg?v=45bd3238" width="636" height="103" alt="Blancmail" loading="lazy" /><span class="mail-dot">.</span></h2>
+    <MailAccess />
+    <p>Already testing on iPhone? <a href="/mail/beta-survey">Share feedback</a></p>
+    <slot />
+  </div>
+</section>
+<style>
+#download{
+  padding:clamp(4.5rem,7vw,8rem) 5%;text-align:center;
+  color:var(--mail-ink);background:var(--blanc-message-list);border-block:1px solid var(--mail-line);
+}
+#download h2{
+  margin:0 0 clamp(1.8rem,3vw,3rem);font-size:clamp(2rem,min(9.6vw,3rem + 2vw),5.5rem);
+  line-height:1;white-space:nowrap;color:#24211f;
+}
+#download h2 img{width:auto;height:.73em;margin-inline:.1em .015em;vertical-align:baseline}
+.download-copy{width:fit-content;max-width:100%;margin:auto}
+#download p{font-size:.9rem;line-height:1.5;margin:2rem 0 0;color:var(--mail-muted);text-wrap:balance}
+#download p a{color:var(--mail-ink);white-space:nowrap}
+</style>

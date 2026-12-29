@@ -1,0 +1,318 @@
+{
+  "reviewed": "2026-12-24",
+  "scope": "The Island guide for the three published Blanc 2 Chromium desktop builds. Sample tabs and icons are illustrative.",
+  "releases": {
+    "mac": {
+      "publicRelease": "chromium-beta-2.0.0-beta.31",
+      "sourceSha": "1768d68f1c5842fdbca098450a7546fefdbe6cbb",
+      "releaseEvidence": "docs/website-blanc-beta-2.0.0-beta.31-claims.json"
+    },
+    "windows": {
+      "publicRelease": "chromium-beta-windows-161.0.8219.977",
+      "sourceSha": "00e16b9b68dfdc90d2a89e8a7af89a3d8d20c887",
+      "releaseEvidence": "docs/website-blanc-beta-windows-161.0.8219.977-claims.json"
+    },
+    "linux": {
+      "publicRelease": "chromium-beta-linux-161.0.8219.976",
+      "sourceSha": "02ddec76a364ff1825d15632b8969dc188ef1d96",
+      "releaseEvidence": "docs/website-blanc-beta-linux-161.0.8219.976-claims.json"
+    }
+  },
+  "evidenceGroups": {
+    "navigation": {
+      "evidence": [
+        "chromium/blanc/island/renderer.js",
+        "chromium/blanc/island/index.html",
+        "chromium/blanc/island/overlay.js"
+      ],
+      "qualification": "Desktop floating Island. Click the address to open. The compact controls vary with available width and layout. Favorites refer to ordinary web pages.",
+      "references": [
+        "site/src/pages/download.astro",
+        "site/src/data/support-products.json",
+        "site/src/components/guides/island.astro"
+      ]
+    },
+    "search": {
+      "evidence": [
+        "chromium/blanc/island/overlay.js"
+      ],
+      "qualification": "Normal browsing. The guide preview filters sample tabs only. The actual search and command menus use the browser state."
+    },
+    "pins": {
+      "evidence": [
+        "chromium/blanc/island/adapter.js",
+        "chromium/blanc/island/overlay.js",
+        "chromium/blanc/island/prototype.css"
+      ],
+      "qualification": "The tile grid is for standalone pins. The rail has four columns, the floating panel eight. A pinned split uses list presentation and grouped pins remain rows."
+    },
+    "actions": {
+      "evidence": [
+        "chromium/blanc/island/adapter.js",
+        "chromium/blanc/island/overlay.js"
+      ],
+      "qualification": "Single-tab context menu. Grouping depends on tab eligibility. Reset Tab Title is available after renaming."
+    },
+    "extensions": {
+      "evidence": [
+        "chromium/blanc/island/extensions.js",
+        "chromium/blanc/island/host.html",
+        "chromium/blanc/island/host.js",
+        "chromium/patches/0124-blanc-extensions-icon-dim.patch",
+        "chromium/blanc/island/index.html",
+        "chromium/blanc/island/renderer.js"
+      ],
+      "qualification": "Desktop Extensions dialog. Discover browses the catalog and Installed manages items. No guarantee of compatibility for individual extensions."
+    },
+    "keyboard": {
+      "evidence": [
+        "chromium/blanc/island/shortcuts-table.js",
+        "chromium/blanc/island/overlay.js",
+        "chromium/blanc/island/renderer.js"
+      ],
+      "qualification": "Default desktop bindings with Command on Mac and Control on Windows and Linux. Escape may first dismiss an active submenu or selection."
+    }
+  },
+  "retiredFrom": "site/src/pages/features/island.astro",
+  "retiredWording": [
+    "The resting island sits in a slim band above the page. Its expanded panel opens over the page.",
+    "Get to a new page with one click.",
+    "A Plus that puts you straight into the address field.",
+    "The resting Island’s Plus opens one regular, ungrouped tab and focuses its address field. It sits beside the slash-command keycap. In vertical-tabs mode, use the rail’s New tab control instead.",
+    "Choose the icon you want to keep in your Dock.",
+    "On macOS, Settings offers Sunrise and Sunrise Dark. Both app-icon choices are free; no Patron subscription is required.",
+    "Choose what a new tab looks like.",
+    "Try a list of Favorites, local frequent sites, or launch standalone Mahjong from any footer. Explore the four Start Page layouts.",
+    "A compact home for browser controls.",
+    "The resting island keeps navigation and tab controls in a slim band above the page. Open its panel for more controls without shifting the page below.",
+    "Find tabs, Favorites, history and groups alongside search results. For search text, Enter opens the highlighted result. A strong match can come first; choose the search result showing your exact text when you want to search the web.",
+    "Keep the web in front.",
+    "See the essentials at a glance.",
+    "At rest, the island shows the tabs in your current group as dots, the site you are on, and a quiet shield. Click the shield to see the connection and change Blanc Blocker for that site.",
+    "It notices you coming.",
+    "Move toward the island and it rises and grows a little, settling before you click and easing back as you leave. It follows how close you are rather than switching on at a threshold, so there is no edge to feel—and it stays completely still while another app has focus.",
+    "Opening it is a movement, not a cut.",
+    "The command bar grows out of the resting island—starting at its exact size and shape, corners rounding out as it expands—and shrinks back into it when you dismiss. If you have reduce motion turned on, both of these are off entirely.",
+    "Search without leaving the island.",
+    "Open your whole session in one place.",
+    "Open the island to switch tabs, navigate, favorite a page, start a private tab, or use the browser's commands—without moving the page underneath."
+  ],
+  "metadata": {
+    "title": "The Island — A guide to tabs and search in Blanc 2",
+    "description": "Try the Island in Blanc 2. Learn how to switch tabs, pin sites, reopen closed tabs and run commands on Mac, Windows and Linux."
+  },
+  "claims": [
+    {
+      "id": "title",
+      "source": "site/src/pages/features/island.astro",
+      "exactWording": "The Island.",
+      "subject": "Blanc 2 desktop Island",
+      "evidenceGroups": [
+        "navigation"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "open",
+      "source": "site/src/pages/features/island.astro",
+      "exactWording": "Click the address in Blanc 2 to bring your tabs, pinned sites and search into one floating panel.",
+      "subject": "Blanc 2 desktop Island",
+      "evidenceGroups": [
+        "navigation"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "controls",
+      "source": "site/src/pages/features/island.astro",
+      "exactWording": "Find your way around.",
+      "subject": "Blanc 2 desktop Island",
+      "evidenceGroups": [
+        "navigation"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "resting",
+      "source": "site/src/pages/features/island.astro",
+      "exactWording": "With the Island closed, click a tab dot to switch pages. Click the heart to add the current page to Favorites.",
+      "subject": "Blanc 2 desktop Island",
+      "evidenceGroups": [
+        "navigation"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "search",
+      "source": "site/src/pages/features/island.astro",
+      "exactWording": "Click the address and start typing. Blanc looks through open tabs, groups, Favorites and history. Pick a tab to switch to it, or enter a web address or search query.",
+      "subject": "Blanc 2 desktop Island",
+      "evidenceGroups": [
+        "search"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "pin",
+      "source": "site/src/pages/features/island.astro",
+      "exactWording": "Right-click a tab in the open Island and choose Pin Tab. To remove the pin, right-click it and choose Unpin Tab.",
+      "subject": "Blanc 2 desktop Island",
+      "evidenceGroups": [
+        "pins"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "pin-layout",
+      "source": "site/src/pages/features/island.astro",
+      "exactWording": "Ungrouped pins fit eight tiles across in the Island or four in the vertical sidebar. Pins inside groups stay in their groups as rows. If you pin a split, the pinned section switches to a list.",
+      "subject": "Blanc 2 desktop Island",
+      "evidenceGroups": [
+        "pins"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "group",
+      "source": "site/src/pages/features/island.astro",
+      "exactWording": "Right-click a tab and choose New Group… to start a group. Click the group name to hide or show its tabs.",
+      "subject": "Blanc 2 desktop Island",
+      "evidenceGroups": [
+        "actions"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "rename-mute",
+      "source": "site/src/pages/features/island.astro",
+      "exactWording": "Use Rename Tab… to give a page a shorter title or Mute Tab to silence it. To get the original title back, choose Reset Tab Title.",
+      "subject": "Blanc 2 desktop Island",
+      "evidenceGroups": [
+        "actions"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "restore",
+      "source": "site/src/pages/features/island.astro",
+      "exactWording": "Open Recently closed below the pins and choose the page you want back. To reopen just the last tab you closed, use the shortcut below.",
+      "subject": "Blanc 2 desktop Island",
+      "evidenceGroups": [
+        "search"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "commands",
+      "source": "site/src/pages/features/island.astro",
+      "exactWording": "Type / in the address field to see commands. Try /downloads to open Downloads or /private to start a private tab.",
+      "subject": "Blanc 2 desktop Island",
+      "evidenceGroups": [
+        "search"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "extensions",
+      "source": "site/src/pages/features/island.astro",
+      "exactWording": "Click the puzzle piece in the Island to open Extensions. Choose Discover to browse the Chrome Web Store or Installed to manage your extensions.",
+      "subject": "Blanc 2 desktop Island",
+      "evidenceGroups": [
+        "extensions"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "shortcuts",
+      "source": "site/src/pages/features/island.astro",
+      "exactWording": "Shortcuts.",
+      "subject": "Blanc 2 desktop Island",
+      "evidenceGroups": [
+        "keyboard"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "escape",
+      "source": "site/src/pages/features/island.astro",
+      "exactWording": "Press Esc to dismiss the open Island.",
+      "subject": "Blanc 2 desktop Island",
+      "evidenceGroups": [
+        "keyboard"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "beta",
+      "source": "site/src/pages/features/island.astro",
+      "exactWording": "Try it in Blanc 2.",
+      "subject": "Blanc 2 desktop Island",
+      "evidenceGroups": [
+        "navigation"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "legacy",
+      "source": "site/src/pages/features/island.astro",
+      "exactWording": "Using Blanc 1? Read the original Island guide.",
+      "subject": "Blanc 2 desktop Island",
+      "evidenceGroups": [
+        "navigation"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "description",
+      "source": "site/src/pages/features/island.astro",
+      "exactWording": "Try the Island in Blanc 2. Learn how to switch tabs, pin sites, reopen closed tabs and run commands on Mac, Windows and Linux.",
+      "subject": "Blanc 2 desktop Island",
+      "evidenceGroups": [
+        "navigation",
+        "pins",
+        "search"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "key-L",
+      "source": "site/src/pages/features/island.astro",
+      "exactWording": "['Focus the address', 'L']",
+      "subject": "Default desktop keyboard shortcuts",
+      "evidenceGroups": [
+        "keyboard"
+      ],
+      "verdict": "verified"
+    },
+    {
+      "id": "key-T",
+      "source": "site/src/pages/features/island.astro",
+      "exactWording": "['New tab', 'T']",
+      "subject": "Default desktop keyboard shortcuts",
+      "evidenceGroups": [
+        "keyboard"
+      ],
+      "verdict": "verified"
+    },
+    {
+      "id": "key-Shift + N",
+      "source": "site/src/pages/features/island.astro",
+      "exactWording": "['New private tab', 'Shift + N']",
+      "subject": "Default desktop keyboard shortcuts",
+      "evidenceGroups": [
+        "keyboard"
+      ],
+      "verdict": "verified"
+    },
+    {
+      "id": "key-Shift + T",
+      "source": "site/src/pages/features/island.astro",
+      "exactWording": "['Reopen the last closed tab', 'Shift + T']",
+      "subject": "Default desktop keyboard shortcuts",
+      "evidenceGroups": [
+        "keyboard"
+      ],
+      "verdict": "verified"
+    }
+  ]
+}

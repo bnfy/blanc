@@ -8,8 +8,10 @@ import { _electron } from 'playwright';
 import testHookCall from './support/test-hook-call.js';
 import poll from './support/poll.js';
 import sweep from './support/pseudo-sweep.js';
+import { inMainTurn } from './support/main-turn.js';
 import sessionFixture from '../support/chromium-session-fixture.js';
 import browserImport from '../../src/main/browser-data-import.js';
+import syncFixture from './support/sync-fixture.js';
 
 const { waitForValue } = poll;
 const { classifyTextEntries, COLLECT } = sweep;
@@ -17,7 +19,7 @@ const { callTestHook } = testHookCall;
 const includePending = process.argv.includes('--include-pending');
 const scope = JSON.parse(fs.readFileSync('copy/i18n-scope.json', 'utf8')).files;
 // Fixed terms, plus file format names, which are the same in every language.
-const allow = ['Blanc', 'Blanc Blocker', 'Blanc Patron', 'Patron', 'uBlock Origin', '1Password', 'JSON', 'Electron', 'Chromium'];
+const allow = ['Blanc', 'Blanc Blocker', 'Blanc Patron', 'Patron', 'Blancmail', 'uBlock Origin', '1Password', 'JSON', 'Electron', 'Chromium'];
 // Fixed terms by pattern: slash command names are never translated.
 const allowPatterns = [/^\/[a-z0-9][a-z0-9-]*$/];
 
@@ -62,13 +64,15 @@ const typeInPanel = (text, settle) => async (ctx) => {
 
 // Native menus are drawn by the OS, not a page. In the test app, popup() is
 // replaced so each menu Blanc pops is recorded as label entries (radio items
-// are tab-group names, which are data); a right-click is a real context-menu
+// are tab-group names and Split with ▸ items are tab titles, which are data);
+// a right-click is a real context-menu
 // event sent to the webContents (an id, or a URL prefix).
 const recordMenus = (app) => app.evaluate(({ Menu }) => {
   if (globalThis.__sweepMenus) return;
   globalThis.__sweepMenus = [];
   const entries = (menu) => menu.items.flatMap((item) => (item.type === 'separator' || !item.visible ? [] : [
-    { text: item.label, ignored: item.type === 'radio' }, ...(item.submenu ? entries(item.submenu) : []),
+    { text: item.label, ignored: item.type === 'radio' || /^link-space:/.test(String(item.id ?? '')) || /^split-with-(tab|group|header)\b/.test(String(item.id ?? '')) },
+    ...(item.submenu ? entries(item.submenu) : []),
   ]));
   Menu.prototype.popup = function popup(options) { globalThis.__sweepMenus.push(entries(this)); options?.callback?.(); };
 });
@@ -208,7 +212,7 @@ const NATIVE_DIALOG_SURFACES = [
 ];
 
 // The workspace switcher, driven by its buttons' language-independent focus
-// keys. Surfaces run in order and share state: Patron and two workspaces are
+// keys. Surfaces run in order and share state: two workspaces are
 // set up once, and later surfaces delete one.
 const WORKSPACE_FILES = [...OVERLAY_FILES, 'src/renderer/workspace-ui.js'];
 const openIslandPanel = async (ctx) => {
@@ -238,25 +242,58 @@ const switcherStep = (...steps) => async (ctx) => {
 };
 // Escape steps back one view at a time (editor, confirmation, decision) and
 // finally closes the switcher, leaving no state for the next surface.
+// The menu animates out for a moment after it closes, so the loop reads its
+// hidden attribute rather than whether it is still painted.
 const closeSwitcher = async (page) => {
-  for (let i = 0; i < 5 && await page.locator('#workspaceSwitcher').isVisible(); i++) await page.keyboard.press('Escape');
-  assert.equal(await page.locator('#workspaceSwitcher').isVisible(), false, 'the workspace switcher closes');
+  const menu = page.locator('#workspaceSwitcher');
+  for (let i = 0; i < 5 && !(await menu.evaluate((el) => el.hidden)); i++) await page.keyboard.press('Escape');
+  assert.equal(await menu.evaluate((el) => el.hidden), true, 'the workspace switcher closes');
+  await menu.waitFor({ state: 'hidden' });
 };
-const manageFirst = ['#workspaceSwitcher .ws-manage-button', '#workspaceSwitcher [data-focus-key="rename"]'];
+const editFirst = ['#workspaceSwitcher .ws-row-more', '#workspaceName'];
 const WORKSPACE_SURFACES = [
-  { name: 'workspace switcher (without Patron)', open: openSwitcher },
+  { name: 'workspace switcher (empty)', open: openSwitcher },
   {
     name: 'workspace switcher (list)',
     open: async (ctx) => {
-      await callTestHook(ctx.app, 'workspacePatron');
       for (const name of ['zzz-ws-a', 'zzz-ws-b']) assert.equal((await callTestHook(ctx.app, 'workspaceAction', ['save', name])).ok, true);
       const overlay = await openSwitcher(ctx);
-      await overlay.locator('#workspaceSwitcher .ws-managed-row + .ws-managed-row').waitFor();
+      await overlay.locator('#workspaceSwitcher .ws-row + .ws-row').waitFor();
       return overlay;
     },
   },
-  { name: 'workspace editor', open: switcherStep(['#wsSwitcherNew', '#workspaceName']) },
-  { name: 'workspace management', open: switcherStep(manageFirst) },
+  {
+    name: 'Open Link in Space menu',
+    native: async ({ app }) => {
+      const id = (await activeTab(app)).webContentsId;
+      return rightClick(app, id, { linkURL: 'https://example.com/', linkText: 'zzz-link' });
+    },
+  },
+  {
+    name: 'workspace editor (new from link)',
+    open: async ({ app }) => {
+      const tab = await activeTab(app);
+      assert.equal(await callTestHook(app, 'runLinkSpaceMenuItem', [tab.id, 'https://example.com/', 'zzz-link', 'link-space-new']), true);
+      const overlay = await findPage(app, 'blanc-chrome://overlay/', 'link editor');
+      await overlay.locator('#workspaceEditor').waitFor({ state: 'visible' });
+      return overlay;
+    },
+  },
+  {
+    name: 'several-tabs context menu',
+    native: async ({ app, chrome }) => {
+      const { tabs, activeTabId } = await callTestHook(app, 'state');
+      const other = tabs.find(tab => tab.id !== activeTabId && !tab.private);
+      await callTestHook(app, 'selectTabRows', [other.id, 'toggle']);
+      await chrome.evaluate(id => { window.__blancCtxRowTabId = id; }, other.id);
+      const labels = await rightClick(app, 'blanc-chrome://index/', {});
+      await callTestHook(app, 'selectTabRows', [null, 'clear']);
+      return labels;
+    },
+  },
+  { name: 'workspace editor (new)', open: switcherStep(['[data-focus-key="new"]', '#workspaceName']) },
+  { name: 'workspace editor (edit)', open: switcherStep(editFirst) },
+  { name: 'workspace colour picker', open: switcherStep(editFirst, ['[data-focus-key="color:custom"]', '.space-picker']) },
   {
     name: 'workspace switch decision',
     // A private page (a blank private start page doesn't count) in the bound
@@ -265,22 +302,14 @@ const WORKSPACE_SURFACES = [
       await callTestHook(ctx.app, 'openTab', [`${permissionPageUrl}?private`, { private: true }]);
       // Opening a tab dismisses the overlay; reopen only once it has settled.
       await waitForValue(async () => (await callTestHook(ctx.app, 'state')).tabs.find((t) => t.private && !t.isLoading), Boolean, 'private page loaded');
-      return switcherStep(['#workspaceSwitcher .ws-switcher-row:not(.on)', '.ws-switcher-confirm'])(ctx);
+      return switcherStep(['#workspaceSwitcher .ws-row-main:not(.on)', '.ws-decision'])(ctx);
     },
   },
-  {
-    name: 'workspace delete confirmation',
-    open: switcherStep(manageFirst, ['[data-focus-key="delete"]', '[data-focus-key="delete-workspace"]']),
-  },
-  {
-    name: 'workspace switcher (after delete)',
-    open: switcherStep(manageFirst, ['[data-focus-key="delete"]', '[data-focus-key="delete-workspace"]'],
-      ['[data-focus-key="delete-workspace"]', '[data-focus-key="undo"]']),
-  },
+  { name: 'workspace switcher (after delete)', open: switcherStep(editFirst, ['[data-focus-key="delete"]', '[data-focus-key="undo"]']) },
   { name: 'workspace recently deleted', open: switcherStep(['[data-focus-key="recently-deleted"]', '.ws-recovery']) },
   {
     name: 'workspace permanent delete confirmation',
-    open: switcherStep(['[data-focus-key="recently-deleted"]', '.ws-recovery'], ['[data-focus-key^="forget:"]', '.ws-switcher-confirm']),
+    open: switcherStep(['[data-focus-key="recently-deleted"]', '.ws-recovery'], ['[data-focus-key^="forget:"]', '.ws-decision']),
   },
 ].map((surface) => ({ ...surface, files: WORKSPACE_FILES, close: closeSwitcher }));
 WORKSPACE_SURFACES.push({
@@ -298,17 +327,22 @@ WORKSPACE_SURFACES.push({
 
 // The start page in each layout (with the Customize popover open last), a
 // private start page, and each step of the welcome tour.
-const START_FILES = ['src/renderer/pages/newtab.html', 'src/renderer/pages/newtab.js', 'src/renderer/pages/onboarding.js'];
+const START_FILES = ['src/renderer/pages/newtab.html', 'src/renderer/pages/newtab.js', 'src/renderer/pages/newtab-shared-spaces.js', 'src/renderer/pages/onboarding.js'];
 const startPage = async (app, url = 'blanc://newtab/') => {
   const page = await waitForValue(async () => (await app.windows()).find((p) => p.url() === url), Boolean, url);
   // A page can be found by URL before its body exists.
   await page.waitForFunction(() => document.body?.classList.contains('layout-ready'));
   return page;
 };
+// V24: one Start Page; each old layout's name stands for its widgets.
 const startLayout = (layout, { customize = false } = {}) => async ({ app }) => {
   const page = await startPage(app);
-  await page.evaluate((name) => document.querySelector(`[data-layout-pick="${name}"]`).click(), layout);
-  await page.waitForFunction((name) => document.body.dataset.layout === name, layout);
+  const widgets = { ledger: ['favorites', 'devices'], billboard: [], shelf: ['favorites'], tally: ['favorites'] }[layout];
+  await page.evaluate(async (on) => {
+    for (const name of ['favorites', 'devices']) await window.bowserPages.start.setWidget(name, on.includes(name));
+  }, widgets);
+  await page.waitForFunction((on) => document.body.dataset.layout === 'billboard'
+    && on.every((name) => document.querySelector(`[data-widget-pick="${name}"]`)?.getAttribute('aria-checked') === 'true'), widgets);
   if (customize) await page.evaluate(() => document.getElementById('customizePopover').showPopover());
   return page;
 };
@@ -328,10 +362,22 @@ const tourStep = (step) => async ({ app, chrome }) => {
 };
 const START_SURFACES = [
   { name: 'start page (billboard)', open: startLayout('billboard') },
-  { name: 'start page (ledger)', open: startLayout('ledger') },
-  { name: 'start page (shelf)', open: startLayout('shelf') },
-  { name: 'start page (tally, customize)', open: startLayout('tally', { customize: true }),
+  { name: 'start page (favorites and other devices)', open: startLayout('ledger') },
+  { name: 'start page (favorites, customize)', open: startLayout('tally', { customize: true }),
     close: (page) => page.evaluate(() => document.getElementById('customizePopover').hidePopover()) },
+  // The clock's Font & color, with a color chosen so the Tone line shows too.
+  { name: 'start page (billboard, clock font & color)',
+    open: async (context) => {
+      const page = await startLayout('billboard')(context);
+      await page.evaluate(() => document.getElementById('clockStyleOpen').click());
+      await page.evaluate(() => document.querySelector('[data-clock-color-pick="sky"]').click());
+      await page.waitForFunction(() => !document.getElementById('clockToneLine').hidden);
+      return page;
+    },
+    close: (page) => page.evaluate(async () => {
+      await window.bowserPages.start.setClock({ color: 'auto' });
+      document.getElementById('clockPopover').hidePopover();
+    }) },
   {
     name: 'start page (private)',
     open: async ({ app }) => {
@@ -343,11 +389,14 @@ const START_SURFACES = [
 ].map((surface) => ({ ...surface, files: START_FILES }));
 
 // The error page for a failed lookup (a real navigation), then the same tab
-// as a certificate interstitial with its Advanced panel open.
+// as a certificate interstitial with its Advanced panel open. Both name the
+// tab after the failed site, so the fixture's host is page data.
+const ERROR_DATA = ['blanc-sweep.invalid'];
 const ERROR_FILES = ['src/renderer/pages/error.html', 'src/renderer/pages/error.js'];
 const ERROR_SURFACES = [
   {
     name: 'error page',
+    data: ERROR_DATA,
     open: async ({ app, chrome }) => {
       await chrome.evaluate(() => window.browserAPI.createTab('https://blanc-sweep.invalid/'));
       return findPage(app, 'blanc://error/', 'error page');
@@ -355,10 +404,11 @@ const ERROR_SURFACES = [
   },
   {
     name: 'error page (certificate)',
+    data: ERROR_DATA,
     open: async ({ app }) => {
       const query = new URLSearchParams({ kind: 'certificate', url: 'https://blanc-sweep.invalid/', continue: '1',
         subject: 'blanc-sweep.invalid', issuer: 'Sweep Fixture CA', validTo: String(Date.UTC(2030, 0, 1)) });
-      await app.evaluate(({ webContents }, url) => webContents.getAllWebContents()
+      await inMainTurn(app, ({ webContents }, url) => webContents.getAllWebContents()
         .find((wc) => wc.getURL().startsWith('blanc://error/')).loadURL(url), `blanc://error/?${query}`);
       const page = await findPage(app, 'blanc://error/?kind=certificate', 'certificate page');
       await page.locator('.advanced-toggle').click();
@@ -372,7 +422,7 @@ const ERROR_SURFACES = [
 // permissions) have rendered, then in states whose text only script writes.
 const SETTINGS_FILES = ['src/renderer/pages/settings.html', 'src/renderer/pages/settings.js',
   'src/renderer/pages/settings-language-model.js', 'src/renderer/pages/settings-sync-setup-model.js',
-  'src/renderer/pages/settings-verify-model.js'];
+  'src/renderer/pages/settings-verify-model.js', 'src/renderer/pages/settings-shared-spaces.js'];
 const openSettings = async ({ app, chrome }) => {
   await chrome.evaluate(() => window.browserAPI.createTab('blanc://settings/'));
   const page = await findPage(app, 'blanc://settings', 'settings sheet');
@@ -390,9 +440,17 @@ const settingsStep = (step) => async (ctx) => {
 const SETTINGS_SURFACES = [
   { name: 'settings', open: openSettings },
   {
-    name: 'settings (sync setup, joining)',
+    name: 'settings (sync setup, add this device with a code)',
     open: settingsStep(async (page) => {
-      await page.locator('#syncPathJoin').click();
+      await page.locator('#syncPathCode').click();
+      await page.locator('#syncCodeForm').waitFor({ state: 'visible' });
+    }),
+  },
+  {
+    name: 'settings (sync setup, joining with name and passphrase)',
+    open: settingsStep(async (page) => {
+      await page.locator('#syncPathCode').click();
+      await page.locator('#syncUsePassphrase').click();
       await page.locator('#syncForm').waitFor({ state: 'visible' });
     }),
   },
@@ -406,8 +464,8 @@ const SETTINGS_SURFACES = [
   },
 ].map((surface) => ({ ...surface, files: SETTINGS_FILES }));
 
-// The Favorites, History, Downloads and Shortcuts sheets. Favorites shows its
-// empty state, then a favorite filed in a folder with the folder picker open.
+// The Favorites page (a tab) and the History, Downloads and Shortcuts sheets.
+// Favorites shows its empty state, then a favorite filed in a folder.
 const UTILITY_FILES = ['src/renderer/pages/sheet.js', 'src/renderer/pages/row-icon.js'];
 const openSheet = async ({ app, chrome }, name, ready) => {
   await chrome.evaluate((url) => window.browserAPI.createTab(url), `blanc://${name}/`);
@@ -418,25 +476,25 @@ const openSheet = async ({ app, chrome }, name, ready) => {
 const UTILITY_SURFACES = [
   {
     name: 'favorites (empty)',
-    files: ['src/renderer/pages/bookmarks.html', 'src/renderer/pages/bookmarks.js', ...UTILITY_FILES],
-    open: (ctx) => openSheet(ctx, 'bookmarks', () => document.querySelector('#list .empty')),
+    files: ['src/renderer/pages/bookmarks.html', 'src/renderer/pages/bookmarks.js', 'src/renderer/pages/favorites-manager.js', 'src/renderer/pages/row-icon.js'],
+    open: (ctx) => openSheet(ctx, 'bookmarks', () => document.querySelector('#manager .fav-empty')),
   },
   {
-    name: 'favorites (folder picker)',
-    files: ['src/renderer/pages/bookmarks.html', 'src/renderer/pages/bookmarks.js', ...UTILITY_FILES],
+    name: 'favorites (folder menu)',
+    files: ['src/renderer/pages/bookmarks.html', 'src/renderer/pages/bookmarks.js', 'src/renderer/pages/favorites-manager.js', 'src/renderer/pages/row-icon.js'],
     open: async (ctx) => {
       const id = await callTestHook(ctx.app, 'openTab', [permissionPageUrl]);
       await waitForValue(async () => (await callTestHook(ctx.app, 'state')).tabs.find((t) => t.id === id && !t.isLoading), Boolean, 'page to favorite');
       await callTestHook(ctx.app, 'favoriteActive');
-      const page = await openSheet(ctx, 'bookmarks', () => document.querySelector('#list .row'));
+      const page = await openSheet(ctx, 'bookmarks', () => document.querySelector('#manager .fav-row'));
       await page.evaluate(async () => {
         const [first] = await window.bowserPages.bookmarks.list();
         await window.bowserPages.bookmarks.setFolder(first.id, 'zzz-folder');
       });
       await page.reload();
-      await page.waitForFunction(() => document.querySelector('.folder-section .folder-actions'));
-      await page.locator('.folder-chip').first().click();
-      await page.locator('.folder-picker').waitFor({ state: 'visible' });
+      await page.waitForFunction(() => document.querySelector('.fav-folder-row'));
+      await page.locator('.fav-folder-row .fav-more').first().click();
+      await page.locator('.fav-menu').waitFor({ state: 'visible' });
       return page;
     },
     close: (page) => page.keyboard.press('Escape'),
@@ -530,11 +588,47 @@ const MAHJONG_SURFACES = [
   { name: 'mahjong (records)', open: mahjongSheet('#mjRecords', '#mjRecordsSheet'), close: (page) => page.locator('#mjRecordsClose').click() },
 ].map((surface) => ({ ...surface, files: MAHJONG_FILES }));
 
+// Every visible footer button stays inside the footer and clear of the others
+// with the longest labels (spec 2026-10-16-island-lower-section §5).
+const footerProblems = (page) => page.evaluate(() => {
+  const footer = document.getElementById('islandFooter').getBoundingClientRect();
+  const rects = [...document.querySelectorAll('#islandFooter button')].filter((button) => !button.hidden)
+    .map((button) => ({ id: button.id, rect: button.getBoundingClientRect() }));
+  const problems = [];
+  for (const { id, rect } of rects) {
+    if (rect.left < footer.left - 1 || rect.right > footer.right + 1 || rect.top < footer.top - 1 || rect.bottom > footer.bottom + 1) {
+      problems.push(`${id} leaves the footer`);
+    }
+  }
+  for (let i = 0; i < rects.length; i += 1) for (let j = i + 1; j < rects.length; j += 1) {
+    const a = rects[i].rect; const b = rects[j].rect;
+    if (!(a.right <= b.left + 1 || b.right <= a.left + 1 || a.bottom <= b.top + 1 || b.bottom <= a.top + 1)) {
+      problems.push(`${rects[i].id} overlaps ${rects[j].id}`);
+    }
+  }
+  return problems;
+});
+
 const SURFACES = [
   {
     name: 'island panel (tab list)',
     files: OVERLAY_FILES,
     open: openPanel,
+  },
+  {
+    name: 'island panel (footer and Other devices drawer)',
+    files: OVERLAY_FILES,
+    open: async (ctx) => {
+      const overlay = await openPanel(ctx);
+      // Opening reloads devices from the real (disabled) sync cache first.
+      await new Promise((resolve) => setTimeout(resolve, 150));
+      await callTestHook(ctx.app, 'injectRemoteDevices');
+      await overlay.locator('#footerDevices').waitFor({ state: 'visible' });
+      await overlay.locator('#footerDevices').click();
+      await overlay.locator('#islandDrawer').waitFor({ state: 'visible' });
+      assert.deepEqual(await footerProblems(overlay), [], 'the footer holds its pseudo-locale labels on one line');
+      return overlay;
+    },
   },
   {
     name: 'island panel (slash commands)',
@@ -630,6 +724,26 @@ const SURFACES = [
   ...UTILITY_SURFACES,
   ...TAB_IMPORT_SURFACES,
   ...MAHJONG_SURFACES,
+  {
+    name:'Shared Spaces selection sheet',files:SETTINGS_FILES,
+    open:async context=>{
+      await callTestHook(context.app,'openTab',[permissionPageUrl]);
+      await callTestHook(context.app,'workspaceAction',['save','zzz-shared-space']);
+      await callTestHook(context.app,'sharedSpacesTest',['enable',{handle:'Pseudo shared spaces',passphrase:'correct horse battery staple pseudo test'}]);
+      await callTestHook(context.app,'closeUtilitySurface');
+      const page=await openSettings(context);await page.locator('[data-group="sync"]').click();
+      await page.locator('#sharedSpacesToggle').check();await page.locator('.shared-spaces-dialog').waitFor({state:'visible',timeout:120000});return page;
+    },
+    close:page=>page.evaluate(()=>document.querySelector('.shared-spaces-dialog button').click()),
+  },
+  {
+    name:'Shared Spaces pairing notice',files:START_FILES,
+    open:async context=>{
+      await callTestHook(context.app,'sharedSpacesTest',['pairingPeer']);
+      await context.chrome.evaluate(()=>window.browserAPI.createTab('blanc://newtab/'));
+      const page=await findPage(context.app,'blanc://newtab/','start page');await page.locator('.shared-spaces-notice').waitFor({state:'visible'});return page;
+    },
+  },
 ];
 
 const root = fs.mkdtempSync(path.join(os.tmpdir(), 'blanc-pseudo-sweep-'));
@@ -659,11 +773,12 @@ fs.writeFileSync(path.join(chromeRoot, 'Default', 'Sessions', 'Session_100'), se
   }],
 }));
 const { ELECTRON_RUN_AS_NODE: _ignored, ...env } = process.env;
+const sharedFixture=await syncFixture.createSyncFixture();
 let app;
 const failures = [];
 try {
   app = await _electron.launch({ chromiumSandbox: true, args: [path.resolve('.'), `--user-data-dir=${profile}`],
-    env: { ...env, BLANC_TEST: '1', BLANC_TEST_LOCALE_STATUS: 'en-XA=selectable', BLANC_TEST_BROWSER_HOME: browserHome, BLANC_TEST_UNCAUGHT_LOG: path.join(root, 'uncaught.log') } });
+    env: { ...env, BLANC_TEST_SYNC_ENDPOINT:sharedFixture.url, BLANC_TEST: '1', BLANC_TEST_LOCALE_STATUS: 'en-XA=selectable', BLANC_TEST_BROWSER_HOME: browserHome, BLANC_TEST_UNCAUGHT_LOG: path.join(root, 'uncaught.log') } });
   const chrome = await findPage(app, 'blanc-chrome://index/', 'chrome strip');
   // Startup opens the first tab, which would close a sheet opened before it.
   await waitForValue(() => app.evaluate(() => globalThis.__blanc?.startupReady?.() === true), Boolean, 'startup');
@@ -690,7 +805,9 @@ try {
       await page.evaluate((sel) => { for (const el of document.querySelectorAll(sel)) el.dataset.i18nIgnore = ''; }, selector);
     }
     await page.waitForLoadState('domcontentloaded');
-    const offending = classifyTextEntries(await page.evaluate(`(() => {${COLLECT}})()`), { allow, allowPatterns });
+    // A surface's data: text the page echoes back from its own fixture.
+    const offending = classifyTextEntries(await page.evaluate(`(() => {${COLLECT}})()`),
+      { allow: [...allow, ...(surface.data ?? [])], allowPatterns });
     await surface.close?.(page);
     if (page.url() === 'blanc-chrome://overlay/') await page.evaluate(() => window.browserAPI.closeOverlay()).catch(() => {});
     if (offending.length) failures.push(`${surface.name}:\n    ${offending.join('\n    ')}`);
@@ -698,6 +815,8 @@ try {
   }
 } finally {
   server.close();
+  if(app)await callTestHook(app,'sharedSpacesTest',['disable']).catch(()=>{});
+  await sharedFixture.close();
   await app?.close().catch(() => {});
   fs.rmSync(root, { recursive: true, force: true });
 }

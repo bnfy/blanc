@@ -36,6 +36,7 @@
   },
   {
     "id": "workspaces",
+    "slug": "spaces",
     "label": "Blanc Spaces",
     "page": "support"
   },
@@ -61,6 +62,7 @@
   },
   {
     "id": "1password",
+    "supportOnly": true,
     "label": "Set up 1Password",
     "page": "support"
   },

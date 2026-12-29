@@ -1,0 +1,15 @@
+diff --git a/ui/actions/actions.h b/ui/actions/actions.h
+index e5e193a..2a8ea16 100644
+--- a/ui/actions/actions.h
++++ b/ui/actions/actions.h
+@@ -485,6 +485,10 @@ class COMPONENT_EXPORT(ACTIONS) ActionItem : public BaseAction {
+   bool GetVisible() const;
+   void SetVisible(bool visible);
+   void SetInvokeActionCallback(InvokeActionCallback callback);
++  // Blanc: lets Blanc wrap a browser action with its own handler.
++  const InvokeActionCallback& GetInvokeActionCallback() const {
++    return callback_;
++  }
+   bool GetIsShowingBubble() const;
+   void SetIsShowingBubble(bool showing_bubble);
+ 

@@ -5,12 +5,18 @@
 // repair rules; workspaces.js owns the store, main.js owns the tabs.
 
 const { validProfileId } = require('./local-profile-model');
+const { recaseWorkspacesFile } = require('./group-name-case');
+const { savedSplitColumns } = require('./split-model');
+const { savedPolicyColumns } = require('./document-policy');
 // A workspace id must survive a round-trip through session.json's
 // `workspaceId` binding pointer, so the rule is DEFINED in session-workspace
 // and imported here — one direction only. Defining it here and importing it
 // there would be a cycle: Node would hand session-workspace a partial exports
 // object, leaving validWindowId undefined mid-load and failing every id.
 const { validWorkspaceId } = require('./session-workspace');
+// A space's colour and symbol: the shared pure module the chrome documents
+// also load, so main and the menu agree on presets, symbols and defaults.
+const Identity = require('../renderer/space-identity');
 
 const WORKSPACES_VERSION = 2;
 const RECOVERY_TTL_MS = 7 * 24 * 60 * 60 * 1000;
@@ -21,7 +27,10 @@ const MAX_NAME_LENGTH = 60;
 
 /** A fresh empty file. Returns a NEW object each call — a shared default
  * would let one profile's store mutate another's. */
-const EMPTY_FILE = () => ({ version: WORKSPACES_VERSION, workspaces: [], deleted: [] });
+// groupNamesRecased: group names here were given their capital first letter
+// once (spec 2026-10-16-island-lower-section §9.2); a file without it predates
+// case-keeping group names.
+const EMPTY_FILE = () => ({ version: WORKSPACES_VERSION, groupNamesRecased: 1, workspaces: [], deleted: [] });
 
 /** The user's handle for switching: trimmed, whitespace-collapsed, capped.
  * Null when nothing survives, which is what makes an empty name a rejection
@@ -35,6 +44,18 @@ function sanitizeName(raw) {
 // Always a NEW array. Returning the caller's array by reference would let a
 // later updateCapture (or a store write) mutate the object we normalized from.
 const asArray = (value) => (Array.isArray(value) ? value.slice() : []);
+const sharedRecordId=value=>typeof value==='string'&&/^[0-9a-f]{32}$/.test(value);
+const sharedTabColumn=(source,length)=>Array.isArray(source.tabIds)&&source.tabIds.length===length
+  ? {tabIds:source.tabIds.map(id=>sharedRecordId(id)?id:null)} : {};
+/** Where the Recently closed band sits among the Space's groups; the default
+ * (0, under Pinned) is never written. */
+const closedSlotColumn = (source) => ({
+  ...(Number.isInteger(source.closedSlot) && source.closedSlot > 0 ? { closedSlot: source.closedSlot } : {}),
+  // The order as drawn (spec 2026-10-17) and the band's item index; the
+  // closedSlot above stays the rollback copy, counting groups only.
+  ...(source.sectionOrder === true ? { sectionOrder: true } : {}),
+  ...(Number.isInteger(source.closedIndex) && source.closedIndex > 0 ? { closedIndex: source.closedIndex } : {}),
+});
 
 /** One workspace record, repaired — or null when it cannot be trusted.
  * Rejects (rather than repairs) identity fields: a record with no id, no
@@ -51,6 +72,7 @@ function normalizeWorkspace(raw) {
   const meta = asArray(raw.meta);
   return {
     id: raw.id,
+    ...(raw.preservedLocal===true?{preservedLocal:true}:{}),
     name,
     profileId: raw.profileId,
     createdAt: Number.isFinite(raw.createdAt) ? raw.createdAt : 0,
@@ -65,9 +87,34 @@ function normalizeWorkspace(raw) {
     // writer moved the URL column, so the record survives without its meta
     // rather than pairing a title with the wrong tab.
     meta: meta.length === urls.length ? meta : [],
+    ...sharedTabColumn(raw,urls.length),
+    ...(sharedRecordId(raw.sharedId)?{sharedId:raw.sharedId}:{}),
+    ...(sharedRecordId(raw.sharedId)&&['active','dormant'].includes(raw.sharedLink)?{sharedLink:raw.sharedLink}:{}),
+    ...(sharedRecordId(raw.recoveredFrom)?{recoveredFrom:raw.recoveredFrom}:{}),
     ...(Array.isArray(raw.localFiles) && raw.localFiles.length === urls.length
       ? { localFiles: raw.localFiles.map((value) => value === true) } : {}),
+    ...closedSlotColumn(raw),
+    ...savedSplitColumns(raw, urls.length),
+    ...savedPolicyColumns(raw),
+    // Identity fields only when valid; normalizeFile assigns the defaults.
+    ...(Identity.normalizeHex(raw.color) ? { color: Identity.normalizeHex(raw.color) } : {}),
+    ...(Identity.isSymbol(raw.symbol) ? { symbol: raw.symbol } : {}),
   };
+}
+
+/** Records with a colour and symbol each: a missing or invalid one becomes the
+ * first preset/symbol no other record uses, in list order. Stable once
+ * written: the load path persists the result (spec D13). */
+function withIdentities(records, others = []) {
+  const result = records.map((record) => ({ ...record }));
+  for (const record of result) {
+    if (record.color && record.symbol) continue;
+    const taken = [...others, ...result.filter((other) => other !== record)];
+    const defaults = Identity.defaultsFor(taken.map(({ color, symbol }) => ({ color, symbol })));
+    if (!record.color) record.color = defaults.color;
+    if (!record.symbol) record.symbol = defaults.symbol;
+  }
+  return result;
 }
 
 /** The whole file, repaired: invalid records dropped, ids de-duplicated
@@ -77,12 +124,18 @@ function normalizeFile(raw) {
   const source = raw && typeof raw === 'object' ? raw : {};
   const seen = new Set();
   const workspaces = [];
+  let ordinaryCount=0;
   for (const entry of asArray(source.workspaces)) {
     const workspace = normalizeWorkspace(entry);
     if (!workspace || seen.has(workspace.id)) continue;
     seen.add(workspace.id);
+    // A remote concurrent addition or a preservation copy must not disappear
+    // on the next disk read. Ordinary local creation still uses the cap.
+    if(!workspace.sharedId&&!workspace.recoveredFrom&&!workspace.preservedLocal) {
+      if(ordinaryCount>=MAX_WORKSPACES)continue;
+      ordinaryCount++;
+    }
     workspaces.push(workspace);
-    if (workspaces.length === MAX_WORKSPACES) break;
   }
   // v1 displayed most-recently-saved first; migrate that order once.
   if (source.version === 1) workspaces.sort((a, b) => b.updatedAt - a.updatedAt);
@@ -91,7 +144,13 @@ function normalizeFile(raw) {
     return workspace && !seen.has(workspace.id) && Number.isFinite(entry.deletedAt)
       ? [{ workspace, deletedAt: entry.deletedAt, index: Number.isInteger(entry.index) ? entry.index : workspaces.length }] : [];
   }).slice(-MAX_WORKSPACES);
-  return { version: WORKSPACES_VERSION, workspaces, deleted };
+  const identified = withIdentities(workspaces);
+  return {
+    version: WORKSPACES_VERSION,
+    groupNamesRecased: 1,
+    workspaces: identified,
+    deleted: deleted.map((entry) => ({ ...entry, workspace: withIdentities([entry.workspace], identified)[0] })),
+  };
 }
 
 function loadFile(raw) {
@@ -101,8 +160,14 @@ function loadFile(raw) {
   if (!raw || typeof raw !== 'object' || !Array.isArray(raw.workspaces)) {
     return { status: 'corrupt', file: EMPTY_FILE() };
   }
-  return { status: 'supported', file: normalizeFile(raw) };
+  const file = normalizeFile(raw);
+  // Names saved before group names kept their case get a capital once; the
+  // stamp normalizeFile writes means this never runs on the file again.
+  if (raw.groupNamesRecased !== 1) return { status: 'supported', file: recaseWorkspacesFile(file).file };
+  return { status: 'supported', file };
 }
+
+const OPTIONAL_CAPTURE_COLUMNS = ['localFiles', 'closedSlot', 'sectionOrder', 'closedIndex', 'splits', 'splitIds', 'documentPolicy', 'inheritsDocumentPolicy', 'tabIds'];
 
 /** The tab columns a capture carries, copied so the record never aliases the
  * live arrays main.js built it from. */
@@ -117,8 +182,13 @@ const captureColumns = (capture) => {
     groupIds: asArray(source.groupIds),
     pinned: asArray(source.pinned),
     meta: meta.length === urls.length ? meta : [],
+    ...sharedTabColumn(source,urls.length),
     ...(Array.isArray(source.localFiles) && source.localFiles.length === urls.length
       ? { localFiles: source.localFiles.map((value) => value === true) } : {}),
+    ...closedSlotColumn(source),
+    ...savedSplitColumns(source, urls.length),
+    // Page-opened tabs' document-policy marks (document-policy.js).
+    ...savedPolicyColumns(source),
   };
 };
 
@@ -133,15 +203,18 @@ const nameTaken = (file, profileId, name, exceptId = null) => {
 
 const withWorkspaces = (file, workspaces) => ({ ...file, version: WORKSPACES_VERSION, workspaces });
 
-function createWorkspace(file, { name, profileId, capture, now, id } = {}) {
+function createWorkspace(file, { name, profileId, capture, now, id, color, symbol } = {}) {
   const clean = normalizeFile(file);
   const safeName = sanitizeName(name);
   if (safeName === null) return { file: clean, error: 'invalid-name' };
   if (clean.workspaces.length >= MAX_WORKSPACES) return { file: clean, error: 'limit' };
   if (nameTaken(clean, profileId, safeName)) return { file: clean, error: 'duplicate-name' };
 
+  const defaults = Identity.defaultsFor(clean.workspaces);
   const workspace = normalizeWorkspace({
     id, name: safeName, profileId, createdAt: now, updatedAt: now, ...captureColumns(capture),
+    color: Identity.normalizeHex(color) ?? defaults.color,
+    symbol: Identity.isSymbol(symbol) ? symbol : defaults.symbol,
   });
   // A caller-supplied id or profileId that cannot be stored is a programming
   // error, not a user error — surface it rather than writing a broken record.
@@ -149,18 +222,35 @@ function createWorkspace(file, { name, profileId, capture, now, id } = {}) {
   return { file: withWorkspaces(clean, [...clean.workspaces, workspace]), workspace };
 }
 
-function renameWorkspace(file, id, name, now) {
+/** Rename, recolour or change the symbol of one space: any subset of
+ * `{ name, color, symbol }`. Unchanged values write nothing. */
+function updateWorkspace(file, id, patch = {}, now) {
   const clean = normalizeFile(file);
   const existing = clean.workspaces.find((w) => w.id === id);
   if (!existing) return { file: clean, error: 'not-found' };
-  const safeName = sanitizeName(name);
-  if (safeName === null) return { file: clean, error: 'invalid-name' };
-  if (nameTaken(clean, existing.profileId, safeName, id)) return { file: clean, error: 'duplicate-name' };
-
-  const workspace = { ...existing, name: safeName, updatedAt: now };
+  const next = { ...existing };
+  if (patch.name !== undefined) {
+    const safeName = sanitizeName(patch.name);
+    if (safeName === null) return { file: clean, error: 'invalid-name' };
+    if (nameTaken(clean, existing.profileId, safeName, id)) return { file: clean, error: 'duplicate-name' };
+    next.name = safeName;
+  }
+  if (patch.color !== undefined) {
+    const color = Identity.normalizeHex(patch.color);
+    if (!color) return { file: clean, error: 'invalid-color' };
+    next.color = color;
+  }
+  if (patch.symbol !== undefined) {
+    if (!Identity.isSymbol(patch.symbol)) return { file: clean, error: 'invalid-symbol' };
+    next.symbol = patch.symbol;
+  }
+  if (next.name === existing.name && next.color === existing.color && next.symbol === existing.symbol) {
+    return { file: clean, workspace: existing, unchanged: true };
+  }
+  next.updatedAt = now;
   return {
-    file: withWorkspaces(clean, clean.workspaces.map((w) => (w.id === id ? workspace : w))),
-    workspace,
+    file: withWorkspaces(clean, clean.workspaces.map((w) => (w.id === id ? next : w))),
+    workspace: next,
   };
 }
 
@@ -189,6 +279,10 @@ function updateCapture(file, id, capture, now) {
     return { file: clean, workspace: existing, unchanged: true };
   }
   const workspace = { ...existing, ...columns, updatedAt: now, revision: existing.revision + 1 };
+  // Optional columns are written only when they carry something, so one the
+  // new capture omits must not survive from the old record (a band moved back
+  // under Pinned, a local file closed).
+  for (const key of OPTIONAL_CAPTURE_COLUMNS) if (!(key in columns)) delete workspace[key];
   return {
     file: withWorkspaces(clean, clean.workspaces.map((w) => (w.id === id ? workspace : w))),
     workspace,
@@ -351,18 +445,21 @@ function restoreWorkspace(file, id, now = Date.now()) {
   return { file: clean, workspace: entry.workspace };
 }
 
-function moveWorkspace(file, id, direction) {
+/** Move one space to `index` in this profile's list; an index past the end
+ * means the end. A negative or non-integer index is refused, never guessed. */
+function moveWorkspaceTo(file, id, index) {
   const clean = normalizeFile(file);
-  const index = clean.workspaces.findIndex((w) => w.id === id);
-  if (index < 0) return { error: 'not-found' };
-  const target = Math.max(0, Math.min(clean.workspaces.length - 1, index + (direction === 'up' ? -1 : 1)));
-  const [workspace] = clean.workspaces.splice(index, 1);
+  const from = clean.workspaces.findIndex((w) => w.id === id);
+  if (from < 0) return { error: 'not-found' };
+  if (!Number.isInteger(index) || index < 0) return { error: 'invalid-index' };
+  const target = Math.min(clean.workspaces.length - 1, index);
+  const [workspace] = clean.workspaces.splice(from, 1);
   clean.workspaces.splice(target, 0, workspace);
-  return { file: clean, workspace, unchanged: target === index };
+  return { file: clean, workspace, unchanged: target === from };
 }
 
 module.exports = {
-  loadFile, captureColumns, restoreWorkspace, moveWorkspace, RECOVERY_TTL_MS,
+  loadFile, captureColumns, restoreWorkspace, moveWorkspaceTo, RECOVERY_TTL_MS,
   WORKSPACES_VERSION,
   MAX_WORKSPACES,
   MAX_NAME_LENGTH,
@@ -371,7 +468,7 @@ module.exports = {
   normalizeWorkspace,
   normalizeFile,
   createWorkspace,
-  renameWorkspace,
+  updateWorkspace,
   deleteWorkspace,
   updateCapture,
   listForProfile,

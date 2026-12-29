@@ -188,6 +188,8 @@ if (dialog && typeof dialog.showModal === 'function') {
   const openFromHash = () => {
     let id;
     try { id = decodeURIComponent(location.hash.slice(1)); } catch { return; }
+    const demos = document.getElementById('blanc-1');
+    if (demos?.contains(document.getElementById(id))) demos.open = true;
     const i = tiles.findIndex(tile => tile.dataset.pop === id);
     if (i < 0 || index >= 0) return;
     tiles[i].scrollIntoView({ block: 'center' });
@@ -197,13 +199,13 @@ if (dialog && typeof dialog.showModal === 'function') {
   if (location.hash) requestAnimationFrame(openFromHash);
 }
 
-// Ambient tile loops (Quiet Tabs dimming, the wallpaper's dayparts) only run
-// while their tile is on screen.
+// Ambient tile loops (Quiet Tabs dimming, the wallpaper's dayparts, the
+// Bangs tile's bangs) only run while their tile is on screen.
 if ('IntersectionObserver' in window) {
   const inView = new IntersectionObserver(entries => {
     for (const entry of entries) entry.target.toggleAttribute('data-in-view', entry.isIntersecting);
   });
-  for (const tile of document.querySelectorAll('.bento-R1, .bento-R2')) inView.observe(tile);
+  for (const tile of document.querySelectorAll('.bento-R1, .bento-R2, .bento-R3')) inView.observe(tile);
 }
 
 // The ad-blocking demo draws the native Island and shield popover. As in the
@@ -230,7 +232,11 @@ for (const demo of document.querySelectorAll('.native-shield-demo')) {
     demo.style.setProperty('--pointer-x', `${((center - left) / v.width * 100).toFixed(2)}%`);
     demo.style.setProperty('--chip-dy', `${((p.bottom - c.bottom) / scaleY).toFixed(2)}px`);
   };
-  new ResizeObserver(place).observe(demo);
+  // The pill reflows when the replica's UI-text font finishes loading, which
+  // moves the chip without resizing the demo, so watch the pill as well.
+  const resize = new ResizeObserver(place);
+  resize.observe(demo);
+  resize.observe(pill);
   document.fonts?.ready.then(place);
 }
 

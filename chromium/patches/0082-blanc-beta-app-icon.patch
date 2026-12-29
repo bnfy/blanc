@@ -1,0 +1,29 @@
+diff --git a/chrome/BUILD.gn b/chrome/BUILD.gn
+index dd725df..395593d 100644
+--- a/chrome/BUILD.gn
++++ b/chrome/BUILD.gn
+@@ -736,12 +736,22 @@ if (is_win) {
+   }
+ 
+   bundle_data("chrome_app_icon") {
+-    sources = [ "app/theme/$branding_path_component/mac/app.icns" ]
++    if (blanc_beta_channel || blanc_channel == "release") {
++      # Blanc's own icon, Ink, under the same BlancDK name
++      # (branding/beta/build-catalog.mjs).
++      sources = [ "//blanc/branding/release/app.icns" ]
++    } else {
++      sources = [ "app/theme/$branding_path_component/mac/app.icns" ]
++    }
+     outputs = [ "{{bundle_resources_dir}}/{{source_file_part}}" ]
+   }
+ 
+   bundle_data("chrome_asset_catalog") {
+-    sources = [ "app/theme/$branding_path_component/mac/Assets.car" ]
++    if (blanc_beta_channel || blanc_channel == "release") {
++      sources = [ "//blanc/branding/release/Assets.car" ]
++    } else {
++      sources = [ "app/theme/$branding_path_component/mac/Assets.car" ]
++    }
+     outputs = [ "{{bundle_resources_dir}}/{{source_file_part}}" ]
+   }
+ 

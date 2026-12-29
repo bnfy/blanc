@@ -62,6 +62,7 @@ Given('a background tab with restorable history and oversized page state', async
   this.expectedHistoryLength = (await this.call('tabNavigation', opened.id)).entries.length;
   this.previouslyActiveId = previous;
   await this.call('activateTab', previous);
+  await this.waitForState((state) => state.activeTabId === previous);
 });
 
 Given('a background storage-bearing tab with back history', async function () {
@@ -88,6 +89,7 @@ Given('a background storage-bearing tab with back history', async function () {
     'executeTab', id, `sessionStorage.getItem('acceptance-load-count')`
   ));
   await this.call('activateTab', previous);
+  await this.waitForState((state) => state.activeTabId === previous);
 });
 
 Given('an active tab on a quietable page', async function () {
@@ -172,6 +174,7 @@ Given('a background private tab on a quietable page', async function () {
     'executeTab', opened.id, `sessionStorage.getItem('acceptance-load-count')`
   ));
   await this.call('activateTab', previous);
+  await this.waitForState((state) => state.activeTabId === previous);
 });
 
 Given('a quiet tab whose page state contains a unique secret', async function () {
@@ -182,6 +185,7 @@ Given('a quiet tab whose page state contains a unique secret', async function ()
   await this.call('executeTab', opened.id,
     `history.replaceState({secret:${JSON.stringify(this.pageStateSecret)}},'',location.href); true`);
   await this.call('activateTab', previous);
+  await this.waitForState((state) => state.activeTabId === previous);
   assert.equal(await this.call('sleepTab', opened.id), true);
 });
 

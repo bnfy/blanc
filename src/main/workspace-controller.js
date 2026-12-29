@@ -11,7 +11,7 @@ function createWorkspaceController(adapter) {
   const key = (runtime, target) => `${runtime.profileId}:${target}`;
   function authorize(runtime, target, options) {
     const protection = adapter.protection(runtime);
-    if (protection.blocked) return { ok: false, error: 'protected-pages', reason: protection.reason };
+    if (protection.blocked) return { ok: false, error: 'protected-pages', reason: protection.reason, ...(protection.pages && { blockingTabs: protection.pages }) };
     if (!protection.tabCount) return null;
     const fingerprint = adapter.fingerprint(runtime);
     const old = decisions.get(runtime.id);
@@ -63,14 +63,13 @@ function createWorkspaceController(adapter) {
   }
   function create(runtime, name, options = {}) {
     return operate(runtime, `new:${name}`, options, () => {
-      if (!adapter.canCreate()) return { ok: false, error: 'not-patron' };
       const validation = adapter.validateCreate?.(name);
       if (validation && !validation.ok) return validation;
       if (!options.newWindow) {
         const guard = authorize(runtime, `new:${name}`, options);
         if (guard) return guard;
       }
-      const made = adapter.create(runtime, name);
+      const made = adapter.create(runtime, name, options);
       if (!made.ok) return made;
       const result = options.newWindow ? adapter.openElsewhere(runtime, made.workspace) : activate(runtime, made.workspace, options);
       // Keep a successfully saved new record recoverable if activation fails;

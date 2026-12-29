@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>@@PACKAGE.desktop</id>
+  <update_contact>@@MAINTMAIL</update_contact>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>@@PROJECT_LICENSE</project_license>
+  <name>Blanc</name>
+  <summary>Web browser that blocks ads and trackers</summary>
+  <description>
+    <p>Blanc is a web browser built on Chromium. In place of a tab strip and a toolbar it has the Island, a compact bar above the page that opens into one panel for your tabs, search, Favorites and commands.</p>
+    <p>Ad and tracker blocking is built in and on from the start. Blanc Blocker uses the EasyList and EasyPrivacy filter lists that come with each release.</p>
+    <p>Also in Blanc:</p>
+    <ul>
+      <li>Spaces, separate sets of tabs for work, home or a project</li>
+      <li>Tab groups with names and optional colors</li>
+      <li>Private windows that don’t save your history</li>
+      <li>Favorites, with folders</li>
+      <li>Vertical tabs, if you’d rather keep your tabs in a side rail</li>
+      <li>A Start Page with a clock, your shortcuts and a wallpaper that follows the time of day</li>
+      <li>Eight color themes, each in Light and Dark</li>
+    </ul>
+    <p>Blanc’s own code is open source under the MIT License. Its name and logo aren’t covered by that license, and Chromium’s code keeps its own licenses.</p>
+  </description>
+  <launchable type="desktop-id">@@PACKAGE.desktop</launchable>
+  <categories>
+    <category>Network</category>
+    <category>WebBrowser</category>
+  </categories>
+  <keywords>
+    <keyword>browser</keyword>
+    <keyword>ad blocker</keyword>
+    <keyword>tracker blocker</keyword>
+    <keyword>tabs</keyword>
+    <keyword>Spaces</keyword>
+  </keywords>
+  <url type="homepage">https://blanc.day</url>
+  <url type="help">https://blanc.day/support</url>
+  <url type="bugtracker">https://github.com/bnfy/blanc/issues</url>
+  <url type="vcs-browser">https://github.com/bnfy/blanc</url>
+  <developer id="day.blanc">
+    <name>Bananify Creative</name>
+  </developer>
+  <screenshots>
+    <screenshot type="default">
+      <caption>The Island, in place of a tab strip and a toolbar</caption>
+      <image>https://blanc.day/linux/screenshots/island.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>Your tabs, search and commands in one panel</caption>
+      <image>https://blanc.day/linux/screenshots/panel.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>The Start Page at dusk</caption>
+      <image>https://blanc.day/linux/screenshots/start-page.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>Eight color themes, each in Light and Dark</caption>
+      <image>https://blanc.day/linux/screenshots/themes.png</image>
+    </screenshot>
+  </screenshots>
+  <content_rating type="oars-1.1"/>
+</component>

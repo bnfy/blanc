@@ -297,16 +297,6 @@
       "verdict": "qualified"
     },
     {
-      "id": "bento-130-004",
-      "source": "site/src/pages/features.astro",
-      "exactWording": "View two tabs side by side with Glance",
-      "subject": "Blanc",
-      "evidenceGroups": [
-        "glance"
-      ],
-      "verdict": "qualified"
-    },
-    {
       "id": "bento-130-005",
       "source": "site/src/pages/features.astro",
       "exactWording": "The Island",
@@ -333,16 +323,6 @@
       "subject": "Blanc",
       "evidenceGroups": [
         "quietTabs"
-      ],
-      "verdict": "qualified"
-    },
-    {
-      "id": "bento-130-008",
-      "source": "site/src/pages/features.astro",
-      "exactWording": "A Start Page that follows the time of day",
-      "subject": "Blanc",
-      "evidenceGroups": [
-        "wallpaper"
       ],
       "verdict": "qualified"
     },
@@ -497,16 +477,6 @@
       "verdict": "qualified"
     },
     {
-      "id": "bento-130-024",
-      "source": "site/src/pages/features.astro",
-      "exactWording": "1Password fill on Mac",
-      "subject": "Blanc",
-      "evidenceGroups": [
-        "onepassword"
-      ],
-      "verdict": "qualified"
-    },
-    {
       "id": "bento-130-025",
       "source": "site/src/pages/features.astro",
       "exactWording": "Full uBlock Origin, optional",
@@ -637,26 +607,6 @@
       "verdict": "qualified"
     },
     {
-      "id": "bento-130-039",
-      "source": "site/src/pages/features.astro",
-      "exactWording": "View two tabs side by side with Glance.",
-      "subject": "Blanc",
-      "evidenceGroups": [
-        "glance"
-      ],
-      "verdict": "qualified"
-    },
-    {
-      "id": "bento-130-040",
-      "source": "site/src/pages/features.astro",
-      "exactWording": "Choose another tab from this window to open beside your page. Drag the divider to resize, swap the two sides, or close the reference when you are done.",
-      "subject": "Blanc",
-      "evidenceGroups": [
-        "glance"
-      ],
-      "verdict": "qualified"
-    },
-    {
       "id": "bento-130-041",
       "source": "site/src/pages/features.astro",
       "exactWording": "Glance is never restored after a restart or synced.",
@@ -743,16 +693,6 @@
       "subject": "Blanc",
       "evidenceGroups": [
         "quietTabs"
-      ],
-      "verdict": "qualified"
-    },
-    {
-      "id": "bento-130-051",
-      "source": "site/src/pages/features.astro",
-      "exactWording": "A Start Page that follows the time of day.",
-      "subject": "Blanc",
-      "evidenceGroups": [
-        "wallpaper"
       ],
       "verdict": "qualified"
     },
@@ -1167,16 +1107,6 @@
       "verdict": "qualified"
     },
     {
-      "id": "bento-130-097",
-      "source": "site/src/pages/features.astro",
-      "exactWording": "Creating and saving spaces needs an active Patron membership. Saved spaces stay usable if it ends.",
-      "subject": "Blanc",
-      "evidenceGroups": [
-        "workspaces"
-      ],
-      "verdict": "qualified"
-    },
-    {
       "id": "bento-130-098",
       "source": "site/src/pages/features.astro",
       "exactWording": "Sync",
@@ -1283,36 +1213,6 @@
       "subject": "Blanc",
       "evidenceGroups": [
         "gestures"
-      ],
-      "verdict": "qualified"
-    },
-    {
-      "id": "bento-130-111",
-      "source": "site/src/pages/features.astro",
-      "exactWording": "Fill logins from 1Password on macOS.",
-      "subject": "Blanc",
-      "evidenceGroups": [
-        "onepassword"
-      ],
-      "verdict": "qualified"
-    },
-    {
-      "id": "bento-130-112",
-      "source": "site/src/pages/features.astro",
-      "exactWording": "Turn on the integration in Settings, then press ⌥⌘P on a login form to fill a matching login from your installed 1Password app.",
-      "subject": "Blanc",
-      "evidenceGroups": [
-        "onepassword"
-      ],
-      "verdict": "qualified"
-    },
-    {
-      "id": "bento-130-113",
-      "source": "site/src/pages/features.astro",
-      "exactWording": "macOS only. Blanc never fills anything automatically.",
-      "subject": "Blanc",
-      "evidenceGroups": [
-        "onepassword"
       ],
       "verdict": "qualified"
     },
@@ -1560,26 +1460,6 @@
       "id": "bento-130-143",
       "source": "site/src/pages/features.astro",
       "exactWording": "Search",
-      "subject": "Blanc",
-      "evidenceGroups": [
-        "search"
-      ],
-      "verdict": "qualified"
-    },
-    {
-      "id": "bento-130-144",
-      "source": "site/src/pages/features.astro",
-      "exactWording": "Search with DuckDuckGo, Google, Bing or Brave.",
-      "subject": "Blanc",
-      "evidenceGroups": [
-        "search"
-      ],
-      "verdict": "qualified"
-    },
-    {
-      "id": "bento-130-145",
-      "source": "site/src/pages/features.astro",
-      "exactWording": "Pick your search engine in Settings. Search suggestions can be turned off at any time.",
       "subject": "Blanc",
       "evidenceGroups": [
         "search"
@@ -1945,6 +1825,116 @@
       ],
       "verdict": "qualified",
       "reason": "October 13, 2026: the Features board folds its separate Arc Spaces tile into the import tile, so one tile and popover cover bookmarks and Arc Spaces. The replacement wording is recorded in docs/website-v1.32-claims.json; the original remains in git history."
+    },
+    {
+      "id": "bento-130-097",
+      "source": "site/src/pages/features.astro",
+      "exactWording": "Creating and saving spaces needs an active Patron membership. Saved spaces stay usable if it ends.",
+      "subject": "Blanc",
+      "evidenceGroups": [
+        "workspaces"
+      ],
+      "verdict": "qualified",
+      "reason": "October 14, 2026: public v1.33.0 made Blanc Spaces free for everyone; Blanc Patron is optional support and unlocks nothing (owner decision, docs/superpowers/specs/2026-10-13-blanc-spaces-redesign-design.md). The replacement wording is recorded in docs/website-v1.33-claims.json; the original remains in git history."
+    },
+    {
+      "id": "bento-130-144",
+      "source": "site/src/pages/features.astro",
+      "exactWording": "Search with DuckDuckGo, Google, Bing or Brave.",
+      "subject": "Blanc",
+      "evidenceGroups": [
+        "search"
+      ],
+      "verdict": "qualified",
+      "reason": "October 14, 2026: public v1.34.0 added Kagi and a custom search address to Settings → General → Search engine. The replacement wording is recorded in docs/website-v1.34-claims.json; the original remains in git history."
+    },
+    {
+      "id": "bento-130-145",
+      "source": "site/src/pages/features.astro",
+      "exactWording": "Pick your search engine in Settings. Search suggestions can be turned off at any time.",
+      "subject": "Blanc",
+      "evidenceGroups": [
+        "search"
+      ],
+      "verdict": "qualified",
+      "reason": "October 14, 2026: public v1.34.0 added Kagi and a custom search address to Settings → General → Search engine. The replacement wording is recorded in docs/website-v1.34-claims.json; the original remains in git history."
+    },
+    {
+      "id": "bento-130-024",
+      "source": "site/src/pages/features.astro",
+      "exactWording": "1Password fill on Mac",
+      "subject": "Blanc",
+      "evidenceGroups": [
+        "onepassword"
+      ],
+      "verdict": "qualified",
+      "reason": "October 16, 2026: the owner chose to announce 1Password login fill on Windows and Linux, shipped in public v1.34.0, so the site no longer limits it to macOS. The replacement wording is recorded in docs/website-v1.34-claims.json."
+    },
+    {
+      "id": "bento-130-111",
+      "source": "site/src/pages/features.astro",
+      "exactWording": "Fill logins from 1Password on macOS.",
+      "subject": "Blanc",
+      "evidenceGroups": [
+        "onepassword"
+      ],
+      "verdict": "qualified",
+      "reason": "October 16, 2026: the owner chose to announce 1Password login fill on Windows and Linux, shipped in public v1.34.0, so the site no longer limits it to macOS. The replacement wording is recorded in docs/website-v1.34-claims.json."
+    },
+    {
+      "id": "bento-130-112",
+      "source": "site/src/pages/features.astro",
+      "exactWording": "Turn on the integration in Settings, then press ⌥⌘P on a login form to fill a matching login from your installed 1Password app.",
+      "subject": "Blanc",
+      "evidenceGroups": [
+        "onepassword"
+      ],
+      "verdict": "qualified",
+      "reason": "October 16, 2026: the owner chose to announce 1Password login fill on Windows and Linux, shipped in public v1.34.0, so the site no longer limits it to macOS. The replacement wording is recorded in docs/website-v1.34-claims.json."
+    },
+    {
+      "id": "bento-130-113",
+      "source": "site/src/pages/features.astro",
+      "exactWording": "macOS only. Blanc never fills anything automatically.",
+      "subject": "Blanc",
+      "evidenceGroups": [
+        "onepassword"
+      ],
+      "verdict": "qualified",
+      "reason": "October 16, 2026: the owner chose to announce 1Password login fill on Windows and Linux, shipped in public v1.34.0, so the site no longer limits it to macOS. The replacement wording is recorded in docs/website-v1.34-claims.json."
+    },
+    {
+      "id": "bento-130-004",
+      "source": "site/src/pages/features.astro",
+      "exactWording": "View two tabs side by side with Glance",
+      "subject": "Blanc",
+      "evidenceGroups": [
+        "glance"
+      ],
+      "verdict": "qualified",
+      "reason": "October 21, 2026, after public v1.40.0: Glance became a card floating over the page (F34, #1007, #1008) and side by side now means Split View (F53). The replacement wording is recorded in docs/website-v1.40-claims.json."
+    },
+    {
+      "id": "bento-130-039",
+      "source": "site/src/pages/features.astro",
+      "exactWording": "View two tabs side by side with Glance.",
+      "subject": "Blanc",
+      "evidenceGroups": [
+        "glance"
+      ],
+      "verdict": "qualified",
+      "reason": "October 21, 2026, after public v1.40.0: Glance became a card floating over the page (F34, #1007, #1008) and side by side now means Split View (F53). The replacement wording is recorded in docs/website-v1.40-claims.json."
+    },
+    {
+      "id": "bento-130-040",
+      "source": "site/src/pages/features.astro",
+      "exactWording": "Choose another tab from this window to open beside your page. Drag the divider to resize, swap the two sides, or close the reference when you are done.",
+      "subject": "Blanc",
+      "evidenceGroups": [
+        "glance"
+      ],
+      "verdict": "qualified",
+      "reason": "October 21, 2026, after public v1.40.0: Glance became a card floating over the page (F34, #1007, #1008) and side by side now means Split View (F53). The replacement wording is recorded in docs/website-v1.40-claims.json."
     }
   ]
 }

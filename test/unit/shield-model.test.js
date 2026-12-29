@@ -203,6 +203,18 @@ test('original uBO controls require a ready provider but remain reachable when g
   assert.match(shieldProviderModel({ ...status, phase: 'failed' }).detail, /unavailable/);
 });
 
+test('a failed uBO offers its restart only while blocking is on, never in a private tab', () => {
+  const status = { active: 'ublock-origin', selected: 'ublock-origin', supported: true, enabled: true };
+  assert.equal(shieldProviderModel({ ...status, phase: 'failed' }).canRestartUblock, true);
+  for (const phase of ['ready', 'initializing', 'recovering', 'unsupported']) {
+    assert.equal(shieldProviderModel({ ...status, phase }).canRestartUblock, false, phase);
+  }
+  assert.equal(shieldProviderModel({ ...status, enabled: false, phase: 'failed' }).canRestartUblock, false);
+  assert.equal(shieldProviderModel({ ...status, active: 'blanc', phase: 'failed' }).canRestartUblock, false);
+  assert.equal(shieldProviderModel({ ...status, phase: 'failed' }, true).canRestartUblock, false);
+  assert.equal(shieldProviderModel(null).canRestartUblock, false);
+});
+
 test('missing provider status leaves the selector disabled without claiming uBO availability', () => {
   const model = shieldProviderModel(null);
   assert.equal(model.active, 'blanc');

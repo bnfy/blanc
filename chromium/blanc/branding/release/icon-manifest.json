@@ -1,0 +1,24 @@
+{
+  "note": "Compiled from this checkout’s Mac Icon Composer packages by branding/beta/build-catalog.mjs, for Blanc Beta and Blanc 2.0. BlancDK is Sunrise 2. Icon is the original Sunrise.",
+  "colorway": "ink",
+  "minimumDeploymentTarget": "13.0",
+  "iconJson": {
+    "Icon": "b7b50b2160253d89cd68a68e07eaa526abc66a56a8ffc0f0174b53e262f333e1",
+    "SunriseDark": "d427ad36e976d070f5c01ca45cc91e0779cd723f5e4e0daea850a358dc77b4dc",
+    "BlancDK": "9037be4edfc1f210e84eb1bbb118047ca9d4b3fcbabd4935bf4bf8e14cbaca0b",
+    "Blanc2": "937f745826945fa814fc2d84d53646efd8ac25d1ca9c695f007922f69e53d289",
+    "Blanc2Cream": "c3ee6312c5b3f0216aa9711ad10740e04bce32e0cc191b37c71858a0bf2cce64"
+  },
+  "outputs": {
+    "Assets.car": "019f6e1135d0674dab5e3535345b22a465fd36a396822a3b23cd0944b85069a0",
+    "app.icns": "326ffb0c7b0d227539432aa019865643dfb27945dc6f439411b1e74b3ca3e2f5"
+  },
+  "stacks": {
+    "ink": "BlancDK",
+    "blanc-2": "Blanc2",
+    "blanc-2-cream": "Blanc2Cream",
+    "sunrise": "Icon",
+    "sunrise-dark": "SunriseDark"
+  },
+  "actool": "27.3"
+}

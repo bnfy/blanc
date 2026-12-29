@@ -1,0 +1,124 @@
+---
+import { checkoutHrefFor, checkoutOpen, priceFor, productFor, reserverFirstYearPrice } from '../data/mail-commerce.mjs';
+import { hairline, HAIRLINE_VIEWBOX } from '../data/hairline-icons.mjs';
+
+const benefits = [
+  { icon: 'mail', title: 'One 15 GB mailbox', text: 'hosted by Blancmail' },
+  { icon: 'mails', title: 'Up to five accounts', text: 'in total on Mac, including your Blancmail mailbox' },
+  { icon: 'at-sign', title: 'Up to 10 aliases', text: 'to hide your address' },
+  { icon: 'link', title: '1 custom domain', text: 'for up to 10 addresses' },
+] as const;
+const rates = [
+  { plan: 'annual', label: 'Subscribe yearly' },
+  { plan: 'monthly', label: 'Subscribe monthly' },
+] as const;
+const twelveMonths = 12 * productFor('monthly').amount;
+const savings = Math.floor((twelveMonths - productFor('annual').amount) * 100 / twelveMonths);
+---
+<section id="pricing" aria-labelledby="plans-title">
+  <div class="mail-measure mail-plan">
+    <div class="plan-copy">
+      <h2 id="plans-title">One plan.<br />All of Blancmail<span class="mail-dot">.</span></h2>
+      <p>An encrypted inbox.day address on Mac, iPhone and the web.</p>
+      <ul aria-label="Included in the plan">
+        {benefits.map(({icon, title, text}) => (
+          <li>
+            <svg viewBox={HAIRLINE_VIEWBOX} aria-hidden="true"><path d={hairline[icon]} /></svg>
+            <span><strong>{title}</strong> {text}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+
+    <div class="mail-rates" role="group" aria-label="Choose how often to pay">
+      {rates.map(({plan, label}) => (
+        <div class="rate">
+          <div class="rate-option">
+            <p id={`rate-${plan}`}><strong>{priceFor(plan)}</strong> <span>per {productFor(plan).interval}</span></p>
+            {checkoutOpen && (
+              <a href={import.meta.env.DEV ? '#preview-' + plan : checkoutHrefFor(plan)} data-plan={plan} aria-describedby={`rate-${plan}`}>
+                {label} <span aria-hidden="true">↗</span>
+              </a>
+            )}
+          </div>
+          {plan === 'annual' && savings > 0 && (
+            <span class="savings">Save <b>{savings}%</b><span class="sr-only"> compared with 12 monthly payments</span></span>
+          )}
+        </div>
+      ))}
+    </div>
+
+    <div class="plan-notes mail-fine">
+      <div>
+        <p><strong>Try the Mac beta free for 14 days.</strong> No credit card required.</p>
+        <p>The free iPhone beta includes a 1 GB mailbox. We’ll give you at least 30 days’ notice before it ends.</p>
+      </div>
+      <div>
+        <p><strong>Reserved a name?</strong> Use your emailed code to pay {reserverFirstYearPrice()} for the first year.</p>
+        <p>{checkoutOpen ? 'Polar handles payment, taxes and invoices. Your license key arrives by email.' : 'Planned pricing. Purchases are closed.'}</p>
+      </div>
+    </div>
+    {import.meta.env.DEV && checkoutOpen && (
+      <div role="status" class="mail-fine">
+        <p id="preview-annual">Annual plan selected. Checkout is disabled in this preview.</p>
+        <p id="preview-monthly">Monthly plan selected. Checkout is disabled in this preview.</p>
+      </div>
+    )}
+  </div>
+</section>
+
+<style>
+  #pricing { background:var(--blanc-message-list);border-block:1px solid var(--mail-line) }
+  .mail-plan,.plan-notes {
+    display:grid;grid-template-columns:41% 53%;column-gap:6%;align-items:center;
+  }
+  .mail-plan { padding-block:clamp(4.5rem,6.8vw,7.5rem) clamp(2.8rem,4.1vw,5rem) }
+  #plans-title { font-size:clamp(2.6rem,4.24vw,4.2rem);line-height:1.06 }
+  .plan-copy p { font-size:clamp(1.15rem,1.63vw,1.65rem);line-height:1.4;margin-top:1.35rem;max-width:31ch;text-wrap:balance }
+  .plan-copy ul { list-style:none;padding:0;display:grid;gap:1rem;margin-top:clamp(2rem,3vw,3rem) }
+  .plan-copy li { display:flex;align-items:center;gap:.9rem;line-height:1.45 }
+  .plan-copy svg { flex:none;width:1.35em;height:1.35em;fill:var(--mail-orange) }
+  .mail-plan strong { font-weight:650 }
+  .mail-rates { border-top:1px solid var(--mail-line-strong);container-type:inline-size }
+  .rate { padding-block:1.8rem;border-bottom:1px solid var(--mail-line-strong) }
+  .rate-option { display:flex;align-items:center;justify-content:space-between;gap:.5rem }
+  .rate-option p { display:flex;align-items:baseline;gap:.5rem;line-height:1.1 }
+  .rate-option p strong { font:900 clamp(2rem,8.5cqw,3.8rem)/1 var(--mail-display);font-variant-numeric:tabular-nums }
+  .rate-option p span,.savings { font-size:clamp(.875rem,2.55cqw,1.05rem);color:var(--mail-muted) }
+  .rate-option a {
+    display:inline-flex;align-items:center;justify-content:center;gap:.5em;min-height:44px;
+    padding:.5rem 1.1rem;border-radius:99rem;background:var(--button-orange);color:var(--button-on-orange);box-shadow:none;
+    font-size:1.1875rem;font-weight:700;text-decoration:none;
+  }
+  .rate-option a[data-plan=monthly]{background:transparent;color:var(--mail-ink);box-shadow:inset 0 0 0 1px var(--mail-line-strong)}
+  .rate-option a:hover { background:var(--button-orange-hover);color:var(--button-on-orange);box-shadow:none }
+  .rate-option a:active { background:var(--button-orange-active);color:var(--button-on-orange);box-shadow:none }
+  .savings { display:inline-flex;align-items:center;gap:.28em;margin-top:.6rem;font-weight:600;color:var(--mail-ink) }
+  .savings::before { content:"";width:.55em;height:.55em;border-radius:50%;background:var(--mail-orange);margin-right:.2em }
+  .plan-notes {
+    grid-column:1/-1;align-items:start;margin-top:clamp(3rem,4.8vw,5.5rem);
+    border-top:1px solid var(--mail-line);padding-top:1.75rem;color:var(--mail-muted);
+  }
+  .plan-notes strong { color:var(--mail-ink) }
+  .plan-notes p+p { margin-top:.45rem }
+  .mail-plan [role=status] { grid-column:1/-1 }
+  .mail-plan [role=status] p:not(:target) { display:none }
+  .mail-plan [role=status] p:target { margin-top:1rem;font-weight:600 }
+  @media(max-width:900px) {
+    .mail-plan { grid-template-columns:1fr;width:min(88%,37rem);padding-block:3.6rem 2.75rem }
+    .plan-copy { display:contents }
+    #plans-title,.plan-copy p { text-align:center;justify-self:center }
+    #plans-title { font-size:clamp(2.1rem,10.7vw,3.8rem) }
+    .plan-copy p { font-size:clamp(1.05rem,4.3vw,1.35rem);max-width:28ch;margin-top:1rem }
+    .mail-rates { margin-block:2.2rem 2.4rem;grid-row:3 }
+    .plan-copy ul { margin:0;justify-self:center;font-size:clamp(.94rem,3.9vw,1.15rem);gap:.85rem }
+    .plan-copy li { gap:.7rem }
+    .plan-notes { grid-template-columns:1fr;gap:1.15rem;margin-top:2.1rem;padding-top:1.5rem }
+  }
+  @container (max-width:26rem) {
+    .rate-option p { flex-direction:column;gap:.25rem }
+    .rate-option a { padding-inline:.75rem }
+    .rate-option a span { display:none }
+    .rate { padding-block:1.15rem }
+  }
+</style>

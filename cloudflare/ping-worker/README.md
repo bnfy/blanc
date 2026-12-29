@@ -39,6 +39,38 @@ value strictly allowlisted to `ledger`, `billboard`, `shelf`, `tally`, or
 still send it). The desktop client attempts each product metric at most once per
 app session and never sends a product event for a private tab.
 
+Blanc for iPhone sends the same `/ping` with `"platform": "ios"` and
+`"arch": "arm64"` (iOS M18 design §7.2), plus `"device": "iphone"` or
+`"ipad"` from builds with iPad support, and nothing else: `/event` refuses
+it. Its counts are kept entirely apart from desktop's. Every key an iPhone
+ping touches is stored under an `ios:` prefix (`ios:total`, `ios:day:*`,
+`ios:version:*`, `ios:os:*`, launches in `ios:device:*` and new installs in
+`ios:new:device:*`, the active, first-seen and return markers), so
+iPhone 1.0.0 never adds to desktop 1.0.0. `platform:ios` is the one shared
+key. It is never mirrored to GA4 and never joins the first-day groups. It has
+one figure desktop doesn't: a 30-day return (`ios:return:m1:<D>`, a launch
+again on day 28 to 34 after the first-seen day), for the iPhone kill
+criteria. `/stats` reports all of it in an `ios` object.
+
+Blanc for Android is counted the same way under an `android:` prefix, with
+`"platform": "android"`, `"arch"` `arm64` (or `x64` on an emulator), and an
+optional `"device"` of `phone` or `tablet`. `platform:android` is the one
+shared key; it never reaches GA4, the first-day groups or `/event`, and
+`/stats` reports it in an `android` object. A deployment that predates this
+refuses Android's ping with 400.
+
+Blanc Beta (the desktop builds of the Chromium fork) sends the same `/ping`
+with `"channel": "beta"`, and its version may have four parts
+(`161.0.8219.970` on Windows and Linux, `2.0.0-beta.N` on the Mac). It is
+counted under a `beta:` prefix with no shared key (`beta:platform:*` too), so
+Blanc's own figures don't move, and `/stats` reports it in a `beta` object with
+`launches.byPlatform`. It sends only its launch: `/event` refuses it, and it
+never reaches GA4 or the first-day groups. A person who runs both apps counts
+once in each, so the two never add up to a number of people. Any other
+`channel` is refused with 400. **Deploy this before a beta that sends it:** an
+older deployment ignores `channel`, so it counts the Mac beta as Blanc and
+refuses the Windows and Linux ones.
+
 There are no URLs, searches, page content, game state, custom labels, names,
 accounts, email addresses, or precise locations. The raw installation UUID is
 HMACed immediately with `INSTALL_HASH_SECRET`; only the keyed hash reaches KV
@@ -75,6 +107,16 @@ by a keyed-hash marker that expires after two days. `/stats` reports
 once D+1 has ended) starting from `NEXT_DAY_RETURN_FIRST_COHORT` in
 `src/index.js`, which must equal the UTC day the write path first deploys;
 earlier cohorts are omitted rather than shown as 0%.
+
+Week-two return is counted the same way from the launches the Worker already
+receives, with no new client data: an installation first seen on UTC day D that
+launches on any day from D+7 through D+13 bumps `return:w2:<D>` once,
+deduplicated by a keyed-hash marker `ret7:<D>:<hash>` that expires after eight
+days. `first:<id>` already records D, so cohorts from before the deploy count
+once their whole window falls after it. `/stats` reports `weekTwoReturn.byDay`
+(new installs, `returnedWeekTwo`, rate, and `complete` once D+13 has ended)
+starting from `WEEK_TWO_RETURN_FIRST_COHORT` in `src/index.js`: the first full
+UTC day after the deploy, minus seven.
 
 First-day signals: `{event:'day1_default'}` (Blanc is the default browser) and
 `{event:'day1_browsed'}` (three web pages opened in regular tabs) carry only the

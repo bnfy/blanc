@@ -23,7 +23,6 @@ const ctx = require('../support/context');
 const { openOverlaySurface, waitForValue } = require('../support/poll');
 
 Given('a named workspace with a live unsaved draft', async function () {
-  await this.call('workspacePatron');
   this.draftId = await this.call('openTab', this.fixtureUrl('workspace-draft'));
   await this.waitForState((s) => s.tabs.some((t) => t.id === this.draftId && t.title === 'workspace-draft' && !t.isLoading));
   await this.call('workspacePageScript', this.draftId, `(() => {
@@ -64,24 +63,21 @@ Then('the workspace action is a no-op and both pages remain open', async functio
   assert.ok(state.tabs.some((t) => t.id === this.draftId)); assert.ok(state.tabs.some((t) => t.private));
 });
 Given('two named workspaces for editing', async function () {
-  await this.call('workspacePatron');
   this.workspaceA = (await this.call('workspaceAction', 'save', 'First workspace')).workspace.id;
   this.workspaceB = (await this.call('workspaceAction', 'save', 'Second workspace')).workspace.id;
 });
 When('I rename one workspace to the other workspace name', async function () {
   await openOverlaySurface(this, 'openPanel', 'panel'); const page = await overlayPage();
   await page.click('#footerWorkspace');
-  await page.getByRole('button', { name: 'Manage First workspace', exact: true }).click();
-  await page.getByRole('button', { name: 'Rename', exact: true }).click();
+  await page.getByRole('button', { name: 'Edit First workspace', exact: true }).click();
   await page.fill('#workspaceName', 'Second workspace');
   await page.locator('#workspaceName').evaluate((input) => input.setSelectionRange(2, 6));
-  await page.getByRole('button', { name: 'Save', exact: true }).click();
 });
 Then('the name and validation error stay visible in the workspace editor', async function () {
   const page = await overlayPage(); await page.waitForFunction(() => document.getElementById('workspaceEditorError')?.textContent.includes('already in use'));
   assert.equal(await page.inputValue('#workspaceName'), 'Second workspace'); assert.equal(await page.getAttribute('#workspaceName', 'aria-invalid'), 'true');
   assert.deepEqual(await page.locator('#workspaceName').evaluate((input) => ({ focused: input === document.activeElement, start: input.selectionStart, end: input.selectionEnd })), { focused: true, start: 2, end: 6 });
-  assert.equal(await page.isVisible('#wsSwitcherNew'), false);
+  assert.equal(await page.isVisible('[data-focus-key="new"]'), false);
   await evidence(page, 'rename-validation');
 });
 When('I try switching with a private page and type a slash query', async function () {
@@ -90,13 +86,23 @@ When('I try switching with a private page and type a slash query', async functio
   await this.waitForState((s) => s.tabs.some((t) => t.private && t.title === 'workspace-private' && !t.isLoading));
   await openOverlaySurface(this, 'openPanel', 'panel'); const page = await overlayPage(); await page.click('#footerWorkspace');
   await page.getByRole('button', { name: /Draft workspace · Open space/ }).click();
-  await page.waitForSelector('.ws-switcher-confirm'); await page.fill('#addressInput', '/settings');
+  await page.waitForSelector('.ws-decision'); await page.fill('#addressInput', '/settings');
 });
 Then('the private switch decision remains visible', async function () {
-  const page = await overlayPage(); assert.equal(await page.isVisible('.ws-switcher-confirm'), true);
-  assert.ok((await page.textContent('.ws-switcher-confirm')).includes('private'));
+  const page = await overlayPage(); assert.equal(await page.isVisible('.ws-decision'), true);
+  assert.ok((await page.textContent('.ws-decision')).includes('private'));
+  // Typing reshaped the panel; the menu still hangs 6px below its bottom edge
+  // and never over it (spec D18).
+  await page.waitForFunction(() => {
+    const panel = document.getElementById('islandPanel').getBoundingClientRect();
+    const menu = document.getElementById('workspaceSwitcher').getBoundingClientRect();
+    return Math.abs(menu.top - (panel.bottom + 6)) <= 1;
+  }, null, { timeout: 3000 }).catch(async () => {
+    const geometry = await page.evaluate(() => ({ panel: document.getElementById('islandPanel').getBoundingClientRect().bottom, menu: document.getElementById('workspaceSwitcher').getBoundingClientRect().top }));
+    assert.fail(`the menu does not follow the panel: ${JSON.stringify(geometry)}`);
+  });
   await page.locator('#backdrop').click({ position: { x: 4, y: 4 } });
-  assert.equal(await page.isVisible('.ws-switcher-confirm'), true, 'outside clicks must not bypass the explicit workspace decision');
+  assert.equal(await page.isVisible('.ws-decision'), true, 'outside clicks must not bypass the explicit workspace decision');
   await evidence(page, 'private-decision-search');
 });
 When('I close its ordinary pages leaving only a private page', async function () {
@@ -152,7 +158,6 @@ Then('the deleted workspace draft remains in a visible unsaved window', async fu
   const data = await this.call('workspaceActionInWindow', owner.id, 'list'); assert.equal(data.items.some((w) => w.active), false); assert.ok(data.deleted.some((w) => w.id === this.workspaceA));
 });
 Given('twenty five named workspaces with long names', async function () {
-  await this.call('workspacePatron');
   for (let i = 0; i < 25; i++) assert.equal((await this.call('workspaceAction', 'save', `${String(i + 1).padStart(2, '0')} A long research workspace name with expanded descriptions`)).ok, true);
 });
 Then('the workspace list scrolls while creation controls remain visible', async function () {
@@ -161,17 +166,20 @@ Then('the workspace list scrolls while creation controls remain visible', async 
     await page.waitForFunction(() => !document.querySelector('#islandPanel.morph-start, #islandPanel.morph-run, #islandPanel.retracting'));
     const geometry = await page.evaluate(() => {
       const footer = document.getElementById('islandFooter').getBoundingClientRect();
-      const rects = [...document.querySelectorAll('#islandFooter button')].map((button) => ({ id: button.id, rect: button.getBoundingClientRect().toJSON() }));
-      const label = document.getElementById('footerWorkspaceLabel');
-      return { viewport: { width: innerWidth, height: innerHeight }, footer: footer.toJSON(), rects, labelRect: label.getBoundingClientRect().toJSON(), labelWidth: label.getBoundingClientRect().width, truncated: label.scrollWidth > label.clientWidth };
+      // A hidden button (Other devices with no device to show) takes no space.
+      const rects = [...document.querySelectorAll('#islandFooter button')].filter((button) => !button.hidden)
+        .map((button) => ({ id: button.id, rect: button.getBoundingClientRect().toJSON() }));
+      const spaces = document.getElementById('footerWorkspace');
+      return { viewport: { width: innerWidth, height: innerHeight }, footer: footer.toJSON(), rects, spacesText: spaces.textContent.trim(), spacesTitle: spaces.dataset.tooltip };
     });
-    assert.ok(geometry.truncated, 'long footer name should truncate instead of consuming the toolbar');
+    // The Spaces button is icon-only: a long name lives in its tooltip.
+    assert.equal(geometry.spacesText, '', 'the footer shows no space name');
+    assert.match(geometry.spacesTitle, /A long research workspace name/);
     assert.ok(geometry.footer.left >= -1 && geometry.footer.right <= geometry.viewport.width + 1, 'footer must stay inside the viewport');
     assert.ok(geometry.footer.top >= -1 && geometry.footer.bottom <= geometry.viewport.height + 1, 'footer controls must remain visible vertically');
-    assert.ok(geometry.labelWidth < 100, 'footer title must keep its compact width');
     const workspace = geometry.rects.find((entry) => entry.id === 'footerWorkspace').rect;
-    assert.ok(workspace.width > 28, 'named workspace must use the existing name-bearing button geometry');
-    assert.ok(geometry.labelRect.left >= workspace.left && geometry.labelRect.right <= workspace.right, 'workspace title must stay inside its button');
+    const favorites = geometry.rects.find((entry) => entry.id === 'footerFavorites').rect;
+    assert.ok(Math.abs(workspace.width - favorites.width) <= 1, 'the Spaces button is the size of the other footer buttons');
     for (const { id, rect } of geometry.rects) {
       assert.ok(rect.left >= geometry.footer.left - 1 && rect.right <= geometry.footer.right + 1, `${id} must fit inside the footer: ${JSON.stringify(geometry)}`);
       assert.ok(rect.top >= geometry.footer.top - 1 && rect.bottom <= geometry.footer.bottom + 1, `${id} must fit vertically`);
@@ -182,19 +190,29 @@ Then('the workspace list scrolls while creation controls remain visible', async 
     }
   };
   await ctx.app.evaluate(({ BrowserWindow }) => { const window = BrowserWindow.getAllWindows().find((w) => w.webContents.getURL() === 'blanc-chrome://index/'); window.setSize(640, 480); });
+  // Measure with the Other devices toggle showing: the longest footer line.
+  // Opening the panel reloads devices from the real (disabled) sync cache, so
+  // the fixture goes in once that refresh has settled.
+  const showDevices = async (overlay) => {
+    await new Promise((resolve) => setTimeout(resolve, 150));
+    await this.call('injectRemoteDevices');
+    await overlay.locator('#footerDevices').waitFor({ state: 'visible' });
+  };
   await openOverlaySurface(this, 'openPanel', 'panel'); const page = await overlayPage();
+  await showDevices(page);
   await checkFooter(page); await evidence(page, 'compact-footer-long-name');
   await page.click('#footerWorkspace');
   const geometry = await page.evaluate(() => {
     const list = document.getElementById('workspaceSwitcherList'); const popup = document.getElementById('workspaceSwitcher').getBoundingClientRect();
-    const create = document.getElementById('wsSwitcherNew').getBoundingClientRect();
+    const create = document.querySelector('[data-focus-key="new"]').getBoundingClientRect();
     list.scrollTop = list.scrollHeight;
-    return { scroll: list.scrollHeight > list.clientHeight, popupTop: popup.top, popupBottom: popup.bottom, createBottom: create.bottom, height: innerHeight, rows: list.querySelectorAll('.ws-managed-row').length };
+    return { scroll: list.scrollHeight > list.clientHeight, popupTop: popup.top, popupBottom: popup.bottom, createBottom: create.bottom, height: innerHeight, rows: list.querySelectorAll('.ws-row').length };
   });
   assert.equal(geometry.rows, 25); assert.equal(geometry.scroll, true); assert.ok(geometry.popupTop >= 0 && geometry.popupBottom <= geometry.height); assert.ok(geometry.createBottom <= geometry.height);
   await evidence(page, 'long-workspace-list');
   await this.call('setTabLayout', 'vertical');
   await openOverlaySurface(this, 'openPanel', 'panel');
+  await showDevices(page);
   await page.waitForFunction(() => !document.querySelector('#islandPanel.morph-start, #islandPanel.morph-run, #islandPanel.retracting'));
   await page.click('#footerWorkspace');
   await ctx.app.evaluate(({ webContents }) => { webContents.getAllWebContents().find((wc) => wc.getURL() === 'blanc-chrome://overlay/').setZoomFactor(1.25); });
@@ -206,7 +224,7 @@ Then('the workspace list scrolls while creation controls remain visible', async 
     const bounds = await this.call('overlayBounds');
     const value = await page.evaluate(() => {
       const popup = document.getElementById('workspaceSwitcher').getBoundingClientRect();
-      const button = document.getElementById('wsSwitcherNew').getBoundingClientRect();
+      const button = document.querySelector('[data-focus-key="new"]').getBoundingClientRect();
       return { top: popup.top, bottom: popup.bottom, left: popup.left, right: popup.right, width: innerWidth, height: innerHeight, buttonBottom: button.bottom, buttonHeight: button.height };
     });
     return { ...value, nativeWidth: bounds.width, nativeHeight: bounds.height };
@@ -224,27 +242,28 @@ Then('the workspace list scrolls while creation controls remain visible', async 
   await checkFooter(page); await evidence(page, 'compact-footer-vertical-125percent', true);
   // Cover both native shortcut widths on every platform: macOS alone must
   // not let the longer Windows/Linux labels escape the regression check.
-  const nativeShortcuts = await page.evaluate(() => ['footerNewTabKbd', 'footerNewPrivateKbd'].map(id => document.getElementById(id).textContent));
+  // Only New tab shows its shortcut inline; Private carries it in the tooltip.
+  const privatePill = await page.evaluate(() => {
+    const button = document.getElementById('footerNewPrivate');
+    return { kbd: button.querySelectorAll('.footer-kbd').length, title: button.dataset.tooltip };
+  });
+  assert.equal(privatePill.kbd, 0, 'the Private pill shows no inline shortcut');
+  assert.match(privatePill.title, /N\)$/, 'the Private pill names its shortcut in the tooltip');
+  const nativeShortcut = await page.evaluate(() => document.getElementById('footerNewTabKbd').textContent);
   try {
-    for (const shortcuts of [['⌘T', '⌘⇧N'], ['ctrl+T', 'ctrl+shift+N']]) {
-      await page.evaluate(values => {
-        document.getElementById('footerNewTabKbd').textContent = values[0];
-        document.getElementById('footerNewPrivateKbd').textContent = values[1];
-      }, shortcuts);
+    for (const shortcut of ['⌘T', 'ctrl+T']) {
+      await page.evaluate(value => { document.getElementById('footerNewTabKbd').textContent = value; }, shortcut);
       await checkFooter(page);
-      await evidence(page, shortcuts[0].startsWith('ctrl') ? 'compact-footer-control-labels-125percent' : 'compact-footer-command-labels-125percent', true);
+      await evidence(page, shortcut.startsWith('ctrl') ? 'compact-footer-control-labels-125percent' : 'compact-footer-command-labels-125percent', true);
     }
   } finally {
-    await page.evaluate(values => {
-      document.getElementById('footerNewTabKbd').textContent = values[0];
-      document.getElementById('footerNewPrivateKbd').textContent = values[1];
-    }, nativeShortcuts);
+    await page.evaluate(value => { document.getElementById('footerNewTabKbd').textContent = value; }, nativeShortcut);
   }
   await ctx.app.evaluate(({ BrowserWindow, webContents }) => { webContents.getAllWebContents().find((wc) => wc.getURL() === 'blanc-chrome://overlay/').setZoomFactor(1); BrowserWindow.getAllWindows().find((w) => w.webContents.getURL() === 'blanc-chrome://index/').setSize(1280, 800); });
   await this.call('setTabLayout', 'island');
 });
 Given('a private-only secondary window bound to a named workspace', async function () {
-  await this.call('workspacePatron'); this.secondary = await this.call('openNewWindow');
+  this.secondary = await this.call('openNewWindow');
   const ordinary = await this.call('openTabInWindow', this.secondary, this.fixtureUrl('workspace-close'));
   this.closedWorkspace = (await this.call('workspaceActionInWindow', this.secondary, 'save', 'Close empty')).workspace.id;
   await this.call('openTabInWindow', this.secondary, this.fixtureUrl('workspace-private'), { private: true });
@@ -279,4 +298,16 @@ When('I explicitly close a private page while switching and return', async funct
   await this.waitForState((s) => s.tabs.every((t) => !t.isLoading));
   assert.equal((await this.call('workspaceAction', 'open', this.workspaceA)).ok, true);
   const state = await this.state(); assert.equal(state.tabs.some((t) => t.private), false); assert.equal(state.activeTabId, this.draftId);
+});
+When('I save this window as a space named {string} from the switcher', async function (name) {
+  await openOverlaySurface(this, 'openPanel', 'panel'); const page = await overlayPage();
+  await page.click('#footerWorkspace');
+  await page.click('[data-focus-key="new"]');
+  await page.click('[data-focus-key="start:window"]');
+  await page.fill('#workspaceName', name);
+  await page.getByRole('button', { name: 'Create space', exact: true }).click();
+});
+Then('a space named {string} is saved and this window is in it', async function (name) {
+  const data = await waitForValue(() => this.call('workspaceAction', 'list'), (d) => d.items.some((w) => w.name === name), `space ${name}`);
+  assert.equal(data.items.find((w) => w.name === name).active, true);
 });

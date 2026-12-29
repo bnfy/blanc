@@ -1,10 +1,12 @@
 # 1Password login fill
 
-Status: shipped on macOS since v1.9.0. Windows and Linux are wired up on main
-from October 10, 2026 (see *Windows and Linux enablement* below) but have not
-shipped in a public release. Their live-account gate ran in virtual machines on
-October 10–12, 2026, with a written waiver for what those machines could not
-show (see *Windows and Linux real-account gate* below). The
+Status: shipped on macOS since v1.9.0, and on Windows and Linux since v1.34.0
+(October 14, 2026; see *Windows and Linux enablement* below). Their
+live-account gate ran in virtual machines on October 10–12, 2026, with a
+written waiver for what those machines could not show (see *Windows and Linux
+real-account gate* below). They shipped unannounced; on October 16, 2026 the
+owner chose to announce them on the website, within that evidence and naming
+the Windows on Arm limit. The
 product-owner risk decision is recorded in
 [`1password-legal-inquiry.md`](1password-legal-inquiry.md). This integration is
 independent, is not affiliated with or endorsed by 1Password, and remains
@@ -58,8 +60,8 @@ this device and are excluded from Profile Sync.
   appears on Blanc or an ordinary helper.
 - The SDK authorization may cover the approved account. Blanc calls only
   vault/item list and item read operations. Overview metadata is matched in the
-  broker and the native picker is bounded to ten candidates. Because SDK 0.5.0
-  exposes no field-projection read, a multiple-match flow opens only that bounded
+  broker and the native picker is bounded to ten candidates. Because the pinned
+  SDK (0.6.0, like 0.5.0) exposes no field-projection read, a multiple-match flow opens only that bounded
   candidate set inside the broker, projects each built-in username for the native
   picker, and immediately drops the full items. Passwords, notes, and custom
   fields never leave the helper during selection. The chosen item is read again,
@@ -109,6 +111,17 @@ this device and are excluded from Profile Sync.
   page or surface the user has already left. The picker anchors at the login
   field's live position, re-read under the fill's nonce immediately before
   the menu opens.
+- **Which page is filled (Glance).** With Glance open, the fill targets the
+  focused pane: the reference when keyboard focus is in it, otherwise the main
+  page (`commandTargetTab` in `src/main/glance-focus.js`). The ambient hint
+  probes both visible panes, and the Island's chip shows the focused pane's
+  result. At every checkpoint the flow re-verifies that its tab is still one
+  of the window's two visible panes, and the picker anchors at the field
+  inside that pane's own view bounds. A capsule message belongs to the pane
+  it is about: that pane's main-frame or same-document navigation dismisses
+  it, the other pane's does not (`invalidatePending(runtimeId, tabId)`). The
+  broker, the credential path, the explicit-invoke rule and the
+  renderer-free boundary are unchanged.
 
 ## Release gates
 
@@ -118,7 +131,8 @@ this device and are excluded from Profile Sync.
 - Production dependency audit is clean at high severity.
 - A signed unpacked macOS build proves the Plugin helper is the sole
   library-validation exception, retains all three required Plugin runtime
-  entitlements, and the package contains SDK 0.5.0 plus its bundled MIT notice.
+  entitlements, and the package contains the pinned SDK (0.6.0 since
+  December 17, 2026) plus its bundled MIT notice.
 - On a real installed 1Password account on macOS, verify one exact-domain login, one
   AnywhereOnWebsite subdomain login, multiple matching Login items, cancellation,
   `Never`, signup refusal, navigation/tab-switch cancellation, and private-tab
@@ -440,6 +454,40 @@ helper held one approved SDK client to edit a test item and scan the profile.
 - **Still not run** (covered by the waiver): per-user and machine-wide
   installs (only the Store package exists in the VM), key repeat, AltGr, a
   screen reader, and permission precedence.
+
+### SDK 0.6.0 — 2026-12-17
+
+`@1password/sdk` and `@1password/sdk-core` moved from 0.5.0 to 0.6.0. Reviewed
+by diffing the two published packages:
+
+- The `items` and `vaults` APIs the broker calls are unchanged, so there is
+  still no field-projection read, and `createClient` still registers each
+  `Client` with the `FinalizationRegistry` that releases it once
+  garbage-collected: `cachedClient` (#735) stays necessary.
+- The IPC library is still looked up only at the same fixed install
+  locations, so the 1Password Snap is still not supported.
+- The one change on Blanc's path: when the library can't be found or loaded,
+  `createClient` now rejects with the cause ("1Password desktop application
+  not found", `process.dlopen`'s own `ERR_DLOPEN_FAILED` error, or a library
+  without `sendMessage`) instead of logging it to the console and failing
+  later with "Native library is not available". `fixedErrorCode` maps all
+  three to `desktop-unavailable`, as 0.5.0's failure was, and the dlopen
+  message (which names a local path) never leaves the broker.
+- New in 0.6.0 and unused by Blanc: 1Password Environments management, and
+  stricter workload-identity configuration.
+- `sdk-core`'s compiled `core_bg.wasm` grew from 13.95 MB to 15.24 MB. Its
+  npm package still omits a license file; the committed evidence,
+  `compliance/evidence/onepassword-sdk-0.6.0-LICENSE.txt`, is `LICENSE` at the
+  SDK repository's `v0.6.0` tag, byte-identical to 0.5.0's. The open
+  question about the wasm's corresponding source in
+  `docs/ublock-origin-shipping-2026-10-03.md` applies unchanged.
+
+Not yet run on 0.6.0, and due before a release ships it: the release gates
+above on a signed macOS candidate (the Plugin helper still the only
+library-validation exception, `npm run test:onepassword:utility`) and, on a
+real 1Password account, DesktopAuth approval, one exact-domain fill, the
+multiple-match picker, Settings Verify, and `desktop-unavailable` with
+1Password quit.
 
 ### Windows/Linux live-account harness
 

@@ -4,6 +4,13 @@ Oct 4, 2026 · Evaluation for owner decision. This file is the canonical
 record; the "Blanc Platform Migration: Electron to Chromium" Claude Doc was the
 drafting copy and may lag behind it.
 
+**October 28 full-prerequisite checkpoint:** 11/12 preview gates are accepted; the owner retained L12 NO-GO pending full prerequisites. The bounded timing/reference exception is authorized, but no timing repetition has passed the CPU-idle admission requirement. Production procedural cosmetics now have unsigned native evidence, including dynamic changes, BFCache and the seven previously unsupported pinned stylesheet-property rules. Signed qualification and the remaining F12 coverage/Decision 2 disposition are still required. See [current F12 status](../experiments/chromium-extension-spike/f12-acceptance-status.md) and [procedural evidence](../experiments/chromium-extension-spike/evidence/f12-procedural-prerequisite-20261028/README.md). Electron builds/repairs remain paused; the Google baseline is separate. No migration, merge or publication approval is inferred.
+
+**Superseded, October 26, 2026:** the owner has since reversed the decision
+below. A Chromium fork of Blanc is in active development, meant to eventually
+replace the ECS Electron build. See the Platform direction section of
+`CLAUDE.md`. The October 5 decision is kept here as history.
+
 **Owner decision, October 5, 2026: Decision 1 is no, not now. Blanc stays on
 Electron.** A Chromium fork needs a near-full rebuild for each platform with
 every four-weekly Chromium major, plus prompt security updates and a rebase of
@@ -18,8 +25,9 @@ and the Widevine inquiry stays open at no cost. Google replied on October 5,
 questions went to castlabs the same day, and castlabs answered that afternoon
 by pointing to its public ECS and EVS documentation (see the Widevine row
 below). A thank-you follow-up the same day asked castlabs to confirm that an app
-built on an unmodified ECS release qualifies for free EVS signing; that answer
-is pending. Adopting ECS needs its own owner decision.
+built on an unmodified ECS release qualifies for free EVS signing; castlabs
+confirmed on October 6, 2026 that it does, and that ECS is self-service: free
+registration, no agreement to sign. Adopting ECS needs its own owner decision.
 
 **Leading hypothesis: option C, a true Chromium-based Blanc built as a thin fork. This is not yet a recommendation.** Shipping Blanc stays on Electron, per the current platform direction, at least until Decision 2 below. Two separate owner decisions gate the work:
 
@@ -174,7 +182,7 @@ A Chromium fork gets the engine, not Google's services. Rows marked as questions
 | Safe Browsing | The free API is non-commercial-only, with Web Risk for commercial use (verified by review). Brave proxies Safe Browsing (verified). Blanc on Electron has none today (no Safe Browsing code in `src/main`). | Decide provider and budget |
 | Component updater | Question: which components (for example CRLSets, CT logs, Widevine, origin trials) Blanc needs and where they come from. Brave proxies component updates (verified). | Engineering question for the spike |
 | Chrome Web Store | No contract grants third-party browsers access; derived builds also face API-key and service restrictions | Phase 1 acceptance test, then accept the residual dependency risk |
-| Widevine | Vendor question (unverified here): what licence, signing and timeline Google requires for a new browser | Asked Google on October 5, 2026 through the General Questions form at widevine.com. Google replied the same day: contact castlabs, one of its third-party partners. castlabs publishes Electron for Content Security (ECS), a Widevine-enabled Electron build, and EVS, a free signing service for apps derived from official ECS releases (verified on the [castlabs-evs package page](https://pypi.org/project/castlabs-evs)). Adopting ECS would replace official Electron, so the uBO review, packaging gates and security-update timing would need re-checking. The castlabs inquiry went to 3pl@castlabs.com, the contact castlabs gives in its [EVS wiki](https://github.com/castlabs/electron-releases/wiki/EVS), on October 5, 2026. castlabs replied the same afternoon (account manager, copying 3pl@castlabs.com) by pointing to its public documentation. Its answers: EVS signing is free when ECS is used unmodified; commercial VMP certification of custom Chromium or Electron builds, involving an audit, is available through castlabs' Widevine 3PL partnership; each streaming service sets its own quality rules, but Widevine L3 is typically limited to SD. The linked wiki adds (verified October 5, 2026): since August 2025 ECS ships one build per month per supported release series rather than one per Electron release, with exceptions for high-severity issues castlabs is made aware of; ECS covers the three latest stable majors on macOS arm64 and x64, Windows and Linux; EVS does not sign Linux because the Linux CDM has no VMP; and VMP signing runs before code signing on macOS and after it on Windows. Blanc's own app code does not modify Electron, so the free path appears to apply, but the monthly cadence would slow security updates compared with official Electron. A thank-you reply on October 5, 2026 asked castlabs to confirm that an app built on an unmodified ECS release qualifies for free EVS signing; awaiting an answer. Not adopted; adopting ECS needs an owner decision |
+| Widevine | Vendor question (unverified here): what licence, signing and timeline Google requires for a new browser | Asked Google on October 5, 2026 through the General Questions form at widevine.com. Google replied the same day: contact castlabs, one of its third-party partners. castlabs publishes Electron for Content Security (ECS), a Widevine-enabled Electron build, and EVS, a free signing service for apps derived from official ECS releases (verified on the [castlabs-evs package page](https://pypi.org/project/castlabs-evs)). Adopting ECS would replace official Electron, so the uBO review, packaging gates and security-update timing would need re-checking. The castlabs inquiry went to 3pl@castlabs.com, the contact castlabs gives in its [EVS wiki](https://github.com/castlabs/electron-releases/wiki/EVS), on October 5, 2026. castlabs replied the same afternoon (account manager, copying 3pl@castlabs.com) by pointing to its public documentation. Its answers: EVS signing is free when ECS is used unmodified; commercial VMP certification of custom Chromium or Electron builds, involving an audit, is available through castlabs' Widevine 3PL partnership; each streaming service sets its own quality rules, but Widevine L3 is typically limited to SD. The linked wiki adds (verified October 5, 2026): since August 2025 ECS ships one build per month per supported release series rather than one per Electron release, with exceptions for high-severity issues castlabs is made aware of; ECS covers the three latest stable majors on macOS arm64 and x64, Windows and Linux; EVS does not sign Linux because the Linux CDM has no VMP; and VMP signing runs before code signing on macOS and after it on Windows. Blanc's own app code does not modify Electron, so the free path appears to apply, but the monthly cadence would slow security updates compared with official Electron. A thank-you reply on October 5, 2026 asked castlabs to confirm that an app built on an unmodified ECS release qualifies for free EVS signing. castlabs confirmed it on October 6, 2026 (account manager, copying 3pl@castlabs.com): an unmodified ECS release qualifies for the free EVS signing, and ECS is self-service, with free registration and no agreement to sign. Not adopted; adopting ECS needs an owner decision |
 | Proprietary codecs | Legal question: patent licensing for proprietary codecs. Codec support differs between Chromium and Chrome (verified by review). | Legal read; prefer OS decoders where possible |
 | Distribution | Signing, notarization, Sigstore and SBOM gates carry over | Keep `me.bnfy.bowser`; necessary for continuity, but the updater handoff itself is unproven (installed-upgrade spike) |
 
@@ -235,7 +243,7 @@ Phase 0 needs no fork work. Phases 1 and 2 run only under Decision 1, and shippi
 Text version:
 
 1. **Phase 0, Prepare (2–4 weeks, on Electron):** bridge contract, test vectors, Widevine questions to Google. The owner dropped the extension demand check on October 5, 2026.
-    - **Decision 1:** owner authorizes the spike and, if the spike gate passes, the proof. Declined on October 5, 2026.
+    - **Decision 1:** declined on October 5, then explicitly authorized for a time-boxed Island-and-Web-Store prototype on October 15, 2026.
 2. **Phase 1, Spike (2–3 weeks):** Chromium build with one patch and one rebase; CEF control test; Web Store acceptance tests. Spike gate: measured rebase cost and the CEF result.
 3. **Phase 2, Proof (6–10 weeks):** Island as WebUI, a 20-method shim, pixel diff, focus, accessibility and input routing, top 20 extensions. Kill gate: patch budget, popups, pixels, staffing.
     - **Decision 2:** owner migration go/no-go.
@@ -276,7 +284,7 @@ Steps 3 to 5 (the Mojo interface, the native controller, and running the shared 
 
 ## Open questions and caveats
 
-- [x] Decision 1: does the owner authorize the time-boxed spike and proof? No, not now (owner, October 5, 2026): the fork's build and rebase cadence does not fit one maintainer on one MacBook Pro.
+- [x] Decision 1: the owner declined on October 5, then authorized the time-boxed spike on October 15, including the Island in the first prototype. The build and rebase cadence still has to be measured before Decision 2.
 - [ ] Decision 2 (after the kill gate): migrate or stop?
 - [ ] Can an independently branded build install and update from the live Chrome Web Store? Phase 1 acceptance test.
 - [ ] Does the Island reach parity as WebUI, including focus, accessibility and input routing? Phase 2.

@@ -1,0 +1,790 @@
+/* Desktop utility pages. pages.css is also the Android Start Page stylesheet.
+   Keep the sheet scrim, sticky navigation and Favorites' independent tab. */
+body.sheet, body.fav-page {
+  --radius-card: 15px;
+  --radius-list-card: 18px;
+  font-variation-settings: "ROND" 50;
+  accent-color: var(--accent);
+}
+body.sheet .page, body.fav-page {
+  background: var(--canvas);
+  color: var(--ink);
+}
+body.sheet .page {
+  border-radius: var(--radius-list-card);
+  corner-shape: squircle;
+}
+body.sheet .page-nav, body.fav-page .fav-top, .tab-import-panel-actions {
+  background: var(--canvas);
+  border-color: var(--hairline);
+}
+body.sheet .page-nav-links:empty { display: none; }
+body.sheet .page-nav-links, .history-views, .fav-search-box {
+  background: var(--subtle-fill);
+}
+body.sheet .page-nav a.current, body.sheet .history-views > button[aria-pressed="true"] {
+  background: var(--surface-raised);
+  box-shadow: var(--card-shadow);
+}
+body.sheet .page-nav .sheet-close {
+  background: transparent;
+  font-size: 0;
+}
+body.sheet .page-nav .sheet-close::before {
+  content: "";
+  width: 16px;
+  height: 16px;
+  background: currentColor;
+  mask: url("close.svg") center / contain no-repeat;
+}
+
+/* The sheet title role in typography.css also covers the Favorites header. */
+body.sheet .page h1, body.fav-page .fav-top h1 {
+  font-size: var(--type-sheet-title-size);
+  overflow-wrap: anywhere;
+}
+body.sheet .shortcut-section .section-title,
+body.sheet .tab-import-panel-title, body.fav-page .fav-heading {
+  font-size: var(--type-section-title-size);
+  font-weight: 700;
+  line-height: 1.22;
+  letter-spacing: -0.015em;
+}
+
+/* The legacy sheet scopes assign --surface to inset controls. Restore the
+   palette's opaque surface on cards only, leaving nested controls muted. */
+body.sheet .page > .row-list:not(:empty),
+body.fav-page .fav-list:not(:has(> .fav-empty)),
+body.sheet .shortcut-list,
+.tab-import-browser-btn, .tab-import-source-btn, .arc-import-space,
+.tab-import-window, .tab-import-review-group, .tab-import-final-summary {
+  background: var(--surface-raised);
+  border: var(--panel-edge);
+  border-radius: var(--radius-card);
+  corner-shape: squircle;
+  box-shadow: var(--card-shadow);
+}
+body.sheet .page > .row-list:not(:empty),
+body.fav-page .fav-list:not(:has(> .fav-empty)),
+.tab-import-window, .tab-import-review-group {
+  border-radius: var(--radius-list-card);
+}
+body.fav-page .fav-empty, .tab-handoff-error, .tab-import-source-recovery,
+.tab-import-status:not(:empty), .tab-import-window-heading,
+.tab-import-review-heading, .tab-import-lane-heading {
+  background: var(--paper);
+  border-color: var(--hairline);
+}
+body.fav-page .fav-empty, .tab-handoff-error, .tab-import-source-recovery,
+.tab-import-status:not(:empty) {
+  border-radius: var(--radius-card);
+  corner-shape: squircle;
+}
+body.fav-page :is(.import-dialog, .fav-edit-dialog) {
+  border: var(--panel-edge);
+  border-radius: var(--radius-list-card);
+  corner-shape: squircle;
+}
+body.sheet .tab-import-browser-btn.selected {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+body.sheet .tab-import-primary, body.sheet .tab-import-primary:hover {
+  color: var(--on-accent);
+  background: var(--accent);
+  border-color: var(--accent);
+}
+body.sheet .tab-handoff-actions button { border-radius: var(--radius-full); }
+.tab-import-review-group[data-confidence="review"] { border-style: dashed; }
+
+/* Keep subgrid alignment, the trailing actions and their hover targets. */
+body.sheet .row .title, body.sheet .shortcut-row,
+.tab-import-browser-name, .tab-import-source-name, .arc-import-space-name,
+body.fav-page .fav-tree-row {
+  font-size: 13.5px;
+  font-weight: 500;
+  line-height: 1.38;
+}
+body.sheet .shortcut-row {
+  min-height: 46px;
+  border-color: var(--hairline);
+}
+body.sheet .shortcut-row kbd {
+  background: var(--muted-surface);
+  border-color: var(--hairline);
+}
+body.fav-page .fav-row + .fav-row::before { background: var(--hairline); }
+body.sheet .page > .row-list > .row { position: relative; }
+body.sheet .page > .row-list > .row + .row { border-top: 0; margin-top: 2px; }
+body.sheet .page > .row-list > .row + .row::before {
+  content: "";
+  position: absolute;
+  inset: -2px 10px auto;
+  height: 1px;
+  background: var(--hairline);
+}
+body.sheet .page > .row-list > .row:is(:hover, :focus-within) + .row::before,
+body.sheet .page > .row-list > .row:is(:hover, :focus-within)::before { opacity: 0; }
+
+body.sheet .row :is(.meta, .url), .tab-import-header p,
+.tab-import-window-heading span, .tab-import-browser-count, .tab-import-lane-count,
+.tab-import-summary-metrics span { font-size: 12px; }
+body.sheet .row .meta, body.sheet .day-heading, .shortcut-row kbd,
+.fav-count, .fav-selection-count, .fav-meta, #importStatus, .import-note,
+.tab-import-header p, .tab-import-browser-count, .tab-import-status,
+.tab-import-badge, .tab-import-window-heading, .tab-import-unsupported-note,
+.tab-import-over-limit-note,
+.tab-import-lane-count, .tab-import-final-summary, .arc-import-space-meta,
+.arc-import-message, .tab-handoff-summary, .tab-handoff-page #skipped {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Blanc 2 library. Favorites lives in a tab. History and Downloads share
+   the utility sheet, leaving the strip and its native glass with the host. */
+body.fav-page, body.sheet:is(.shortcuts-page, :has(.history-views, #clearFinished)) {
+  --radius-list-card: 24px;
+  --library-highlight: color-mix(in srgb, var(--accent) 18%, var(--surface-raised));
+  --library-on-highlight: var(--ink);
+  --library-progress: var(--accent);
+  --library-danger: color-mix(in srgb, var(--danger) 65%, var(--ink));
+}
+:root:is([data-visual-theme="golden"], [data-visual-theme="champagne"], [data-visual-theme="sunrise"], :not([data-visual-theme])):not([data-store-theme])
+  :is(body.fav-page, body.sheet:is(.shortcuts-page, :has(.history-views, #clearFinished))) {
+  --library-highlight: #ffc159;
+  --library-on-highlight: #231c11;
+  --library-progress: #f04a0a;
+}
+body.fav-page .fav-top:not(.selecting) h1,
+body.sheet:is(.shortcuts-page, :has(.history-views, #clearFinished)) .page h1 {
+  display: flex; align-items: center; gap: 8px; margin: 0;
+  font: 800 28px/1.15 var(--font-text); letter-spacing: var(--text-tracking);
+  &::before {
+    content: ""; flex: none; width: 36px; height: 36px;
+    background: url("../icons/blanc-2.svg") center / contain no-repeat;
+  }
+}
+body.fav-page .fav-search-box, body.sheet .toolbar-row:has(#clearAll) #search {
+  height: 40px; border: 1px solid var(--hairline); border-radius: var(--radius-full);
+  background: var(--surface-raised); font-size: 14px;
+  &:focus-within { border-color: var(--accent); }
+}
+body.fav-page .fav-search, body.sheet .toolbar-row:has(#clearAll) #search {
+  &::placeholder { color: var(--secondary); }
+}
+body.fav-page .fav-main .title, body.fav-page .fav-folder-open,
+body.sheet:has(.history-views, #clearFinished) .row .title { font-size: 14px; font-weight: 650; }
+body.fav-page .fav-row, body.sheet:has(.history-views, #clearFinished) .row { border-radius: 14px; }
+
+/* Align the folder tree and search field with the two columns below. */
+body.fav-page {
+  .fav-top :is(.fav-new-folder, .import-trigger, .fav-bar-button) {
+    min-height: 38px; border-radius: var(--radius-full); font-weight: 650;
+  }
+  .fav-top .fav-new-folder, :is(.fav-edit-dialog, .import-dialog) :is(.fav-edit-save, .import-go) {
+    color: var(--surface-raised); background: var(--ink); border-color: transparent;
+    &:enabled:hover { background: color-mix(in srgb, var(--ink) 85%, var(--surface-raised)); }
+  }
+  .fav-selection { background: var(--surface-raised); border-radius: 22px; }
+  .fav-selection .danger:not(:hover) { color: var(--library-danger); }
+  .fav-tree-row { min-height: 38px; font-weight: 550; }
+  .fav-tree-row.current {
+    background: var(--library-highlight); color: var(--library-on-highlight); font-weight: 700;
+    .fav-count { color: inherit; }
+    .fav-glyph-folder { background-color: currentColor; }
+  }
+  .fav-tree-row .fav-glyph-heart {
+    width: 18px; height: 18px; mask: none;
+    background: url("../icons/favorite-marker.svg") center top / 100% 200% no-repeat;
+  }
+  .fav-tree-row.current .fav-glyph-heart { background-position: center bottom; }
+  .fav-heading { font-size: 21px; font-weight: 750; letter-spacing: var(--text-tracking); }
+  .fav-list:not(:has(> .fav-empty)) { padding: 7px; }
+  .fav-row { min-height: 46px; padding-right: 8px; }
+  .fav-row.selected, .fav-row.selected:hover {
+    background: color-mix(in srgb, var(--library-highlight) 32%, var(--surface-raised));
+  }
+  .fav-group + .fav-group { border-color: var(--hairline); }
+  :is(.fav-edit-dialog, .import-dialog) h2 { font-size: 21px; font-weight: 750; letter-spacing: var(--text-tracking); }
+  :is(.fav-edit-buttons, .import-buttons) button {
+    min-height: 36px; border-radius: var(--radius-full); font-weight: 650;
+  }
+}
+@media (min-width: 1080px) {
+  body.fav-page .fav-top { gap: 32px; }
+}
+@media (max-width: 1079px) {
+  body.fav-page .fav-top {
+    min-height: 112px; gap: 10px; padding-block: 12px;
+    &:not(.selecting) {
+      display: grid; grid-template-columns: auto minmax(0, 1fr);
+      h1 { width: auto; }
+      .fav-tools { display: contents; }
+      .fav-search-box { margin: 0; max-width: none; }
+      .fav-new-folder { justify-self: start; }
+      .import-actions { justify-self: end; }
+    }
+    .fav-selection { flex-wrap: wrap; padding-block: 4px; }
+  }
+  body.fav-page .fav-tree {
+    top: calc(var(--fav-head-now, 112px) + 14px);
+    max-height: calc(100vh - var(--fav-head-now, 112px) - 28px);
+  }
+}
+@media (max-width: 560px) {
+  body.fav-page .fav-top:not(.selecting) {
+    display: flex; flex-wrap: wrap;
+    .fav-search-box { flex-basis: 150px; }
+  }
+}
+
+/* Match the segmented switch and actions in Extensions. */
+body.sheet:has(.history-views, #clearFinished) {
+  .page { padding-bottom: clamp(18px, 3vw, 32px); }
+  .page-head { margin-bottom: 18px; }
+  .page-nav a.current, .history-views > button[aria-pressed="true"],
+  .row .actions button:is(.archived-restore, [data-action-key$=":resume"], [data-action-key$=":retry"]) {
+    color: var(--surface-raised); background: var(--ink); box-shadow: none;
+  }
+  .history-views { margin: 0; padding: 3px; gap: 3px; }
+  .history-views > button[type="button"] {
+    min-height: 32px; font-size: 13px; font-weight: 650; padding-inline: 14px;
+  }
+  .toolbar-row { position: relative; gap: 10px; }
+  .toolbar-row::before {
+    content: ""; position: absolute; top: 12px; left: 15px; width: 16px; height: 16px;
+    background: var(--secondary); mask: url("../icons/search.svg") center / contain no-repeat;
+    pointer-events: none;
+  }
+  #search { padding-left: 40px; }
+  :is(#clearFinished, #clearAll, #clearArchive), .row .actions button {
+    min-height: 36px; border-radius: var(--radius-full); padding: 0 14px;
+    font-size: 13px; font-weight: 650;
+  }
+  button.danger:not(:hover), .row .meta[data-state="interrupted"] { color: var(--library-danger); }
+  .row .actions button { min-height: 30px; padding-inline: 12px; font-size: 12.5px; }
+  .row .actions button:is([data-action-key$=":open"], [data-action-key$=":show"], [data-action-key$=":cancel"]):not(:hover) {
+    border-color: var(--hairline); background-color: var(--subtle-fill);
+  }
+  .row .actions button:hover { box-shadow: inset 0 0 0 1px currentColor; }
+  .row .meta { font-weight: 550; }
+  .day-heading {
+    margin: 12px 12px 4px; color: var(--ink); font-size: 14px; font-weight: 750;
+    &:first-child { margin-top: 8px; }
+  }
+  .row-list.with-icons .meta {
+    max-width: min(26vw, 240px); overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+  }
+}
+body.sheet .page:has(> .history-views) {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-auto-rows: max-content;
+  > :is(.page-nav, .toolbar-row, #list) { grid-column: 1 / -1; }
+  > .toolbar-row { margin-top: 18px; }
+}
+@media (max-width: 560px) {
+  body.sheet .page:has(> .history-views) {
+    grid-template-columns: minmax(0, 1fr);
+    .history-views { justify-self: start; margin-top: 12px; }
+  }
+}
+
+/* The Archive is a recovery list. Keep Restore visible alongside the time
+   and Space, even when the pointer is over a different row. */
+body.sheet:has(#viewArchived[aria-pressed="true"]) {
+  #list { grid-template-columns: 32px minmax(0, 1fr) max-content max-content; }
+  .day-heading { display: flex; align-items: center; gap: 8px; }
+  .archive-count {
+    padding: 2px 6px; border-radius: var(--radius-full);
+    background: var(--library-highlight); color: var(--library-on-highlight);
+    font-size: 11px; font-weight: 700; font-variant-numeric: tabular-nums;
+  }
+  .archive-hint { color: var(--secondary); font-size: 14px; font-weight: 500; }
+  .archived-row .row-icon {
+    width: 32px; height: 32px; border-radius: 10px; font-size: 13px;
+    background: var(--subtle-fill); box-shadow: inset 0 0 0 1px var(--hairline);
+  }
+  #list .archived-row .meta {
+    display: flex; align-items: center; justify-content: end; gap: 10px;
+    visibility: visible; max-width: none; min-width: 0;
+    & > span { min-width: 8ch; }
+  }
+  .archive-space {
+    overflow: hidden; text-overflow: ellipsis; max-width: min(15vw, 140px);
+    padding: 3px 8px; border-radius: var(--radius-full);
+    background: var(--subtle-fill); color: var(--ink);
+  }
+  #list .archived-row .actions {
+    position: static; transform: none; opacity: 1; padding: 0; background: none;
+    align-items: center; gap: 4px;
+    .archived-restore:not(:hover, :focus-visible) {
+      background: transparent; color: var(--ink); border-color: var(--hairline);
+    }
+    .danger {
+      display: grid; place-content: center; width: 30px; padding: 0;
+      &:not(:hover) { color: var(--secondary); background: transparent; }
+      &::before, &::after {
+        content: ""; grid-area: 1 / 1; width: 13px; height: 1.5px; border-radius: 1px;
+        background: currentColor; transform: rotate(45deg);
+      }
+      &::after { transform: rotate(-45deg); }
+    }
+  }
+  @media (max-width: 790px) {
+    #list { grid-template-columns: 32px minmax(0, 1fr) max-content; }
+    .archived-row .row-icon, .archived-row .actions { grid-row: 1 / 3; }
+    .archived-row .actions { grid-column: 3; }
+    #list .archived-row .meta {
+      grid-area: 2 / 2; justify-content: start; text-align: left;
+      margin: 5px 0 0 12px; gap: 6px;
+      & > span { flex: none; min-width: 0; }
+    }
+    .archive-space { max-width: none; }
+  }
+}
+
+/* Downloads retain an aligned filename, size and action column, including
+   while progress updates. At narrow widths the filename gets a full line. */
+body.sheet:has(#clearFinished) {
+  #list { grid-template-columns: 56px minmax(0, 1fr) max-content max-content; }
+  .file-type {
+    display: grid; place-items: center; width: 42px; height: 38px; border-radius: 12px;
+    font-size: 11px; font-weight: 750; background: var(--muted-surface); color: var(--secondary);
+  }
+  .file-type:empty::before { content: "↓"; font-size: 18px; }
+  .row[data-state="progressing"] .file-type {
+    background: var(--library-highlight); color: var(--library-on-highlight);
+  }
+  .progress { height: 5px; border-radius: 99px; background: var(--hairline); }
+  .progress .bar { background: var(--library-progress); border-radius: inherit; }
+  .row .actions { opacity: 1; justify-content: end; }
+}
+@media (max-width: 800px) {
+  body.sheet:has(#clearFinished) {
+    #list { grid-template-columns: 56px minmax(0, 1fr) auto; }
+    #list .row { row-gap: 6px; }
+    .row .main { grid-column: 2 / -1; }
+    .row .meta { grid-column: 2; text-align: left; }
+    .row .actions { grid-column: 3; flex-wrap: wrap; }
+    .row .actions:empty { display: none; }
+  }
+}
+@media (max-width: 540px) {
+  body.sheet:has(#clearFinished) {
+    #list { grid-template-columns: 56px minmax(0, 1fr); }
+    .row .actions { grid-column: 2; justify-content: start; }
+  }
+}
+
+/* Use the welcome artwork only when there is nothing saved yet. Search
+   feedback stays quiet, with no new illustration on every keystroke. */
+body.fav-page .fav-empty, body.sheet:has(.history-views, #clearFinished) .page > #list > .empty {
+  display: grid; justify-items: center; align-content: center; gap: 20px;
+  padding: clamp(22px, 6vh, 52px) 22px; border: 0; background: var(--surface-raised);
+  border-radius: var(--radius-list-card); color: var(--ink);
+  font-size: 18px; font-weight: 700; line-height: 1.35; text-wrap: balance;
+}
+body.fav-page { --library-art: url("welcome-listener.png"); }
+body.sheet:has(.history-views) { --library-art: url("welcome-dancer-680.png"); }
+body.sheet:has(#clearFinished) { --library-art: url("welcome-sync-flight.png"); }
+body.fav-page:not(:has(.fav-search:not(:placeholder-shown))) .fav-empty::before,
+body.sheet:has(.history-views, #clearFinished):not(:has(#search:not(:placeholder-shown))) .empty::before {
+  content: ""; width: clamp(110px, 29vh, 200px); aspect-ratio: 1; border-radius: 16%;
+  background: var(--library-art) center / contain no-repeat,
+              var(--library-highlight) url("welcome-stroke.svg") center / cover no-repeat;
+}
+
+/* Keep the category rail and search in reach as the reference scrolls. */
+body.sheet.shortcuts-page {
+  .page {
+    display: flex; flex-direction: column; height: min(100%, 740px); padding-bottom: 20px;
+  }
+  .page-nav { flex: none; padding-top: 18px; margin-bottom: 18px; }
+  .page-nav .sheet-close { background: var(--subtle-fill); color: var(--ink); }
+  .shortcut-head {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 12px; margin-bottom: 20px;
+  }
+  .shortcut-search {
+    display: flex; flex: 0 1 320px; align-items: center; min-width: 240px;
+    height: 40px; padding: 0 6px 0 14px; gap: 9px;
+    border: 1px solid var(--hairline); border-radius: var(--radius-full);
+    background: var(--surface-raised); color: var(--secondary);
+    &::before {
+      content: ''; flex: 0 0 16px; height: 16px; background: currentColor;
+      mask: url('../icons/search.svg') center / contain no-repeat;
+    }
+    &:focus-within { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-dim); }
+  }
+  #search {
+    flex: 1; min-width: 0; padding: 0; height: 100%;
+    background: transparent; color: var(--ink); font: 500 14px var(--font-ui);
+    outline: none; box-shadow: none; border: 0;
+    &::placeholder { color: var(--secondary); }
+    &::-webkit-search-cancel-button { display: none; }
+  }
+  .shortcut-clear {
+    display: grid; place-items: center; flex: 0 0 26px; height: 26px;
+    padding: 0; color: var(--secondary); background: var(--muted-surface);
+    border: none; border-radius: 50%;
+    &::before {
+      content: ''; height: 13px; width: 13px; background: currentColor;
+      mask: url('close.svg') center / contain no-repeat;
+    }
+  }
+  .shortcut-browser {
+    display: grid; min-height: 0; flex: 1; grid-template-columns: 190px minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr); gap: 22px;
+  }
+  .shortcut-filters, #sections {
+    scrollbar-width: thin; overscroll-behavior: contain; overflow-y: auto; padding: 3px;
+  }
+  .shortcut-filter {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    width: 100%; min-height: 38px; padding: 8px 12px; margin-bottom: 3px;
+    text-align: start; font: 550 14px/1.25 var(--font-ui); white-space: normal;
+    border: none; border-radius: 14px; background: transparent; color: var(--ink);
+    &:nth-child(2) { margin-bottom: 17px; position: relative; }
+    &:nth-child(2)::after {
+      content: ''; position: absolute; inset: auto 10px -9px;
+      height: 1px; background: var(--hairline);
+    }
+    &[aria-pressed='true'] {
+      background: var(--library-highlight); color: var(--library-on-highlight); font-weight: 750;
+    }
+  }
+  .shortcut-count {
+    font-size: 12px; font-variant-numeric: tabular-nums; opacity: .78; font-weight: 600;
+  }
+  :is(.shortcut-filter[aria-pressed='false'], .shortcut-clear, .sheet-close):hover {
+    background: var(--row-hover);
+  }
+  :is(button, #sections):focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+  .shortcut-section { margin: 0 0 20px; }
+  .shortcut-section .section-title { margin: 0 0 10px 4px; letter-spacing: var(--text-tracking); }
+  .shortcut-row {
+    font-size: 14px; gap: 12px; min-height: 48px; overflow-wrap: anywhere;
+    &:nth-last-child(1 of :not([hidden])) { border-bottom: none; }
+  }
+  .shortcut-row kbd {
+    display: flex; flex-wrap: wrap; justify-content: end; align-items: center;
+    gap: 5px; border: 0; padding: 0; background: none;
+    font: 600 13px/1.2 var(--font-ui); color: var(--secondary);
+  }
+  .shortcut-keys { flex: none; max-width: 100%; }
+  .shortcut-chord { display: inline-flex; align-items: center; gap: 4px; }
+  .shortcut-key {
+    display: grid; place-items: center; padding-inline: 7px; min-width: 29px; height: 27px;
+    border: 1px solid var(--hairline); border-radius: 8px; color: var(--ink);
+    background: var(--subtle-fill); box-shadow: 0 2px var(--hairline);
+  }
+  .shortcut-command { flex-shrink: 0; max-width: 52%; }
+  .shortcut-token {
+    padding: 5px 10px; border-radius: 10px; background: var(--ink); color: var(--surface-raised);
+  }
+  .shortcut-arg { font-size: 12px; white-space: normal; }
+  .shortcut-hint { margin: 0 4px 18px; font-size: 13px; color: var(--secondary); }
+  .shortcut-empty { padding: 48px 12px; text-align: center; color: var(--secondary); }
+  .shortcut-status { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+
+  @media (max-width: 730px) {
+    .page { padding-inline: 14px; padding-bottom: 12px; }
+    .page h1 { font-size: 22px; }
+    .shortcut-head { flex-direction: column; align-items: stretch; margin-bottom: 10px; }
+    .shortcut-search { flex: none; min-width: 0; }
+    .shortcut-browser { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); gap: 10px; }
+    .shortcut-filters { display: flex; gap: 4px; overflow-x: auto; }
+    .shortcut-filter {
+      flex: none; width: auto; min-height: 34px; background: var(--subtle-fill);
+      &, &:nth-child(2) { margin: 0; }
+      &:nth-child(2)::after { display: none; }
+    }
+    .shortcut-row { flex-wrap: wrap; gap: 8px; }
+    .shortcut-row kbd { max-width: 100%; margin-inline-start: auto; }
+    .shortcut-list { padding-inline: 12px; }
+  }
+  @media (max-height: 550px), (max-width: 730px) {
+    .page-nav { padding-block: 9px; margin-bottom: 10px; }
+    .page-nav a { padding-inline: 8px; font-size: 12px; }
+  }
+  @media (max-height: 420px) {
+    .shortcut-browser { flex: none; height: 320px; }
+  }
+  @media (forced-colors: active) {
+    .shortcut-filter[aria-pressed='true'], .shortcut-token { border: 2px solid Highlight; }
+    .shortcut-search:focus-within { outline: 2px solid Highlight; }
+  }
+}
+
+/* Bring Your Tabs continues the desktop welcome tour. The page remains
+   the only scrollport, including when the tab list reaches 500 rows. */
+body.sheet:has(.tab-import-page) {
+  container-type: size;
+  align-items: center;
+  padding: clamp(10px, 2%, 24px);
+}
+body.sheet .tab-import-page {
+  --gutter: 30px;
+  --height: min(100cqh, 660px);
+  display: grid;
+  grid-template-columns: 31% minmax(0, 1fr);
+  max-width: 984px;
+  height: var(--height);
+  padding: 0;
+  border-radius: 38px;
+  background: var(--paper);
+  scrollbar-width: thin;
+  scrollbar-color: var(--secondary) transparent;
+  scroll-padding-block: 88px 98px;
+  overscroll-behavior: contain;
+  overflow-wrap: anywhere;
+  font-variation-settings: "ROND" 10, "opsz" 14;
+
+  .tab-import-header {
+    position: sticky;
+    top: 0;
+    align-self: start;
+    height: calc(var(--height) - 2px);
+    margin: 0;
+    display: grid;
+    grid-template-rows: auto auto auto minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr);
+    align-items: center;
+    gap: 16px;
+    padding: 34px 0 0;
+    background: #ffc159;
+    color: #221c13;
+    overflow: hidden;
+  }
+  .welcome-brand { width: 46%; margin: 0 10% 10px; }
+  h1 {
+    margin: 0 10%;
+    color: inherit;
+    line-height: 1.02;
+    letter-spacing: var(--text-tracking);
+    font-size: clamp(36px, 4.3cqw, 46px);
+    font-weight: 900;
+    text-wrap: balance;
+  }
+  #tabImportStepProgress {
+    margin: 0 10%;
+    color: inherit;
+    font-weight: 650;
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    white-space: normal;
+  }
+  &:not(:has([data-arc-panel]:not([hidden]))) #tabImportStepProgress::after {
+    content: "";
+    flex: 1;
+    height: 5px;
+    border-radius: 8px;
+    background: linear-gradient(currentColor 0 0) left / var(--progress) 100% no-repeat #221c1329;
+  }
+  .tab-import-art {
+    width: 100%;
+    height: 100%;
+    background: url("welcome-stroke.svg") center / 100% 100% no-repeat;
+  }
+  .tab-import-art::after {
+    content: "";
+    display: block;
+    height: 100%;
+    background: url("welcome-sync-flight.png") center / contain no-repeat;
+    margin-inline: 3%;
+  }
+  &:has([data-step-panel="tabs"]:not([hidden])) .tab-import-art::after {
+    background-image: url("welcome-goalkeeper.png");
+  }
+  &:has(:is([data-step-panel="organize"], [data-arc-panel="preview"]):not([hidden])) .tab-import-art::after {
+    background-image: url("welcome-dancer-680.png");
+  }
+  &:has(:is([data-step-panel="review"], [data-arc-panel="result"]):not([hidden])) .tab-import-art::after {
+    background-image: url("welcome-listener.png");
+  }
+  .tab-import-flow {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    padding-inline: var(--gutter);
+  }
+  .page-nav {
+    padding: 20px 0;
+    margin-bottom: 6px;
+    background: var(--paper);
+    border: 0;
+  }
+  .page-nav a { padding: 7px 12px; }
+  .page-nav .sheet-close { background: var(--subtle-fill); color: var(--ink); }
+  .page-nav .sheet-close:hover { background: var(--row-hover); }
+  .tab-import-panel { display: flex; flex: 1 0 auto; flex-direction: column; }
+  .tab-import-panel-title {
+    color: var(--ink);
+    margin-block: 4px 18px;
+    font-size: 29px;
+    font-weight: 850;
+    letter-spacing: var(--text-tracking);
+    text-transform: none;
+    line-height: 1.12;
+  }
+  .tab-import-profile-title { font-size: 18px; font-weight: 730; letter-spacing: var(--text-tracking); }
+  .tab-import-profile-section, .arc-import-entry { border-color: var(--hairline); }
+  .tab-import-browser-list {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr));
+    gap: 10px;
+    margin-bottom: 21px;
+  }
+  .tab-import-browser-btn {
+    border-radius: 20px;
+    min-height: 108px;
+    padding: 12px 8px;
+    gap: 3px;
+  }
+  .tab-import-browser-logo { width: 40px; height: 40px; margin-bottom: 5px; }
+  .tab-import-browser-name, .tab-import-source-name, .arc-import-space-name {
+    font-size: 15px;
+    font-weight: 650;
+    line-height: 1.22;
+  }
+  .tab-import-browser-btn.selected {
+    color: var(--ink);
+    border-color: var(--ink);
+    box-shadow: 0 0 0 1px var(--ink);
+    background: var(--muted-surface);
+  }
+  .tab-import-browser-btn:only-child {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    grid-template-rows: auto auto;
+    text-align: start;
+    min-height: 0;
+    padding: 13px;
+    column-gap: 13px;
+  }
+  .tab-import-browser-btn:only-child img { grid-row: span 2; margin: 0; }
+  .tab-import-source-btn { min-height: 49px; padding: 11px 15px; }
+  .tab-import-source-arrow { opacity: .7; }
+  :root:is([data-theme="dark"], [data-theme="private"]) & .tab-import-source-arrow { filter: invert(1); }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme]) & .tab-import-source-arrow { filter: invert(1); }
+  }
+  .tab-import-source-btn:hover, .tab-import-browser-btn:not(.selected):hover,
+  .arc-import-space:hover { background: var(--row-hover); }
+  .tab-import-status, .tab-import-source-recovery { background: var(--muted-surface); }
+  [data-arc-panel="result"] {
+    justify-content: center;
+    padding-bottom: 45px;
+    .tab-import-panel-actions { margin-top: 6px; }
+    .section-hint { margin: 4px 0; }
+    &::before {
+      content: "";
+      width: 58px;
+      height: 58px;
+      margin-bottom: 14px;
+      background: url("../icons/blanc-2.svg") center / contain no-repeat;
+    }
+  }
+  .tab-import-badge { font-size: 13px; font-weight: 600; color: var(--ink); }
+  .tab-import-row-check, .arc-import-space input { width: 17px; height: 17px; accent-color: var(--ink); }
+  .tab-import-review-heading { flex-wrap: wrap; }
+  .tab-import-review-actions { max-width: 55%; }
+  .tab-import-move-select { min-width: 0; text-overflow: ellipsis; }
+  .tab-import-restore-btn, .tab-import-confidence { white-space: normal; }
+  .tab-import-new-group-form input { min-width: 0; flex-basis: 160px; }
+  .tab-import-summary-metrics strong { font-size: 36px; font-weight: 850; color: var(--ink); }
+  .tab-import-final-note, .section-hint { font-size: 14px; line-height: 1.45; }
+  .tab-import-panel-actions {
+    margin-top: auto;
+    padding: 18px 0 22px;
+    background: var(--paper);
+    border: 0;
+    gap: 10px;
+  }
+  .tab-import-primary, :is(.tab-import-panel-actions, .arc-import-entry-actions, .tab-import-new-group-form) .tab-import-secondary {
+    min-height: 40px;
+    border-radius: var(--radius-full);
+    padding: 9px 17px;
+    font-size: 14px;
+    line-height: 1.3;
+    font-weight: 650;
+    color: var(--ink);
+    background: var(--subtle-fill);
+    border: 0;
+    white-space: normal;
+  }
+  .tab-import-primary { color: var(--paper); background: var(--ink); }
+  .tab-import-primary:hover:enabled { filter: brightness(1.24); }
+  :is(.tab-import-panel-actions, .arc-import-entry-actions, .tab-import-new-group-form) .tab-import-secondary:hover:enabled { background: var(--row-hover); }
+  :is(button, a, select, input):focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+  .page-nav a:focus-visible { outline-offset: -2px; }
+  @media (prefers-reduced-motion: no-preference) {
+    #tabImportStepProgress::after { transition: background-size .3s ease; }
+    .tab-import-panel:not([hidden]) { animation: ob-enter 220ms ease-out; }
+    .tab-import-art::after { animation: ob-lift 400ms cubic-bezier(.2,.8,.3,1) both; }
+    &:has(:is([data-step-panel="tabs"], [data-step-panel="review"], [data-arc-panel="result"]):not([hidden])) .tab-import-art::after {
+      animation-name: ob-settle;
+    }
+  }
+}
+
+/* The host can zoom the sheet independently of the browser. Size the
+   compact arrangement from its available space after that zoom. */
+@container (width < 812px) or (height < 475px) {
+  body.sheet .tab-import-page {
+    --gutter: 20px;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    border-radius: 25px;
+
+    .tab-import-header {
+      position: static;
+      height: auto;
+      grid-template-rows: auto auto;
+      grid-template-columns: minmax(0, 1fr) 118px;
+      gap: 9px;
+      padding: 16px var(--gutter);
+      overflow: visible;
+    }
+    h1 { font-size: 28px; margin: 0; }
+    .welcome-brand { display: none; }
+    #tabImportStepProgress { margin: 0; max-width: 230px; font-size: 13px; }
+    .tab-import-art { grid-area: 1 / 2 / 3; margin-block: -14px; height: calc(100% + 28px); }
+    .page-nav { padding-block: 11px; }
+    .tab-import-panel-title { font-size: 24px; margin-block: 0 13px; }
+    .tab-import-panel-actions { padding-block: 12px; }
+    .tab-import-browser-list { grid-template-columns: repeat(auto-fit, minmax(min(100%, 130px), 1fr)); }
+    .tab-import-review-actions { max-width: 100%; }
+  }
+}
+@container (width < 500px) {
+  body.sheet .tab-import-page {
+    --gutter: 14px;
+    .tab-import-header { grid-template-columns: minmax(0, 1fr); }
+    .tab-import-art { display: none; }
+    .page-nav a { font-size: 12px; padding-inline: 8px; }
+    .tab-import-panel-actions { flex-direction: column-reverse; align-items: stretch; }
+    .tab-import-review-row { flex-direction: column; align-items: stretch; }
+    .tab-import-summary-metrics > div { padding: 14px 6px; }
+    .tab-import-summary-metrics strong { font-size: 25px; }
+    .tab-import-summary-metrics span { white-space: normal; }
+    .tab-import-panel-actions button { padding-block: 6px; min-height: 34px; }
+  }
+}
+
+@container (height < 360px) {
+  body.sheet .tab-import-page {
+    scroll-padding-block: 60px 12px;
+    .tab-import-header { display: flex; flex-wrap: wrap; padding-block: 11px; }
+    .tab-import-art { display: none; }
+    h1 { font-size: 22px; }
+    #tabImportStepProgress { flex: none; }
+    .tab-import-panel-actions { position: static; }
+  }
+}
+@media (forced-colors: active) {
+  body.sheet .tab-import-page {
+    .welcome-brand, .tab-import-art { visibility: hidden; }
+    .tab-import-browser-btn.selected { outline: 2px solid Highlight; outline-offset: -4px; }
+    .tab-import-primary, .tab-import-secondary { border: 1px solid ButtonText; }
+  }
+}

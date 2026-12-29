@@ -27,7 +27,7 @@ blocker count close at hand, then expands when you need more.
 
 ## Watch Blanc in action
 
-[![Watch Blanc Browser — A little less browser. (v1.16.2)](docs/superpowers/plans/assets/island-demo.gif)](docs/superpowers/plans/assets/island-demo.mp4)
+[![Watch Blanc Browser (v1.16.2)](docs/superpowers/plans/assets/island-demo.gif)](docs/superpowers/plans/assets/island-demo.mp4)
 
 [Watch the 22-second v1.16.2 tour.](docs/superpowers/plans/assets/island-demo.mp4)
 
@@ -104,11 +104,10 @@ the published artifacts; they do not make local builds reproducible. See the
 
 ## Free browser, optional Patron
 
-Everything that makes Blanc a browser is free: ad and tracker blocking,
-encrypted sync, private tabs, tab groups, quiet tabs, and passkeys. Blanc
-Patron costs $30 a year or $4 a month and adds Blanc Spaces on every
-platform. Creating a space requires an active Patron subscription.
-Renaming and removing existing spaces continue to work if it lapses.
+Everything in Blanc is free: ad and tracker blocking, encrypted sync,
+private tabs, tab groups, quiet tabs, passkeys, and Blanc Spaces. Blanc
+Patron costs $30 a year or $4 a month and is how you support Blanc's
+development. It unlocks nothing; every feature is free for everyone.
 
 The memory benchmark, method, and raw runs are in
 [`bench/memory/`](bench/memory/).
@@ -151,8 +150,9 @@ Dev runs use their own userData profile and never send usage events.
 
 To build an installable app: `npm run dist` (or `npm run dist:dir` for a
 quick unpacked build in `dist/`). Targets: macOS dmg/zip, Windows NSIS,
-Linux AppImage. `assets/sunrise-app-icon.png` is the canonical static app-icon
-source for Linux and iOS, and the brand build copies it to `build/icon.png`.
+Linux AppImage. `assets/sunrise-app-icon.png` is the static app icon for Linux
+and iOS; the brand build generates it from the vector `assets/sunrise-mark.svg`
+and copies it to `build/icon.png`.
 Windows generates its multi-frame ICO from the canonical transparent Sunrise
 mark, omitting only its three shortest reflection lines for taskbar scale;
 macOS uses the appearance-aware Sunrise Icon Composer document.
@@ -258,9 +258,10 @@ src/renderer/pages/      Internal pages: newtab, favorites, history, downloads, 
 window owns an independent runtime for its tabs, groups, chrome surfaces, and
 local-profile identity. The window's own `webContents` renders the chrome strip
 — the slim band the resting pill floats in. Each tab is a separate
-`WebContentsView` added to its owning window's `contentView`; only the active
-tab's view is attached, so switching
-tabs is just remove-one/add-another rather than destroying anything. The
+`WebContentsView` added to its owning window's `contentView`; inactive tab
+views are hidden (and, on macOS and Windows, detached), so switching tabs never
+destroys anything. On Linux they stay hidden children of their window, because
+Electron stops drawing a view that is removed and added back. The
 island's expanded states live in one more `WebContentsView` — transparent,
 attached on top only while open — which is how the command bar, palette,
 and find capsule float over the page instead of reserving space. Tab
@@ -355,7 +356,7 @@ entirely.
 | `Cmd/Ctrl+1…9` | jump to tab (9 = last) |
 | `Cmd/Ctrl+D` | add to favorites |
 | `Cmd+Alt+B` / `Ctrl+Shift+O` | favorites |
-| `Cmd/Ctrl+Y` | history |
+| `Cmd+Y` / `Ctrl+H` | history |
 | `Cmd/Ctrl+Shift+J` | downloads |
 | `Cmd/Ctrl+Shift+G` | open / close Glance |
 | `Cmd/Ctrl+,` | settings |

@@ -1,0 +1,1257 @@
+diff --git a/chrome/browser/resources/settings/BUILD.gn b/chrome/browser/resources/settings/BUILD.gn
+index 0d489b3..28061f5 100644
+--- a/chrome/browser/resources/settings/BUILD.gn
++++ b/chrome/browser/resources/settings/BUILD.gn
+@@ -110,6 +110,11 @@ build_webui("build") {
+     "appearance_page/appearance_page_index.ts",
+     "appearance_page/appearance_page_v2.html.ts",
+     "appearance_page/appearance_page_v2.ts",
++    "appearance_page/blanc_gesture_model.ts",
++    "appearance_page/blanc_gesture_stroke.html.ts",
++    "appearance_page/blanc_gesture_stroke.ts",
++    "appearance_page/blanc_mouse_gestures.html.ts",
++    "appearance_page/blanc_mouse_gestures.ts",
+     "appearance_page/home_url_input.html.ts",
+     "appearance_page/home_url_input.ts",
+     "autofill_page/account_card.html.ts",
+@@ -738,6 +743,8 @@ build_webui("build") {
+     "appearance_page/appearance_page.css",
+     "appearance_page/appearance_page_index.css",
+     "appearance_page/appearance_page_v2.css",
++    "appearance_page/blanc_gesture_stroke.css",
++    "appearance_page/blanc_mouse_gestures.css",
+     "appearance_page/home_url_input.css",
+     "autofill_page/account_card.css",
+     "autofill_page/autofill_ai_add_or_edit_dialog.css",
+diff --git a/chrome/browser/resources/settings/appearance_page/appearance_page.html.ts b/chrome/browser/resources/settings/appearance_page/appearance_page.html.ts
+index e93a62d..0704496 100644
+--- a/chrome/browser/resources/settings/appearance_page/appearance_page.html.ts
++++ b/chrome/browser/resources/settings/appearance_page/appearance_page.html.ts
+@@ -101,40 +101,6 @@ export function getHtml(this: SettingsAppearancePageElement) {
+       </div>
+ </if>
+     </div>
+-    <div class="cr-row">
+-      <div class="flex cr-padded-text" id="blancGestureText"><div>$i18n{blancGestureLabel}</div><div class="secondary">$i18n{blancGestureHint}</div></div>
+-      <cr-toggle id="blancMouseGestures" aria-labelledby="blancGestureText" ?checked="${this.blancGestures_?.enabled??false}" @change="${this.onBlancGestureEnabledChange_}"></cr-toggle>
+-    </div>
+-    <div class="list-frame" ?hidden="${!this.blancGestures_?.enabled}">
+-      <div class="list-item secondary" id="blancGestureAssigned">$i18n{blancGestureAssigned}</div>
+-      <div class="list-item" ?hidden="${Object.keys(this.blancGestures_?.mapping??{}).length>0}">$i18n{blancGestureEmpty}</div>
+-      ${Object.entries(this.blancGestures_?.mapping??{}).map(([pattern,action])=>html`
+-        <div class="list-item">
+-          <span class="flex" aria-hidden="true" style="font-size:16px;letter-spacing:3px">${this.blancGestureGlyph_(pattern)}</span>
+-          <select class="md-select" aria-label="${this.blancGestureGlyph_(pattern)}" data-pattern="${pattern}" @change="${this.onBlancGestureActionChange_}">
+-            ${this.blancGestureActions_.map(id=>html`<option value="${id}" ?selected="${id===action}">${this.blancGestureLabel_(id)}</option>`)}
+-          </select>
+-          <cr-icon-button class="icon-clear" style="margin-inline-start:8px" title="${loadTimeData.getString('blancGestureRemove').replace('{gesture}',this.blancGestureGlyph_(pattern))}" aria-label="${loadTimeData.getString('blancGestureRemove').replace('{gesture}',this.blancGestureGlyph_(pattern))}" data-pattern="${pattern}" @click="${this.onBlancGestureRemoveClick_}"></cr-icon-button>
+-        </div>`)}
+-      <div class="list-item" style="gap:8px">
+-        <cr-button id="blancGestureAdd" @click="${this.onBlancGestureAddClick_}">$i18n{blancGestureAdd}</cr-button>
+-        <cr-button @click="${this.onBlancGestureResetClick_}">$i18n{blancGestureReset}</cr-button>
+-      </div>
+-      <div class="list-item" style="display:block;padding-block:12px" ?hidden="${!this.blancGestureComposer_}">
+-        <div class="secondary">$i18n{blancGestureDrawHint}</div>
+-        <div id="blancGesturePad" role="group" aria-label="$i18n{blancGesturePadLabel}" style="min-height:120px;margin:10px 0;border:1px dashed var(--cr-separator-color);border-radius:10px;display:grid;place-items:center;color:var(--cr-secondary-text-color);touch-action:none;user-select:none"
+-          @pointerdown="${this.onBlancGesturePointerdown_}" @pointermove="${this.onBlancGesturePointermove_}" @pointerup="${this.onBlancGesturePointerup_}" @pointercancel="${this.onBlancGesturePointercancel_}">$i18n{blancGesturePadPrompt}</div>
+-        <div style="display:flex;gap:8px;align-items:center">
+-          <select class="md-select" aria-label="$i18n{blancGestureChooseAction}" @change="${this.onBlancGestureComposerActionChange_}">
+-            ${this.blancGestureActions_.map(item=>html`<option value="${item}">${this.blancGestureLabel_(item)}</option>`)}
+-          </select>
+-          <cr-button class="action-button" ?disabled="${!this.blancGesturePattern_}" @click="${this.onBlancGestureSaveClick_}">$i18n{blancGestureSave}</cr-button>
+-          <cr-button @click="${this.onBlancGestureCancelClick_}">$i18n{blancGestureCancel}</cr-button>
+-        </div>
+-      </div>
+-      <div class="secondary" role="status" aria-live="polite" style="padding:${this.blancGestureMessage_?'8px 20px':'0'}">${this.blancGestureMessage_}</div>
+-    </div>
+-
+     <!-- Blanc (S1.7): the Island replaces Chromium's toolbar. -->
+     <div id="toolbarRow" class="settings-row" hidden>
+       <cr-link-row id="customizeToolbar" label="$i18n{customizeToolbar}"
+@@ -149,17 +115,39 @@ export function getHtml(this: SettingsAppearancePageElement) {
+         </cr-button>
+       ` : ''}
+     </div>
++    <!-- Blanc (owner, 2026-12-22): the order is what changes every page, then
++         the Island, then tabs and windows, then what few people turn on. -->
++    <div class="cr-row" ?hidden="${!this.pageVisibility_.pageZoom}">
++      <div id="pageZoom" class="flex cr-padded-text" aria-hidden="true">
++        $i18n{pageZoom}
++      </div>
++      <select id="zoomLevel" class="md-select" aria-labelledby="pageZoom"
++          @change="${this.onZoomLevelChange_}">
++        ${this.pageZoomLevels_.map(item => html`
++          <option value="${item}"
++              ?selected="${this.zoomValuesEqual_(item, this.defaultZoom_)}">
++            ${this.formatZoom_(item)}%
++          </option>
++        `)}
++      </select>
++    </div>
++    <cr-link-row id="blancSiteZoom" class="hr" ?hidden="${!this.pageVisibility_.pageZoom}"
++        label="$i18n{siteSettingsCategoryZoomLevels}" sub-label="$i18n{blancSiteZoomHint}"
++        @click="${this.onBlancSiteZoomClick_}">
++    </cr-link-row>
+     <div class="cr-row">
+       <div class="flex cr-padded-text" aria-hidden="true">
+-        <div>$i18n{blancVerticalTabsTextSize}</div>
+-        <div class="secondary">$i18n{blancVerticalTabsTextSizeHint}</div>
++        $i18n{fontSize}
+       </div>
+-      <settings-dropdown-menu id="blancVerticalTabsTextSize" no-label-float
+-          pref-key="blanc.vertical_tabs.text_size"
+-          label="$i18n{blancVerticalTabsTextSize}"
+-          .menuOptions="${this.blancIslandSizeOptions_}">
++      <settings-dropdown-menu id="defaultFontSize" label="$i18n{fontSize}"
++          pref-key="webkit.webprefs.default_font_size"
++          .menuOptions="${this.fontSizeOptions_}">
+       </settings-dropdown-menu>
+     </div>
++    <cr-link-row class="hr" id="customize-fonts-subpage-trigger"
++        label="$i18n{customizeFonts}" @click="${this.onCustomizeFontsClick_}"
++        role-description="$i18n{subpageArrowRoleDescription}">
++    </cr-link-row>
+     <!-- Blanc's Island (S1.7). -->
+     <div id="blancIslandSizeRow" class="cr-row">
+       <div class="flex cr-padded-text" aria-hidden="true">
+@@ -183,60 +171,6 @@ export function getHtml(this: SettingsAppearancePageElement) {
+           .menuOptions="${this.blancIslandTabIndicatorsOptions_}">
+       </settings-dropdown-menu>
+     </div>
+-    <div class="cr-row" id="blancMiniWindowRow">
+-      <div class="flex cr-padded-text">
+-        <div>$i18n{blancMiniLabel}</div>
+-        <div class="secondary" id="blancMiniHint">$i18n{blancMiniHint}</div>
+-        <div class="secondary" id="blancMiniUnavailable" role="status" ?hidden="${this.blancMiniState_?.status!=='unavailable'}">$i18n{blancMiniUnavailable}</div>
+-      </div>
+-      <select id="blancMiniWindowShortcut" class="md-select" aria-label="$i18n{blancMiniLabel}" aria-describedby="blancMiniHint blancMiniUnavailable"
+-          ?disabled="${!this.blancMiniState_}" .value="${this.blancMiniState_?.saved??'off'}" @change="${this.onBlancMiniShortcutChange_}">
+-        ${this.blancMiniOptions_.map(item=>html`<option value="${item.value}" ?selected="${item.value===this.blancMiniState_?.saved}">${item.name}</option>`)}
+-      </select>
+-    </div>
+-<if expr="is_macosx">
+-    <!-- Only the Mac hands Blanc links from other apps itself (#1734). -->
+-    <div class="cr-row" id="blancMiniLinksRow">
+-      <div class="flex cr-padded-text"><div id="blancMiniLinksLabel">$i18n{blancMiniLinks}</div><div class="secondary" id="blancMiniLinksHint">$i18n{blancMiniLinksHint}</div></div>
+-      <cr-toggle id="blancMiniLinks" aria-labelledby="blancMiniLinksLabel" aria-describedby="blancMiniLinksHint"
+-          ?disabled="${this.blancMiniLinks_===undefined}" ?checked="${this.blancMiniLinks_===true}" @change="${this.onBlancMiniLinksChange_}"></cr-toggle>
+-    </div>
+-</if>
+-    <div class="cr-row" id="blancTabArchiveRow">
+-      <div class="flex cr-padded-text" aria-hidden="true">
+-        <div>$i18n{blancTabArchive}</div>
+-        <div class="secondary">$i18n{blancTabArchiveHint}</div>
+-      </div>
+-      <settings-dropdown-menu id="blancTabArchive" no-label-float
+-          pref-key="blanc.tabs.archive" label="$i18n{blancTabArchive}"
+-          .menuOptions="${this.blancTabArchiveOptions_}">
+-      </settings-dropdown-menu>
+-    </div>
+-    <div class="cr-row" id="blancTabSwitchOrderRow">
+-      <div class="flex cr-padded-text" aria-hidden="true">
+-        <div>$i18n{blancTabSwitchOrder}</div>
+-        <div class="secondary">$i18n{blancTabSwitchOrderHint}</div>
+-      </div>
+-      <settings-dropdown-menu id="blancTabSwitchOrder" no-label-float
+-          pref-key="blanc.tabs.switch_order" label="$i18n{blancTabSwitchOrder}"
+-          .menuOptions="${this.blancTabSwitchOrderOptions_}">
+-      </settings-dropdown-menu>
+-    </div>
+-    <settings-toggle-button id="blancReuseNewTab" class="hr"
+-        pref-key="blanc.tabs.reuse_new_tab"
+-        label="$i18n{blancReuseNewTab}"
+-        sub-label="$i18n{blancReuseNewTabHint}">
+-    </settings-toggle-button>
+-    <settings-toggle-button id="blancIslandHoverOpen" class="hr"
+-        pref-key="blanc.island.hover_open"
+-        label="$i18n{blancIslandHoverOpen}"
+-        sub-label="$i18n{blancIslandHoverOpenHint}">
+-    </settings-toggle-button>
+-    <settings-toggle-button id="blancIslandApproachSwell" class="hr"
+-        pref-key="blanc.island.approach_swell"
+-        label="$i18n{blancIslandApproachSwell}"
+-        sub-label="$i18n{blancIslandApproachSwellHint}">
+-    </settings-toggle-button>
+     <settings-toggle-button id="blancIslandSiteColors" class="hr"
+         pref-key="blanc.island.site_colors"
+         label="$i18n{blancIslandSiteColors}"
+@@ -260,6 +194,27 @@ export function getHtml(this: SettingsAppearancePageElement) {
+         </settings-dropdown-menu>
+       </div>
+     ` : ''}
++    <settings-toggle-button id="blancIslandHoverOpen" class="hr"
++        pref-key="blanc.island.hover_open"
++        label="$i18n{blancIslandHoverOpen}"
++        sub-label="$i18n{blancIslandHoverOpenHint}">
++    </settings-toggle-button>
++    <settings-toggle-button id="blancIslandApproachSwell" class="hr"
++        pref-key="blanc.island.approach_swell"
++        label="$i18n{blancIslandApproachSwell}"
++        sub-label="$i18n{blancIslandApproachSwellHint}">
++    </settings-toggle-button>
++    <div class="cr-row">
++      <div class="flex cr-padded-text" aria-hidden="true">
++        <div>$i18n{blancVerticalTabsTextSize}</div>
++        <div class="secondary">$i18n{blancVerticalTabsTextSizeHint}</div>
++      </div>
++      <settings-dropdown-menu id="blancVerticalTabsTextSize" no-label-float
++          pref-key="blanc.vertical_tabs.text_size"
++          label="$i18n{blancVerticalTabsTextSize}"
++          .menuOptions="${this.blancIslandSizeOptions_}">
++      </settings-dropdown-menu>
++    </div>
+ <if expr="is_macosx">
+     <!-- Blanc's app icon (F17): shipping's macOS catalog. -->
+     <div id="blancAppIconRow" class="cr-row">
+@@ -273,6 +228,61 @@ export function getHtml(this: SettingsAppearancePageElement) {
+           .menuOptions="${this.blancAppIconOptions_}">
+       </settings-dropdown-menu>
+     </div>
++</if>
++    <settings-toggle-button id="blancReuseNewTab" class="hr"
++        pref-key="blanc.tabs.reuse_new_tab"
++        label="$i18n{blancReuseNewTab}"
++        sub-label="$i18n{blancReuseNewTabHint}">
++    </settings-toggle-button>
++    <div class="cr-row" id="blancTabSwitchOrderRow">
++      <div class="flex cr-padded-text" aria-hidden="true">
++        <div>$i18n{blancTabSwitchOrder}</div>
++        <div class="secondary">$i18n{blancTabSwitchOrderHint}</div>
++      </div>
++      <settings-dropdown-menu id="blancTabSwitchOrder" no-label-float
++          pref-key="blanc.tabs.switch_order" label="$i18n{blancTabSwitchOrder}"
++          .menuOptions="${this.blancTabSwitchOrderOptions_}">
++      </settings-dropdown-menu>
++    </div>
++    <div class="cr-row" id="blancTabArchiveRow">
++      <div class="flex cr-padded-text" aria-hidden="true">
++        <div>$i18n{blancTabArchive}</div>
++        <div class="secondary">$i18n{blancTabArchiveHint}</div>
++      </div>
++      <settings-dropdown-menu id="blancTabArchive" no-label-float
++          pref-key="blanc.tabs.archive" label="$i18n{blancTabArchive}"
++          .menuOptions="${this.blancTabArchiveOptions_}">
++      </settings-dropdown-menu>
++    </div>
++<if expr="is_macosx">
++    <settings-toggle-button class="hr" pref-key="browser.confirm_to_quit"
++        label="$i18n{warnBeforeQuitting}">
++    </settings-toggle-button>
++</if>
++    <div class="cr-row" id="blancMiniWindowRow">
++      <div class="flex cr-padded-text">
++        <div>$i18n{blancMiniLabel}</div>
++        <div class="secondary" id="blancMiniHint">$i18n{blancMiniHint}</div>
++        <div class="secondary" id="blancMiniUnavailable" role="status" ?hidden="${this.blancMiniState_?.status!=='unavailable'}">$i18n{blancMiniUnavailable}</div>
++      </div>
++      <select id="blancMiniWindowShortcut" class="md-select" aria-label="$i18n{blancMiniLabel}" aria-describedby="blancMiniHint blancMiniUnavailable"
++          ?disabled="${!this.blancMiniState_}" .value="${this.blancMiniState_?.saved??'off'}" @change="${this.onBlancMiniShortcutChange_}">
++        ${this.blancMiniOptions_.map(item=>html`<option value="${item.value}" ?selected="${item.value===this.blancMiniState_?.saved}">${item.name}</option>`)}
++      </select>
++    </div>
++<if expr="is_macosx">
++    <!-- Only the Mac hands Blanc links from other apps itself (#1734). -->
++    <div class="cr-row" id="blancMiniLinksRow">
++      <div class="flex cr-padded-text"><div id="blancMiniLinksLabel">$i18n{blancMiniLinks}</div><div class="secondary" id="blancMiniLinksHint">$i18n{blancMiniLinksHint}</div></div>
++      <cr-toggle id="blancMiniLinks" aria-labelledby="blancMiniLinksLabel" aria-describedby="blancMiniLinksHint"
++          ?disabled="${this.blancMiniLinks_===undefined}" ?checked="${this.blancMiniLinks_===true}" @change="${this.onBlancMiniLinksChange_}"></cr-toggle>
++    </div>
++</if>
++    <settings-blanc-mouse-gestures></settings-blanc-mouse-gestures>
++<if expr="is_macosx">
++    <settings-toggle-button class="hr" pref-key="webkit.webprefs.tabs_to_links"
++        label="$i18n{tabsToLinks}">
++    </settings-toggle-button>
+ </if>
+     <div class="hr"
+         ?hidden="${!this.showHr_(
+@@ -500,45 +510,6 @@ export function getHtml(this: SettingsAppearancePageElement) {
+         pref-key="browser.custom_chrome_frame"
+         label="$i18n{showWindowDecorations}" inverted>
+     </settings-toggle-button>
+-</if>
+-    <div class="cr-row">
+-      <div class="flex cr-padded-text" aria-hidden="true">
+-        $i18n{fontSize}
+-      </div>
+-      <settings-dropdown-menu id="defaultFontSize" label="$i18n{fontSize}"
+-          pref-key="webkit.webprefs.default_font_size"
+-          .menuOptions="${this.fontSizeOptions_}">
+-      </settings-dropdown-menu>
+-    </div>
+-    <cr-link-row class="hr" id="customize-fonts-subpage-trigger"
+-        label="$i18n{customizeFonts}" @click="${this.onCustomizeFontsClick_}"
+-        role-description="$i18n{subpageArrowRoleDescription}">
+-    </cr-link-row>
+-    <div class="cr-row" ?hidden="${!this.pageVisibility_.pageZoom}">
+-      <div id="pageZoom" class="flex cr-padded-text" aria-hidden="true">
+-        $i18n{pageZoom}
+-      </div>
+-      <select id="zoomLevel" class="md-select" aria-labelledby="pageZoom"
+-          @change="${this.onZoomLevelChange_}">
+-        ${this.pageZoomLevels_.map(item => html`
+-          <option value="${item}"
+-              ?selected="${this.zoomValuesEqual_(item, this.defaultZoom_)}">
+-            ${this.formatZoom_(item)}%
+-          </option>
+-        `)}
+-      </select>
+-    </div>
+-    <cr-link-row id="blancSiteZoom" class="hr" ?hidden="${!this.pageVisibility_.pageZoom}"
+-        label="$i18n{siteSettingsCategoryZoomLevels}" sub-label="$i18n{blancSiteZoomHint}"
+-        @click="${this.onBlancSiteZoomClick_}">
+-    </cr-link-row>
+-<if expr="is_macosx">
+-    <settings-toggle-button class="hr" pref-key="webkit.webprefs.tabs_to_links"
+-        label="$i18n{tabsToLinks}">
+-    </settings-toggle-button>
+-    <settings-toggle-button class="hr" pref-key="browser.confirm_to_quit"
+-        label="$i18n{warnBeforeQuitting}">
+-    </settings-toggle-button>
+ </if>
+   </div>
+   <settings-toggle-button class="hr" id="splitViewDragAndDrop" hidden
+diff --git a/chrome/browser/resources/settings/appearance_page/appearance_page.ts b/chrome/browser/resources/settings/appearance_page/appearance_page.ts
+index 7fd8961..3d151a1 100644
+--- a/chrome/browser/resources/settings/appearance_page/appearance_page.ts
++++ b/chrome/browser/resources/settings/appearance_page/appearance_page.ts
+@@ -4,7 +4,6 @@
+ 
+ import 'chrome://resources/cr_components/managed_dialog/managed_dialog.js';
+ import 'chrome://resources/cr_elements/cr_button/cr_button.js';
+-import 'chrome://resources/cr_elements/cr_icon_button/cr_icon_button.js';
+ import 'chrome://resources/cr_elements/cr_toggle/cr_toggle.js';
+ import 'chrome://resources/cr_elements/cr_link_row/cr_link_row.js';
+ import '../controls/controlled_radio_button.js';
+@@ -12,6 +11,7 @@ import '/shared/settings/controls/extension_controlled_indicator.js';
+ import '../controls/settings_radio_group.js';
+ import '../controls/settings_toggle_button.js';
+ import '../settings_page/settings_section.js';
++import './blanc_mouse_gestures.js';
+ import './home_url_input.js';
+ import '../controls/settings_dropdown_menu.js';
+ 
+@@ -361,11 +361,6 @@ export class SettingsAppearancePageElement extends
+       blancIslandTabIndicatorsOptions_: {type: Array},
+       blancTabArchiveOptions_: {type: Array},
+       blancTabSwitchOrderOptions_: {type: Array},
+-      blancGestures_: {type:Object},
+-      blancGestureComposer_: {type:Boolean},
+-      blancGesturePattern_: {type:String},
+-      blancGestureMessage_: {type:String},
+-      blancGestureAction_: {type:String},
+       blancMiniState_: {type: Object},
+       blancMiniOptions_: {type: Array},
+       // <if expr="is_macosx">
+@@ -430,59 +425,6 @@ export class SettingsAppearancePageElement extends
+         {value: 'push',
+          name: loadTimeData.getString('blancIslandAutoHideStylePush')},
+       ];
+-  protected accessor blancGestures_: {enabled:boolean,mapping:Record<string,string>}|null = null;
+-  protected accessor blancGestureComposer_ = false;
+-  protected accessor blancGesturePattern_ = '';
+-  protected accessor blancGestureMessage_ = '';
+-  private accessor blancGestureAction_ = 'back';
+-  protected blancGestureActions_ = ['back','forward','reload','newTab','closeTab','reopenTab','previousTab','nextTab','island'];
+-  private blancGestureWrite_: Promise<void> = Promise.resolve();
+-  private blancGestureDrawing_: {x:number,y:number,pattern:string,overflow:boolean}|null = null;
+-  protected blancGestureGlyph_(pattern:string):string {return [...pattern].map(ch=>({U:'↑',D:'↓',L:'←',R:'→'}[ch])).join('');}
+-  protected blancGestureLabel_(action:string):string {return loadTimeData.getString('blancGestureAction'+action);}
+-  private blancSaveGesture_(change:(state:{enabled:boolean,mapping:Record<string,string>})=>{enabled:boolean,mapping:Record<string,string>}):Promise<void> {
+-    const write=this.blancGestureWrite_.then(async()=>{
+-      if(!this.blancGestures_)return;
+-      try {const result=await blancSettings.mouseGestures(change(this.blancGestures_));
+-        if(!result.ok)throw Error('Gesture settings rejected');this.blancGestures_=result.state;this.blancGestureMessage_='';
+-      } catch {this.blancGestureMessage_=loadTimeData.getString('blancGestureSaveFailed');}
+-    });this.blancGestureWrite_=write.catch(()=>{});return write;
+-  }
+-  protected onBlancGestureEnabledChange_(event:Event) {const enabled=(event.target as HTMLInputElement).checked;
+-    if(!enabled)this.blancGestureComposer_=false;void this.blancSaveGesture_(state=>({...state,enabled}));}
+-  protected onBlancGestureActionChange_(event:Event) {const pattern=(event.currentTarget as HTMLElement).dataset['pattern']!;const action=(event.target as HTMLSelectElement).value;
+-    void this.blancSaveGesture_(state=>({...state,mapping:{...state.mapping,[pattern]:action}}));}
+-  protected async onBlancGestureRemoveClick_(event:Event) {const pattern=(event.currentTarget as HTMLElement).dataset['pattern']!;await this.blancSaveGesture_(state=>{const mapping={...state.mapping};delete mapping[pattern];return {...state,mapping};});await this.updateComplete;this.shadowRoot?.querySelector<HTMLElement>('#blancGestureAdd')?.focus();}
+-  protected onBlancGestureResetClick_() {this.blancGestureComposer_=false;void this.blancSaveGesture_(state=>({...state,mapping:{L:'back',R:'forward',U:'newTab',D:'closeTab'}}));}
+-  protected onBlancGestureAddClick_() {
+-    if(Object.keys(this.blancGestures_?.mapping??{}).length>=16){this.blancGestureMessage_=loadTimeData.getString('blancGestureLimit');return;}
+-    this.blancGestureComposer_=true;this.blancGesturePattern_='';this.blancGestureMessage_='';
+-  }
+-  protected onBlancGesturePointerdown_(event:PointerEvent) {
+-    if(event.button!==0)return;this.blancGesturePattern_='';this.blancGestureMessage_='';
+-    this.blancGestureDrawing_={x:event.clientX,y:event.clientY,pattern:'',overflow:false};(event.currentTarget as HTMLElement).setPointerCapture(event.pointerId);
+-  }
+-  protected onBlancGesturePointermove_(event:PointerEvent) {
+-    const draw=this.blancGestureDrawing_;if(!draw)return;const dx=event.clientX-draw.x,dy=event.clientY-draw.y;
+-    if(Math.max(Math.abs(dx),Math.abs(dy))<24)return;
+-    const direction=Math.abs(dx)>=Math.abs(dy)?(dx>0?'R':'L'):(dy>0?'D':'U');
+-    if(draw.pattern.at(-1)!==direction){if(draw.pattern.length<3)draw.pattern+=direction;else draw.overflow=true;}
+-    draw.x=event.clientX;draw.y=event.clientY;this.blancGestureMessage_=this.blancGestureGlyph_(draw.pattern);
+-  }
+-  protected onBlancGesturePointerup_() {
+-    const draw=this.blancGestureDrawing_;this.blancGestureDrawing_=null;if(!draw)return;
+-    const error=draw.overflow?'blancGestureTooLong':!draw.pattern?'blancGestureTooShort':Object.hasOwn(this.blancGestures_?.mapping??{},draw.pattern)?'blancGestureDuplicate':'';
+-    if(error){this.blancGestureMessage_=loadTimeData.getString(error);return;}this.blancGesturePattern_=draw.pattern;
+-  }
+-  protected onBlancGesturePointercancel_() {this.onBlancGestureCancelClick_();}
+-  protected onBlancGestureComposerActionChange_(event:Event) {this.blancGestureAction_=(event.target as HTMLSelectElement).value;}
+-  protected onBlancGestureCancelClick_() {this.blancGestureDrawing_=null;this.blancGesturePattern_='';this.blancGestureComposer_=false;this.blancGestureMessage_='';}
+-  protected async onBlancGestureSaveClick_() {
+-    const pattern=this.blancGesturePattern_,action=this.blancGestureAction_;if(!pattern)return;
+-    await this.blancSaveGesture_(state=>Object.hasOwn(state.mapping,pattern)?state:({...state,mapping:{...state.mapping,[pattern]:action}}));
+-    if(this.blancGestures_?.mapping[pattern]===action)this.onBlancGestureCancelClick_();
+-  }
+-
+   protected accessor blancMiniState_: {saved:string,status:string}|null = null;
+   protected accessor blancMiniOptions_: DropdownMenuOptionList = [
+     {value:'off',name:loadTimeData.getString('blancMiniOff')},
+@@ -661,7 +603,6 @@ export class SettingsAppearancePageElement extends
+ 
+   override connectedCallback() {
+     super.connectedCallback();
+-    void blancSettings.mouseGestures().then(result=>{this.blancGestures_=result.state;});
+     void blancSettings.miniWindow().then(state=>{this.blancMiniState_=state;});
+     // <if expr="is_macosx">
+     void blancSettings.miniLinks().then(on=>{this.blancMiniLinks_=on;});
+diff --git a/chrome/browser/resources/settings/appearance_page/blanc_gesture_model.ts b/chrome/browser/resources/settings/appearance_page/blanc_gesture_model.ts
+new file mode 100644
+index 0000000..c2ca38c
+--- /dev/null
++++ b/chrome/browser/resources/settings/appearance_page/blanc_gesture_model.ts
+@@ -0,0 +1,84 @@
++// Copyright 2026 Bananify Creative. MIT; see the Blanc repository LICENSE.
++
++// What a mouse gesture is on the Settings page: a pattern of one to three
++// directions (L, R, U, D) and the action it runs.
++
++type Point = [number, number];
++
++export const ACTIONS = [
++  'back',
++  'forward',
++  'reload',
++  'newTab',
++  'closeTab',
++  'reopenTab',
++  'previousTab',
++  'nextTab',
++  'island',
++];
++
++export const DEFAULTS = {L: 'back', R: 'forward', U: 'newTab', D: 'closeTab'};
++export const MAX_GESTURES = 16;
++export const MAX_DIRECTIONS = 3;
++// The order gestures are listed in, shorter ones first.
++const DIRECTIONS = 'LRUD';
++const VECTORS: Record<string, Point> =
++    {L: [-1, 0], R: [1, 0], U: [0, -1], D: [0, 1]};
++
++function sortKey(pattern: string): string {
++  return pattern.length +
++      [...pattern].map(direction => DIRECTIONS.indexOf(direction)).join('');
++}
++
++// A mapping's gestures in the order they are listed.
++export function sortedGestures(mapping: Record<string, string>):
++    Array<{pattern: string, action: string}> {
++  return Object.entries(mapping)
++      .map(([pattern, action]) => ({pattern, action}))
++      .sort((a, b) => sortKey(a.pattern) < sortKey(b.pattern) ? -1 : 1);
++}
++
++// SVG paths for a stroke, centered in a 24 by 24 box.
++export function strokePaths(pattern: string):
++    {line: string, head: string, startX: number, startY: number} {
++  let [x, y]: Point = [0, 0];
++  const points: Point[] = [[x, y]];
++  let previous: Point = [0, 0];
++  for (const direction of pattern) {
++    const [dx, dy] = VECTORS[direction]!;
++    // A stroke straight back is drawn beside the one before it.
++    if (previous[0] + dx === 0 && previous[1] + dy === 0) {
++      x += dy ? 0.42 : 0;
++      y += dx ? 0.42 : 0;
++      points.push([x, y]);
++    }
++    x += dx;
++    y += dy;
++    points.push([x, y]);
++    previous = [dx, dy];
++  }
++  const xs = points.map(point => point[0]);
++  const ys = points.map(point => point[1]);
++  const [left, right] = [Math.min(...xs), Math.max(...xs)];
++  const [top, bottom] = [Math.min(...ys), Math.max(...ys)];
++  const scale = 14 / Math.max(right - left, bottom - top, 1);
++  const drawn = points.map(([px, py]): Point => [
++    12 + scale * (px - (left + right) / 2),
++    12 + scale * (py - (top + bottom) / 2),
++  ]);
++  const [endX, endY] = drawn.at(-1)!;
++  const [dx, dy] = previous;
++  const size = 3.6;
++  const path = (line: Point[]) => 'M' +
++      line.map(point => point.map(n => n.toFixed(2)).join(' ')).join('L');
++  return {
++    line: path(drawn),
++    head: path([
++      [endX - (dx + dy) * size, endY - (dy + dx) * size],
++      [endX, endY],
++      [endX - (dx - dy) * size, endY - (dy - dx) * size],
++    ]),
++    startX: drawn[0]![0],
++    startY: drawn[0]![1],
++  };
++}
+diff --git a/chrome/browser/resources/settings/appearance_page/blanc_gesture_stroke.css b/chrome/browser/resources/settings/appearance_page/blanc_gesture_stroke.css
+new file mode 100644
+index 0000000..462c446
+--- /dev/null
++++ b/chrome/browser/resources/settings/appearance_page/blanc_gesture_stroke.css
+@@ -0,0 +1,29 @@
++/* Copyright 2026 Bananify Creative. MIT; see LICENSE. */
++
++/* #css_wrapper_metadata_start
++ * #type=style-lit
++ * #css_wrapper_metadata_end */
++
++:host {
++  color: var(--cr-checked-color);
++  display: inline-block;
++  flex: none;
++  height: 24px;
++  width: 24px;
++}
++
++svg {
++  display: block;
++  fill: none;
++  height: 100%;
++  stroke: currentColor;
++  stroke-linecap: round;
++  stroke-linejoin: round;
++  stroke-width: var(--blanc-stroke-width, 1.7);
++  width: 100%;
++}
++
++circle {
++  fill: currentColor;
++  stroke: none;
++}
+diff --git a/chrome/browser/resources/settings/appearance_page/blanc_gesture_stroke.html.ts b/chrome/browser/resources/settings/appearance_page/blanc_gesture_stroke.html.ts
+new file mode 100644
+index 0000000..01d9e2c
+--- /dev/null
++++ b/chrome/browser/resources/settings/appearance_page/blanc_gesture_stroke.html.ts
+@@ -0,0 +1,17 @@
++// Copyright 2026 Bananify Creative. MIT; see the Blanc repository LICENSE.
++
++import {html, nothing} from '//resources/lit/v3_0/lit.rollup.js';
++
++import type {BlancGestureStrokeElement} from './blanc_gesture_stroke.js';
++
++export function getHtml(this: BlancGestureStrokeElement) {
++  return html`<!--_html_template_start_-->
++    <svg viewBox="0 0 24 24" role="${this.label ? 'img' : 'presentation'}"
++        aria-label="${this.label || nothing}">
++      <path d="${this.paths_().line}"></path>
++      <path d="${this.paths_().head}"></path>
++      <circle cx="${this.paths_().startX}" cy="${this.paths_().startY}" r="2">
++      </circle>
++    </svg>
++  <!--_html_template_end_-->`;
++}
+diff --git a/chrome/browser/resources/settings/appearance_page/blanc_gesture_stroke.ts b/chrome/browser/resources/settings/appearance_page/blanc_gesture_stroke.ts
+new file mode 100644
+index 0000000..80a891f
+--- /dev/null
++++ b/chrome/browser/resources/settings/appearance_page/blanc_gesture_stroke.ts
+@@ -0,0 +1,46 @@
++// Copyright 2026 Bananify Creative. MIT; see the Blanc repository LICENSE.
++
++// A mouse gesture as it is drawn: a dot where the drag starts, an arrowhead
++// where it ends. Give it a label only where no text beside it says the same.
++
++import {CrLitElement} from 'chrome://resources/lit/v3_0/lit.rollup.js';
++
++import {strokePaths} from './blanc_gesture_model.js';
++import {getCss} from './blanc_gesture_stroke.css.js';
++import {getHtml} from './blanc_gesture_stroke.html.js';
++
++export class BlancGestureStrokeElement extends CrLitElement {
++  static get is() {
++    return 'settings-blanc-gesture-stroke';
++  }
++
++  static override get styles() {
++    return getCss();
++  }
++
++  override render() {
++    return getHtml.bind(this)();
++  }
++
++  static override get properties() {
++    return {
++      pattern: {type: String},
++      label: {type: String},
++    };
++  }
++
++  accessor pattern: string = '';
++  accessor label: string = '';
++
++  protected paths_() {
++    return strokePaths(this.pattern);
++  }
++}
++
++declare global {
++  interface HTMLElementTagNameMap {
++    'settings-blanc-gesture-stroke': BlancGestureStrokeElement;
++  }
++}
++
++customElements.define(BlancGestureStrokeElement.is, BlancGestureStrokeElement);
+diff --git a/chrome/browser/resources/settings/appearance_page/blanc_mouse_gestures.css b/chrome/browser/resources/settings/appearance_page/blanc_mouse_gestures.css
+new file mode 100644
+index 0000000..9e219d8
+--- /dev/null
++++ b/chrome/browser/resources/settings/appearance_page/blanc_mouse_gestures.css
+@@ -0,0 +1,164 @@
++/* Copyright 2026 Bananify Creative. MIT; see LICENSE. */
++
++/* #css_wrapper_metadata_start
++ * #type=style-lit
++ * #css_wrapper_metadata_end */
++
++:host {
++  display: block;
++}
++
++[hidden] {
++  display: none !important;
++}
++
++.summary {
++  align-items: center;
++  display: flex;
++  gap: 20px;
++  padding: 0 var(--cr-section-padding) 16px;
++}
++
++.chips {
++  color: var(--cr-secondary-text-color);
++  display: flex;
++  flex: 1;
++  flex-wrap: wrap;
++  font-size: 13px;
++  gap: 6px 14px;
++}
++
++.chips span {
++  align-items: center;
++  display: inline-flex;
++  gap: 5px;
++}
++
++.chips settings-blanc-gesture-stroke {
++  --blanc-stroke-width: 2.2;
++  height: 17px;
++  width: 17px;
++}
++
++.status {
++  color: var(--cr-secondary-text-color);
++}
++
++.status:not(:empty) {
++  padding-top: 8px;
++}
++
++.summary + .status:not(:empty),
++.cr-row + .status:not(:empty) {
++  padding: 0 var(--cr-section-padding) 16px;
++}
++
++cr-dialog::part(dialog) {
++  width: min(520px, calc(100vw - 32px));
++}
++
++.row {
++  align-items: center;
++  display: flex;
++  gap: 12px;
++  min-height: 48px;
++}
++
++.tile {
++  background: var(--color-sys-base-container);
++  border-radius: 10px;
++  box-shadow: inset 0 0 0 1px var(--blanc-separator-color);
++  display: grid;
++  flex: none;
++  height: 36px;
++  place-items: center;
++  width: 36px;
++}
++
++.name {
++  flex: 1;
++  min-width: 0;
++}
++
++.md-select {
++  --md-select-width: 200px;
++  margin: 0;
++}
++
++cr-icon-button {
++  --cr-icon-button-margin-end: -8px;
++  --cr-icon-button-margin-start: 0;
++}
++
++.composer {
++  background: var(--color-sys-base-container);
++  border-radius: 14px;
++  box-shadow: inset 0 0 0 1px var(--blanc-separator-color);
++  margin-top: 10px;
++  padding: 14px;
++}
++
++#pad {
++  align-content: center;
++  background: var(--blanc-raised);
++  border: 1px dashed
++      color-mix(in srgb, var(--cr-secondary-text-color) 45%, transparent);
++  border-radius: 12px;
++  box-sizing: border-box;
++  color: var(--cr-secondary-text-color);
++  cursor: crosshair;
++  display: grid;
++  gap: 8px;
++  min-height: 132px;
++  padding: 10px;
++  place-items: center;
++  text-align: center;
++  touch-action: none;
++  user-select: none;
++}
++
++#pad:focus-visible {
++  outline: 1px solid var(--cr-focus-outline-color);
++  outline-offset: 2px;
++}
++
++#pad settings-blanc-gesture-stroke {
++  --blanc-stroke-width: 1.2;
++  height: 60px;
++  width: 60px;
++}
++
++#pad strong {
++  color: var(--cr-primary-text-color);
++  font-weight: 500;
++}
++
++.actions {
++  align-items: center;
++  display: flex;
++  flex-wrap: wrap;
++  gap: 8px;
++  margin-top: 10px;
++}
++
++.grow {
++  flex: 1;
++}
++
++[slot=button-container] {
++  gap: 8px;
++}
++
++@media (max-width: 520px) {
++  .summary {
++    flex-wrap: wrap;
++  }
++
++  .row .md-select {
++    --md-select-width: 150px;
++  }
++
++  .actions .md-select {
++    --md-select-width: 100%;
++  }
++}
+diff --git a/chrome/browser/resources/settings/appearance_page/blanc_mouse_gestures.html.ts b/chrome/browser/resources/settings/appearance_page/blanc_mouse_gestures.html.ts
+new file mode 100644
+index 0000000..df615bc
+--- /dev/null
++++ b/chrome/browser/resources/settings/appearance_page/blanc_mouse_gestures.html.ts
+@@ -0,0 +1,130 @@
++// Copyright 2026 Bananify Creative. MIT; see the Blanc repository LICENSE.
++
++import {html} from '//resources/lit/v3_0/lit.rollup.js';
++
++import {ACTIONS} from './blanc_gesture_model.js';
++import type {BlancMouseGesturesElement} from './blanc_mouse_gestures.js';
++
++export function getHtml(this: BlancMouseGesturesElement) {
++  return html`<!--_html_template_start_-->
++    <div class="cr-row">
++      <div class="flex cr-padded-text" id="label">
++        <div>$i18n{blancGestureLabel}</div>
++        <div class="secondary">
++<if expr="is_macosx">
++          $i18n{blancGestureHintMac}
++</if>
++<if expr="not is_macosx">
++          $i18n{blancGestureHint}
++</if>
++        </div>
++      </div>
++      <cr-toggle id="blancMouseGestures" aria-labelledby="label"
++          ?checked="${this.enabled_()}" @change="${this.onEnabledChange_}">
++      </cr-toggle>
++    </div>
++    ${this.enabled_() ? html`
++      <div class="summary">
++        <div class="chips">
++          ${this.gestures_().map(item => html`
++            <span>
++              <settings-blanc-gesture-stroke .pattern="${item.pattern}"
++                  .label="${this.gestureName_(item.pattern)}">
++              </settings-blanc-gesture-stroke>
++              ${this.actionName_(item.action)}
++            </span>`)}
++          <span ?hidden="${this.gestures_().length > 0}">
++            $i18n{blancGestureEmpty}
++          </span>
++        </div>
++        <cr-button id="blancGestureEdit" aria-haspopup="dialog"
++            @click="${this.onEditClick_}">$i18n{blancGestureEdit}</cr-button>
++      </div>` : ''}
++    <div class="status" role="status">${
++      this.editing_ ? '' : this.message_}</div>
++    ${this.editing_ ? html`
++      <cr-dialog id="dialog" show-on-attach @close="${this.onDialogClose_}">
++        <div slot="title">$i18n{blancGestureLabel}</div>
++        <div slot="body">
++          <div class="secondary" ?hidden="${this.gestures_().length > 0}">
++            $i18n{blancGestureEmpty}
++          </div>
++          ${this.gestures_().map(item => html`
++            <div class="row">
++              <span class="tile">
++                <settings-blanc-gesture-stroke .pattern="${item.pattern}">
++                </settings-blanc-gesture-stroke>
++              </span>
++              <span class="name">${this.gestureName_(item.pattern)}</span>
++              <select class="md-select" data-pattern="${item.pattern}"
++                  aria-label="${this.gestureName_(item.pattern)}"
++                  @change="${this.onActionChange_}">
++                ${ACTIONS.map(action => html`
++                  <option value="${action}"
++                      .selected="${action === item.action}">
++                    ${this.actionName_(action)}
++                  </option>`)}
++              </select>
++              <cr-icon-button class="icon-clear"
++                  data-pattern="${item.pattern}"
++                  title="${this.removeLabel_(item.pattern)}"
++                  aria-label="${this.removeLabel_(item.pattern)}"
++                  @click="${this.onRemoveClick_}"></cr-icon-button>
++            </div>`)}
++          ${this.composing_ ? html`
++            <div class="composer">
++              <div id="pad" tabindex="0" role="application"
++                  aria-label="$i18n{blancGesturePadLabel}"
++                  @keydown="${this.onPadKeydown_}"
++                  @pointerdown="${this.onPadPointerdown_}"
++                  @pointermove="${this.onPadPointermove_}"
++                  @pointerup="${this.onPadPointerup_}"
++                  @pointercancel="${this.onPadPointercancel_}">
++                ${this.pattern_ ? html`
++                  <settings-blanc-gesture-stroke .pattern="${this.pattern_}">
++                  </settings-blanc-gesture-stroke>
++                  <strong>${this.gestureName_(this.pattern_)}</strong>
++                ` : html`
++                  <strong>$i18n{blancGesturePadPrompt}</strong>
++                  <span>$i18n{blancGestureDrawHint}</span>`}
++              </div>
++              <div class="actions">
++                <select id="newAction" class="md-select"
++                    aria-label="$i18n{blancGestureChooseAction}"
++                    @change="${this.onNewActionChange_}">
++                  ${ACTIONS.map(item => html`
++                    <option value="${item}"
++                        .selected="${item === this.newAction_}">
++                      ${this.actionName_(item)}
++                    </option>`)}
++                </select>
++                <span class="grow"></span>
++                <cr-button id="cancel" @click="${this.onCancelClick_}">
++                  $i18n{blancGestureCancel}
++                </cr-button>
++                <cr-button id="save" class="action-button"
++                    ?disabled="${!this.canSave_()}"
++                    @click="${this.onSaveClick_}">
++                  $i18n{blancGestureSave}
++                </cr-button>
++              </div>
++            </div>` : ''}
++          <div class="status" role="status">${this.message_}</div>
++        </div>
++        <div slot="button-container">
++          <cr-button id="blancGestureAdd" ?hidden="${this.composing_}"
++              @click="${this.onAddClick_}">
++            $i18n{blancGestureAdd}
++          </cr-button>
++          <cr-button id="reset" ?hidden="${this.composing_}"
++              @click="${this.onResetClick_}">
++            $i18n{blancGestureReset}
++          </cr-button>
++          <span class="grow"></span>
++          <cr-button id="done"
++              class="${this.composing_ ? '' : 'action-button'}"
++              @click="${this.onDoneClick_}">$i18n{done}</cr-button>
++        </div>
++      </cr-dialog>` : ''}
++  <!--_html_template_end_-->`;
++}
+diff --git a/chrome/browser/resources/settings/appearance_page/blanc_mouse_gestures.ts b/chrome/browser/resources/settings/appearance_page/blanc_mouse_gestures.ts
+new file mode 100644
+index 0000000..7444db3
+--- /dev/null
++++ b/chrome/browser/resources/settings/appearance_page/blanc_mouse_gestures.ts
+@@ -0,0 +1,332 @@
++// Copyright 2026 Bananify Creative. MIT; see the Blanc repository LICENSE.
++
++// Mouse gestures in Appearance: the switch, a summary of what each stroke
++// does, and a dialog to edit them. The native handler owns the rules (up to
++// 16 gestures of one to three directions, none repeated in a row).
++
++import 'chrome://resources/cr_elements/cr_button/cr_button.js';
++import 'chrome://resources/cr_elements/cr_dialog/cr_dialog.js';
++import 'chrome://resources/cr_elements/cr_icon_button/cr_icon_button.js';
++import 'chrome://resources/cr_elements/cr_toggle/cr_toggle.js';
++import './blanc_gesture_stroke.js';
++
++import {getCss as getMdSelectCss} from 'chrome://resources/cr_elements/md_select_lit.css.js';
++import {CrLitElement} from 'chrome://resources/lit/v3_0/lit.rollup.js';
++
++import {blancSettings} from '../blanc_settings_proxy.js';
++import {loadTimeData} from '../i18n_setup.js';
++import {getCss as getSettingsSharedCss} from '../settings_shared_lit.css.js';
++
++import {ACTIONS, DEFAULTS, MAX_DIRECTIONS, MAX_GESTURES, sortedGestures} from './blanc_gesture_model.js';
++import {getCss} from './blanc_mouse_gestures.css.js';
++import {getHtml} from './blanc_mouse_gestures.html.js';
++
++interface GestureState {
++  enabled: boolean;
++  mapping: Record<string, string>;
++}
++
++// How far, in pixels, a drag goes before it counts as a direction.
++const STEP = 24;
++
++const ARROW_KEYS: Record<string, string> =
++    {ArrowLeft: 'L', ArrowRight: 'R', ArrowUp: 'U', ArrowDown: 'D'};
++
++export class BlancMouseGesturesElement extends CrLitElement {
++  static get is() {
++    return 'settings-blanc-mouse-gestures';
++  }
++
++  static override get styles() {
++    return [getSettingsSharedCss(), getMdSelectCss(), getCss()];
++  }
++
++  override render() {
++    return getHtml.bind(this)();
++  }
++
++  static override get properties() {
++    return {
++      state_: {type: Object},
++      editing_: {type: Boolean},
++      composing_: {type: Boolean},
++      pattern_: {type: String},
++      newAction_: {type: String},
++      message_: {type: String},
++    };
++  }
++
++  private accessor state_: GestureState|null = null;
++  // The dialog is open.
++  protected accessor editing_: boolean = false;
++  // The dialog shows the pad for a new gesture.
++  protected accessor composing_: boolean = false;
++  protected accessor pattern_: string = '';
++  protected accessor newAction_: string = 'back';
++  protected accessor message_: string = '';
++  private write_: Promise<void> = Promise.resolve();
++  private drag_: {x: number, y: number, tooLong: boolean}|null = null;
++
++  override connectedCallback() {
++    super.connectedCallback();
++    void blancSettings.mouseGestures().then(({state}) => {
++      this.state_ = state;
++    });
++  }
++
++  protected enabled_(): boolean {
++    return this.state_?.enabled ?? false;
++  }
++
++  protected gestures_() {
++    return sortedGestures(this.state_?.mapping ?? {});
++  }
++
++  // "Down, then right".
++  protected gestureName_(pattern: string): string {
++    return [...pattern]
++        .map(direction => loadTimeData.getString('blancGestureDir' + direction))
++        .reduce(
++            (first, next) => loadTimeData.getString('blancGestureThen')
++                                 .replace('{first}', first)
++                                 .replace('{next}', next.toLowerCase()));
++  }
++
++  protected actionName_(action: string): string {
++    return loadTimeData.getString('blancGestureAction' + action);
++  }
++
++  protected removeLabel_(pattern: string): string {
++    return this.gestureMessage_('blancGestureRemove', pattern);
++  }
++
++  private gestureMessage_(name: string, pattern: string): string {
++    return loadTimeData.getString(name).replace(
++        '{gesture}', this.gestureName_(pattern));
++  }
++
++  protected canSave_(): boolean {
++    return !!this.pattern_ && !this.drag_ && !this.taken_();
++  }
++
++  private taken_(): boolean {
++    return Object.hasOwn(this.state_?.mapping ?? {}, this.pattern_);
++  }
++
++  // Changes are saved one at a time, each from the state the last one left.
++  private save_(
++      change: (state: GestureState) => GestureState,
++      message: string = ''): Promise<void> {
++    this.write_ = this.write_.then(async () => {
++      if (!this.state_) {
++        return;
++      }
++      const {ok, state} =
++          await blancSettings.mouseGestures(change(this.state_))
++              .catch(() => ({ok: false, state: null}));
++      if (ok && state) {
++        this.state_ = state;
++      }
++      this.message_ =
++          ok ? message : loadTimeData.getString('blancGestureSaveFailed');
++    });
++    return this.write_;
++  }
++
++  private async focus_(selector: string) {
++    await this.updateComplete;
++    const element = this.shadowRoot.querySelector<HTMLElement>(selector);
++    element?.focus();
++    element?.scrollIntoView({block: 'nearest'});
++  }
++
++  protected async onEnabledChange_(event: Event) {
++    const toggle = event.currentTarget as HTMLElement & {checked: boolean};
++    const enabled = toggle.checked;
++    await this.save_(state => ({...state, enabled}));
++    toggle.checked = this.enabled_();
++  }
++
++  protected onEditClick_() {
++    this.message_ = '';
++    this.editing_ = true;
++  }
++
++  protected onDoneClick_() {
++    this.shadowRoot.querySelector('cr-dialog')!.close();
++  }
++
++  protected onDialogClose_() {
++    this.closeComposer_();
++    this.message_ = '';
++    this.editing_ = false;
++    void this.focus_('#blancGestureEdit');
++  }
++
++  protected async onActionChange_(event: Event) {
++    const select = event.currentTarget as HTMLSelectElement;
++    const pattern = select.dataset['pattern']!;
++    const action = select.value;
++    await this.save_(
++        state => ({...state, mapping: {...state.mapping, [pattern]: action}}));
++    // After a failed save the list shows what is still in effect.
++    if (select.dataset['pattern'] === pattern) {
++      select.value = this.state_!.mapping[pattern] ?? action;
++    }
++  }
++
++  protected async onRemoveClick_(event: Event) {
++    const pattern =
++        (event.currentTarget as HTMLElement).dataset['pattern']!;
++    await this.save_(state => {
++      const mapping = {...state.mapping};
++      delete mapping[pattern];
++      return {...state, mapping};
++    }, this.gestureMessage_('blancGestureRemoved', pattern));
++    void this.focus_(this.composing_ ? '#pad' : '#blancGestureAdd');
++  }
++
++  protected onResetClick_() {
++    void this.save_(
++        state => ({...state, mapping: {...DEFAULTS}}),
++        loadTimeData.getString('blancGestureResetDone'));
++  }
++
++  protected onAddClick_() {
++    if (this.gestures_().length >= MAX_GESTURES) {
++      this.message_ = loadTimeData.getString('blancGestureLimit');
++      return;
++    }
++    // Start from the first action that no gesture has yet.
++    const used = Object.values(this.state_!.mapping);
++    this.newAction_ =
++        ACTIONS.find(action => !used.includes(action)) ?? ACTIONS[0]!;
++    this.message_ = '';
++    this.composing_ = true;
++    void this.focus_('#pad');
++  }
++
++  private closeComposer_() {
++    this.drag_ = null;
++    this.pattern_ = '';
++    this.composing_ = false;
++  }
++
++  protected onCancelClick_() {
++    this.closeComposer_();
++    this.message_ = '';
++    void this.focus_('#blancGestureAdd');
++  }
++
++  protected onPadPointercancel_() {
++    this.onCancelClick_();
++  }
++
++  protected onNewActionChange_(event: Event) {
++    this.newAction_ = (event.currentTarget as HTMLSelectElement).value;
++  }
++
++  protected async onSaveClick_() {
++    const pattern = this.pattern_;
++    const action = this.newAction_;
++    await this.save_(
++        state => ({...state, mapping: {...state.mapping, [pattern]: action}}),
++        this.gestureMessage_('blancGestureSaved', pattern)
++            .replace('{action}', this.actionName_(action)));
++    if (this.state_?.mapping[pattern] === action) {
++      this.closeComposer_();
++      void this.focus_('#blancGestureAdd');
++    }
++  }
++
++  // Says what the finished stroke is, or why it can't be used.
++  private describe_(tooLong: boolean) {
++    if (tooLong) {
++      this.pattern_ = '';
++      this.message_ = loadTimeData.getString('blancGestureTooLong');
++    } else if (!this.pattern_) {
++      this.message_ = loadTimeData.getString('blancGestureTooShort');
++    } else if (this.taken_()) {
++      this.message_ = loadTimeData.getString('blancGestureDuplicate');
++    } else {
++      this.message_ = this.gestureMessage_('blancGestureReady', this.pattern_);
++    }
++  }
++
++  // Adds a direction; false when the stroke already has as many as it can.
++  private extend_(direction: string): boolean {
++    if (this.pattern_.at(-1) === direction) {
++      return true;
++    }
++    if (this.pattern_.length === MAX_DIRECTIONS) {
++      return false;
++    }
++    this.pattern_ += direction;
++    return true;
++  }
++
++  protected onPadKeydown_(event: KeyboardEvent) {
++    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) {
++      return;
++    }
++    const direction = ARROW_KEYS[event.key];
++    if (direction) {
++      event.preventDefault();
++      this.describe_(!this.extend_(direction));
++    } else if (event.key === 'Backspace' && this.pattern_) {
++      event.preventDefault();
++      this.pattern_ = this.pattern_.slice(0, -1);
++      if (this.pattern_) {
++        this.describe_(false);
++      } else {
++        this.message_ = '';
++      }
++    }
++  }
++
++  protected onPadPointerdown_(event: PointerEvent) {
++    if (event.button !== 0) {
++      return;
++    }
++    this.pattern_ = '';
++    this.message_ = '';
++    this.drag_ = {x: event.clientX, y: event.clientY, tooLong: false};
++    (event.currentTarget as HTMLElement).setPointerCapture(event.pointerId);
++  }
++
++  protected onPadPointermove_(event: PointerEvent) {
++    if (!this.drag_) {
++      return;
++    }
++    const dx = event.clientX - this.drag_.x;
++    const dy = event.clientY - this.drag_.y;
++    if (Math.max(Math.abs(dx), Math.abs(dy)) < STEP) {
++      return;
++    }
++    const horizontal = Math.abs(dx) >= Math.abs(dy);
++    const direction = horizontal ? (dx > 0 ? 'R' : 'L') : (dy > 0 ? 'D' : 'U');
++    const fits = this.extend_(direction);
++    this.drag_ = {
++      x: event.clientX,
++      y: event.clientY,
++      tooLong: this.drag_.tooLong || !fits,
++    };
++  }
++
++  protected onPadPointerup_() {
++    if (!this.drag_) {
++      return;
++    }
++    const {tooLong} = this.drag_;
++    this.drag_ = null;
++    this.describe_(tooLong);
++  }
++}
++
++declare global {
++  interface HTMLElementTagNameMap {
++    'settings-blanc-mouse-gestures': BlancMouseGesturesElement;
++  }
++}
++
++customElements.define(BlancMouseGesturesElement.is, BlancMouseGesturesElement);

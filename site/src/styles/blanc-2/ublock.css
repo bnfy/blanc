@@ -1,0 +1,42 @@
+.ubo-guide .guide-intro {
+  grid-template-columns: 44% 54%;
+  padding-block: clamp(40px, 4.5vw, 76px) 0;
+  align-items: end;
+}
+.ubo-guide .guide-intro > div:first-child { align-self: center; padding-bottom: clamp(60px, 6vw, 96px); }
+.ubo-guide h1 { font-size: min(10.2vw, 162px); }
+.ubo-guide .guide-intro p { max-width: 36ch; }
+.ubo-guide .guide-intro b { white-space: nowrap; }
+.ubo-art { position: relative; aspect-ratio: 1; }
+.ubo-art img { width: 100%; height: auto; display: block; transform-origin: 70% bottom; }
+.ubo-art svg { position: absolute; width: 20%; top: 2.5%; left: -7.5%; color: var(--orange); transform-origin: right bottom; }
+.ubo-legacy { display: inline-block; margin-top: 1.1em; }
+.ubo-guide .guide-answers ol { list-style: decimal; margin: 0 0 1.4em; padding-left: 1.3em; max-width: 46ch; }
+.ubo-guide .guide-answers li { padding-left: .3em; }
+.ubo-guide .guide-answers li + li { margin-top: .6em; }
+.ubo-guide .guide-answers li::marker { font-weight: 730; }
+.ubo-guide .guide-end img { display: block; width: clamp(92px, 9vw, 156px); height: auto; margin: 0 auto 1.4em; }
+.ubo-guide .guide-end p { margin: 1.2em auto 0; max-width: 44ch; text-wrap: balance; font-size: 1.06em; }
+@media (prefers-reduced-motion: no-preference) {
+  .ubo-art img { animation: ubo-punch .72s cubic-bezier(.25,.82,.34,1) both; }
+  .ubo-art svg { animation: ubo-hit .38s .25s backwards; }
+  @keyframes ubo-punch {
+    from { transform: translateX(3%) scale(.91); }
+    46% { transform: scale(1.035); }
+    to { transform: none; }
+  }
+  @keyframes ubo-hit {
+    from { transform: scale(0); }
+    55% { transform: scale(1.2); }
+  }
+}
+@media (max-width: 800px) {
+  .ubo-guide .guide-intro { grid-template-columns: 100%; gap: 2em; }
+  .ubo-guide .guide-intro > div:first-child { padding-bottom: 0; }
+  .ubo-guide h1 { font-size: min(14.6vw, 89px); line-height: .92; }
+  .ubo-art { width: min(92%, 440px); margin-inline: auto; }
+}
+@media (max-width: 440px) {
+  .ubo-guide .guide-actions { gap: 1em; }
+  .ubo-guide .guide-button { padding-inline: 1.05em; }
+}

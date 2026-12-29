@@ -2,7 +2,7 @@ const assert = require('node:assert/strict');
 const test = require('node:test');
 
 const {
-  persistableEntries, syncSnapshot, sessionTabMeta, MAX_META_TITLE, MAX_META_FAVICON,
+  persistableEntries, syncSnapshot, sessionTabMeta, metaAfterHistoryClear, MAX_META_TITLE, MAX_META_FAVICON,
 } = require('../../src/main/session-snapshot');
 const SAFE_ICON = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAGElEQVR42mNgGAWjYBSMglEwCkbBqAABBgAE/wABeV0FzgAAAABJRU5ErkJggg==';
 
@@ -93,4 +93,111 @@ test('sessionTabMeta persists an EMPTY title for a tab sitting on our error page
   }));
   assert.deepEqual(meta, { title: '', favicon: null },
     'persistableUrl unwraps to the site; the title there is Blanc error page copy');
+});
+
+test('sessionTabMeta writes customTitle only for a renamed tab', () => {
+  assert.deepEqual(Object.keys(sessionTabMeta(tab())).sort(), ['favicon', 'title']);
+  const meta = sessionTabMeta(tab({ title: 'Sheets', customTitle: '  Budget ' }));
+  assert.equal(meta.title, 'Sheets', 'title keeps the page title for older builds');
+  assert.equal(meta.customTitle, 'Budget');
+  // An error page drops its Blanc-authored title but keeps the person's name.
+  const onError = sessionTabMeta(tab({
+    url: 'blanc://error/?url=' + encodeURIComponent('https://fail.example/'),
+    title: 'Can’t reach this page', customTitle: 'Budget',
+  }));
+  assert.equal(onError.title, '');
+  assert.equal(onError.customTitle, 'Budget');
+});
+
+test('pinned tab meta carries its home after the old keys', () => {
+  const plain = sessionTabMeta(tab({
+    pinned: true,
+    url: 'https://b.example/',
+    pinnedHomeUrl: 'https://a.example/',
+  }));
+  assert.deepEqual(plain, {
+    title: 'A',
+    favicon: null,
+    pinnedHomeUrl: 'https://a.example/',
+  });
+  assert.deepEqual(Object.keys(plain), ['title', 'favicon', 'pinnedHomeUrl']);
+
+  const renamed = sessionTabMeta(tab({
+    pinned: true,
+    customTitle: 'Budget',
+    pinnedHomeUrl: 'https://a.example/',
+  }));
+  assert.deepEqual(Object.keys(renamed), ['title', 'favicon', 'customTitle', 'pinnedHomeUrl']);
+});
+
+test('unpinned or private tab meta has no home key', () => {
+  const unpinned = sessionTabMeta(tab({ pinnedHomeUrl: 'https://a.example/' }));
+  const privatePinned = sessionTabMeta(tab({
+    pinned: true,
+    private: true,
+    pinnedHomeUrl: 'https://a.example/',
+  }));
+  assert.equal(Object.hasOwn(unpinned, 'pinnedHomeUrl'), false);
+  assert.equal(Object.hasOwn(privatePinned, 'pinnedHomeUrl'), false);
+});
+
+test('syncSnapshot sends the name a renamed tab shows', () => {
+  const snap = syncSnapshot([tab({ title: 'Sheets', customTitle: 'Budget' }), tab({ id: 'b', title: 'Plain' })], []);
+  assert.deepEqual(snap.tabs.map((t) => t.title), ['Budget', 'Plain']);
+  assert.deepEqual(Object.keys(snap.tabs[0]).sort(), ['groupId', 'pinned', 'title', 'url']);
+});
+
+test('sync snapshot never carries homes', () => {
+  const snap = syncSnapshot([tab({
+    pinned: true,
+    pinnedHomeUrl: 'https://home.example/',
+  })], []);
+  assert.doesNotMatch(JSON.stringify(snap), /pinnedHomeUrl|home\.example/);
+});
+
+test('metaAfterHistoryClear keeps typed names and drops page titles and icons', () => {
+  const kept = metaAfterHistoryClear([
+    { title: 'Sheets', favicon: SAFE_ICON, customTitle: 'Budget' },
+    { title: 'Mail', favicon: null },
+  ]);
+  assert.deepEqual(kept, [
+    { title: '', favicon: null, customTitle: 'Budget' },
+    { title: '', favicon: null },
+  ]);
+});
+
+test('history clear keeps pinned homes', () => {
+  assert.deepEqual(metaAfterHistoryClear([
+    { title: 'B', favicon: SAFE_ICON, pinnedHomeUrl: 'https://a.example/' },
+    { title: 'Mail', favicon: null },
+  ]), [
+    { title: '', favicon: null, pinnedHomeUrl: 'https://a.example/' },
+    { title: '', favicon: null },
+  ]);
+});
+
+test('metaAfterHistoryClear returns null when there is no name to keep', () => {
+  assert.equal(metaAfterHistoryClear([{ title: 'Mail', favicon: null }]), null);
+  assert.equal(metaAfterHistoryClear([{ title: 'Mail', customTitle: '   ' }]), null);
+  assert.equal(metaAfterHistoryClear(undefined), null);
+  assert.equal(metaAfterHistoryClear('junk'), null);
+});
+
+// F52: the Tab Archive's idle clock survives relaunches through session meta.
+test('sessionTabMeta writes a finite lastViewedAt and nothing otherwise', () => {
+  assert.equal(sessionTabMeta(tab({ lastViewedAt: 1_700_000_000_000 })).lastViewedAt, 1_700_000_000_000);
+  assert.equal('lastViewedAt' in sessionTabMeta(tab()), false);
+  assert.equal('lastViewedAt' in sessionTabMeta(tab({ lastViewedAt: Number.NaN })), false);
+  assert.equal('lastViewedAt' in sessionTabMeta(tab({ lastViewedAt: '5' })), false);
+});
+
+test('metaAfterHistoryClear keeps lastViewedAt but drops titles and icons', () => {
+  const kept = metaAfterHistoryClear([
+    { title: 'Secret', favicon: SAFE_ICON, lastViewedAt: 1_700_000_000_000 },
+    { title: 'Other', favicon: null },
+  ]);
+  assert.deepEqual(kept, [
+    { title: '', favicon: null, lastViewedAt: 1_700_000_000_000 },
+    { title: '', favicon: null },
+  ]);
 });

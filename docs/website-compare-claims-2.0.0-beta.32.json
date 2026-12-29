@@ -1,0 +1,1469 @@
+{
+  "reviewed": "2026-12-25",
+  "scope": "Desktop builds reviewed December 25. The comparison keeps the December 23 review dates for Crest, Helium and Brave.",
+  "releases": {
+    "mac": {
+      "publicRelease": "chromium-beta-2.0.0-beta.32",
+      "sourceSha": "a13899d78b8fbfcb625ec3ed77cb5b1c18c215ae",
+      "releaseEvidence": "docs/website-blanc-beta-2.0.0-beta.32-claims.json"
+    },
+    "windows": {
+      "publicRelease": "chromium-beta-windows-161.0.8219.977",
+      "sourceSha": "00e16b9b68dfdc90d2a89e8a7af89a3d8d20c887",
+      "releaseEvidence": "docs/website-blanc-beta-windows-161.0.8219.977-claims.json"
+    },
+    "linux": {
+      "publicRelease": "chromium-beta-linux-161.0.8219.982",
+      "sourceSha": "f787ecbd504d7a4eed8cc33170eb8fb2275e4067",
+      "releaseEvidence": "docs/website-blanc-beta-linux-161.0.8219.982-claims.json"
+    }
+  },
+  "evidenceGroups": {
+    "page": {
+      "evidence": [
+        "docs/marketing-claims.md"
+      ],
+      "qualification": "Blanc and the other browsers have separate review dates. Source links are pinned to the builds and documents reviewed."
+    },
+    "engine": {
+      "evidence": [
+        "chromium/lanes/desktop.json"
+      ],
+      "qualification": "All three public tags pin Chromium 161.0.8219.4. Windows and Linux use their own build numbers."
+    },
+    "extensions": {
+      "evidence": [
+        "chromium/blanc/island/host.html",
+        "chromium/blanc/island/extensions.js"
+      ],
+      "qualification": "Discover searches the store. Individual extensions can restrict site access changes. Compatibility varies by extension.",
+      "references": [
+        "site/src/data/support-questions.json"
+      ]
+    },
+    "blocking": {
+      "evidence": [
+        "chromium/blanc/services/blocker/blocking_policy.inc",
+        "chromium/patches/0002-canonical-layout.patch"
+      ],
+      "qualification": "The default preference enables blocking using the built-in policy. This does not promise to block every ad or tracker."
+    },
+    "streaming": {
+      "evidence": [
+        "chromium/lanes/desktop.json"
+      ],
+      "qualification": "Protected playback requires the separate released companion on Apple silicon Macs and Windows x64. There is no Linux release or claim that every service works. The help link leads to the platform-specific Support answer.",
+      "references": [
+        "site/src/data/beta-releases.json",
+        "site/src/data/support-questions.json",
+        "docs/website-blanc-player-1.0.1-claims.json",
+        "docs/release-incidents/2026-12-23-player-v1.0.1.md"
+      ]
+    },
+    "ai": {
+      "evidence": [
+        "docs/marketing-claims.md",
+        "chromium/blanc/island/strings.js"
+      ],
+      "qualification": "The existing product decision covers a built-in assistant or agent. Sites or extensions may provide their own AI."
+    },
+    "spaces": {
+      "evidence": [
+        "chromium/blanc/island/workspace-ui.js",
+        "chromium/blanc/island/strings.js",
+        "chromium/blanc/island/overlay.js",
+        "chromium/blanc/island/prototype.css"
+      ],
+      "qualification": "Spaces save tab sets. The pinned tile shelf is for pins outside a group. No guarantee of syncing, isolation or a specific tile count.",
+      "references": [
+        "site/src/data/support-questions.json"
+      ]
+    },
+    "side-tabs": {
+      "evidence": [
+        "chromium/blanc/island/vertical-tabs.js",
+        "chromium/blanc/island/strings.js"
+      ],
+      "qualification": "Sidebar resizing and hover previews apply to desktop. Private tabs have no page preview.",
+      "references": [
+        "docs/website-blanc-2-vertical-tabs-claims.json"
+      ]
+    },
+    "split": {
+      "evidence": [
+        "chromium/blanc/island/host.html",
+        "chromium/blanc/island/host.js",
+        "chromium/blanc/island/glance-card.js",
+        "chromium/blanc/island/strings.js"
+      ],
+      "qualification": "Chromium split view has two panes. Glance provides a separate floating preview. No claim of more than two live split panes."
+    },
+    "platforms": {
+      "evidence": [
+        "chromium/lanes/desktop.json"
+      ],
+      "qualification": "Use the published requirements in the three release records. Windows x64 was tested on Windows 11. Desktop packages only.",
+      "references": [
+        "site/src/data/support-questions.json"
+      ]
+    },
+    "sync": {
+      "evidence": [
+        "chromium/blanc/browser/sync/desktop_sync_service.cc"
+      ],
+      "qualification": "Sync is implemented, but live service verification is incomplete. The recommendation for phone pairing is limited to Blanc 1.",
+      "references": [
+        "site/src/data/beta-releases.json",
+        "site/src/data/support-questions.json"
+      ]
+    },
+    "status": {
+      "evidence": [
+        "chromium/lanes/desktop.json"
+      ],
+      "qualification": "The desktop releases listed here are public betas. The profile is separate from Blanc 1. Windows feature differences are disclosed in its release notes.",
+      "references": [
+        "site/src/data/beta-releases.json",
+        "site/src/data/support-questions.json"
+      ]
+    },
+    "cost": {
+      "evidence": [
+        "LICENSE"
+      ],
+      "qualification": "All browser features are free. Patron is optional and grants no additional features per the homepage pricing answer.",
+      "references": [
+        "site/src/pages/index.astro"
+      ]
+    },
+    "open-source": {
+      "evidence": [
+        "LICENSE",
+        "ASSET-LICENSE.md"
+      ],
+      "qualification": "The MIT grant covers original software. Product marks and upstream code have their own terms."
+    }
+  },
+  "externalSources": [
+    {
+      "url": "https://crestbrowser.com/",
+      "publisher": "Crest",
+      "accessedAt": "2026-12-23",
+      "supports": "Free early access for Apple silicon and Intel Macs on macOS 15+, MPL 2.0, separate Spaces, optional iCloud sync, coding agents with restricted access, Split View and Peek."
+    },
+    {
+      "url": "https://crestbrowser.com/guides/engines/",
+      "publisher": "Crest",
+      "accessedAt": "2026-12-23",
+      "supports": "Chromium is the default. Both Mac engines have content blocking. Protected video can switch to WebKit."
+    },
+    {
+      "url": "https://crestbrowser.com/guides/extension-compatibility/",
+      "publisher": "Crest",
+      "accessedAt": "2026-12-23",
+      "supports": "Chrome Web Store extensions run only on Chromium pages on Mac."
+    },
+    {
+      "url": "https://github.com/crest-browser/Crest",
+      "publisher": "Crest",
+      "accessedAt": "2026-12-23",
+      "supports": "The sidebar includes pinned and saved tabs and folders. Sub-Spaces can share data."
+    },
+    {
+      "url": "https://crestbrowser.com/guides/sync-across-devices/",
+      "publisher": "Crest",
+      "accessedAt": "2026-12-23",
+      "supports": "iCloud syncing of Spaces, tabs and folders between Apple devices is optional."
+    },
+    {
+      "url": "https://helium.computer/",
+      "publisher": "Helium",
+      "accessedAt": "2026-12-23",
+      "supports": "Free desktop beta for macOS, Windows and Linux. Chromium extensions, ad and tracker blocking, tab groups, vertical tabs and split view. Widevine is offered on demand. No sync yet. No built-in AI assistant is described."
+    },
+    {
+      "url": "https://helium.computer/download",
+      "publisher": "Helium",
+      "accessedAt": "2026-12-23",
+      "supports": "Desktop beta packages for macOS, Windows and Linux."
+    },
+    {
+      "url": "https://github.com/imputnet/helium",
+      "publisher": "Helium",
+      "accessedAt": "2026-12-23",
+      "supports": "Helium-specific code is GPL 3.0. Imported components retain their licenses."
+    },
+    {
+      "url": "https://brave.com/",
+      "publisher": "Brave",
+      "accessedAt": "2026-12-23",
+      "supports": "Free standard browser, Chromium, blocking by default, MPL 2.0 for Brave client code."
+    },
+    {
+      "url": "https://brave.com/features/",
+      "publisher": "Brave",
+      "accessedAt": "2026-12-23",
+      "supports": "Chrome Web Store extensions, vertical tabs and encrypted sync of bookmarks, passwords and tabs."
+    },
+    {
+      "url": "https://brave.com/download/",
+      "publisher": "Brave",
+      "accessedAt": "2026-12-23",
+      "supports": "Mac, Windows and Linux desktop downloads."
+    },
+    {
+      "url": "https://brave.com/latest/",
+      "publisher": "Brave",
+      "accessedAt": "2026-12-23",
+      "supports": "Published desktop releases on the regular channel."
+    },
+    {
+      "url": "https://brave.com/blog/containers/",
+      "publisher": "Brave",
+      "accessedAt": "2026-12-23",
+      "supports": "Optional Containers separate logins between tabs on desktop."
+    },
+    {
+      "url": "https://brave.com/whats-new/split-view-drag-and-drop/",
+      "publisher": "Brave",
+      "accessedAt": "2026-12-23",
+      "supports": "Split view is available. Drag and drop creation is optional from version 1.99."
+    },
+    {
+      "url": "https://brave.com/premium/",
+      "publisher": "Brave",
+      "accessedAt": "2026-12-23",
+      "supports": "Optional paid services include a higher tier for the built-in Leo assistant."
+    },
+    {
+      "url": "https://support.brave.app/hc/en-us/articles/360023851591-How-do-I-view-DRM-protected-content",
+      "publisher": "Brave",
+      "accessedAt": "2026-12-23",
+      "supports": "Widevine is optional. The browser can prompt to install it on sites that use protected content."
+    }
+  ],
+  "claims": [
+    {
+      "id": "compare-2-001",
+      "source": "site/src/pages/compare.astro",
+      "exactWording": "Compare Blanc",
+      "subject": "label",
+      "evidenceGroups": [
+        "page"
+      ],
+      "verdict": "verified"
+    },
+    {
+      "id": "compare-2-002",
+      "source": "site/src/pages/compare.astro",
+      "exactWording": "Desktop beta",
+      "subject": "label",
+      "evidenceGroups": [
+        "page"
+      ],
+      "verdict": "verified"
+    },
+    {
+      "id": "compare-2-003",
+      "source": "site/src/pages/compare.astro",
+      "exactWording": "Side by side",
+      "subject": "label",
+      "evidenceGroups": [
+        "page"
+      ],
+      "verdict": "verified"
+    },
+    {
+      "id": "compare-2-004",
+      "source": "site/src/pages/compare.astro",
+      "exactWording": "Compare Blanc 2 with",
+      "subject": "label",
+      "evidenceGroups": [
+        "page"
+      ],
+      "verdict": "verified"
+    },
+    {
+      "id": "compare-2-005",
+      "source": "site/src/pages/compare.astro",
+      "exactWording": "Desktop browser comparison",
+      "subject": "label",
+      "evidenceGroups": [
+        "page"
+      ],
+      "verdict": "verified"
+    },
+    {
+      "id": "compare-2-006",
+      "source": "site/src/pages/compare.astro",
+      "exactWording": "Feature",
+      "subject": "label",
+      "evidenceGroups": [
+        "page"
+      ],
+      "verdict": "verified"
+    },
+    {
+      "id": "compare-2-007",
+      "source": "site/src/pages/compare.astro",
+      "exactWording": "Before you switch",
+      "subject": "label",
+      "evidenceGroups": [
+        "page"
+      ],
+      "verdict": "verified"
+    },
+    {
+      "id": "compare-2-008",
+      "source": "site/src/pages/compare.astro",
+      "exactWording": "Check beta limitations",
+      "subject": "label",
+      "evidenceGroups": [
+        "page"
+      ],
+      "verdict": "verified"
+    },
+    {
+      "id": "compare-2-009",
+      "source": "site/src/pages/compare.astro",
+      "exactWording": "Builds and sources",
+      "subject": "label",
+      "evidenceGroups": [
+        "page"
+      ],
+      "verdict": "verified"
+    },
+    {
+      "id": "compare-2-010",
+      "source": "site/src/pages/compare.astro",
+      "exactWording": "Try it yourself.",
+      "subject": "label",
+      "evidenceGroups": [
+        "page"
+      ],
+      "verdict": "verified"
+    },
+    {
+      "id": "compare-2-011",
+      "source": "site/src/pages/compare.astro",
+      "exactWording": "Download Blanc 2 beta",
+      "subject": "label",
+      "evidenceGroups": [
+        "page"
+      ],
+      "verdict": "verified"
+    },
+    {
+      "id": "compare-2-012",
+      "source": "site/src/pages/compare.astro",
+      "exactWording": "Streaming help",
+      "subject": "label",
+      "evidenceGroups": [
+        "page"
+      ],
+      "verdict": "verified"
+    },
+    {
+      "id": "compare-2-013",
+      "source": "site/src/pages/compare.astro",
+      "exactWording": "Sync support",
+      "subject": "label",
+      "evidenceGroups": [
+        "page"
+      ],
+      "verdict": "verified"
+    },
+    {
+      "id": "compare-2-014",
+      "source": "site/src/pages/compare.astro",
+      "exactWording": "How to install",
+      "subject": "label",
+      "evidenceGroups": [
+        "page"
+      ],
+      "verdict": "verified"
+    },
+    {
+      "id": "compare-2-015",
+      "source": "site/src/pages/compare.astro",
+      "exactWording": "Beta support",
+      "subject": "label",
+      "evidenceGroups": [
+        "page"
+      ],
+      "verdict": "verified"
+    },
+    {
+      "id": "compare-2-016",
+      "source": "site/src/pages/compare.astro",
+      "exactWording": "“Not stated” means the browser’s own documentation didn’t answer that question.",
+      "subject": "label",
+      "evidenceGroups": [
+        "page"
+      ],
+      "verdict": "verified"
+    },
+    {
+      "id": "compare-2-017",
+      "source": "site/src/pages/compare.astro",
+      "exactWording": "You can keep Blanc 1 installed while you try the beta. Each has its own profile. Some features work differently on Windows.",
+      "subject": "Blanc 2 desktop beta",
+      "evidenceGroups": [
+        "status"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "compare-2-018",
+      "source": "site/src/pages/arc-alternative.astro",
+      "exactWording": "The Blanc 2 beta supports Chrome Web Store extensions. Compare Blanc 2 with Crest, Helium and Brave.",
+      "subject": "Blanc 2 desktop beta",
+      "evidenceGroups": [
+        "extensions"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "compare-2-019",
+      "source": "site/src/data/compare.json",
+      "exactWording": "Everyday browsing",
+      "subject": "label",
+      "evidenceGroups": [
+        "page"
+      ],
+      "verdict": "verified"
+    },
+    {
+      "id": "compare-2-020",
+      "source": "site/src/data/compare.json",
+      "exactWording": "Managing tabs",
+      "subject": "label",
+      "evidenceGroups": [
+        "page"
+      ],
+      "verdict": "verified"
+    },
+    {
+      "id": "compare-2-021",
+      "source": "site/src/data/compare.json",
+      "exactWording": "Devices and sync",
+      "subject": "label",
+      "evidenceGroups": [
+        "page"
+      ],
+      "verdict": "verified"
+    },
+    {
+      "id": "compare-2-022",
+      "source": "site/src/data/compare.json",
+      "exactWording": "Availability and cost",
+      "subject": "label",
+      "evidenceGroups": [
+        "page"
+      ],
+      "verdict": "verified"
+    },
+    {
+      "id": "compare-2-023",
+      "source": "site/src/data/compare.json",
+      "exactWording": "Blanc 2",
+      "subject": "label",
+      "evidenceGroups": [
+        "page"
+      ],
+      "verdict": "verified"
+    },
+    {
+      "id": "compare-2-024",
+      "source": "site/src/data/compare.json",
+      "exactWording": "Crest",
+      "subject": "label",
+      "evidenceGroups": [
+        "page"
+      ],
+      "verdict": "verified"
+    },
+    {
+      "id": "compare-2-025",
+      "source": "site/src/data/compare.json",
+      "exactWording": "Helium",
+      "subject": "label",
+      "evidenceGroups": [
+        "page"
+      ],
+      "verdict": "verified"
+    },
+    {
+      "id": "compare-2-026",
+      "source": "site/src/data/compare.json",
+      "exactWording": "Brave",
+      "subject": "label",
+      "evidenceGroups": [
+        "page"
+      ],
+      "verdict": "verified"
+    },
+    {
+      "id": "compare-2-027",
+      "source": "site/src/data/compare.json",
+      "exactWording": "Features and downloads",
+      "subject": "label",
+      "evidenceGroups": [
+        "page"
+      ],
+      "verdict": "verified"
+    },
+    {
+      "id": "compare-2-028",
+      "source": "site/src/data/compare.json",
+      "exactWording": "Chromium and WebKit",
+      "subject": "label",
+      "evidenceGroups": [
+        "page"
+      ],
+      "verdict": "verified"
+    },
+    {
+      "id": "compare-2-029",
+      "source": "site/src/data/compare.json",
+      "exactWording": "Extension compatibility",
+      "subject": "label",
+      "evidenceGroups": [
+        "page"
+      ],
+      "verdict": "verified"
+    },
+    {
+      "id": "compare-2-030",
+      "source": "site/src/data/compare.json",
+      "exactWording": "Sidebar and Spaces",
+      "subject": "label",
+      "evidenceGroups": [
+        "page"
+      ],
+      "verdict": "verified"
+    },
+    {
+      "id": "compare-2-031",
+      "source": "site/src/data/compare.json",
+      "exactWording": "iCloud sync",
+      "subject": "label",
+      "evidenceGroups": [
+        "page"
+      ],
+      "verdict": "verified"
+    },
+    {
+      "id": "compare-2-032",
+      "source": "site/src/data/compare.json",
+      "exactWording": "Features and FAQ",
+      "subject": "label",
+      "evidenceGroups": [
+        "page"
+      ],
+      "verdict": "verified"
+    },
+    {
+      "id": "compare-2-033",
+      "source": "site/src/data/compare.json",
+      "exactWording": "Desktop downloads",
+      "subject": "label",
+      "evidenceGroups": [
+        "page"
+      ],
+      "verdict": "verified"
+    },
+    {
+      "id": "compare-2-034",
+      "source": "site/src/data/compare.json",
+      "exactWording": "Source and licenses",
+      "subject": "label",
+      "evidenceGroups": [
+        "page"
+      ],
+      "verdict": "verified"
+    },
+    {
+      "id": "compare-2-035",
+      "source": "site/src/data/compare.json",
+      "exactWording": "Browser FAQ",
+      "subject": "label",
+      "evidenceGroups": [
+        "page"
+      ],
+      "verdict": "verified"
+    },
+    {
+      "id": "compare-2-036",
+      "source": "site/src/data/compare.json",
+      "exactWording": "Desktop features",
+      "subject": "label",
+      "evidenceGroups": [
+        "page"
+      ],
+      "verdict": "verified"
+    },
+    {
+      "id": "compare-2-037",
+      "source": "site/src/data/compare.json",
+      "exactWording": "Supported platforms",
+      "subject": "label",
+      "evidenceGroups": [
+        "page"
+      ],
+      "verdict": "verified"
+    },
+    {
+      "id": "compare-2-038",
+      "source": "site/src/data/compare.json",
+      "exactWording": "Release notes",
+      "subject": "label",
+      "evidenceGroups": [
+        "page"
+      ],
+      "verdict": "verified"
+    },
+    {
+      "id": "compare-2-039",
+      "source": "site/src/data/compare.json",
+      "exactWording": "Containers",
+      "subject": "label",
+      "evidenceGroups": [
+        "page"
+      ],
+      "verdict": "verified"
+    },
+    {
+      "id": "compare-2-040",
+      "source": "site/src/data/compare.json",
+      "exactWording": "Split view",
+      "subject": "label",
+      "evidenceGroups": [
+        "page"
+      ],
+      "verdict": "verified"
+    },
+    {
+      "id": "compare-2-041",
+      "source": "site/src/data/compare.json",
+      "exactWording": "Premium services",
+      "subject": "label",
+      "evidenceGroups": [
+        "page"
+      ],
+      "verdict": "verified"
+    },
+    {
+      "id": "compare-2-042",
+      "source": "site/src/data/compare.json",
+      "exactWording": "Protected playback",
+      "subject": "label",
+      "evidenceGroups": [
+        "page"
+      ],
+      "verdict": "verified"
+    },
+    {
+      "id": "compare-2-043",
+      "source": "site/src/data/compare.json",
+      "exactWording": "Browser engine",
+      "subject": "label",
+      "evidenceGroups": [
+        "page"
+      ],
+      "verdict": "verified"
+    },
+    {
+      "id": "compare-2-044",
+      "source": "site/src/data/compare.json",
+      "exactWording": "Chromium 161 on Mac, Windows and Linux.",
+      "subject": "Blanc 2 desktop beta",
+      "evidenceGroups": [
+        "engine"
+      ],
+      "verdict": "qualified",
+      "row": "engine",
+      "column": "blanc"
+    },
+    {
+      "id": "compare-2-045",
+      "source": "site/src/data/compare.json",
+      "exactWording": "Chromium by default. Switch to WebKit for individual sites.",
+      "subject": "crest",
+      "evidenceGroups": [],
+      "verdict": "qualified",
+      "externalSources": [
+        "https://crestbrowser.com/guides/engines/"
+      ],
+      "row": "engine",
+      "column": "crest"
+    },
+    {
+      "id": "compare-2-046",
+      "source": "site/src/data/compare.json",
+      "exactWording": "Chromium.",
+      "subject": "helium",
+      "evidenceGroups": [],
+      "verdict": "qualified",
+      "externalSources": [
+        "https://helium.computer/"
+      ],
+      "row": "engine",
+      "column": "helium"
+    },
+    {
+      "id": "compare-2-047",
+      "source": "site/src/data/compare.json",
+      "exactWording": "Chromium.",
+      "subject": "brave",
+      "evidenceGroups": [],
+      "verdict": "qualified",
+      "externalSources": [
+        "https://brave.com/"
+      ],
+      "row": "engine",
+      "column": "brave"
+    },
+    {
+      "id": "compare-2-048",
+      "source": "site/src/data/compare.json",
+      "exactWording": "Extensions",
+      "subject": "label",
+      "evidenceGroups": [
+        "page"
+      ],
+      "verdict": "verified"
+    },
+    {
+      "id": "compare-2-049",
+      "source": "site/src/data/compare.json",
+      "exactWording": "Install Chrome Web Store extensions from the Island and manage their site access.",
+      "subject": "Blanc 2 desktop beta",
+      "evidenceGroups": [
+        "extensions"
+      ],
+      "verdict": "qualified",
+      "row": "extensions",
+      "column": "blanc"
+    },
+    {
+      "id": "compare-2-050",
+      "source": "site/src/data/compare.json",
+      "exactWording": "Chrome Web Store extensions work on Chromium pages only.",
+      "subject": "crest",
+      "evidenceGroups": [],
+      "verdict": "qualified",
+      "externalSources": [
+        "https://crestbrowser.com/guides/extension-compatibility/"
+      ],
+      "row": "extensions",
+      "column": "crest"
+    },
+    {
+      "id": "compare-2-051",
+      "source": "site/src/data/compare.json",
+      "exactWording": "Supports Chromium extensions and can import them from another Chromium browser.",
+      "subject": "helium",
+      "evidenceGroups": [],
+      "verdict": "qualified",
+      "externalSources": [
+        "https://helium.computer/"
+      ],
+      "row": "extensions",
+      "column": "helium"
+    },
+    {
+      "id": "compare-2-052",
+      "source": "site/src/data/compare.json",
+      "exactWording": "Supports Chrome Web Store extensions.",
+      "subject": "brave",
+      "evidenceGroups": [],
+      "verdict": "qualified",
+      "externalSources": [
+        "https://brave.com/features/"
+      ],
+      "row": "extensions",
+      "column": "brave"
+    },
+    {
+      "id": "compare-2-053",
+      "source": "site/src/data/compare.json",
+      "exactWording": "Ad blocking",
+      "subject": "label",
+      "evidenceGroups": [
+        "page"
+      ],
+      "verdict": "verified"
+    },
+    {
+      "id": "compare-2-054",
+      "source": "site/src/data/compare.json",
+      "exactWording": "Blanc Blocker filters ads and known trackers by default.",
+      "subject": "Blanc 2 desktop beta",
+      "evidenceGroups": [
+        "blocking"
+      ],
+      "verdict": "qualified",
+      "row": "blocking",
+      "column": "blanc"
+    },
+    {
+      "id": "compare-2-055",
+      "source": "site/src/data/compare.json",
+      "exactWording": "Choose Off, Balanced or Strict in either engine.",
+      "subject": "crest",
+      "evidenceGroups": [],
+      "verdict": "qualified",
+      "externalSources": [
+        "https://crestbrowser.com/",
+        "https://crestbrowser.com/guides/engines/"
+      ],
+      "row": "blocking",
+      "column": "crest"
+    },
+    {
+      "id": "compare-2-056",
+      "source": "site/src/data/compare.json",
+      "exactWording": "Blocks ads, trackers and cookie banners by default.",
+      "subject": "helium",
+      "evidenceGroups": [],
+      "verdict": "qualified",
+      "externalSources": [
+        "https://helium.computer/"
+      ],
+      "row": "blocking",
+      "column": "helium"
+    },
+    {
+      "id": "compare-2-057",
+      "source": "site/src/data/compare.json",
+      "exactWording": "Shields blocks ads and trackers by default.",
+      "subject": "brave",
+      "evidenceGroups": [],
+      "verdict": "qualified",
+      "externalSources": [
+        "https://brave.com/",
+        "https://brave.com/features/"
+      ],
+      "row": "blocking",
+      "column": "brave"
+    },
+    {
+      "id": "compare-2-058",
+      "source": "site/src/data/compare.json",
+      "exactWording": "Protected streaming",
+      "subject": "label",
+      "evidenceGroups": [
+        "page"
+      ],
+      "verdict": "verified"
+    },
+    {
+      "id": "compare-2-059",
+      "source": "site/src/data/compare.json",
+      "exactWording": "Use the separate Blanc Player app on Apple silicon Macs and Windows x64 PCs. Protected playback is unavailable on Linux.",
+      "subject": "Blanc 2 desktop beta",
+      "evidenceGroups": [
+        "streaming"
+      ],
+      "verdict": "qualified",
+      "row": "streaming",
+      "column": "blanc"
+    },
+    {
+      "id": "compare-2-060",
+      "source": "site/src/data/compare.json",
+      "exactWording": "Protected video normally opens in WebKit.",
+      "subject": "crest",
+      "evidenceGroups": [],
+      "verdict": "qualified",
+      "externalSources": [
+        "https://crestbrowser.com/guides/engines/"
+      ],
+      "row": "streaming",
+      "column": "crest"
+    },
+    {
+      "id": "compare-2-061",
+      "source": "site/src/data/compare.json",
+      "exactWording": "Offers to install Widevine the first time a site needs it.",
+      "subject": "helium",
+      "evidenceGroups": [],
+      "verdict": "qualified",
+      "externalSources": [
+        "https://helium.computer/"
+      ],
+      "row": "streaming",
+      "column": "helium"
+    },
+    {
+      "id": "compare-2-062",
+      "source": "site/src/data/compare.json",
+      "exactWording": "Enable Widevine when prompted or in Settings.",
+      "subject": "brave",
+      "evidenceGroups": [],
+      "verdict": "qualified",
+      "externalSources": [
+        "https://support.brave.app/hc/en-us/articles/360023851591-How-do-I-view-DRM-protected-content"
+      ],
+      "row": "streaming",
+      "column": "brave"
+    },
+    {
+      "id": "compare-2-063",
+      "source": "site/src/data/compare.json",
+      "exactWording": "AI tools",
+      "subject": "label",
+      "evidenceGroups": [
+        "page"
+      ],
+      "verdict": "verified"
+    },
+    {
+      "id": "compare-2-064",
+      "source": "site/src/data/compare.json",
+      "exactWording": "None, by choice.",
+      "subject": "Blanc 2 desktop beta",
+      "evidenceGroups": [
+        "ai"
+      ],
+      "verdict": "qualified",
+      "row": "ai",
+      "column": "blanc"
+    },
+    {
+      "id": "compare-2-065",
+      "source": "site/src/data/compare.json",
+      "exactWording": "Give coding agents access to selected Spaces.",
+      "subject": "crest",
+      "evidenceGroups": [],
+      "verdict": "qualified",
+      "externalSources": [
+        "https://crestbrowser.com/"
+      ],
+      "row": "ai",
+      "column": "crest"
+    },
+    {
+      "id": "compare-2-066",
+      "source": "site/src/data/compare.json",
+      "exactWording": "Not stated.",
+      "subject": "helium",
+      "evidenceGroups": [],
+      "verdict": "qualified",
+      "externalSources": [
+        "https://helium.computer/",
+        "https://helium.computer/download",
+        "https://github.com/imputnet/helium"
+      ],
+      "row": "ai",
+      "column": "helium"
+    },
+    {
+      "id": "compare-2-067",
+      "source": "site/src/data/compare.json",
+      "exactWording": "Leo is built in. Leo Premium is optional.",
+      "subject": "brave",
+      "evidenceGroups": [],
+      "verdict": "qualified",
+      "externalSources": [
+        "https://brave.com/premium/"
+      ],
+      "row": "ai",
+      "column": "brave"
+    },
+    {
+      "id": "compare-2-068",
+      "source": "site/src/data/compare.json",
+      "exactWording": "Tab organization",
+      "subject": "label",
+      "evidenceGroups": [
+        "page"
+      ],
+      "verdict": "verified"
+    },
+    {
+      "id": "compare-2-069",
+      "source": "site/src/data/compare.json",
+      "exactWording": "Save sets of tabs in Spaces. Ungrouped pins appear as tiles in the Island.",
+      "subject": "Blanc 2 desktop beta",
+      "evidenceGroups": [
+        "spaces"
+      ],
+      "verdict": "qualified",
+      "row": "spaces",
+      "column": "blanc"
+    },
+    {
+      "id": "compare-2-070",
+      "source": "site/src/data/compare.json",
+      "exactWording": "Spaces separate sign-ins. Sub-Spaces can share them.",
+      "subject": "crest",
+      "evidenceGroups": [],
+      "verdict": "qualified",
+      "externalSources": [
+        "https://crestbrowser.com/",
+        "https://github.com/crest-browser/Crest"
+      ],
+      "row": "spaces",
+      "column": "crest"
+    },
+    {
+      "id": "compare-2-071",
+      "source": "site/src/data/compare.json",
+      "exactWording": "Organize tabs in groups.",
+      "subject": "helium",
+      "evidenceGroups": [],
+      "verdict": "qualified",
+      "externalSources": [
+        "https://helium.computer/"
+      ],
+      "row": "spaces",
+      "column": "helium"
+    },
+    {
+      "id": "compare-2-072",
+      "source": "site/src/data/compare.json",
+      "exactWording": "Use Containers to keep sign-ins separate across tabs.",
+      "subject": "brave",
+      "evidenceGroups": [],
+      "verdict": "qualified",
+      "externalSources": [
+        "https://brave.com/blog/containers/"
+      ],
+      "row": "spaces",
+      "column": "brave"
+    },
+    {
+      "id": "compare-2-073",
+      "source": "site/src/data/compare.json",
+      "exactWording": "Vertical tabs",
+      "subject": "label",
+      "evidenceGroups": [
+        "page"
+      ],
+      "verdict": "verified"
+    },
+    {
+      "id": "compare-2-074",
+      "source": "site/src/data/compare.json",
+      "exactWording": "Show tabs on the left, resize the sidebar and preview tabs on hover.",
+      "subject": "Blanc 2 desktop beta",
+      "evidenceGroups": [
+        "side-tabs"
+      ],
+      "verdict": "qualified",
+      "row": "side-tabs",
+      "column": "blanc"
+    },
+    {
+      "id": "compare-2-075",
+      "source": "site/src/data/compare.json",
+      "exactWording": "The sidebar holds pins, saved tabs and folders.",
+      "subject": "crest",
+      "evidenceGroups": [],
+      "verdict": "qualified",
+      "externalSources": [
+        "https://github.com/crest-browser/Crest"
+      ],
+      "row": "side-tabs",
+      "column": "crest"
+    },
+    {
+      "id": "compare-2-076",
+      "source": "site/src/data/compare.json",
+      "exactWording": "Vertical tabs are available.",
+      "subject": "helium",
+      "evidenceGroups": [],
+      "verdict": "qualified",
+      "externalSources": [
+        "https://helium.computer/"
+      ],
+      "row": "side-tabs",
+      "column": "helium"
+    },
+    {
+      "id": "compare-2-077",
+      "source": "site/src/data/compare.json",
+      "exactWording": "Vertical tabs are available.",
+      "subject": "brave",
+      "evidenceGroups": [],
+      "verdict": "qualified",
+      "externalSources": [
+        "https://brave.com/features/"
+      ],
+      "row": "side-tabs",
+      "column": "brave"
+    },
+    {
+      "id": "compare-2-078",
+      "source": "site/src/data/compare.json",
+      "exactWording": "Split view",
+      "subject": "label",
+      "evidenceGroups": [
+        "page"
+      ],
+      "verdict": "verified"
+    },
+    {
+      "id": "compare-2-079",
+      "source": "site/src/data/compare.json",
+      "exactWording": "Open two tabs side by side or preview a link in a floating Glance card.",
+      "subject": "Blanc 2 desktop beta",
+      "evidenceGroups": [
+        "split"
+      ],
+      "verdict": "qualified",
+      "row": "split",
+      "column": "blanc"
+    },
+    {
+      "id": "compare-2-080",
+      "source": "site/src/data/compare.json",
+      "exactWording": "View two to four pages together or preview a link with Peek.",
+      "subject": "crest",
+      "evidenceGroups": [],
+      "verdict": "qualified",
+      "externalSources": [
+        "https://crestbrowser.com/"
+      ],
+      "row": "split",
+      "column": "crest"
+    },
+    {
+      "id": "compare-2-081",
+      "source": "site/src/data/compare.json",
+      "exactWording": "View tabs side by side.",
+      "subject": "helium",
+      "evidenceGroups": [],
+      "verdict": "qualified",
+      "externalSources": [
+        "https://helium.computer/"
+      ],
+      "row": "split",
+      "column": "helium"
+    },
+    {
+      "id": "compare-2-082",
+      "source": "site/src/data/compare.json",
+      "exactWording": "View tabs side by side. Drag to split is optional from version 1.99.",
+      "subject": "brave",
+      "evidenceGroups": [],
+      "verdict": "qualified",
+      "externalSources": [
+        "https://brave.com/whats-new/split-view-drag-and-drop/"
+      ],
+      "row": "split",
+      "column": "brave"
+    },
+    {
+      "id": "compare-2-083",
+      "source": "site/src/data/compare.json",
+      "exactWording": "Desktop support",
+      "subject": "label",
+      "evidenceGroups": [
+        "page"
+      ],
+      "verdict": "verified"
+    },
+    {
+      "id": "compare-2-084",
+      "source": "site/src/data/compare.json",
+      "exactWording": "Apple silicon Macs on macOS 13+, Windows x64 and Debian, Ubuntu or Fedora on x64 or arm64.",
+      "subject": "Blanc 2 desktop beta",
+      "evidenceGroups": [
+        "platforms"
+      ],
+      "verdict": "qualified",
+      "row": "platforms",
+      "column": "blanc"
+    },
+    {
+      "id": "compare-2-085",
+      "source": "site/src/data/compare.json",
+      "exactWording": "Apple silicon and Intel Macs on macOS 15 or later.",
+      "subject": "crest",
+      "evidenceGroups": [],
+      "verdict": "qualified",
+      "externalSources": [
+        "https://crestbrowser.com/"
+      ],
+      "row": "platforms",
+      "column": "crest"
+    },
+    {
+      "id": "compare-2-086",
+      "source": "site/src/data/compare.json",
+      "exactWording": "macOS, Windows and Linux.",
+      "subject": "helium",
+      "evidenceGroups": [],
+      "verdict": "qualified",
+      "externalSources": [
+        "https://helium.computer/",
+        "https://helium.computer/download"
+      ],
+      "row": "platforms",
+      "column": "helium"
+    },
+    {
+      "id": "compare-2-087",
+      "source": "site/src/data/compare.json",
+      "exactWording": "macOS, Windows and Linux.",
+      "subject": "brave",
+      "evidenceGroups": [],
+      "verdict": "qualified",
+      "externalSources": [
+        "https://brave.com/download/"
+      ],
+      "row": "platforms",
+      "column": "brave"
+    },
+    {
+      "id": "compare-2-088",
+      "source": "site/src/data/compare.json",
+      "exactWording": "Device sync",
+      "subject": "label",
+      "evidenceGroups": [
+        "page"
+      ],
+      "verdict": "verified"
+    },
+    {
+      "id": "compare-2-089",
+      "source": "site/src/data/compare.json",
+      "exactWording": "Sync Favorites and settings between computers. Sync is still being tested. Use Blanc 1 for iPhone or iPad pairing for now.",
+      "subject": "Blanc 2 desktop beta",
+      "evidenceGroups": [
+        "sync"
+      ],
+      "verdict": "qualified",
+      "row": "sync",
+      "column": "blanc"
+    },
+    {
+      "id": "compare-2-090",
+      "source": "site/src/data/compare.json",
+      "exactWording": "Optional iCloud sync for Spaces, tabs and folders across Apple devices.",
+      "subject": "crest",
+      "evidenceGroups": [],
+      "verdict": "qualified",
+      "externalSources": [
+        "https://crestbrowser.com/",
+        "https://crestbrowser.com/guides/sync-across-devices/"
+      ],
+      "row": "sync",
+      "column": "crest"
+    },
+    {
+      "id": "compare-2-091",
+      "source": "site/src/data/compare.json",
+      "exactWording": "Sync isn’t available yet.",
+      "subject": "helium",
+      "evidenceGroups": [],
+      "verdict": "qualified",
+      "externalSources": [
+        "https://helium.computer/"
+      ],
+      "row": "sync",
+      "column": "helium"
+    },
+    {
+      "id": "compare-2-092",
+      "source": "site/src/data/compare.json",
+      "exactWording": "Encrypted sync for bookmarks, passwords and tabs.",
+      "subject": "brave",
+      "evidenceGroups": [],
+      "verdict": "qualified",
+      "externalSources": [
+        "https://brave.com/features/"
+      ],
+      "row": "sync",
+      "column": "brave"
+    },
+    {
+      "id": "compare-2-093",
+      "source": "site/src/data/compare.json",
+      "exactWording": "Release",
+      "subject": "label",
+      "evidenceGroups": [
+        "page"
+      ],
+      "verdict": "verified"
+    },
+    {
+      "id": "compare-2-094",
+      "source": "site/src/data/compare.json",
+      "exactWording": "Public desktop beta.",
+      "subject": "Blanc 2 desktop beta",
+      "evidenceGroups": [
+        "status"
+      ],
+      "verdict": "qualified",
+      "row": "status",
+      "column": "blanc"
+    },
+    {
+      "id": "compare-2-095",
+      "source": "site/src/data/compare.json",
+      "exactWording": "Early access.",
+      "subject": "crest",
+      "evidenceGroups": [],
+      "verdict": "qualified",
+      "externalSources": [
+        "https://crestbrowser.com/"
+      ],
+      "row": "status",
+      "column": "crest"
+    },
+    {
+      "id": "compare-2-096",
+      "source": "site/src/data/compare.json",
+      "exactWording": "Desktop beta.",
+      "subject": "helium",
+      "evidenceGroups": [],
+      "verdict": "qualified",
+      "externalSources": [
+        "https://helium.computer/",
+        "https://helium.computer/download"
+      ],
+      "row": "status",
+      "column": "helium"
+    },
+    {
+      "id": "compare-2-097",
+      "source": "site/src/data/compare.json",
+      "exactWording": "Stable desktop releases.",
+      "subject": "brave",
+      "evidenceGroups": [],
+      "verdict": "qualified",
+      "externalSources": [
+        "https://brave.com/latest/"
+      ],
+      "row": "status",
+      "column": "brave"
+    },
+    {
+      "id": "compare-2-098",
+      "source": "site/src/data/compare.json",
+      "exactWording": "Price",
+      "subject": "label",
+      "evidenceGroups": [
+        "page"
+      ],
+      "verdict": "verified"
+    },
+    {
+      "id": "compare-2-099",
+      "source": "site/src/data/compare.json",
+      "exactWording": "Free. Blanc Patron is optional and unlocks no extra features.",
+      "subject": "Blanc 2 desktop beta",
+      "evidenceGroups": [
+        "cost"
+      ],
+      "verdict": "qualified",
+      "row": "cost",
+      "column": "blanc"
+    },
+    {
+      "id": "compare-2-100",
+      "source": "site/src/data/compare.json",
+      "exactWording": "Free.",
+      "subject": "crest",
+      "evidenceGroups": [],
+      "verdict": "qualified",
+      "externalSources": [
+        "https://crestbrowser.com/"
+      ],
+      "row": "cost",
+      "column": "crest"
+    },
+    {
+      "id": "compare-2-101",
+      "source": "site/src/data/compare.json",
+      "exactWording": "Free.",
+      "subject": "helium",
+      "evidenceGroups": [],
+      "verdict": "qualified",
+      "externalSources": [
+        "https://helium.computer/"
+      ],
+      "row": "cost",
+      "column": "helium"
+    },
+    {
+      "id": "compare-2-102",
+      "source": "site/src/data/compare.json",
+      "exactWording": "Free with optional paid services.",
+      "subject": "brave",
+      "evidenceGroups": [],
+      "verdict": "qualified",
+      "externalSources": [
+        "https://brave.com/",
+        "https://brave.com/premium/"
+      ],
+      "row": "cost",
+      "column": "brave"
+    },
+    {
+      "id": "compare-2-103",
+      "source": "site/src/data/compare.json",
+      "exactWording": "Open source",
+      "subject": "label",
+      "evidenceGroups": [
+        "page"
+      ],
+      "verdict": "verified"
+    },
+    {
+      "id": "compare-2-104",
+      "source": "site/src/data/compare.json",
+      "exactWording": "MIT for Blanc’s code. The name and logos are reserved.",
+      "subject": "Blanc 2 desktop beta",
+      "evidenceGroups": [
+        "open-source"
+      ],
+      "verdict": "qualified",
+      "row": "open-source",
+      "column": "blanc"
+    },
+    {
+      "id": "compare-2-105",
+      "source": "site/src/data/compare.json",
+      "exactWording": "MPL 2.0.",
+      "subject": "crest",
+      "evidenceGroups": [],
+      "verdict": "qualified",
+      "externalSources": [
+        "https://crestbrowser.com/"
+      ],
+      "row": "open-source",
+      "column": "crest"
+    },
+    {
+      "id": "compare-2-106",
+      "source": "site/src/data/compare.json",
+      "exactWording": "GPL 3.0 for Helium’s own code.",
+      "subject": "helium",
+      "evidenceGroups": [],
+      "verdict": "qualified",
+      "externalSources": [
+        "https://github.com/imputnet/helium"
+      ],
+      "row": "open-source",
+      "column": "helium"
+    },
+    {
+      "id": "compare-2-107",
+      "source": "site/src/data/compare.json",
+      "exactWording": "MPL 2.0 for Brave’s client code.",
+      "subject": "brave",
+      "evidenceGroups": [],
+      "verdict": "qualified",
+      "externalSources": [
+        "https://brave.com/"
+      ],
+      "row": "open-source",
+      "column": "brave"
+    }
+  ]
+}
