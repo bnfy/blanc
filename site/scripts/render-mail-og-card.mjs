@@ -53,7 +53,7 @@ await page.setContent(html);
 await page.evaluate(() => document.fonts.ready);
 await page.waitForFunction(() => [...document.images].every(image => image.complete && image.naturalWidth));
 const phone = await page.locator('.phone').boundingBox();
-if (!phone || phone.y < 0 || phone.y + phone.height > 630) throw new Error('Keep the entire Ink tab bar in the share card');
+if (!phone || phone.y < 0 || phone.y + phone.height > 630) throw new Error('Keep the entire iPhone in the share card');
 await page.screenshot({ path: OUT });
 await browser.close();
 console.log(`Wrote ${path.relative(SITE_ROOT, OUT)} (1200x630): ${HEADLINE}`);

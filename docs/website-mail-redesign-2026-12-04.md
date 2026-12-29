@@ -858,3 +858,28 @@ The December 18 interactive demo was removed on December 26. The dark pairing is
 
 The enrollment labels reflect the separate status endpoint in
 services/mail-worker/src/ios-beta.js. It accepts no name or contact data.
+
+### iPhone captures · December 29
+
+These stills replace the December 26 iPhone set. The iPhone 17 Pro simulator
+ran the [Blancmail 1.1.25 Inbox redesign](https://github.com/bnfy/blancmail/pull/1079)
+with the Blanc theme, a 9:41 status bar and local sample accounts. The source
+matches the native code in `77ec86fd`. No connected mailboxes were used.
+
+- The iPhone chapter and the Blanc 1 tour show the Stories shelf above the
+  Inbox. The switcher shows Unread only, Show Cards, accounts and Spaces.
+  The tour also shows Mailboxes in dark mode.
+- The share card uses the light Inbox. Its floating rail and separate Calendar
+  and Create buttons replace the full-width bar. The dark Inbox and both
+  welcome screens come from the same simulator run.
+- The new iPhone chapter reads “Pick a cover above your inbox to read a newsletter as a Story. Tap the Inbox title to see just unread mail or switch from the list to Cards.” The title opens these controls in `PhoneSpacesSwitcher.swift`.
+  Ordinary files now have a paperclip in the Inbox. The earlier PDF shortcut
+  description no longer applies.
+- Ghost Mode uses the campaign’s “Surprise party for Sam” sample and the
+  real More Actions menu in dark mode. Vacation Mode uses the local trip
+  fixture with its sample time set to the simulator status bar. Only the
+  demo data and capture steps changed for these two scenes.
+- All nine stills have a 1206 × 2622 WebP and a 640 × 1391 copy from
+  `site/scripts/build-display-images.mjs`. Regenerate the share card with
+  `node site/scripts/render-mail-og-card.mjs` after updating the light Inbox.
+  The existing film and its poster are separate from this still-image set.

@@ -225,56 +225,63 @@
   },
   {
     "source": "mail/screens/iphone-inbox.webp",
-    "sourceSha256": "b6534db658d25dd1c40f39c258fa2c8886898091991483eb476ec99b261981ed",
+    "sourceSha256": "d540a3e3385a1263c953c00978f9fb842e0ea960cf49566e4c6767bd6cdcc3de",
     "output": "mail/screens/iphone-inbox-640.webp",
     "width": 640,
     "height": 1391
   },
   {
     "source": "mail/screens/iphone-welcome.webp",
-    "sourceSha256": "028b16163906fca190b1fa548dee379b01100c754fd2e51b0d1e4f9f1d229f37",
+    "sourceSha256": "d96ad3103c0fc606ac255ea751b3abb4bdff8b8b695a17ec1cc1c6f27d66b79e",
     "output": "mail/screens/iphone-welcome-640.webp",
     "width": 640,
     "height": 1391
   },
   {
+    "source": "mail/stories/shelf.webp",
+    "sourceSha256": "6138bf35b5d06966d8ad9942aa5cf3c5225be6ffa28670ada88529330b0be479",
+    "output": "mail/stories/shelf-640.webp",
+    "width": 640,
+    "height": 1391
+  },
+  {
     "source": "mail/screens/iphone-inbox-light.webp",
-    "sourceSha256": "4af4a824d130840f296b0725908607f1699e8bdf73a0e4344f2368ad49d082d1",
+    "sourceSha256": "c2b5a8b1f8f3c768ff2fce4a97df945d6b4f6adda0121dcab13254dab5d19629",
     "output": "mail/screens/iphone-inbox-light-640.webp",
     "width": 640,
     "height": 1391
   },
   {
     "source": "mail/screens/iphone-welcome-dark.webp",
-    "sourceSha256": "16ed6862220b8e5177e4fed2576461367be4d5cbcfeff3869e6168f09dc43b3c",
+    "sourceSha256": "089882d7ed50b2aba68389b5473157e48e184fb5420a3fb8055c6885538cf109",
     "output": "mail/screens/iphone-welcome-dark-640.webp",
     "width": 640,
     "height": 1391
   },
   {
     "source": "mail/screens/iphone-mailboxes-dark.webp",
-    "sourceSha256": "8eed0af90b99dfc1d32102d803906601e16be35ed789e3bac01915e3ceb48dab",
+    "sourceSha256": "3d20baff8c78b2e2cf8f69663de7135f9031c6d51861fbfcc12221b5149874b2",
     "output": "mail/screens/iphone-mailboxes-dark-640.webp",
     "width": 640,
     "height": 1391
   },
   {
     "source": "mail/screens/iphone-spaces-light.webp",
-    "sourceSha256": "a0a1c2c6c30b01c6b644821610b71d3be46be5409a63ffc55507c20af88df0d1",
+    "sourceSha256": "bf82941dfea54b7bedf7382f9f1a3094df1d2c123f59d0de373b39aca07e736f",
     "output": "mail/screens/iphone-spaces-light-640.webp",
     "width": 640,
     "height": 1391
   },
   {
     "source": "mail/screens/iphone-party.webp",
-    "sourceSha256": "1cadea4d852cff99b45d6da6f6dca1e6162243ab91810f3d355f05530bc38bd8",
+    "sourceSha256": "e94ce49e89998926c37d4fa267ffcabb67e390eed1be0fd6536bf3cd5ee58e88",
     "output": "mail/screens/iphone-party-640.webp",
     "width": 640,
     "height": 1391
   },
   {
     "source": "mail/screens/iphone-vacation.webp",
-    "sourceSha256": "c6e778cfa2bf78ea6520f3c4d32943b231106e16d59a2ff206f496aa4f50d65f",
+    "sourceSha256": "01f1e877f9086d177c24165d9ad1d869e4625160485c8ffb99455a5c1e333322",
     "output": "mail/screens/iphone-vacation-640.webp",
     "width": 640,
     "height": 1391
