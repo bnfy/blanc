@@ -13,13 +13,14 @@ import {prepareEmulator} from './support/prepare-emulator.mjs';
 
 const PORT = 8962;  // on the device
 const PACKAGE = 'me.bnfy.blanc.dev';
-const COLORS = new Map([['a', '#ffd7c2'], ['b', '#c9e4ff'], ['c', '#d3f0cc']]);
 const html = (id, color) => `<!doctype html><meta name="viewport" content="width=device-width"><title>Page ${id.toUpperCase()}</title>
 <body style="margin:0;background:${color};font:24px sans-serif"><p id="t"></p><script>
 let frames = 0;
 (function draw() { frames++; t.textContent = document.title + ' ' + innerWidth + 'x' + innerHeight + ' ' + frames; requestAnimationFrame(draw); })();
 setInterval(() => fetch('/report?' + new URLSearchParams({page: '${id}', width: innerWidth, height: innerHeight, frames, visible: Number(document.visibilityState === 'visible')})).catch(() => {}), 200);
 </script>`;
+// Built once, so nothing from a request reaches a page.
+const PAGES = new Map([['a', '#ffd7c2'], ['b', '#c9e4ff'], ['c', '#d3f0cc']].map(([id, color]) => [id, html(id, color)]));
 
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 const adb = (...args) => execFileSync('adb', args, {encoding: 'utf8', maxBuffer: 64 * 1024 * 1024});
@@ -40,10 +41,10 @@ async function main(argv) {
   const pages = hostPort(PORT), seen = new Map();
   const server = http.createServer((request, response) => {
     const url = new URL(request.url, 'http://localhost'), id = url.searchParams.get('page') ?? url.pathname.slice(1);
-    const color = COLORS.get(id), number = name => Number(url.searchParams.get(name));
-    if (color && url.pathname === '/report') seen.set(id, {width: number('width'), height: number('height'), frames: number('frames'), visible: number('visible') === 1});
-    response.writeHead(color ? 200 : 404, {'content-type': 'text/html; charset=utf-8'});
-    response.end(color && url.pathname !== '/report' ? html(id, color) : '');
+    const page = PAGES.get(id), number = name => Number(url.searchParams.get(name));
+    if (page && url.pathname === '/report') seen.set(id, {width: number('width'), height: number('height'), frames: number('frames'), visible: number('visible') === 1});
+    response.writeHead(page ? 200 : 404, {'content-type': 'text/html; charset=utf-8'});
+    response.end(page && url.pathname !== '/report' ? page : '');
   });
   await new Promise((resolve, reject) => { server.on('error', reject); server.listen(pages, '127.0.0.1', resolve); });
 
