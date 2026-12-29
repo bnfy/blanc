@@ -378,6 +378,12 @@ public final class IslandCoordinator {
         updateTuck();
     }
 
+    /** Share the Island's positioning, private palette, keyboard and system bar insets. */
+    public void showNotice(String message, IslandNotice.Kind kind) {
+        mView.showNotice(message, kind);
+        forceShow();
+    }
+
     /** Shows the Island now (a new tab, the Start Page, a sheet closing). */
     public void forceShow() {
         mTuck.show();
@@ -635,7 +641,7 @@ public final class IslandCoordinator {
         AccessibilityManager a11y = mActivity.getSystemService(AccessibilityManager.class);
         boolean talkBack = a11y != null && a11y.isTouchExplorationEnabled();
         SharedPreferences prefs = ContextUtils.getAppSharedPreferences();
-        if (!IslandVisibility.mayTuck(
+        if (mView.hasNotice() || !IslandVisibility.mayTuck(
                 onStartPage(), talkBack, mSheetOpen, prefs.getBoolean(TUCK_KEY, true))) {
             mTuck.show();
         }

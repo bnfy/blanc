@@ -19,8 +19,8 @@ import android.widget.Button;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
-import android.widget.Toast;
 
+import org.chromium.blanc.island.IslandNotice;
 import org.chromium.blanc.island.IslandStyle;
 import org.chromium.blanc.island.IslandTheme;
 import org.chromium.blanc.island.R;
@@ -36,11 +36,11 @@ import java.util.List;
 public final class SendTabDialog {
     private SendTabDialog() {}
 
-    public static void show(Activity activity, String url, String title) {
+    public static void show(Activity activity, String url, String title, IslandNotice.Listener listener) {
         // A sync refresh replaces the target list. Send to the entry the user actually tapped.
         List<OtherDevices.Target> targets = OtherDevices.targets();
         if (targets.isEmpty()) {
-            Toast.makeText(activity, R.string.blanc_sends_none, Toast.LENGTH_LONG).show();
+            listener.notice(activity.getString(R.string.blanc_sends_none), IslandNotice.Kind.SEND_ISSUE);
             return;
         }
 
@@ -108,8 +108,8 @@ public final class SendTabDialog {
                 .setCustomTitle(header)
                 .setAdapter(choices, (ignored, index) -> {
                     OtherDevices.Target target = targets.get(index);
-                    OtherDevices.send(url, title, target, status -> Toast.makeText(activity,
-                            PaletteSheet.sendResult(activity, status, target.name), Toast.LENGTH_LONG).show());
+                    OtherDevices.send(url, title, target,
+                            status -> PaletteSheet.reportSend(activity, status, target.name, listener));
                 })
                 .setNegativeButton(android.R.string.cancel, null)
                 .create();
