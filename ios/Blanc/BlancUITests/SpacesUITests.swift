@@ -78,6 +78,9 @@ final class SpacesUITests: XCTestCase {
     openGrid(app)
     let cards = app.buttons.matching(identifier: "tab.card")
     app.holdForMenu(cards.element(boundBy: 1))
+    XCTAssertTrue(app.buttons["Copy Link"].waitForExistence(timeout: 5))
+    XCTAssertTrue(app.buttons["Share"].exists)
+    capture("Tab card menu")
     app.tapMenuItem("Move to Group", opensSubmenu: true)
     app.tapMenuItem("New Group…")
     let field = app.textFields["group.nameField"]
@@ -96,6 +99,9 @@ final class SpacesUITests: XCTestCase {
     // The row count alone can already be four as the palette opens.
     waitCount(rows, 4, "This iPhone's four tabs")
     app.holdForMenu(rows.element(boundBy: 1))
+    XCTAssertTrue(app.buttons["Copy Link"].waitForExistence(timeout: 5))
+    XCTAssertTrue(app.buttons["Share"].exists)
+    capture("Island tab menu")
     app.tapMenuItem("Move to Group", opensSubmenu: true)
     app.tapMenuItem("New Group…")
     let field = app.textFields["group.nameField"]

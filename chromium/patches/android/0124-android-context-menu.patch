@@ -218,7 +218,7 @@ diff -ruN a/chrome/android/java/src/org/chromium/chrome/browser/contextmenu/Chro
                  }
                  if (mParams.getOpenedFromInterestFor()) {
                      // This is a context menu for a link with `interestfor`. Add a context menu
-@@ -735,10 +682,6 @@
+@@ -735,13 +682,15 @@
                          linkGroup.add(createListItem(Item.OPEN_IN_EPHEMERAL_TAB));
                      }
                  }
@@ -229,7 +229,16 @@ diff -ruN a/chrome/android/java/src/org/chromium/chrome/browser/contextmenu/Chro
              }
              if (!MailTo.isMailTo(mParams.getLinkUrl().getSpec())
                      && !UrlUtilities.isTelScheme(mParams.getLinkUrl())) {
-@@ -776,12 +719,6 @@
++                // Separate ways to open a link from Copy, Save and Share. Keep linked
++                // images together: ReaderLinkMenu keeps only the first group for them.
++                if (mMode == ContextMenuMode.NORMAL && !mParams.isImage() && !linkGroup.isEmpty()) {
++                    groupedItems.add(linkGroup);
++                    linkGroup = new ModelList();
++                }
+                 linkGroup.add(createListItem(Item.COPY_LINK_ADDRESS));
+                 if (!mParams.getLinkText().trim().isEmpty() && !mParams.isImage()) {
+                     linkGroup.add(createListItem(Item.COPY_LINK_TEXT));
+@@ -776,12 +725,6 @@
                                  ContextualCustomActionType.COUNT);
                      }
                  }
@@ -242,7 +251,7 @@ diff -ruN a/chrome/android/java/src/org/chromium/chrome/browser/contextmenu/Chro
                  if (enableShareFromContextMenu()) {
                      linkGroup.add(createShareListItem(Item.SHARE_LINK, Item.DIRECT_SHARE_LINK));
                  }
-@@ -860,52 +797,10 @@
+@@ -860,52 +803,10 @@
                  }
              }
  
@@ -295,7 +304,7 @@ diff -ruN a/chrome/android/java/src/org/chromium/chrome/browser/contextmenu/Chro
              groupedItems.add(imageGroup);
          }
  
-@@ -981,18 +876,15 @@
+@@ -981,18 +882,15 @@
                                              : groupedItems.size() - 1);
              if (UrlUtilities.isAcceptedScheme(mParams.getUrl())) {
                  if (mMode == ContextMenuMode.WEB_APP) {
@@ -323,7 +332,7 @@ diff -ruN a/chrome/android/java/src/org/chromium/chrome/browser/contextmenu/Chro
                      }
                  }
              }
-@@ -1026,6 +918,16 @@
+@@ -1026,6 +924,16 @@
          return groupedItems;
      }
  
@@ -340,7 +349,7 @@ diff -ruN a/chrome/android/java/src/org/chromium/chrome/browser/contextmenu/Chro
      @Override
      public boolean isIncognito() {
          return mItemDelegate.isIncognito();
-@@ -1883,11 +1785,6 @@
+@@ -1883,11 +1791,6 @@
          return title;
      }
  
@@ -352,7 +361,7 @@ diff -ruN a/chrome/android/java/src/org/chromium/chrome/browser/contextmenu/Chro
      /**
       * Record a boolean UKM if the lens feature is enabled.
       *
-@@ -1909,21 +1806,6 @@
+@@ -1909,21 +1812,6 @@
              return mItemDelegate.supportsSaveImage();
          }
          return true;

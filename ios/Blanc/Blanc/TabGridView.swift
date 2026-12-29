@@ -203,12 +203,6 @@ struct TabGridView: View {
             .onTapGesture { select(tab) }
             .contextMenu {
                 TabMoveMenu(manager: manager, tab: tab, newGroup: { naming = .newGroup(tab.id) }, newSpace: { newSpaceTab = tab.id }, close: close)
-                // The panel row's menu has these; the card's had only the moves.
-                if TabsManager.canFavorite(tab.currentURL) {
-                    Divider()
-                    Button(SyncCopy.text("tabMenu.copyLink"), icon: "link") { manager.copyLink(tab) }
-                    ShareLink(item: tab.currentURL) { Label(SyncCopy.text("share.picker.share"), icon: "square.and.arrow.up") }
-                }
                 Divider()
                 Button(SyncCopy.text("menu.closeTab"), icon: "xmark", role: .destructive) { closeCard(tab) }
             }

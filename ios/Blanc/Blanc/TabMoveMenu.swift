@@ -1,7 +1,6 @@
 import SwiftUI
 
-/// Split with ▸, Open in Glance, Move to Group ▸ and Move to Space ▸ for a tab, from a press and
-/// hold on its card in the grid or its row in the palette. New Group… and
+/// A press and hold on a tab card and its Island row share these actions. New Group… and
 /// New Space… hand the tab back to the caller, which owns the naming sheets.
 struct TabMoveMenu: View {
     let manager: TabsManager
@@ -20,7 +19,7 @@ struct TabMoveMenu: View {
         // Glance (F34): this tab over the current page. The grid or palette
         // it was chosen in closes, so the card shows.
         if manager.glanceCandidates.contains(where: { $0.id == tab.id }) {
-            Button(SyncCopy.text("tabMenu.glance")) {
+            Button(SyncCopy.text("tabMenu.glance"), icon: "rectangle.on.rectangle") {
                 close()
                 manager.showInGlance(tab.id)
             }
@@ -28,30 +27,48 @@ struct TabMoveMenu: View {
         // Multiple windows (iPad, the Duo's inner display): the tab moves, page
         // and all, into a window of its own.
         if UIApplication.shared.supportsMultipleScenes, manager.tabs.count > 1 {
-            Button(SyncCopy.text("tabMenu.moveToNewWindow")) {
+            Button(SyncCopy.text("tabMenu.moveToNewWindow"), icon: "macwindow") {
                 close()
                 manager.services.openNewWindow(moving: tab.id)
             }
         }
-        if !tab.isPrivate {
-            Menu(SyncCopy.text("tabMenu.moveToGroup")) {
-                ForEach(manager.groups.filter { $0.id != tab.groupId }) { group in
-                    Button(group.name) { withAnimation { manager.moveTab(tab.id, toGroup: group.id) } }
-                }
-                Button(SyncCopy.text("tabMenu.newGroup"), action: newGroup)
-                if tab.groupId != nil {
-                    Button(SyncCopy.text("tabMenu.removeFromGroup")) { withAnimation { manager.moveTab(tab.id, toGroup: nil) } }
-                }
+        if TabsManager.canFavorite(tab.currentURL) {
+            Section {
+                Button(SyncCopy.text("tabMenu.copyLink"), icon: "link") { manager.copyLink(tab) }
+                ShareLink(item: tab.currentURL) { Label(SyncCopy.text("share.picker.share"), icon: "square.and.arrow.up") }
             }
-            if manager.tabs.filter({ !$0.isPrivate }).count > 1 {
-                Menu(SyncCopy.text("tabMenu.moveToSpace")) {
-                    if manager.shownSetId != TabSets.iphoneId {
-                        Button(TabSets.deviceSetName) { withAnimation { manager.moveTab(tab.id, toSpace: TabSets.iphoneId) } }
+        }
+        if !tab.isPrivate {
+            Section {
+                Menu {
+                    ForEach(manager.groups.filter { $0.id != tab.groupId }) { group in
+                        Button(group.name) { withAnimation { manager.moveTab(tab.id, toGroup: group.id) } }
                     }
-                    ForEach(manager.spaces.filter { $0.id != manager.shownSetId }) { space in
-                        Button(space.name) { withAnimation { manager.moveTab(tab.id, toSpace: space.id) } }
+                    Button(SyncCopy.text("tabMenu.newGroup"), icon: "plus", action: newGroup)
+                    if tab.groupId != nil {
+                        Button(SyncCopy.text("tabMenu.removeFromGroup"), icon: "rectangle.stack.badge.minus") {
+                            withAnimation { manager.moveTab(tab.id, toGroup: nil) }
+                        }
                     }
-                    Button(SyncCopy.text("tabMenu.newSpace"), action: newSpace)
+                } label: {
+                    Label(SyncCopy.text("tabMenu.moveToGroup"), icon: "rectangle.stack")
+                }
+                if manager.tabs.filter({ !$0.isPrivate }).count > 1 {
+                    Menu {
+                        if manager.shownSetId != TabSets.iphoneId {
+                            Button(TabSets.deviceSetName) { withAnimation { manager.moveTab(tab.id, toSpace: TabSets.iphoneId) } }
+                        }
+                        ForEach(manager.spaces.filter { $0.id != manager.shownSetId }) { space in
+                            Button(space.name) { withAnimation { manager.moveTab(tab.id, toSpace: space.id) } }
+                        }
+                        Button(SyncCopy.text("tabMenu.newSpace"), icon: "plus", action: newSpace)
+                    } label: {
+                        Label { Text(SyncCopy.text("tabMenu.moveToSpace")) } icon: {
+                            if let image = UIImage(named: HairlineIcons.spacesGlyph) {
+                                Image(uiImage: image.withRenderingMode(.alwaysTemplate))
+                            }
+                        }
+                    }
                 }
             }
         }
@@ -68,16 +85,18 @@ struct SplitMenu: View {
 
     var body: some View {
         if let split = manager.split(for: tab.id) {
-            Button(SyncCopy.text("tabMenu.removeFromSplit")) { withAnimation { manager.removeFromSplit(tab.id) } }
-            Button(SyncCopy.text("tabMenu.closeSplit"), role: .destructive) { withAnimation { manager.closeSplit(split.id) } }
+            Button(SyncCopy.text("tabMenu.removeFromSplit"), icon: "square.on.square") { withAnimation { manager.removeFromSplit(tab.id) } }
+            Button(SyncCopy.text("tabMenu.closeSplit"), icon: "xmark.rectangle", role: .destructive) { withAnimation { manager.closeSplit(split.id) } }
         } else if offersSplit, !manager.splitCandidates(for: tab).isEmpty {
-            Menu(SyncCopy.text("tabMenu.splitWith")) {
+            Menu {
                 ForEach(manager.splitCandidates(for: tab)) { other in
                     Button { manager.makeSplit(tab.id, with: other.id) } label: {
                         Text(TabTitle.display(other))
                         if let note = groupNote(other) { Text(note) }
                     }
                 }
+            } label: {
+                Label(SyncCopy.text("tabMenu.splitWith"), icon: "rectangle.split.2x1")
             }
         }
     }

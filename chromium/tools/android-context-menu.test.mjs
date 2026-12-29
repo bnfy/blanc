@@ -83,6 +83,13 @@ test('no menu mode offers a window action', async t => {
   });
 });
 
+test('ordinary text links separate destinations from copy and share, preserving Reader image menus', () => {
+  const between = menu.slice(menu.indexOf('Item.OPEN_IN_EPHEMERAL_TAB'), menu.indexOf('Item.COPY_LINK_ADDRESS'));
+  assert.ok(between.replace(/\s+/g, '').includes(
+    'if(mMode==ContextMenuMode.NORMAL&&!mParams.isImage()&&!linkGroup.isEmpty()){'
+    + 'groupedItems.add(linkGroup);linkGroup=newModelList();}'));
+});
+
 test('the menu offers open, preview, copy, share and download without image search, Lens or Gemini', () => {
   assert.deepEqual(itemNames.filter(name => /GOOGLE|LENS|GEMINI|^SEARCH_BY_IMAGE$/.test(name)), []);
   // Blanc for Android has no reading list to open what this would save.

@@ -1124,20 +1124,18 @@ struct ContentView: View {
         func action(_ key: String, _ symbol: String, _ run: @escaping () -> Void) -> UIAction {
             UIAction(title: SyncCopy.text(key), image: UIImage.icon(symbol)) { _ in run() }
         }
-        // Reload, Share and Copy Link; Find, Reader and Page Zoom; and All Tabs,
-        // New Private Tab and Settings each share a row, as Safari's menu does: one per
-        // line, with All Tabs and Reader added, the menu outgrew a small
-        // iPhone and its last rows scrolled out of reach.
-        let rows: [[IslandMenuItem]] = [[.reload, .share, .copyLink], [.find, .reader(on: false), .reader(on: true), .pageZoom],
-                                        [.allTabs, .newPrivateTab, .settings]]
+        func tinted(_ image: UIImage?, active: Bool) -> UIImage? {
+            return active ? image?.withTintColor(UIColor(islandStyle.controlFill), renderingMode: .alwaysOriginal) : image
+        }
         let items = IslandMenu.items(for: tab, manager: manager)
         func element(_ item: IslandMenuItem) -> UIMenuElement? {
             switch item {
             case .closePrivateTab:
                 guard let tab else { return nil }
-                return UIMenu(options: .displayInline, children: [
-                    action("ios.island.closePrivateTab", "xmark.circle") { manager.closeTab(tab.id) },
-                ])
+                return UIAction(title: SyncCopy.text("ios.island.closePrivateTab"),
+                                image: UIImage.icon("xmark.circle"), attributes: .destructive) { _ in
+                    manager.closeTab(tab.id)
+                }
             case .customizeStartPage:
                 return action("newtab.customize.button", "slider.horizontal.3") { manager.customizeStartPage() }
             case .blocking(let on):
@@ -1145,7 +1143,7 @@ struct ContentView: View {
                 // every row of the menu for a checkmark column (owner, December 13, 2026).
                 guard let tab, let site = AdblockExceptions.host(for: tab.currentURL) else { return nil }
                 let toggle = UIAction(title: SyncCopy.text(on ? "ios.island.allowAds" : "ios.island.blockAds", ["site": site]),
-                                      image: UIImage.icon(on ? "shield" : "shield.slash")) { _ in
+                                      image: tinted(UIImage.icon(on ? "shield" : "shield.slash"), active: on)) { _ in
                     guard manager.activeTab === tab, manager.settingsStore.adblockEnabled,
                           AdblockExceptions.host(for: tab.currentURL) == site else { return }
                     manager.setSiteProtection(tab, on: !on)
@@ -1158,7 +1156,8 @@ struct ContentView: View {
                               children: [settings])
             case .favorite(let saved):
                 guard let tab else { return nil }
-                return action(saved ? "tabMenu.removeFavorite" : "tabMenu.saveFavorite", saved ? "heart.fill" : "heart") {
+                return UIAction(title: SyncCopy.text(saved ? "tabMenu.removeFavorite" : "tabMenu.saveFavorite"),
+                                image: tinted(UIImage.icon(saved ? "heart.fill" : "heart"), active: saved)) { _ in
                     manager.toggleFavorite(tab)
                     // Said, as Copy Link is: the menu closes with nothing on the page changed.
                     Feedback.tap()
@@ -1190,7 +1189,7 @@ struct ContentView: View {
             case .find:
                 return action("menu.findInPage", "magnifyingglass") { manager.presentFind() }
             case .reader(let on):
-                return UIAction(title: ReaderCopy.text(on ? "reader.exit" : "reader.enter"), image: UIImage.icon("doc.text")) { _ in
+                return UIAction(title: ReaderCopy.text(on ? "reader.exit" : "reader.enter"), image: tinted(UIImage.icon("doc.text"), active: on)) { _ in
                     manager.toggleReaderMode()
                 }
             case .requestSite(let mobile):
@@ -1221,19 +1220,16 @@ struct ContentView: View {
                 return action("menu.settings", "gearshape") { manager.showSettings() }
             }
         }
-        var elements: [UIMenuElement] = []
-        var placed: [[IslandMenuItem]] = []
-        for item in items {
-            guard let row = rows.first(where: { $0.contains(item) }) else {
-                if let one = element(item) { elements.append(one) }
-                continue
-            }
-            guard !placed.contains(row) else { continue }
-            placed.append(row)
-            elements.append(UIMenu(options: .displayInline, preferredElementSize: .medium,
-                                   children: items.filter { row.contains($0) }.compactMap(element)))
+        let groups = Dictionary(grouping: items, by: \.section)
+        return IslandMenuItem.Section.allCases.flatMap { section -> [UIMenuElement] in
+            let children = (groups[section] ?? []).compactMap(element)
+            // Protection already has its own section title. A subtitle on
+            // the toggle would also change its spoken action name.
+            guard !children.isEmpty, section != .protection else { return children }
+            // Up to three labeled controls per strip. Longer names keep a full row.
+            return [UIMenu(options: .displayInline, preferredElementSize: section.compact ? .medium : .large,
+                           children: children)]
         }
-        return elements
     }
 
     private func share(_ url: URL) {
