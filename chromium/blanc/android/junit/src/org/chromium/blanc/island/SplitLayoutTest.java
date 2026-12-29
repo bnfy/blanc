@@ -105,6 +105,17 @@ public class SplitLayoutTest implements SplitLayout.Actions {
     }
 
     @Test
+    public void firstAdjustmentAfterRotationMovesFromTheVisibleDivider() {
+        layout(920, 600);
+        mLayout.resize(.22f);
+        layout(360, 400);
+        int before = mActive.bottom;
+        assertTrue(mDivider.performAccessibilityAction(AccessibilityNodeInfo.ACTION_SCROLL_FORWARD, null));
+        layout(360, 400);
+        assertTrue(mActive.bottom > before);
+    }
+
+    @Test
     public void focusAndRemoveAreDifferentTargets() {
         layout(360, 800);
         touch(MotionEvent.ACTION_DOWN, 180, 600);

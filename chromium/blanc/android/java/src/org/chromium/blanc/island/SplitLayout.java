@@ -257,9 +257,9 @@ public final class SplitLayout extends FrameLayout {
         @Override
         public boolean onKeyDown(int code, KeyEvent event) {
             if (code == (mAcross ? KeyEvent.KEYCODE_DPAD_LEFT : KeyEvent.KEYCODE_DPAD_UP)) {
-                resize(mFraction - .05f);
+                resize(displayedFraction() - .05f);
             } else if (code == (mAcross ? KeyEvent.KEYCODE_DPAD_RIGHT : KeyEvent.KEYCODE_DPAD_DOWN)) {
-                resize(mFraction + .05f);
+                resize(displayedFraction() + .05f);
             } else {
                 return super.onKeyDown(code, event);
             }
@@ -282,8 +282,8 @@ public final class SplitLayout extends FrameLayout {
 
         @Override
         public boolean performAccessibilityAction(int action, @Nullable Bundle args) {
-            if (action == AccessibilityNodeInfo.ACTION_SCROLL_BACKWARD) resize(mFraction - .05f);
-            else if (action == AccessibilityNodeInfo.ACTION_SCROLL_FORWARD) resize(mFraction + .05f);
+            if (action == AccessibilityNodeInfo.ACTION_SCROLL_BACKWARD) resize(displayedFraction() - .05f);
+            else if (action == AccessibilityNodeInfo.ACTION_SCROLL_FORWARD) resize(displayedFraction() + .05f);
             else if (action == AccessibilityNodeInfo.AccessibilityAction.ACTION_SET_PROGRESS.getId()
                     && args != null) {
                 resize(args.getFloat(AccessibilityNodeInfo.ACTION_ARGUMENT_PROGRESS_VALUE) / 100);

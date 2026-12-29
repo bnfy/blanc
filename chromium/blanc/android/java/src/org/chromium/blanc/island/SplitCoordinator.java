@@ -93,17 +93,19 @@ final class SplitCoordinator implements TabGrid.Splits {
     }
 
     private void show(Tab active, Tab other, boolean first, float ratio) {
-        View pages = mCallbacks.pageView();
-        if (pages == null || !canPair(active, other)) return;
+        if (!canPair(active, other)) return;
         int generation = mGeneration;
         if (mCallbacks.readerPage(active) != null) mCallbacks.exitReader(active);
         if (mCallbacks.readerPage(other) != null) mCallbacks.exitReader(other);
         select(active);
-        // Let the model finish detaching the previous content layer before borrowing it.
-        pages.postOnAnimation(() -> {
+        // The departing Reader view can disappear during selection. Post on the window and
+        // resolve the ordinary page holder only once the selected tab has taken over.
+        mActivity.getWindow().getDecorView().postOnAnimation(() -> {
             if (generation != mGeneration || mActivity.isFinishing() || mActivity.isDestroyed()
-                    || !pages.isAttachedToWindow() || mSelector.getCurrentTab() != active
-                    || !canPair(active, other) || active.isHidden() || !other.isHidden()
+                    || mSelector.getCurrentTab() != active || !canPair(active, other)
+                    || active.isHidden() || !other.isHidden() || mCallbacks.readerPage(active) != null) return;
+            View pages = mCallbacks.pageView();
+            if (pages == null || !pages.isAttachedToWindow()
                     || !(pages.getParent() instanceof ViewGroup parent)
                     || !(pages.getLayoutParams() instanceof ViewGroup.MarginLayoutParams margins)) return;
             WindowAndroid window = other.getWindowAndroid();
