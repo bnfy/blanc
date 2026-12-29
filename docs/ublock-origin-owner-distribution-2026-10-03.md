@@ -92,3 +92,29 @@ candidate acceptance. This does not waive sandbox, signing, notarization,
 updater, persistence, lifecycle or platform testing. CodeQL scanning stays on.
 The 39 approved alert dispositions remain deferred until PR #490 leaves draft;
 this decision does not authorize earlier dismissals, a merge or publication.
+
+## December 29 source inventory change
+
+`ublock/distribution.json` must be revisited when the source inventory changes.
+Two source archives now leave out one upstream script each, at the owner's
+request, because antivirus engines flag them: HSLuv's `scripts/secrets.sh`
+(Avast and AVG) and uAssets' `tools/update-3rdparties.sh` (Kaspersky, which
+confirmed a false positive in October).
+
+- **Not needed to build.** Only HSLuv's `secrets/README.md` and uAssets' daily
+  `update-3rd-party-assets.yml` job mention them. The first encrypts the
+  publisher's own keys; the second fetches newer lists than the pinned ones.
+- **Nothing else changed.** All 83 other HSLuv entries and 101 other uAssets
+  entries keep their bytes, permissions and times, licences and build
+  definitions included. The 658 uBO runtime files, the adaptation, uBO's own
+  source tag and the uAssets production snapshot are untouched.
+- **Recorded.** `ublock/preferred-sources.json` holds the upstream digest, the
+  omitted path and its digest, and `scripts/prepare-ublock-source.py` rebuilds
+  each archive from the upstream one.
+- **Scanned.** The two archives are byte for byte the ones scanned on
+  VirusTotal on October 25, 2026, which no engine flagged (0 of 59 and 0 of
+  60). That covers these archives, not a finished installer.
+
+The archives stay data: packaging and Blanc only check their hashes, and never
+unpack or run them. This is an engineering review of the source scope, not
+outside legal advice. The clearance above stands on that basis.
