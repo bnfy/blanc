@@ -9,6 +9,7 @@ import static org.junit.Assert.assertTrue;
 
 import android.app.Activity;
 import android.view.Menu;
+import android.view.MenuItem;
 import android.view.View;
 import android.widget.PopupMenu;
 
@@ -138,11 +139,38 @@ public class IslandMenuPopupTest {
     }
 
     @Test
-    public void aWebPageShowsTheIphonesOrderWithA1sEntries() {
+    public void pageActionsKeepTheirOrder() {
         assertEquals(
                 List.of("Ad & tracker blocking", "Nothing blocked on this page yet", "Save to Favorites", "Send to Device", "Reload", "Share",
                         "Copy Link", "Find in Page", "Page Zoom", "Request Desktop Website", "New Private Tab", "Settings"),
                 titles(IslandMenuPopup.show(mAnchor, page(false, false), mActions)));
+    }
+
+    @Test
+    public void actionsAreGroupedAndStatusIsNotAnAction() {
+        Menu menu = IslandMenuPopup.show(mAnchor, page(false, false), mActions).getMenu();
+        // Protection, Favorites and Send, page actions, reading tools, then the browser.
+        List<Integer> sizes = new ArrayList<>();
+        int last = -1;
+        for (int i = 0; i < menu.size(); i++) {
+            MenuItem item = menu.getItem(i);
+            if (item.getGroupId() != last) {
+                sizes.add(0);
+                last = item.getGroupId();
+            }
+            sizes.set(sizes.size() - 1, sizes.get(sizes.size() - 1) + 1);
+            if (item.isEnabled()) assertNotNull(item.getIcon());
+        }
+        assertEquals(List.of(2, 2, 3, 3, 2), sizes);
+        assertFalse(menu.getItem(1).isEnabled());
+    }
+
+    @Test
+    public void aPrivatePopupDoesNotChangeTheWindowTheme() {
+        int mode = mActivity.getResources().getConfiguration().uiMode;
+        Menu menu = IslandMenuPopup.show(mAnchor, page(true, false), mActions).getMenu();
+        assertEquals(mode, mActivity.getResources().getConfiguration().uiMode);
+        assertEquals(IslandTheme.forTab(true, false).text, menu.getItem(2).getIconTintList().getDefaultColor());
     }
 
     @Test
