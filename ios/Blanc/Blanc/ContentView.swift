@@ -111,10 +111,10 @@ struct ContentView: View {
     }
 
     /// The divider's share while it's dragged, before it's saved.
-    @State private var draggedRatio: Double?
+    @GestureState private var draggedRatio: Double?
     private static let splitInset: CGFloat = 8
     private static let splitGap: CGFloat = 8
-    private static let paneRadius: CGFloat = 12
+    private static let paneRadius: CGFloat = 20
 
     /// The page, the Island and what floats over them; `body` adds the
     /// sheets. Split in two so Xcode 26 can type-check each half.
@@ -546,73 +546,102 @@ struct ContentView: View {
         }
         .overlay {
             if split != nil {
-                RoundedRectangle(cornerRadius: radius)
-                    .strokeBorder(focused ? style.text.opacity(0.55) : style.border, lineWidth: 1)
+                RoundedRectangle(cornerRadius: radius, style: .continuous)
+                    .strokeBorder(focused ? style.text.opacity(0.68) : style.border, lineWidth: focused ? 1.5 : 1)
                     .allowsHitTesting(false)
             }
         }
         .overlay(alignment: .bottomTrailing) {
-            if let split { cornerTab(tab, split: split, focused: focused) }
+            if split != nil { cornerTab(tab, focused: focused) }
         }
         .task(id: split?.id) { if split != nil { manager.wakePane(tab) } }
     }
 
-    /// The pane's corner tab, as desktop's: the site and a × that closes the
-    /// pane's tab, or the × alone on the focused pane, whose site the Island shows.
-    private func cornerTab(_ tab: TabModel, split: TabSplit, focused: Bool) -> some View {
-        let site = TabTitle.display(tab)
+    /// The Island already names the focused pane. The other pane keeps
+    /// its domain visible even when both pages have the same title.
+    private func cornerTab(_ tab: TabModel, focused: Bool) -> some View {
+        let site = TabUIDelegate.glanceable(tab.currentURL)
+            ? tab.currentURL.host ?? TabTitle.display(tab) : TabTitle.display(tab)
+        let name = SyncCopy.text("split.cornerLabel", ["site": site])
+        // Keep light text readable over bright pages when the browser is dark.
+        let tint = style.isPrivate ? BrowserStyle.privateGlassTint(visualTheme)
+            : (style.scheme == .dark ? style.raised.opacity(0.55) : nil)
         return HStack(spacing: 6) {
             if !focused {
-                Text(site).blancFont(12).lineLimit(1).frame(maxWidth: 160, alignment: .leading)
+                Button { manager.setActive(tab.id) } label: {
+                    HStack(spacing: 7) {
+                        PaneSiteIcon(tab: tab, manager: manager, size: 17)
+                            .foregroundStyle(style.islandAccent)
+                        ViewThatFits(in: .horizontal) {
+                            Text(site).frame(maxWidth: 166).fixedSize(horizontal: true, vertical: false)
+                            Text(site)
+                        }
+                        .blancFont(14, semibold: true)
+                        .lineLimit(1).truncationMode(.middle)
+                    }
+                    .padding(.leading, 14)
+                    .frame(minHeight: 44)
+                    .contentShape(Capsule())
+                    .pointerHighlight(cornerRadius: 22)
+                }
+                .accessibilityLabel(name)
+                .accessibilityIdentifier("split.focus")
             }
-            Button { withAnimation(.snappy) { manager.closeTab(tab.id) } } label: {
-                Image(icon: "xmark").font(.system(size: 11, weight: .semibold))
-                    .frame(width: 28, height: 28)
-                    // Drawn at 28, taken at 44.
-                    .contentShape(Rectangle().inset(by: -8))
-                    .pointerHighlight(cornerRadius: 14)
+            Button {
+                withAnimation(reduceMotion ? nil : .snappy) { manager.closeTab(tab.id) }
+            } label: {
+                Image(icon: "xmark").font(.system(size: 13, weight: .semibold))
+                    .foregroundStyle(focused ? style.raised : style.text)
+                    .frame(width: 34, height: 34)
+                    .background(focused ? style.text : style.text.opacity(0.08), in: Circle())
+                    .frame(width: 44, height: 44)
+                    .contentShape(Rectangle())
+                    .pointerHighlight(cornerRadius: 22)
             }
             .accessibilityLabel(SyncCopy.text("ios.tabs.close", ["title": site]))
+            .accessibilityIdentifier("split.close")
+            .layoutPriority(1)
         }
         .buttonStyle(.plain)
         .foregroundStyle(style.text)
-        .padding(.leading, focused ? 0 : 10)
-        .background(style.raised, in: Capsule())
-        .overlay(Capsule().strokeBorder(style.border, lineWidth: 0.5))
-        .contentShape(Capsule())
-        .onTapGesture { manager.setActive(tab.id) }
+        .islandSurface(style, in: Capsule())
+        .environment(\.islandGlassTint, tint)
+        .environment(\.colorScheme, style.scheme)
+        .contentShape(.contextMenuPreview, Capsule())
         .contextMenu { SplitMenu(manager: manager, tab: tab, offersSplit: true) }
         .accessibilityElement(children: .contain)
-        .accessibilityLabel(SyncCopy.text("split.cornerLabel", ["site": site]))
+        .accessibilityLabel(name)
         .accessibilityIdentifier("split.corner")
         .padding(8)
     }
 
-    /// The divider between the panes: drag to resize, double-tap for equal
-    /// halves. VoiceOver adjusts it in tenths.
+    /// Use displacement from the saved split, so touching the outer edge of
+    /// the target doesn't move either page. GestureState also clears on cancel.
     private func splitDivider(_ split: TabSplit) -> some View {
         GeometryReader { geo in
             let width = geo.size.width - 2 * Self.splitInset
             let ratio = draggedRatio ?? split.ratio
             let leading = SplitModel.paneWidths(ratio, width: width, gap: Self.splitGap).leading
+            let usable = max(1, width - Self.splitGap)
+            let dragging = draggedRatio != nil
             Capsule()
-                .fill(style.secondary.opacity(draggedRatio == nil ? 0.5 : 0.9))
-                .frame(width: 4, height: 40)
-                .frame(width: 24, height: min(geo.size.height, 160))
-                .pointerHighlight(cornerRadius: 12)
+                .fill(style.controlFill)
+                .frame(width: dragging ? 6 : 4, height: dragging ? 60 : 44)
+                .animation(reduceMotion ? nil : .snappy(duration: 0.18), value: dragging)
+                .frame(width: 44, height: min(geo.size.height, 96))
+                .pointerHighlight(cornerRadius: 22)
                 .contentShape(Rectangle())
                 .position(x: Self.splitInset + leading + Self.splitGap / 2, y: geo.size.height / 2)
-                .gesture(DragGesture(minimumDistance: 0, coordinateSpace: .global)
-                    .onChanged { value in
-                        let x = value.location.x - geo.frame(in: .global).minX
-                        draggedRatio = SplitModel.clampRatio(
-                            Double((x - Self.splitInset - Self.splitGap / 2) / max(width - Self.splitGap, 1)))
+                .gesture(DragGesture(minimumDistance: 3, coordinateSpace: .global)
+                    .updating($draggedRatio) { value, live, _ in
+                        live = SplitModel.clampRatio(split.ratio + Double(value.translation.width / usable))
                     }
-                    .onEnded { _ in
-                        if let draggedRatio { manager.setSplitRatio(split.id, draggedRatio) }
-                        draggedRatio = nil
+                    .onEnded { value in
+                        manager.setSplitRatio(split.id, split.ratio + Double(value.translation.width / usable))
                     })
-                .onTapGesture(count: 2) { withAnimation(.snappy) { manager.setSplitRatio(split.id, 0.5) } }
+                .onTapGesture(count: 2) {
+                    withAnimation(reduceMotion ? nil : .snappy) { manager.setSplitRatio(split.id, 0.5) }
+                }
                 .accessibilityElement()
                 .accessibilityLabel(SyncCopy.text("split.dividerLabel"))
                 .accessibilityValue(Text(ratio, format: .percent.precision(.fractionLength(0))))

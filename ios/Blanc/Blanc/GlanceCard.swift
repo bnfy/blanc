@@ -71,21 +71,10 @@ struct GlanceCard: View {
     }
 
     private var siteMark: some View {
-        Group {
-            if tab.isPrivate {
-                Image(icon: "eye.slash")
-            } else if tab.currentURL == TabsManager.glanceIntroURL {
-                Image("BlancTwo").resizable().scaledToFit().frame(width: 22, height: 22)
-            } else if let icon = manager.services.siteIcons.image(for: tab.currentURL) {
-                Image(uiImage: icon).resizable().scaledToFit().frame(width: 20, height: 20)
-            } else {
-                Image(icon: "globe")
-            }
-        }
-        .foregroundStyle(style.islandAccent)
-        .frame(width: 36, height: 36)
-        .background(style.text.opacity(0.08), in: RoundedRectangle(cornerRadius: 12))
-        .accessibilityHidden(true)
+        PaneSiteIcon(tab: tab, manager: manager, size: 20)
+            .foregroundStyle(style.islandAccent)
+            .frame(width: 36, height: 36)
+            .background(style.text.opacity(0.08), in: RoundedRectangle(cornerRadius: 12))
     }
 
     private var progress: some View {
@@ -292,5 +281,29 @@ struct GlanceCard: View {
                 .onEnded { _ in commit(base, in: area) })
             .offset(x: 8, y: 8)
             .accessibilityHidden(true)
+    }
+}
+
+/// Shared by Glance and the pane it becomes. Never look up a regular
+/// profile's saved icon to decorate a private page.
+struct PaneSiteIcon: View {
+    let tab: TabModel
+    let manager: TabsManager
+    let size: CGFloat
+
+    var body: some View {
+        Group {
+            if tab.isPrivate {
+                Image(icon: "eye.slash")
+            } else if tab.currentURL.scheme == "blanc" {
+                Image("BlancTwo").resizable().scaledToFit().frame(width: size + 2, height: size + 2)
+            } else if let icon = manager.services.siteIcons.image(for: tab.currentURL) {
+                Image(uiImage: icon).resizable().scaledToFit().frame(width: size, height: size)
+            } else {
+                Image(icon: "globe")
+            }
+        }
+        .font(.system(size: size))
+        .accessibilityHidden(true)
     }
 }
