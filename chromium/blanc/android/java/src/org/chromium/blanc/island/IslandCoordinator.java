@@ -789,14 +789,16 @@ public final class IslandCoordinator {
         // The margins depend on the window's width too: the left page can stay put while the window narrows.
         int window = mView.getParent() instanceof View content ? content.getWidth() : 0;
         if (Objects.equals(pane, mPane) && (pane == null || window == mPaneWindow)) return;
+        boolean sameWindow = window == mPaneWindow || mPaneWindow == 0;
         mPaneWindow = window;
         FrameLayout.LayoutParams lp = (FrameLayout.LayoutParams) mView.getLayoutParams();
         int before = lp.leftMargin - lp.rightMargin;
         mPane = pane;
         applyInsets();
         float moved = (before - (lp.leftMargin - lp.rightMargin)) / 2f;
-        // Dragging the divider moves it a little at a time and needs no slide.
-        if (Math.abs(moved) < PANE_SLIDE_DP * mDensity) return;
+        // A turned or resized window redraws everything, and dragging the divider moves the Island a little at a
+        // time: neither needs a slide.
+        if (!sameWindow || Math.abs(moved) < PANE_SLIDE_DP * mDensity) return;
         if (mPaneSlide != null) mPaneSlide.cancel();
         mPaneSlide = ObjectAnimator.ofFloat(mView, View.TRANSLATION_X, mView.getTranslationX() + moved, 0f);
         mPaneSlide.setInterpolator(new DecelerateInterpolator());

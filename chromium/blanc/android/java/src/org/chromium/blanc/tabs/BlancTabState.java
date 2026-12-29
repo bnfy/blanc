@@ -46,7 +46,11 @@ public final class BlancTabState {
         String active = prefs.get(ACTIVE);
         // A window rebuilt for dark mode keeps the private tab it was showing; only regular ones are saved.
         boolean inPrivate = !coldStart && store.privateSelected();
-        if (!opensLink && !inPrivate && active != null && ids.contains(active)) store.select(active);
+        if (!opensLink && active != null && ids.contains(active)
+                && !(inPrivate && active.equals(store.activeId(false)))) {
+            store.select(active);
+            if (inPrivate) store.selectModel(true);
+        }
         String muted = prefs.get(MUTED);
         if (muted != null) {
             for (String id : Arrays.asList(muted.split(","))) if (ids.contains(id)) store.setMuted(id, true);

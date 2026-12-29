@@ -73,10 +73,13 @@ public class BlancTabStateTest {
         mStore.select(mB);
         BlancTabState.save(mStore, mPrefsApi);
         String p = mStore.create("https://p.example/", true, null, -1);
+        // Chromium selects the first regular tab behind it.
+        mStore.select(mA);
         mStore.select(p);
         BlancTabState.restore(mStore, mPrefsApi, false, false);
         assertTrue(mStore.privateSelected());
         assertEquals(p, mStore.activeId(true));
+        assertEquals("the regular tab behind it comes back too", mB, mStore.activeId(false));
     }
 
     @Test
