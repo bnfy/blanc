@@ -1,0 +1,22 @@
+diff -ruN a/chrome/android/java/src/org/chromium/chrome/browser/tabbed_mode/TabbedRootUiCoordinator.java b/chrome/android/java/src/org/chromium/chrome/browser/tabbed_mode/TabbedRootUiCoordinator.java
+--- a/chrome/android/java/src/org/chromium/chrome/browser/tabbed_mode/TabbedRootUiCoordinator.java
++++ b/chrome/android/java/src/org/chromium/chrome/browser/tabbed_mode/TabbedRootUiCoordinator.java
+@@ -1538,6 +1538,7 @@
+                 org.chromium.blanc.grid.TabGrid.show(
+                         mActivity,
+                         tabs,
++                        mBlancIsland == null ? null : mBlancIsland.splits(),
+                         (id, width, done) -> {
+                             TabContentManager captures = mTabContentManagerSupplier.get();
+                             if (captures == null) {
+diff -ruN a/chrome/browser/BUILD.gn b/chrome/browser/BUILD.gn
+--- a/chrome/browser/BUILD.gn
++++ b/chrome/browser/BUILD.gn
+@@ -1088,6 +1088,7 @@
+     "//blanc/android:page_pinch_bridge",
+     "//blanc/android:reader",
+     "//blanc/android:top_color_bridge",
++    "//components/embedder_support/android:view",
+     "//blanc/android:sync_bridge",
+     "//blanc/android:launch_ping_bridge",  # Blanc (patch 0115)
+     "//blanc/services/blocker:browser",
