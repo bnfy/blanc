@@ -17,7 +17,7 @@ const PACKAGE = 'me.bnfy.blanc.dev';
 const SETTINGS = `${PACKAGE}/org.chromium.chrome.browser.settings.SettingsActivity`;
 // In order, top to bottom, down the root.
 const ROWS = ['Blanc', 'Browsing', 'Search engine', 'Default browser',
-  'Autofill passwords', 'Choose password manager', 'Appearance', 'Theme', 'Island position',
+  'Autofill passwords', 'Choose password manager', 'Appearance', 'Theme', 'Island position', 'Text wrap',
   'Privacy', 'Blanc Blocker', 'Allowed sites', 'Clear cookies, cache & site data', 'Measure usage', 'Sync', 'More',
   'Site settings', 'Notifications', 'Downloads', 'Language', 'About', 'Version', 'Website', 'Privacy policy', 'Support',
   'Open-source licenses', 'Show the welcome again'];

@@ -247,7 +247,9 @@
     const box = anchor.block.getBoundingClientRect();
     let sideways = null;
     if (guide) {
-      sideways = box.left - column + view.width * MARGIN;
+      // Where the column is now: a site can centre its text again once it's narrower.
+      const start = guide.element.getBoundingClientRect().left + parseFloat(styleOf(guide.element).paddingLeft);
+      sideways = box.left - (start - (guide.left - column)) + view.width * MARGIN;
       // Not if that would push what the person was looking at off the screen.
       if (guide.element !== anchor.block && (sideways < 0 || sideways + Math.min(box.width, view.width / 2) > view.width)) sideways = null;
     } else if (wrap && anchor.text) {
