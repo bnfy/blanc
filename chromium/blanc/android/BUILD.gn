@@ -215,6 +215,7 @@ generate_jni("island_jni") {
   sources = [
     "java/src/org/chromium/blanc/island/IslandPositionBridge.java",
     "java/src/org/chromium/blanc/island/PagePinchBridge.java",
+    "java/src/org/chromium/blanc/island/SplitLayerBridge.java",
     "java/src/org/chromium/blanc/island/TextWrapBridge.java",
     "java/src/org/chromium/blanc/island/TopColorBridge.java",
   ]
@@ -246,11 +247,13 @@ source_set("top_color_bridge") {
   sources = [
     "browser/island_position.h",
     "browser/island_position_bridge.cc",
+    "browser/split_layer_bridge.cc",
     "browser/top_color_bridge.cc",
   ]
   deps = [
     ":island_jni",
     "//base",
+    "//cc/slim",
     "//components/viz/common",
     "//content/public/browser",
     "//skia",
@@ -644,6 +647,7 @@ android_library("island_ui_java") {
     "java/src/org/chromium/blanc/island/SplitCoordinator.java",
     "java/src/org/chromium/blanc/island/IslandPositionBridge.java",
     "java/src/org/chromium/blanc/island/PagePinchBridge.java",
+    "java/src/org/chromium/blanc/island/SplitLayerBridge.java",
     "java/src/org/chromium/blanc/island/TextWrapBridge.java",
     "java/src/org/chromium/blanc/island/TopColorBridge.java",
   ]
