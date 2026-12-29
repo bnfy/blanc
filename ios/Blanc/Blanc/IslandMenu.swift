@@ -25,7 +25,7 @@ enum IslandMenuItem: Equatable {
     /// iPad only: Request Mobile Website, or Request Desktop Website on a
     /// site already asked for its phone layout.
     case requestSite(mobile: Bool)
-    /// Page Zoom ▸: Zoom In, Zoom Out and Actual Size.
+    /// Page Zoom opens the size controls in the Island.
     case pageZoom
     /// Request Desktop Website, or Request Mobile Website once it was asked for.
     case desktopSite(on: Bool)
