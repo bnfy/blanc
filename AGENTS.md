@@ -8,7 +8,7 @@ Codex loads only about the first 32 KB of this file, so everything you must know
 
 | What you are changing | Files | Branch | How it lands |
 |---|---|---|---|
-| Blanc 2 for Mac, Windows and Linux | `chromium/`, except Android's files | `chromium/next` | Push verified work straight to `chromium/next`. It has no PR and no CI, so run the fork's checks yourself. |
+| Blanc 2 for Mac, Windows and Linux | `chromium/`, except Android's files | `chromium/next` | Push verified work straight to `chromium/next`. It has no PR and no CI, so run the fork's checks yourself, then clean up (section 3). |
 | Blanc for Android | `chromium/blanc/android/`, `chromium/patches/android/`, `chromium/upstream-android/`, `chromium/lanes/android.json`, `docs/android/` | `main` | PR |
 | Blanc for iPhone and iPad | `ios/`, `docs/ios/` | `main` | PR |
 | Blanc 1 (Electron) and Blanc Player | `src/`, `build/`, `test/desktop/`, `test/unit/` | `main` | PR |
@@ -50,6 +50,7 @@ Start, publish or resume a release only when the owner asks for that release. Re
 - Run the checks for the area you changed and decide on their exit status. Never pipe a check into `tail` or `grep` in front of a push; that hides the failure.
 - Review your own diff before a PR is ready ("Every PR gets a code review" below). Merge only when the owner said to, with a merge commit: `gh pr merge <n> --merge --match-head-commit <sha>`.
 - Push the same day. Work that exists only in a local folder gets lost.
+- **Clean up as soon as work lands, without being asked.** A task isn't finished when it is pushed. Once its PR merges, or its work is on `chromium/next`, do steps 1 to 4 of section 5 for that branch before your final report: remove its worktree, its local branch and its copy on GitHub. Nothing on `chromium/next` does this for you, because there is no PR to close. Keep a branch only if it has unsaved or unmerged work, or something is still running in its worktree, and name it and the reason in your report.
 - Don't touch another task's worktree, branch or uncommitted files.
 
 ### 4. How to write to the owner
@@ -65,11 +66,11 @@ Start, publish or resume a release only when the owner asks for that release. Re
 
 ### 5. "Cleanup and archive"
 
-When the owner says "cleanup and archive" (or "clean up", or "archive this"), they mean this chat's own work. Do these in order, without asking what they mean:
+When the owner says "cleanup and archive" (or "clean up", or "archive this"), they mean this chat's own work. Steps 1 to 4 also run by themselves each time work lands (section 3). Do these in order, without asking what they mean:
 
 1. **Check that the work landed.** Run `git fetch origin`, then for each branch this chat made: `git merge-base --is-ancestor <branch> origin/main` (or `origin/chromium/next`). Success means it is merged.
 2. **Look for anything unsaved** in this chat's worktrees: `git status --porcelain`, and `git log --oneline <branch> --not --remotes=origin`. If there is uncommitted, unpushed or unmerged work, stop, say what it is, and ask whether to land it, keep it or drop it. Never delete it to finish the cleanup.
-3. **Remove what this chat made and no longer needs:** its worktrees (`git worktree remove <path>`, never `--force`), its merged local branches (`git branch -d`, never `-D`), its merged remote branches (`git push origin --delete <branch>`), and its temporary files, preview servers, simulators and background tasks.
+3. **Remove what this chat made and no longer needs:** its worktrees (`git worktree remove <path>`, never `--force`), its merged local branches (`git branch -d`, never `-D`), its merged remote branches (`git push origin --delete <branch>`, at most five per push), and its temporary files, preview servers, simulators and background tasks. Run the git commands from outside the worktree you are removing. If `git branch -d` says a branch that passed step 1 isn't fully merged, point it at where it landed first: `git branch -u origin/chromium/next <branch>` (or `origin/main`).
 4. **Leave everything else alone:** other chats' worktrees and branches, `main`, `chromium/next`, release tags, evidence and records folders, and `docs/website-*` and release records.
 5. **Record what the next person needs.** If this chat taught something that isn't written down, propose it for `CLAUDE.md` and `AGENTS.md` in a PR. Skip this when there is nothing new.
 6. **Report in a few lines:** what landed (with links), what you removed, and anything left open.
