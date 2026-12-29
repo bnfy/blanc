@@ -126,6 +126,8 @@ final class GlanceUITests: XCTestCase {
     let link = app.webViews.links["Read the guide"].firstMatch
     XCTAssertTrue(link.waitForExistence(timeout: 15))
     app.holdForMenu(link)
+    XCTAssertTrue(app.buttons["Open Link in Glance"].waitForExistence(timeout: 5))
+    attach(app, "Link menu")
     app.tapMenuItem("Open Link in Glance")
     XCTAssertTrue(app.otherElements["glance.card"].waitForExistence(timeout: 8))
     app.buttons["glance.close"].tap()
