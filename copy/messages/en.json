@@ -6706,6 +6706,22 @@
     "message": "Page failed to load",
     "note": "Error page: browser tab title."
   },
+  "error.offline.title": {
+    "message": "You’re offline",
+    "note": "Mobile error page heading when the device is offline."
+  },
+  "error.offline.detail": {
+    "message": "Check your Wi-Fi or mobile data, then try again.",
+    "note": "Mobile error page advice when the device is offline."
+  },
+  "error.timeout.detail": {
+    "message": "The site took too long to respond. Try again in a moment.",
+    "note": "Mobile error page advice after a request times out."
+  },
+  "error.host.detail": {
+    "message": "Check the web address for a typo, then try again.",
+    "note": "Mobile error page advice when a host cannot be found."
+  },
   "error.title": {
     "message": "This page didn’t load",
     "note": "Error page: heading."

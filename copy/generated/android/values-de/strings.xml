@@ -1773,6 +1773,10 @@ Versuche es erneut mit „%2$s“ oder installiere Blanc neu von blanc.day.</str
     <string name="onboarding_continue">Weiter</string>
     <string name="onboarding_finish">Los geht’s</string>
     <string name="error_page_title">Seite konnte nicht geladen werden</string>
+    <string name="error_offline_title">Du bist offline</string>
+    <string name="error_offline_detail">Prüfe dein WLAN oder deine mobilen Daten und versuche es erneut.</string>
+    <string name="error_timeout_detail">Die Antwort der Website hat zu lange gedauert. Versuche es gleich noch einmal.</string>
+    <string name="error_host_detail">Prüfe die Webadresse auf Tippfehler und versuche es erneut.</string>
     <string name="error_title">Diese Seite wurde nicht geladen</string>
     <string name="error_new_tab">Neuer Tab</string>
     <string name="error_retry">Erneut versuchen</string>
