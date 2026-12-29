@@ -244,6 +244,8 @@
     <string name="blanc_android_settings_island_position">Position der Island</string>
     <string name="blanc_android_settings_island_position_bottom">Unten</string>
     <string name="blanc_android_settings_island_position_top">Oben</string>
+    <string name="blanc_android_settings_text_wrap">Textumbruch</string>
+    <string name="blanc_android_settings_text_wrap_help">Wenn du eine Seite vergrößerst, wird ihr Text an die Bildschirmbreite angepasst, sodass du zum Lesen nicht seitwärts scrollen musst. Manche Websites können vergrößert anders aussehen.</string>
     <string name="blanc_android_settings_more">Mehr</string>
     <string name="blanc_android_settings_open_source_licenses">Open-Source-Lizenzen</string>
     <string name="blanc_ios_settings_about">Über Blanc</string>

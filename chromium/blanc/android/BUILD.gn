@@ -215,19 +215,28 @@ generate_jni("island_jni") {
   sources = [
     "java/src/org/chromium/blanc/island/IslandPositionBridge.java",
     "java/src/org/chromium/blanc/island/PagePinchBridge.java",
+    "java/src/org/chromium/blanc/island/TextWrapBridge.java",
     "java/src/org/chromium/blanc/island/TopColorBridge.java",
   ]
 }
 
-# A page's pinch gestures for the Island's pinch into the tab grid. //chrome/browser depends on
-# this (patch 0111).
+# A page's pinch gestures for the Island's pinch into the tab grid, and Text wrap after a zoom.
+# //chrome/browser depends on this (patch 0111).
 source_set("page_pinch_bridge") {
-  sources = [ "browser/page_pinch_bridge.cc" ]
+  sources = [
+    "browser/page_pinch_bridge.cc",
+    "browser/text_wrap.cc",
+    "browser/text_wrap.h",
+  ]
   deps = [
     ":island_jni",
     "//base",
+    "//blanc/android/pages_resources",
+    "//chrome/common",
     "//content/public/browser",
+    "//services/network/public/mojom:mojom",
     "//third_party/blink/public/common",
+    "//url",
   ]
 }
 
@@ -635,6 +644,7 @@ android_library("island_ui_java") {
     "java/src/org/chromium/blanc/island/SplitCoordinator.java",
     "java/src/org/chromium/blanc/island/IslandPositionBridge.java",
     "java/src/org/chromium/blanc/island/PagePinchBridge.java",
+    "java/src/org/chromium/blanc/island/TextWrapBridge.java",
     "java/src/org/chromium/blanc/island/TopColorBridge.java",
   ]
   deps = [

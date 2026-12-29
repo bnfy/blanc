@@ -243,7 +243,7 @@ public final class PaletteSheet extends Dialog {
                         MeasureSpec.makeMeasureSpec(limit, MeasureSpec.AT_MOST));
             }
 
-            // A drag from the search or action row back toward the Island closes the sheet.
+            // A drag back toward the Island closes the sheet (PanelDrag).
             @Override
             public boolean onInterceptTouchEvent(MotionEvent event) {
                 return mDrag.intercept(event) || super.onInterceptTouchEvent(event);
@@ -397,7 +397,7 @@ public final class PaletteSheet extends Dialog {
             root.addView(addressRow);
             root.addView(actions);
         }
-        mDrag = new PanelDrag.Tracker(mDensity, mAtTop, () -> dismiss(), addressRow, actions);
+        mDrag = new PanelDrag.Tracker(mDensity, mAtTop, () -> dismiss(), scroll, addressRow, actions);
 
         mField.addTextChangedListener(new TextWatcher() {
             @Override

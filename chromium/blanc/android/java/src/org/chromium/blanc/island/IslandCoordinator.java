@@ -371,6 +371,7 @@ public final class IslandCoordinator {
                 };
         if (mInsets != null) mInsets.addObserver(mInsetObserver);
         ContextUtils.getAppSharedPreferences().registerOnSharedPreferenceChangeListener(mPositionChanged);
+        applyTextWrap();
         mActiveTab.addSyncObserverAndCall(mTabChanged);
         applyInsets();
     }
@@ -694,7 +695,15 @@ public final class IslandCoordinator {
         for (View button : buttons) button.setEnabled(enabled);
     }
 
+    private static void applyTextWrap() {
+        TextWrapBridge.setEnabled(new SettingsStore(ContextUtils.getAppSharedPreferences()).textWrap());
+    }
+
     private void onPositionChanged(@Nullable String key) {
+        if (SettingsStore.TEXT_WRAP_KEY.equals(key)) {
+            applyTextWrap();
+            return;
+        }
         if (SettingsStore.VISUAL_THEME_KEY.equals(key)) {
             mSplit.appearanceChanged();
             refresh();

@@ -11,6 +11,7 @@ const roles = {
   colorSurface: 'canvas', colorSurfaceContainerHigh: 'paper', colorSurfaceBright: 'surface',
   colorOnSurface: 'ink', colorOnSurfaceVariant: 'secondary', colorPrimary: 'accent',
   colorOnPrimary: 'onAccent', colorControlActivated: 'toggleOn', colorOutlineVariant: 'separator',
+  colorSurfaceContainerHighest: 'separator', colorOutline: 'secondary',
 };
 const styles = read('values/blanc_settings_theme.xml');
 const hook = read('../../java/src/org/chromium/blanc/island/IslandTheme.java');
@@ -40,6 +41,13 @@ for (const [mode, dir] of [['light', 'values'], ['dark', 'values-night']]) {
     }
   });
 }
+
+// Off, Material draws the track in colorSurfaceContainerHighest and the knob and outline in colorOutline.
+test('a switch that is off shows in every scheme', () => {
+  for (const [id, palette] of Object.entries(tokens.visualThemes)) {
+    for (const mode of ['light', 'dark']) assert.ok(contrast(palette[mode].secondary, palette[mode].separator) >= 3, id + ' ' + mode);
+  }
+});
 
 test('Android internal pages use the native Blanc palette in each appearance', () => {
   const {defaultVisualTheme: id, visualThemes} = tokens;
