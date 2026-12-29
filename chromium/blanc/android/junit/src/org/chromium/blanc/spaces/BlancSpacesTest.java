@@ -500,4 +500,30 @@ public class BlancSpacesTest {
         assertNull(BlancSpaces.read("not json"));
         assertNotNull(BlancSpaces.read("{}"));
     }
+
+    @Test
+    public void aSavedPhoneTakesItsChosenNameThenItsModel() {
+        assertEquals("Mira's Pixel", SpacesController.thisPhoneSpaceName(" Mira's Pixel ", "Pixel 10 Pro", "This phone"));
+        assertEquals("Pixel 10 Pro", SpacesController.thisPhoneSpaceName("  ", "Pixel 10 Pro", "This phone"));
+        assertEquals("Pixel 10 Pro", SpacesController.thisPhoneSpaceName(null, "Pixel 10 Pro", "This phone"));
+    }
+
+    @Test
+    public void aSavedPhoneIsNeverCalledThisPhone() {
+        assertEquals("Pixel 10 Pro", SpacesController.thisPhoneSpaceName("this PHONE", "Pixel 10 Pro", "This phone"));
+        assertEquals("Android", SpacesController.thisPhoneSpaceName("This phone", null, "This phone"));
+    }
+
+    @Test
+    public void savingThePhoneAgainNumbersTheNextSpaceHoweverLongTheName() {
+        mTabs.add("1", "https://a.example/");
+        SpacesController spaces = new SpacesController(mLibrary, mTabs);
+        for (String chosen : new String[] {"Mira's Pixel", "x".repeat(80)}) {
+            String name = SpacesController.thisPhoneSpaceName(chosen, "Pixel 10 Pro", "This phone");
+            assertEquals(name, mLibrary.space(spaces.saveThisPhone(name)).name);
+            spaces.show(null);
+            assertEquals(name + " 2", mLibrary.space(spaces.saveThisPhone(name)).name);
+            spaces.show(null);
+        }
+    }
 }
