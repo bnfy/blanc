@@ -13,9 +13,15 @@ const CHROME_SCHEME = 'blanc-chrome';
 const CHROME_PARTITION = 'blanc-chrome';
 const CHROME_INDEX_URL = `${CHROME_SCHEME}://index/`;
 const CHROME_OVERLAY_URL = `${CHROME_SCHEME}://overlay/`;
+// The floating Island's views (auto-hide, float style) run the strip document.
+const CHROME_FLOAT_URL = `${CHROME_SCHEME}://float/`;
+// The floating Glance card's chrome: the strip document again, showing only
+// the card (spec 2026-10-20-floating-glance-design.md).
+const CHROME_GLANCE_URL = `${CHROME_SCHEME}://glance/`;
 const CHROME_PERMISSION_URL = `${CHROME_SCHEME}://permission/`;
 const CHROME_FILL_STATUS_URL = `${CHROME_SCHEME}://fill-status/`;
 const CHROME_TOOLTIP_URL = `${CHROME_SCHEME}://tooltip/`;
+const CHROME_SPLIT_TAB_URL = `${CHROME_SCHEME}://split-tab/`;
 const CHROME_DISPLAY_CAPTURE_HELPER_URL = `${CHROME_SCHEME}://display-capture-helper/`;
 const RENDERER_DIR = path.join(__dirname, '../renderer');
 // Interface strings: /strings.js is virtual — the handler answers it with the
@@ -36,6 +42,7 @@ const SHARED_ASSETS = new Set([
   '/styles.css',
   '/panel-left.svg',
   '/pages/sunrise-favicon-mark.png',
+  // Blanc Player's Island mark (styles.css :root[data-flavor="player"]).
   '/pages/inter-latin.woff2',
   '/pages/instrument-sans-latin-wdth-normal.woff2',
   '/pages/jetbrains-mono-latin.woff2',
@@ -43,21 +50,35 @@ const SHARED_ASSETS = new Set([
   // strip and the start page share one copy so they cannot disagree.
   '/pages/type-to-open.js',
 ]);
+// The Start Page's bundled wallpaper art, for the band behind the Island
+// (start-backdrop.js START_ART): the four files and nothing else from pages/.
+const START_ART_ASSETS = ['start-page-sunrise.png', 'start-page-day.png', 'start-page-dusk.png', 'start-page-night.png']
+  .map((name) => [`/start-art/${name}`, `pages/${name}`]);
+// The current photo, by its hash: wallpaper.js serves it (no query strings
+// pass this scheme, so the hash is in the name).
+const START_PHOTO = /^\/start-art\/wallpaper-([0-9a-f]{1,64})\.jpg$/;
+const STRIP_ASSETS = new Map([
+  ['/', 'index.html'],
+  ['/renderer.js', 'renderer.js'],
+  ['/vertical-tabs.js', 'vertical-tabs.js'],
+  // Pure drag-to-reorder controller shared by the rail and the island so the
+  // two surfaces cannot disagree. No IPC of its own and no application data.
+  ['/tab-drag.js', 'tab-drag.js'],
+  // Pure tab-order sections (groups and runs of ungrouped tabs), shared
+  // with main so the rail, the island and main draw one order. No IPC.
+  ['/tab-sections.js', 'tab-sections.js'],
+  // The floating Glance card's drag lifecycle. Pure; no IPC of its own.
+  ['/glance-card-drag.js', 'glance-card-drag.js'],
+  // Pure Blanc Spaces identity (presets, symbols, readability guard). No IPC
+  // and no application data; the strip mark and the Spaces menu share it.
+  ['/space-identity.js', 'space-identity.js'],
+]);
 const HOST_ASSETS = new Map([
-  ['index', new Map([
-    ['/', 'index.html'],
-    ['/renderer.js', 'renderer.js'],
-    ['/vertical-tabs.js', 'vertical-tabs.js'],
-    // Pure drag-to-reorder controller shared by the rail and the island so the
-    // two surfaces cannot disagree. No IPC of its own and no application data.
-    ['/tab-drag.js', 'tab-drag.js'],
-    // Pure tab-order sections (groups and runs of ungrouped tabs), shared
-    // with main so the rail, the island and main draw one order. No IPC.
-    ['/tab-sections.js', 'tab-sections.js'],
-    // Pure Blanc Spaces identity (presets, symbols, readability guard). No IPC
-    // and no application data; the strip mark and the Spaces menu share it.
-    ['/space-identity.js', 'space-identity.js'],
-  ])],
+  // Only the window's own strip paints the Start Page's wallpaper behind
+  // the band (start-backdrop.js), so only it reads the Start Page art.
+  ['index', new Map([...STRIP_ASSETS, ...START_ART_ASSETS])],
+  ['float', STRIP_ASSETS],
+  ['glance', STRIP_ASSETS],
   ['overlay', new Map([
     ['/', 'overlay.html'],
     ['/overlay.js', 'overlay.js'],
@@ -93,6 +114,11 @@ const HOST_ASSETS = new Map([
   // Main writes the text into it; it draws with the shared stylesheet.
   ['tooltip', new Map([
     ['/', 'tooltip.html'],
+  ])],
+  // A Split View pane's corner tab (spec D9): no script and no preload, like
+  // the tooltip. Main writes its site and reads its clicks from input events.
+  ['split-tab', new Map([
+    ['/', 'split-tab.html'],
   ])],
   ['display-capture-helper', new Map([
     ['/', 'display-capture-helper.html'],
@@ -133,8 +159,23 @@ function chromeResourcePath(rawUrl, platform = process.platform) {
 const englishStringsScript = () =>
   stringsScriptFor({ source: fs.readFileSync(ENGLISH_STRINGS_PATH, 'utf8'), formatLocale: 'en', strict: false });
 
-function createChromeProtocolHandler({ net, developmentBrandMarkPath = null, stringsScript = englishStringsScript }) {
+function photoRequest(rawUrl) {
+  try {
+    const parsed = new URL(rawUrl);
+    if (parsed.protocol !== `${CHROME_SCHEME}:` || parsed.hostname !== 'index' || parsed.username || parsed.password
+      || parsed.port || parsed.search || parsed.hash) return null;
+    return START_PHOTO.exec(parsed.pathname)?.[1] ?? null;
+  } catch {
+    return null;
+  }
+}
+
+function createChromeProtocolHandler({ net, developmentBrandMarkPath = null, stringsScript = englishStringsScript, wallpaper = null }) {
   return (request) => {
+    const photoHash = photoRequest(request.url);
+    if (photoHash) {
+      return photoHash === wallpaper?.hash?.() ? wallpaper.serve() : new Response('Not found', { status: 404 });
+    }
     const defaultPath = chromeResourcePath(request.url);
     if (!defaultPath) return new Response('Not found', { status: 404 });
     if (defaultPath === STRINGS_VIRTUAL_PATH) {
@@ -145,15 +186,16 @@ function createChromeProtocolHandler({ net, developmentBrandMarkPath = null, str
       defaultPath,
       brandMarkPath: developmentBrandMarkPath,
     });
-    return net.fetch(pathToFileURL(resource).href);
+    return net.fetch(pathToFileURL(resource).href, { bypassCustomProtocolHandlers: true });
   };
 }
 
-function setupChromeProtocol({ session, net, developmentBrandMarkPath = null, stringsScript }) {
+function setupChromeProtocol({ session, net, developmentBrandMarkPath = null, stringsScript, wallpaper = null }) {
   session.protocol.handle(CHROME_SCHEME, createChromeProtocolHandler({
     net,
     developmentBrandMarkPath,
     stringsScript,
+    wallpaper,
   }));
 }
 
@@ -162,9 +204,12 @@ module.exports = {
   CHROME_PARTITION,
   CHROME_INDEX_URL,
   CHROME_OVERLAY_URL,
+  CHROME_FLOAT_URL,
+  CHROME_GLANCE_URL,
   CHROME_PERMISSION_URL,
   CHROME_FILL_STATUS_URL,
   CHROME_TOOLTIP_URL,
+  CHROME_SPLIT_TAB_URL,
   CHROME_DISPLAY_CAPTURE_HELPER_URL,
   STRINGS_VIRTUAL_PATH,
   chromeResourcePath,

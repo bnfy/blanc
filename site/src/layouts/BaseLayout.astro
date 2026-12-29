@@ -1,12 +1,14 @@
 ---
+import BrowserIcons from '../components/BrowserIcons.astro';
 import '@fontsource-variable/inter';
 import '../styles/site.css';
 import '../styles/revamp.css';
-import '../styles/blubird.css';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
+import MailFooter from '../components/MailFooter.astro';
 import Consent from '../components/Consent.astro';
-import NewsletterPrompt from '../components/NewsletterPrompt.astro';
+import { mailImage } from '../lib/mail-image.mjs';
+import { browserCard } from '../lib/social-card.mjs';
 import { SITE_ORIGIN } from '../lib/site-origin.mjs';
 // Drawings of the app's own UI (the .demo-island replica) use its face, from
 // the app's own file; a page that draws none never downloads it.
@@ -17,24 +19,24 @@ const {
   title,
   description,
   path,                 // canonical path: '/', '/about', '/features/island', ...
-  page = null,          // <body data-page>; legal pages pass nothing
-  header = 'solid',     // 'island' | 'solid' | 'legal'
+  page = null,          // <body data-page> for page-specific styling
+  header = 'solid',     // 'island' | 'solid' | 'legal' | 'minimal' (lockup only)
   analytics = true,     // footer privacy choices + site.js; false on legal pages
+  footer = 'light',     // 'light' (white band) | 'dark' (the homepage)
   social = 'standard',  // 'rich' | 'standard' | 'none'
   current = null,       // nav highlight
   robots = 'index,follow,max-image-preview:large',
   ogTitle = title,
   ogDescription = description,
-  ogImage = path?.startsWith('/mail') ? '/mail-og.png' : '/og-image.png',
-  ogImageAlt = path?.startsWith('/mail') ? 'The gold Sunrise mark for Blanc Mail.' : 'Blanc’s Start Page at dawn in a desktop window, under the line “A little less browser.”',
+  ogImage = path?.startsWith('/mail') ? mailImage('mail-og.png') : browserCard.image,
+  ogImageAlt = path?.startsWith('/mail') ? 'Blancmail’s iPhone inbox beside the words “Private email for Mac and iPhone.”' : browserCard.alt,
 } = Astro.props;
-// The discreet newsletter invitation runs where measurement may run (never on
-// legal or utility pages), and not on pages that already ask for an address
-// or a purchase: the Mail waitlist, ambassador applications and Patron.
-const promptExcluded = ['/mail', '/ambassadors', '/patron'].some(prefix => path === prefix || path?.startsWith(`${prefix}/`));
-const { newsletterPrompt = analytics && header !== 'legal' && !promptExcluded } = Astro.props;
-const appName = path?.startsWith('/mail') ? 'Blanc Mail' : 'Blanc Browser';
+// The Mail pages (/mail and under it) have their own footer (owner, December 9, 2026).
+const isMail = path === '/mail' || path?.startsWith('/mail/');
+const blanc2 = !isMail && path !== '/blanc-1/tour';
+const appName = path === '/' ? 'Blanc' : isMail ? 'Blancmail' : 'Blanc Browser';
 const canonical = SITE + path;
+const richImage = social === 'rich' || ogImage === browserCard.image;
 const ogImageUrl = SITE + ogImage;
 ---
 <html lang="en">
@@ -44,10 +46,12 @@ const ogImageUrl = SITE + ogImage;
 <title>{title}</title>
 <meta name="description" content={description}>
 <meta name="robots" content={robots}>
-<meta name="theme-color" content="#1b1a18">
+<meta name="theme-color" content="#15110a">
 {social !== 'none' && <meta name="application-name" content={appName}>}
 {social === 'rich' && <meta name="apple-mobile-web-app-title" content="Blanc">}
 <link rel="canonical" href={canonical}>
+<link rel="preload" href="/fonts/allo/allo-text-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/allo/allo-display-latin.woff2" as="font" type="font/woff2" crossorigin>
 <style is:inline set:html={`@font-face {font-family:"Instrument Sans";src:url('${appTextFont}') format('woff2');font-style:normal;font-weight:400 700;font-stretch:75% 100%;font-display:swap;}`} />
 {social !== 'none' && (
   <>
@@ -57,7 +61,7 @@ const ogImageUrl = SITE + ogImage;
     <meta property="og:description" content={ogDescription}>
     <meta property="og:url" content={canonical}>
     <meta property="og:image" content={ogImageUrl}>
-    {social === 'rich' && (
+    {richImage && (
       <>
         <meta property="og:image:secure_url" content={ogImageUrl}>
         <meta property="og:image:type" content="image/png">
@@ -71,28 +75,37 @@ const ogImageUrl = SITE + ogImage;
     <meta name="twitter:title" content={ogTitle}>
     <meta name="twitter:description" content={ogDescription}>
     <meta name="twitter:image" content={ogImageUrl}>
-    {social === 'rich' && <meta name="twitter:image:alt" content={ogImageAlt}>}
+    {richImage && <meta name="twitter:image:alt" content={ogImageAlt}>}
   </>
 )}
-<!-- Icon links carry a version query: browsers cache favicons far past a page
-     reload, so a mark change needs a new URL to be seen. The file paths stay
-     stable; bump the query when the mark changes again. -->
-<link rel="icon" href="/favicon.ico?v=sunrise" sizes="any">
-<link rel="icon" type="image/svg+xml" href="/favicon.svg?v=sunrise">
-<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png?v=sunrise">
-<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png?v=sunrise">
-<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=sunrise">
+{isMail ? <>
+  <link rel="icon" type="image/png" href="/mail/wordmark/icon.png?v=ping" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/mail/wordmark/icon.png?v=ping" />
+</> : blanc2 && path !== '/blanc-1' ? <BrowserIcons /> : <>
+  <link rel="icon" href="/blanc-1/favicon.ico?v=sunrise-gold" sizes="any" />
+  <link rel="icon" type="image/svg+xml" href="/blanc-1/favicon.svg?v=sunrise-gold" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/blanc-1/favicon-32x32.png?v=sunrise-gold" />
+  <link rel="icon" type="image/png" sizes="16x16" href="/blanc-1/favicon-16x16.png?v=sunrise-gold" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/blanc-1/apple-touch-icon.png?v=sunrise-gold" />
+</>}
 <slot name="head" />
 </head>
 <body data-page={page ?? undefined}>
 <slot name="before-header" />
-<Header variant={header} current={current} />
+<slot name="header"><Header variant={header} current={current} /></slot>
 <slot />
-<Footer measurementControls={analytics} notes={Astro.slots.has('footnotes')}>
-  <slot name="footnotes" slot="notes" />
-</Footer>
-{newsletterPrompt && <NewsletterPrompt />}
-{analytics && <Consent />}
+<slot name="footer">
+{isMail ? (
+  <MailFooter measurementControls={analytics} notes={Astro.slots.has('footnotes')}>
+    <slot name="footnotes" slot="notes" />
+  </MailFooter>
+) : (
+  <Footer measurementControls={analytics} notes={Astro.slots.has('footnotes')} tone={footer}>
+    <slot name="footnotes" slot="notes" />
+  </Footer>
+)}
+</slot>
+{analytics && <Consent blanc2={blanc2} />}
 {analytics && <script src="../scripts/site.js"></script>}
 </body>
 </html>

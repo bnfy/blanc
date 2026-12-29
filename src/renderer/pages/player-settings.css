@@ -1,0 +1,142 @@
+/* Player's Settings use the same Blanc palette and type as Recent Sites. */
+body.player-settings { -webkit-app-region: no-drag; }
+.player-settings-page {
+  max-width: 604px;
+  margin: 0 auto;
+  padding: 40px clamp(16px, 5vw, 28px) 28px;
+}
+.player-settings-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin: 0 3px 20px;
+  -webkit-app-region: drag;
+}
+.player-settings-heading h1 { font-size: 32px; overflow-wrap: anywhere; }
+.player-settings-heading span { font-weight: 650; color: var(--secondary); }
+
+.player-settings-section {
+  margin-top: 14px;
+  padding: 17px 19px;
+  border-radius: 18px;
+  border: 1px solid var(--card-border);
+  background: var(--surface);
+  box-shadow: var(--card-shadow);
+}
+.player-settings-section h2 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 740;
+}
+.player-settings-section h3 {
+  margin: 12px 0 0;
+  padding-top: 12px;
+  border-top: 1px solid var(--hairline);
+  font-size: 14px;
+  font-weight: 640;
+}
+.player-settings-hint, .player-settings-empty {
+  margin: 4px 0 0;
+  color: var(--secondary);
+  font-size: 13px;
+}
+.player-settings-list { margin: 0; padding: 0; list-style: none; }
+.player-settings-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--hairline);
+}
+.player-settings-row-text, .player-settings-row-detail {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.player-settings-row-text { font-weight: 630; }
+.player-settings-row-detail { font-size: 12px; font-weight: 500; color: var(--secondary); }
+
+.player-settings-section .player-settings-button {
+  flex: none;
+  max-width: 54%;
+  padding: 7px 13px;
+  border: 0;
+  border-radius: 99px;
+  background: var(--muted-surface);
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 620;
+  overflow-wrap: anywhere;
+}
+.player-settings-button:hover:not(:disabled) { background: var(--selected); }
+.player-settings-button:disabled { color: var(--secondary); cursor: default; }
+#sectionAbout {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  column-gap: 10px;
+}
+#version { overflow-wrap: anywhere; }
+#checkForUpdates {
+  grid-area: 1 / 2 / 3 / 3;
+  max-width: 32ch;
+  color: var(--on-accent);
+  background: var(--accent);
+}
+#checkForUpdates:hover { background: color-mix(in srgb, var(--accent) 90%, var(--canvas)); }
+.player-settings-switch, .player-settings-field {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 10px 0 0;
+}
+.player-settings-switch { cursor: pointer; }
+.player-settings-switch input {
+  appearance: none;
+  order: 1;
+  flex: none;
+  width: 38px;
+  height: 22px;
+  border-radius: 99px;
+  background: var(--secondary);
+  margin: 0 0 0 auto;
+  padding: 3px;
+  cursor: pointer;
+}
+.player-settings-switch input::before {
+  content: "";
+  display: block;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--paper);
+}
+.player-settings-switch input:checked { background: var(--toggle-on); }
+.player-settings-switch input:checked::before { transform: translateX(16px); }
+@media (prefers-reduced-motion: no-preference) {
+  .player-settings-switch input::before { transition: transform .14s ease; }
+}
+@media (forced-colors: active) {
+  .player-settings-switch input { appearance: auto; }
+  .player-settings-switch input::before { display: none; }
+}
+.player-settings-field input[type="text"], .player-settings-section select {
+  font: inherit;
+  padding: 8px 12px;
+  min-width: 0;
+  max-width: 100%;
+  color: var(--ink);
+  border: 1px solid var(--separator);
+  border-radius: 10px;
+  background-color: var(--paper);
+}
+.player-settings-section select { margin: 10px 0 4px; padding-right: 32px; }
+@media (max-width: 480px) {
+  .player-settings-field, #sectionAbout { display: block; }
+  .player-settings-field input, #checkForUpdates { margin-top: 10px; width: 100%; }
+}

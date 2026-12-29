@@ -1,6 +1,7 @@
 'use strict';
 
 const { isWindowsDefaultBrowser: readWindowsUserChoice } = require('./windows-default-browser');
+const { FLAVOR, isPlayer } = require('./flavor');
 
 // Default-browser state lives in LaunchServices/the OS, not settings.json.
 // canSet: a dev run must never register the bare Electron binary as a
@@ -9,8 +10,10 @@ const { isWindowsDefaultBrowser: readWindowsUserChoice } = require('./windows-de
 // so the answer comes from the real UserChoice key instead. Shared by the
 // pages:default-browser:* handlers, the moving-in checklist, the reminder
 // and the first-day default signal so all of them always agree.
-function canSetDefaultBrowser({ app, platform }) {
-  return app.isPackaged && platform !== 'linux';
+// Blanc Player is never a browser: it registers for no scheme and offers
+// nothing here.
+function canSetDefaultBrowser({ app, platform, flavor = FLAVOR }) {
+  return app.isPackaged && platform !== 'linux' && !isPlayer(flavor);
 }
 
 function createDefaultBrowserStatus({

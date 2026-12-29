@@ -1,7 +1,7 @@
 // electron-builder afterPack hook: compile every user-selectable macOS
 // colorway into a named Icon Composer stack inside one Assets.car. Selecting a
-// colorway at runtime therefore preserves macOS's own Default/Dark/Clear/Tinted
-// rendering (and its live tint color) instead of replacing it with a flat PNG.
+// colorway at runtime keeps macOS's own Light/Dark rendering instead of a flat
+// PNG; for Clear and Tinted, app-icon.js falls back to the bundle icon.
 const { spawn } = require('node:child_process');
 const fs = require('node:fs/promises');
 const os = require('node:os');
@@ -12,7 +12,7 @@ const { verifyPackagedUblock } = require('./verify-packaged-ublock');
 const { packageCompliance } = require('./package-compliance');
 const { verifyPackagedCompliance } = require('./verify-packaged-compliance');
 const { verifyPackagedCaptureRuntime } = require('./verify-packaged-capture-runtime');
-const { verifyPackagedBrowserRole } = require('./verify-packaged-browser-role');
+const { verifyPackagedBrowserRole, verifyPackagedNoBrowserRole } = require('./verify-packaged-browser-role');
 
 function iconComposerColor(hex) {
   const match = /^#([0-9a-f]{6})$/i.exec(hex);
@@ -32,6 +32,16 @@ function createIconDocument({
   imageName = 'sunrise-mark.png',
   preserveColor = true,
   layerName = 'Sunrise',
+  glass = false,
+  specular,
+  lighting,
+  shadow = { kind: 'neutral', opacity: 0.25 },
+  translucency = { enabled: false, value: 0.5 },
+  tileImageName = null,
+  darkTileImageName = null,
+  extraLayers = [],
+  rimImageName = null,
+  darkRimImageName = null,
 }) {
   const layer = {
     ...(!preserveColor ? {
@@ -41,7 +51,7 @@ function createIconDocument({
         { appearance: 'tinted', value: solid('#FFFFFF') },
       ],
     } : {}),
-    glass: false,
+    glass,
     'image-name': imageName,
     name: layerName,
   };
@@ -54,10 +64,73 @@ function createIconDocument({
       }],
     } : {}),
     groups: [{
-      layers: [layer],
-      shadow: { kind: 'neutral', opacity: 0.25 },
+      // Further parts of a mark drawn in pieces (a sun and its rays), each its
+      // own glass layer so macOS lights them one by one.
+      layers: [layer, ...extraLayers.map((extra) => ({
+        glass,
+        'image-name': extra.imageName,
+        name: extra.layerName,
+      }))],
+      shadow,
+      ...(specular !== undefined ? { specular } : {}),
+      ...(lighting ? { lighting } : {}),
+      translucency,
+    },
+    // A plain white outline behind the glass mark, its sticker edge; a dark
+    // rim, when given, replaces it in Dark. Both hide in Clear and Tinted,
+    // where macOS draws the mark over its own glass.
+    ...(rimImageName ? [{
+      layers: [
+        ...(darkRimImageName ? [{
+          glass: false,
+          'image-name': darkRimImageName,
+          name: 'DarkRim',
+          'hidden-specializations': [
+            { value: true },
+            { appearance: 'dark', value: false },
+            { appearance: 'tinted', value: true },
+          ],
+        }] : []),
+        {
+          glass: false,
+          'image-name': rimImageName,
+          name: 'Rim',
+          'hidden-specializations': [
+            ...(darkRimImageName ? [{ appearance: 'dark', value: true }] : []),
+            { appearance: 'tinted', value: true },
+          ],
+        },
+      ],
+      shadow: { kind: 'neutral', opacity: 0.3 },
       translucency: { enabled: false, value: 0.5 },
-    }],
+    }] : []),
+    // The tile drawn as an image behind the mark, so no appearance recolors
+    // it; a dark tile, when given, replaces it in Dark. Both hide in the
+    // Clear and Tinted styles ('tinted'), where an opaque image would cover
+    // the glass or tint background macOS draws there.
+    ...(tileImageName ? [{
+      layers: [
+        ...(darkTileImageName ? [{
+          glass: false,
+          'image-name': darkTileImageName,
+          name: 'DarkTile',
+          'hidden-specializations': [
+            { value: true },
+            { appearance: 'dark', value: false },
+            { appearance: 'tinted', value: true },
+          ],
+        }] : []),
+        {
+          glass: false,
+          'image-name': tileImageName,
+          name: 'Tile',
+          'hidden-specializations': [
+            ...(darkTileImageName ? [{ appearance: 'dark', value: true }] : []),
+            { appearance: 'tinted', value: true },
+          ],
+        },
+      ],
+    }] : [])],
     'supported-platforms': { squares: ['macOS'] },
   };
 }
@@ -71,6 +144,41 @@ function run(command, args) {
       else reject(new Error(`${command} exited ${code ?? `on signal ${signal}`}`));
     });
   });
+}
+
+async function writeMacIconPackages(workDir, names = {}) {
+  const root = path.join(__dirname, '..');
+  const sourceIcon = path.join(root, 'build/app-icons/Icon.icon');
+  const defaultIcon = path.join(workDir, 'Icon.icon');
+  await fs.cp(sourceIcon, defaultIcon, { recursive: true });
+  const iconPaths = [defaultIcon];
+
+  for (const definition of Object.values(APP_ICON_ASSETS)) {
+    if (definition.nativeName === 'Icon') continue; // committed default source
+    const iconDir = path.join(workDir, `${names[definition.nativeName] ?? definition.nativeName}.icon`);
+    const assetsDir = path.join(iconDir, 'Assets');
+    await fs.mkdir(assetsDir, { recursive: true });
+    const imageDir = definition.imageDir
+      ? path.join(root, definition.imageDir)
+      : path.join(sourceIcon, 'Assets');
+    const images = [
+      definition.imageName ?? 'sunrise-mark.png',
+      ...(definition.extraLayers ?? []).map((extra) => extra.imageName),
+      definition.rimImageName,
+      definition.darkRimImageName,
+      definition.tileImageName,
+      definition.darkTileImageName,
+    ].filter(Boolean);
+    for (const imageName of images) {
+      await fs.copyFile(path.join(imageDir, imageName), path.join(assetsDir, imageName));
+    }
+    await fs.writeFile(
+      path.join(iconDir, 'icon.json'),
+      `${JSON.stringify(createIconDocument(definition), null, 2)}\n`,
+    );
+    iconPaths.push(iconDir);
+  }
+  return iconPaths;
 }
 
 module.exports = async function afterPackAppIcons(context) {
@@ -92,33 +200,22 @@ module.exports = async function afterPackAppIcons(context) {
   // Apple reviews the packaged Info.plist, and LaunchServices only offers Blanc
   // as a default browser when the built bundle claims both the web schemes and
   // HTML documents. Fail here rather than ship a bundle that cannot be default.
+  // Blanc Player (spec 2026-11-29) is never a browser and keeps one icon,
+  // Blanc's Sunrise 2 (compiled by electron-builder from build.mac.icon): check
+  // the opposite role and skip Blanc's catalog of icon choices.
+  const player = context.packager.appInfo.id === 'me.bnfy.blanc.player';
+  if (player) {
+    verifyPackagedNoBrowserRole(macAppPath);
+    return;
+  }
   verifyPackagedBrowserRole(macAppPath);
 
-  const root = path.join(__dirname, '..');
-  const sourceIcon = path.join(root, 'build/app-icons/Icon.icon');
   const workDir = await fs.mkdtemp(path.join(os.tmpdir(), 'blanc-app-icons-'));
   const outputDir = path.join(workDir, 'compiled');
 
   try {
     await fs.mkdir(outputDir);
-    const iconPaths = [sourceIcon];
-
-    for (const definition of Object.values(APP_ICON_ASSETS)) {
-      if (definition.nativeName === 'Icon') continue; // committed default source
-      const iconDir = path.join(workDir, `${definition.nativeName}.icon`);
-      const assetsDir = path.join(iconDir, 'Assets');
-      await fs.mkdir(assetsDir, { recursive: true });
-      const imageName = definition.imageName ?? 'sunrise-mark.png';
-      await fs.copyFile(
-        path.join(sourceIcon, 'Assets', imageName),
-        path.join(assetsDir, imageName),
-      );
-      await fs.writeFile(
-        path.join(iconDir, 'icon.json'),
-        `${JSON.stringify(createIconDocument(definition), null, 2)}\n`,
-      );
-      iconPaths.push(iconDir);
-    }
+    const iconPaths = await writeMacIconPackages(workDir);
 
     await run('/usr/bin/xcrun', [
       'actool',
@@ -146,3 +243,4 @@ module.exports = async function afterPackAppIcons(context) {
 
 module.exports.createIconDocument = createIconDocument;
 module.exports.iconComposerColor = iconComposerColor;
+module.exports.writeMacIconPackages = writeMacIconPackages;

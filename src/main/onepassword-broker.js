@@ -33,10 +33,16 @@ function fixedErrorCode(error) {
       || /desktop session expired|auth(?:entication|orization)? expired|invalid client id/i.test(message)) {
     return 'session-expired';
   }
+  // The SDK couldn't find or load 1Password's IPC library. Since SDK 0.6.0,
+  // createClient rejects with the cause: "desktop application not found", or
+  // process.dlopen's own error (ERR_DLOPEN_FAILED, whose message names the
+  // library path), or a library without sendMessage. SDK 0.5.0 logged those
+  // and failed later with "Native library is not available".
+  if (error?.code === 'ERR_DLOPEN_FAILED') return 'desktop-unavailable';
   // `IPC operation failed: -2` means 1Password's library loaded but found no
   // SDK integration endpoint: the app is not running, or Settings → Developer
   // → Integrate with 1Password SDKs is off. Observed on Linux, 1Password 8.12.40.
-  if (/desktop application not found|native library is not available|IPC operation failed: -2\b/i.test(message)) {
+  if (/desktop application not found|failed to initialize native library|native library is not available|IPC operation failed: -2\b/i.test(message)) {
     return 'desktop-unavailable';
   }
   if (/account.*not found|unknown account|no account/i.test(message)) return 'account-not-found';

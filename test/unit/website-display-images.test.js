@@ -26,41 +26,43 @@ test('Start Page layout copies keep the Display P3 profile of their captures', a
   }
 });
 
-test('phones get frameless, focused crops of every framed capture', () => {
-  const css = fs.readFileSync(path.join(site, 'src/styles/home.css'), 'utf8');
-  const start = css.indexOf('/* Phones: drop the device frames');
-  assert.ok(start > 0, 'phone crop block not found');
-  const phone = css.slice(start, css.indexOf('\n}\n', css.indexOf('@media (max-width: 760px)', start)));
-  assert.match(phone, /\.device-frame \.device-shell \{\s*display: none;/);
-  assert.match(phone, /aspect-ratio: 4 \/ 3;/);
-  assert.match(phone, /\.home-cinema \.device \{\s*padding-bottom: \d+px;/, 'the frameless capture needs space above the dark section');
-  // The scroll motion's home-screen keyframes end on transform: none and hold
-  // it, so the phone crop must center without a transform.
-  const img = phone.match(/\.device-frame \.device-screen img \{([^}]*)\}/);
-  assert.ok(img, 'phone capture rule not found');
-  assert.match(img[1], /height: 100%;/);
-  assert.match(img[1], /object-fit: cover;/);
-  assert.doesNotMatch(img[1], /transform/);
-});
-
 test('pages use the light copies while full-size links keep the pinned captures', () => {
   const read = file => fs.readFileSync(path.join(site, file), 'utf8');
-  const home = read('src/pages/index.astro');
+  const home = read('src/pages/blanc-1/tour.astro');
   for (const name of ['rest', 'tabs', 'command']) {
     assert.match(home, new RegExp(`<source media="\\(max-width: 760px\\)" srcset="/revamp/island-smithsonian-${name}-v1.36.0-800\\.webp"`));
     assert.match(home, new RegExp(`src="/revamp/island-smithsonian-${name}-v1.36.0-display\\.webp"`));
   }
   // Pages never load the pinned lossless originals directly.
   assert.doesNotMatch(home + read('src/components/GestureDemo.astro'), /src="\/revamp\/(island-roman-[a-z]+|champagne-desktop-v2|space-black-laptop-v2)\.webp"/);
-  assert.match(home, /src="\/revamp\/space-black-laptop-v2-display\.webp"/);
   assert.doesNotMatch(home + read('src/scripts/home.js'), /-v1\.31\.0\.png/);
   const guide = read('src/pages/features/start-page.astro');
   assert.doesNotMatch(guide, /<img src="\/feature-captures\/[a-z]+-v1\.31\.0\.png"/);
-  assert.match(guide, /href="\/feature-captures\/ledger-v1\.38\.0\.png"/);
+  assert.doesNotMatch(guide, /feature-captures|StartPageGallery/);
+  assert.ok(fs.existsSync(path.join(site, 'public/feature-captures/mahjong-refresh-v1.49.0.png')));
+  const preview = read('src/components/KickturnPreview.astro');
+  for (const name of ['stride', 'photographer', 'start-page-kickturn', 'start-page-kickturn-night']) {
+    const asset = '/blanc-2/' + name + '.webp';
+    assert.ok((guide + preview).includes(asset), asset);
+    assert.ok(fs.statSync(path.join(site, 'public', asset)).size < 300 * 1024, asset);
+  }
   // Below the opening screen, captures wait until they are scrolled near.
   const escape = text => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  // (The later wallpapers are lazy too: website-home-demos.test.js.)
-  for (const capture of ['billboard-v1.38.0']) {
+  for (const capture of ['start-widgets-v1.51.0']) {
     assert.match(home, new RegExp(`src="${escape(`/feature-captures/${capture}.webp`)}"[^>]*loading="lazy"`), capture);
   }
+});
+
+// The homepage's floating Island window (docs/website-captures-float-island-v1.40.0.json):
+// the hidden capture whole and at phone width, and the macOS window buttons
+// cut from the revealed capture at exactly their measured place.
+test('the floating Island window has its display copies and the window buttons’ crop', () => {
+  const ledger = JSON.parse(fs.readFileSync(path.join(site, '../docs/website-captures-float-island-v1.40.0.json'), 'utf8'));
+  const { trafficLightsRect: lights, scale } = ledger.measured;
+  const entry = (output) => manifest.find((item) => item.output === output);
+  assert.deepEqual([entry('revamp/float-island-hidden-v1.40.0-display.webp')?.width, entry('revamp/float-island-hidden-v1.40.0-display.webp')?.height], [2560, 1600]);
+  assert.equal(entry('revamp/float-island-hidden-v1.40.0-800.webp')?.width, 800);
+  const crop = entry('revamp/float-island-lights-v1.40.0.webp');
+  assert.equal(crop?.source, 'feature-captures/float-island-revealed-v1.40.0.png');
+  assert.deepEqual([crop.width, crop.height], [lights.width * scale, lights.height * scale]);
 });

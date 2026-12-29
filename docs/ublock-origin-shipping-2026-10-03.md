@@ -710,6 +710,18 @@ bound to their own token; POST is never replayed. Startup failures, private
 tabs and security-posture failures are unchanged. Design:
 `docs/superpowers/specs/2026-10-06-ubo-automatic-recovery-design.md`.
 
+## Tabs after an outage (2026-12-07)
+
+After a user report of tabs left unusable by a uBO outage: Reload on an error
+page now retries the failed address; main-frame GET loads cancelled while uBO
+is down (not only during an automatic episode) reload once it is back; after
+automatic restarts run out, uBO tries again once the 3-per-10-minutes budget
+allows, at least 60 s later; Restart uBlock Origin is offered in the shield
+popover and on the blocked page; and the crash ledger records uBO outages
+(codes only, at most 20 of its 50 entries). Still fail closed, never
+substituted. Design:
+`docs/superpowers/specs/2026-12-07-ubo-outage-tab-recovery-design.md`.
+
 ## Decision-deadline grace (2026-10-06)
 
 A critical uBO decision whose timeout callback runs at least 100 ms late,
@@ -719,3 +731,17 @@ on-time timeout still fails closed exactly as before; no request is sent
 undecided during grace. Under a coincident freeze a genuinely late answer can
 be accepted within that bound. The base deadlines are unchanged. Design:
 `docs/superpowers/specs/2026-10-06-ubo-deadline-grace-design.md`.
+
+## FSF reply (2026-10-21)
+
+On October 21, 2026 the FSF Licensing and Compliance Manager answered ticket
+#2769466 (and the follow-up availability request). The FSF made no
+determination: it said it cannot answer without giving legal advice, because
+what makes a work a derivative depends on the applicable copyright law. It
+pointed to its published GPL plugins FAQ, noted that releasing a program under
+the GPL is the easiest way to comply, and said it is not affiliated with the
+uBlock project, whose authors as copyright holders are best placed to answer.
+It gave no referral, no assessment and no fee quote, and the ticket is closed
+on that reply. No FSF approval or clearance exists or is claimed; the October 3
+release basis above is unchanged, and contacting the uBlock authors or outside
+counsel remains an owner decision.

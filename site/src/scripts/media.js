@@ -5,6 +5,12 @@
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 const status = document.querySelector('[data-media-status]');
 
+for (const link of document.querySelectorAll('.media-screens a')) {
+  link.addEventListener('click', () => {
+    document.querySelector('input[name="asset"][value="screens"]').checked = true;
+  });
+}
+
 /* ---------- copy ---------- */
 
 function copyWithSelection(text) {
@@ -14,10 +20,14 @@ function copyWithSelection(text) {
   field.style.position = 'fixed';
   field.style.opacity = '0';
   document.body.append(field);
-  field.select();
-  const copied = document.execCommand('copy');
-  field.remove();
-  if (!copied) throw new Error('copy unavailable');
+  const focus = document.activeElement;
+  try {
+    field.select();
+    if (!document.execCommand('copy')) throw new Error('copy unavailable');
+  } finally {
+    field.remove();
+    focus?.focus({ preventScroll: true });
+  }
 }
 
 // The async clipboard can be missing (insecure contexts) or refuse the write
@@ -31,6 +41,7 @@ async function writeClipboard(text) {
 }
 
 for (const button of document.querySelectorAll('.media-copy[data-copy]')) {
+  button.hidden = false;
   let reset = 0;
   button.addEventListener('click', async () => {
     clearTimeout(reset);
@@ -93,6 +104,7 @@ function setCurrent(id) {
 if (index && now && links.length) {
   links[0].setAttribute('aria-current', 'location');
   const sections = order.map((id) => document.getElementById(id)).filter(Boolean);
+  const picker = document.querySelector('.media-heading');
 
   // The current section is the last one whose top has passed a line a third
   // of the way down the viewport.
@@ -109,8 +121,8 @@ if (index && now && links.length) {
       active = sections[sections.length - 1];
     }
     setCurrent(active.id);
-    const stuckTop = parseFloat(getComputedStyle(index).top) || 0;
-    index.classList.toggle('is-stuck', index.getBoundingClientRect().top <= stuckTop + 0.5 && scrollY > 0);
+    // Keep the asset picker clickable until it has scrolled out of view.
+    index.classList.toggle('is-stuck', picker.getBoundingClientRect().bottom <= 0);
   }
   const schedule = () => { if (!frame) frame = requestAnimationFrame(update); };
   addEventListener('scroll', schedule, { passive: true });

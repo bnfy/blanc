@@ -1,0 +1,156 @@
+---
+const actions = [
+  ['tab', 'Open as tab', 'OpenAsTab'],
+  ['split', 'Keep as split', 'KeepSplit'],
+  ['close', 'Close Glance', 'Close'],
+];
+const lineup = [['12:00', 'Skate jam'], ['14:00', 'BMX finals'], ['16:00', 'Open skate']];
+---
+<section class="glance-demo" aria-labelledby="glance-section-0">
+  <div class="guide-split">
+    <div>
+      <slot />
+      <div class="sample-actions" hidden>
+        <button type="button" data-reset>Reset demo <span aria-hidden="true">↺</span></button>
+        <button type="button" data-third hidden>Float a third tab</button>
+        <output></output>
+      </div>
+    </div>
+    <div class="sample-window" role="group" aria-label="Glance demo" data-view="card">
+      <div class="park-poster">
+        <b>Park<br /> day.</b>
+        <img src="/blanc-2/rider-680.webp" width="680" height="510" alt="BMX rider in midair" loading="lazy" />
+        <img src="/blanc-2/skater-680.webp" width="680" height="544" alt="Skateboarder in midair" loading="lazy" hidden />
+        <button type="button" data-poster hidden>Next poster <span aria-hidden="true">→</span></button>
+      </div>
+      <div class="split-pane" hidden></div>
+      <div class="sample-card">
+        <div class="sample-bar">
+          <button type="button" data-move disabled aria-label="Move or resize Glance" aria-describedby="move-hint">
+            GLANCE <svg aria-hidden="true"><use href="/blanc-2/glance-controls.svg#glanceMove" /></svg>
+          </button>
+          <span id="move-hint" class="sr-only">Use arrows to move, Option or Alt and arrows to resize, and Enter to reset.</span>
+          {actions.map(([action, name, icon]) =>
+            <button type="button" data-view-button={action} disabled aria-label={name} title={name}>
+              <svg aria-hidden="true"><use href={'/blanc-2/glance-controls.svg#glance' + icon} /></svg>
+            </button>
+          )}
+        </div>
+        <div class="park-list">
+          <b>Lineup<span>.</span></b>
+          {lineup.map(([time, event]) => <div><time>{time}</time>{event}</div>)}
+        </div>
+        <div class="park-list park-hours" hidden>
+          <b>Hours<span>.</span></b>
+          <div><time>10:00</time> Gates open</div>
+          <div><time>17:00</time> Last entry</div>
+          <div><time>18:00</time> Park closes</div>
+        </div>
+        <span class="sample-resize" aria-hidden="true"></span>
+      </div>
+    </div>
+  </div>
+</section>
+<script>
+  const demo = document.querySelector<HTMLElement>('.glance-demo')!;
+  const stage = demo.querySelector<HTMLElement>('.sample-window')!;
+  const card = stage.querySelector<HTMLElement>('.sample-card')!;
+  const move = card.querySelector<HTMLButtonElement>('[data-move]')!;
+  const actions = demo.querySelector<HTMLElement>('.sample-actions')!;
+  const reset = actions.querySelector<HTMLButtonElement>('[data-reset]')!;
+  const third = actions.querySelector<HTMLButtonElement>('[data-third]')!;
+  const lineup = card.querySelector<HTMLElement>('.park-list')!;
+  const hours = card.querySelector<HTMLElement>('.park-hours')!;
+  const pane = stage.querySelector<HTMLElement>('.split-pane')!;
+  const status = actions.querySelector('output')!;
+  const next = stage.querySelector<HTMLButtonElement>('[data-poster]')!;
+  const posters = stage.querySelectorAll('img');
+  actions.hidden = next.hidden = false;
+  move.disabled = false;
+  next.onclick = () => {
+    posters.forEach(img => img.hidden = !img.hidden);
+    status.textContent = stage.querySelector('img:not([hidden])')!.getAttribute('alt');
+  };
+  function show(view: string) {
+    const overSplit = stage.dataset.view === 'overlay';
+    if (view === 'close' && overSplit) view = 'split';
+    const messages: Record<string, string> = {
+      card: 'Demo reset.',
+      overlay: 'Park hours shown over both pages.',
+      split: 'Both pages are in Split View.',
+      tab: (overSplit ? 'Hours' : 'Lineup') + ' opened as a tab.',
+      close: 'Card closed. Both tabs stay open.',
+    };
+    stage.dataset.view = view;
+    status.textContent = messages[view];
+    card.removeAttribute('style');
+    third.hidden = view !== 'split';
+    pane.hidden = view !== 'overlay';
+    hours.hidden = view !== 'overlay' && !(view === 'tab' && overSplit);
+    if (hours.hidden) card.insertBefore(lineup, hours);
+    else pane.append(lineup);
+    if (view === 'card') posters.forEach((img, i) => img.hidden = i !== 0);
+    const focus = view === 'card' || view === 'overlay' ? move : view === 'split' ? third : reset;
+    focus.focus({ preventScroll: true });
+  }
+  third.onclick = () => show('overlay');
+  reset.onclick = () => show('card');
+  stage.querySelectorAll<HTMLButtonElement>('[data-view-button]').forEach(button => {
+    button.disabled = false;
+    button.onclick = () => show(button.dataset.viewButton!);
+  });
+
+  // Keep the header and grip reachable, including after a viewport change.
+  const frame = () => ({ x: card.offsetLeft, y: card.offsetTop, w: card.offsetWidth, h: card.offsetHeight });
+  const clamp = (n: number, min: number, max: number) => Math.min(Math.max(n, min), max);
+  function place(start: ReturnType<typeof frame>, dx: number, dy: number, resize: boolean) {
+    const width = stage.clientWidth, height = stage.clientHeight;
+    const w = clamp(start.w + (resize ? dx : 0), 216, width - (resize ? start.x : 0));
+    const h = clamp(start.h + (resize ? dy : 0), 206, height - (resize ? start.y : 0));
+    const x = clamp(start.x + (resize ? 0 : dx), 0, width - w);
+    const y = clamp(start.y + (resize ? 0 : dy), 0, height - h);
+    Object.assign(card.style, { width: w + 'px', height: h + 'px', left: x + 'px', top: y + 'px' });
+  }
+  new ResizeObserver(() => {
+    if (card.style.width) place(frame(), 0, 0, false);
+  }).observe(stage);
+
+  const bar = card.querySelector<HTMLElement>('.sample-bar')!;
+  const grip = card.querySelector<HTMLElement>('.sample-resize')!;
+  for (const handle of [bar, grip]) {
+    handle.onpointerdown = e => {
+      if (!e.isPrimary || e.button !== 0 || (e.target as Element).closest('[data-view-button]')) return;
+      const start = frame();
+      handle.setPointerCapture(e.pointerId);
+      handle.onpointermove = event => {
+        if (event.pointerId === e.pointerId && handle.hasPointerCapture(event.pointerId)) {
+          place(start, event.clientX - e.clientX, event.clientY - e.clientY, handle === grip);
+        }
+      };
+      handle.onlostpointercapture = () => handle.onpointermove = null;
+    };
+  }
+  function resetFrame() {
+    card.removeAttribute('style');
+    status.textContent = 'Card reset.';
+  }
+  bar.ondblclick = resetFrame;
+  bar.onkeydown = e => {
+    if (e.key === 'Escape') return show('close');
+    if (e.target !== move) return;
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      return resetFrame();
+    }
+    const step = e.shiftKey ? 64 : 16;
+    const arrows: Record<string, number[]> = {
+      ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step],
+    };
+    if (!arrows[e.key]) return;
+    e.preventDefault();
+    const [dx, dy] = arrows[e.key];
+    place(frame(), dx, dy, e.altKey);
+    const { x, y, w, h } = frame();
+    status.textContent = e.altKey ? `Size ${w} × ${h}` : `Position ${x}, ${y}`;
+  };
+</script>

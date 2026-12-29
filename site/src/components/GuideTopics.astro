@@ -1,24 +1,47 @@
 ---
 import topics from "../data/guide-topics.json";
+import TrustIcon from "./TrustIcon.astro";
+const betaGuides = new Map([
+  ['island', 'See the Blanc 2 Island guide'],
+  ['command-palette', 'See Blanc 2 shortcuts and commands'],
+  ['sync', 'See how Sync works in Blanc 2'],
+  ['profiles', 'See how profiles work in Blanc 2'],
+  ['workspaces', 'See how Spaces work in Blanc 2'],
+  ['start-page', 'Customize the Start Page in Blanc 2'],
+  ['quiet-tabs', 'See how Quiet Tabs work in Blanc 2'],
+  ['vertical-tabs', 'See vertical tabs in Blanc 2'],
+  ['tab-groups', 'See how to group tabs in Blanc 2'],
+  ['reopen-closed-tabs', 'See how to reopen tabs in Blanc 2'],
+  ['glance', 'See Glance in Blanc 2'],
+  ['mouse-gestures', 'See mouse gestures in Blanc 2'],
+]);
 const components = import.meta.glob("./guides/*.astro", { eager: true });
-const { page } = Astro.props;
+// icons: optional { topicId: TrustIcon name } drawn before each label.
+// ids: optional list of this page's topic ids, rendered in that order
+// (the Support page groups its guides by topic).
+const { page, icons = {}, ids, product, linksOnly = false } = Astro.props;
+const pageTopics = topics.filter((topic) => topic.page === page);
+const shown = ids
+  ? ids.map((id) => pageTopics.find((topic) => topic.id === id)).filter(Boolean)
+  : pageTopics;
 ---
 
 {
-  topics
-    .filter((topic) => topic.page === page)
+  shown
     .map((topic) => {
+      if (linksOnly) return topic.supportOnly ? null : <a href={`/features/${topic.slug ?? topic.id}`}>{topic.label}</a>;
       const Guide = components[`./guides/${topic.id}.astro`].default;
       return (
         <details class="answer-topic" id={topic.id} data-search-topic>
           <>
             <summary>
-              {topic.label}
+              {icons[topic.id] && <TrustIcon name={icons[topic.id]} />}
+              {product ? <b class="answer-title"><small>{product}<span class="sr-only"> · </span></small>{topic.label}</b> : topic.label}
               <span aria-hidden="true">+</span>
             </summary>
             <div class="answer-body">
               <Guide />
-              <p><a href={`/features/${topic.id}`}>Read the full guide →</a></p>
+              {!topic.supportOnly && <p><a href={`/features/${topic.slug ?? topic.id}`}>{betaGuides.get(topic.id) ?? 'Read the full guide'} →</a></p>}
             </div>
           </>
         </details>

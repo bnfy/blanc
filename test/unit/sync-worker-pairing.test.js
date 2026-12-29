@@ -77,7 +77,10 @@ test('a request over 4096 bytes is refused with 413 and nothing stored', async (
   assert.equal(bad.status, 400);
 });
 
-test('the eleventh pair GET from one IP in a minute is 429; blob routes are unaffected', async () => {
+test('the eleventh pair GET from one IP in a minute is 429; blob routes are unaffected', async (t) => {
+  // The limit counts per clock minute; hold the clock so a slow runner can't
+  // cross a minute boundary between the tenth and eleventh request.
+  t.mock.method(Date, 'now', () => 1_765_000_020_000);
   const env = storage();
   for (let i = 0; i < 10; i += 1) assert.equal((await send(env, 'GET', pairUrl('c'.repeat(64)))).status, 404);
   const eleventh = await send(env, 'GET', pairUrl('c'.repeat(64)));

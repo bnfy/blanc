@@ -1,0 +1,91 @@
+.blocking-guide .guide-intro { padding-block: clamp(64px, 6.7vw, 112px) clamp(76px, 7vw, 116px); }
+.blocking-guide h1 { font-size: min(7.25vw, 115px); line-height: .91; margin-block: .28em .32em; }
+.blocker-art { position: relative; container-type: inline-size; aspect-ratio: 1.42; user-select: none; }
+.blocker-save { display: block; position: absolute; top: 4%; left: 2%; width: 100%; height: auto; }
+.blocker-impact { position: absolute; top: -6%; left: -8%; width: 22%; fill: var(--orange); }
+.blocker-name {
+  display: flex;
+  align-items: center;
+  gap: .4em;
+  width: max-content;
+  position: absolute;
+  bottom: 9%;
+  left: 7%;
+  font-size: 4.8cqw;
+  line-height: 1;
+  font-weight: 640;
+  padding: .4em 1.03em .4em .6em;
+  border-radius: 4em;
+  background: #2c2925;
+  color: var(--paper);
+  transform: rotate(-7deg);
+  box-shadow: inset 0 2px 3px #fff2, inset 0 -2px 4px #fff2, 0 .6em 1.25em #43200032;
+}
+.blocker-name img { width: 1.62em; height: 1.62em; }
+.protection-try { background: var(--coal); color: var(--paper); }
+.protection-try .guide-split { align-items: center; }
+.protection-try a:hover { color: var(--gold); }
+.protection-try a:focus-visible { outline-color: var(--gold); }
+.protection-try p + p { margin-top: 1em; color: #c9c1b1; max-width: 31ch; text-wrap: pretty; }
+.protection-demo {
+  width: min(100%, 455px);
+  justify-self: center;
+  border-radius: 1.65em;
+  background: #2b2824;
+  box-shadow: inset 0 1px 2px #fff4, 0 1.6em 3em #0004;
+  padding: 1.15em;
+  font-size: clamp(16px, 1.33vw, 20px);
+  line-height: 1.32;
+}
+.protection-heading { display: flex; align-items: center; gap: .86em; padding: .28em .34em 1.1em; }
+.protection-heading strong { display: block; font-size: 1.34em; font-weight: 670; }
+.protection-heading svg { width: 2.62em; height: 2.62em; color: var(--gold); }
+.protection-demo small { color: #d4ccbe; font-size: .91em; display: block; }
+.protection-provider, .protection-connection, .protection-toggle { display: flex; align-items: center; justify-content: space-between; gap: .5em; }
+.protection-provider, .protection-connection { padding: .9em .44em; }
+.protection-provider { border-top: 1px solid #fff2; }
+.protection-provider strong { display: block; margin-top: .16em; font-size: 1.1em; font-weight: 640; }
+.protection-panel { border-radius: 1em; padding: .5em 1em 1.03em; background: #ffffff0c; }
+.protection-toggle { min-height: 3.2em; font-weight: 580; cursor: pointer; position: relative; padding: .35em 0; }
+.protection-state { white-space: nowrap; }
+.protection-toggle input { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
+.protection-lever { flex: none; background: #625e57; width: 2.7em; padding: .2em; border-radius: 2em; }
+.protection-lever::before { display: block; content: ''; width: 1.2em; height: 1.2em; background: var(--paper); border-radius: 50%; }
+.protection-toggle input:checked + .protection-lever { background: var(--gold); }
+.protection-toggle input:checked + .protection-lever::before { background: var(--ink); transform: translateX(1.1em); }
+.protection-toggle input:focus-visible + .protection-lever { outline: 2px solid var(--paper); outline-offset: 4px; }
+.protection-demo:has(input:checked) .allows-ads, .protection-demo:has(input:not(:checked)) .blocks-ads { display: none; }
+/* Keep both status lines in the grid so wrapping on small screens never moves the switch. */
+.protection-count span { grid-area: 1 / 1; }
+.protection-demo:has(input:checked) .protection-count .allows-ads,
+.protection-demo:has(input:not(:checked)) .protection-count .blocks-ads { display: block; visibility: hidden; }
+.protection-count { display: grid; font-weight: 600; color: var(--gold); margin: .37em 0 .35em; }
+.protection-demo:has(input:not(:checked)) :is(.protection-count, .protection-heading svg) { color: #d4ccbe; }
+.protection-connection { font-size: .94em; color: #d4ccbe; padding-bottom: .2em; }
+
+.blocking-guide .guide-answers p + p { margin-top: -.35em; }
+.blocking-guide .guide-end p { max-width: 49ch; margin-inline: auto; text-wrap: pretty; }
+.blocking-guide .guide-end p + p { margin-top: 1.45em; }
+.blocking-guide .guide-end h2 + p { margin-top: 1.2em; font-size: 1em; }
+.blocking-guide .guide-end .guide-button { margin-top: 1.45em; }
+@media (prefers-reduced-motion: no-preference) {
+  .protection-lever, .protection-lever::before { transition: transform 160ms ease, background-color 160ms ease; }
+  .protection-demo:has(input:checked) .protection-count .blocks-ads,
+  .protection-demo:has(input:not(:checked)) .protection-count .allows-ads { animation: blocked-count .22s ease-out; }
+  @keyframes blocked-count { from { opacity: .25; transform: translateY(.18em); } }
+  .blocker-impact { transform-origin: bottom right; animation: blocker-hit .48s cubic-bezier(.21,1.65,.6,1) both; }
+  @keyframes blocker-hit { from { opacity: 0; transform: scale(.3); } }
+}
+@media (max-width: 800px) {
+  .blocking-guide h1 { font-size: min(16vw, 95px); }
+  .blocking-guide .guide-intro { gap: 3.2em; padding-block: 40px 60px; }
+  .blocker-art { width: 92%; justify-self: center; }
+  .protection-try h2 br { display: none; }
+  .protection-try p + p { max-width: 46ch; }
+  .protection-demo { justify-self: start; }
+}
+@media (max-width: 480px) {
+  .protection-demo { padding: .85em; }
+  .protection-panel { padding-inline: .75em; }
+  .blocking-guide .guide-actions { gap: 1em; }
+}

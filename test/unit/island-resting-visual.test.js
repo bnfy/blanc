@@ -28,14 +28,21 @@ test('resting island tokens preserve the website material and canonical geometry
     dark: 'rgba(31,31,31,.94)',
     private: 'rgba(25,25,25,.94)',
   });
-  // Private tones the top catch-light down to a hairline on its deeper ink.
+  // The edge is a translucent ink so it takes on the page beneath it.
+  assert.deepEqual(token('island-resting-edge'), {
+    light: 'rgba(14,14,14,.10)',
+    dark: 'rgba(245,245,245,.10)',
+    private: 'rgba(245,245,245,.10)',
+  });
+  // Dark and private tone the top catch-light down to a faint line, where
+  // light mode's bright edge reads as a glare.
   assert.deepEqual(token('shadow-island-resting'), {
     light: 'inset 0 1px 0 rgba(255,255,255,.72), inset 0 -1px 0 rgba(14,14,14,.035), 0 5px 18px -12px rgba(14,14,14,.24)',
-    dark: 'inset 0 1px 0 rgba(255,255,255,.72), inset 0 -1px 0 rgba(14,14,14,.035), 0 5px 18px -12px rgba(14,14,14,.24)',
+    dark: 'inset 0 1px 0 rgba(255,255,255,.10), inset 0 -1px 0 rgba(0,0,0,.2), 0 5px 18px -12px rgba(0,0,0,.5)',
     private: 'inset 0 1px 0 rgba(255,255,255,.07), inset 0 -1px 0 rgba(14,14,14,.035), 0 5px 18px -12px rgba(14,14,14,.24)',
   });
   assert.deepEqual(token('island-resting-height'), { common: '44px' });
-  assert.deepEqual(token('island-resting-radius'), { common: '17px' });
+  assert.deepEqual(token('island-resting-radius'), { common: '20px' });
   assert.deepEqual(token('strip-h'), { common: '68px' });
 });
 
@@ -45,8 +52,12 @@ test('resting island counter-scales fixed geometry and grows every element toget
   assert.match(pill, /height:\s*calc\(var\(--island-resting-height\) \/ var\(--pill-zoom\)\)/);
   assert.match(pill, /padding:\s*0 14px/);
   assert.match(pill, /border-radius:\s*calc\(var\(--island-resting-radius\) \/ var\(--pill-zoom\)\)/);
+  // Continuous corners: the surface layer follows the pill's shape too.
+  assert.match(pill, /corner-shape:\s*squircle/);
+  assert.match(face, /corner-shape:\s*inherit/);
   assert.match(pill, /transform:\s*none/);
   assert.match(face, /background:\s*var\(--island-resting-surface\)/);
+  assert.match(face, /border:\s*1px solid var\(--island-resting-edge\)/);
   assert.match(face, /backdrop-filter:\s*blur\(16px\)/);
   assert.match(face, /box-shadow:\s*var\(--shadow-island-resting\)/);
   assert.doesNotMatch(face, /box-shadow:[^;]*--island-k/);

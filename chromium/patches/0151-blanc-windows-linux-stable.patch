@@ -1,0 +1,442 @@
+diff --git a/build/config/chrome_build.gni b/build/config/chrome_build.gni
+--- a/build/config/chrome_build.gni
++++ b/build/config/chrome_build.gni
+@@ -102,8 +102,8 @@ declare_args() {
+   branding_file_path = "//chrome/app/theme/$branding_path_component/BRANDING"
+   if (blanc_beta_channel) {
+     branding_file_path = "//blanc/branding/beta/BRANDING"
+-  } else if (blanc_mac_packaged) {
+-    # Blanc for macOS takes over Electron Blanc's identity.
++  } else if (blanc_mac_packaged || blanc_win_packaged || blanc_linux_packaged) {
++    # Blanc itself, which replaces Electron Blanc.
+     branding_file_path = "//blanc/branding/release/BRANDING"
+   }
+ }
+diff --git a/chrome/browser/buildflags.gni b/chrome/browser/buildflags.gni
+--- a/chrome/browser/buildflags.gni
++++ b/chrome/browser/buildflags.gni
+@@ -19,5 +19,5 @@ declare_args() {
+   # Detect updates and notify the user for Google Chrome across all platforms.
+   # Chromium does not use an auto-updater.
+   enable_update_notifications =
+-      is_chrome_branded || (is_linux && blanc_channel == "beta")
++      is_chrome_branded || (is_linux && blanc_linux_packaged)
+ }
+diff --git a/chrome/browser/ui/webui/help/BUILD.gn b/chrome/browser/ui/webui/help/BUILD.gn
+--- a/chrome/browser/ui/webui/help/BUILD.gn
++++ b/chrome/browser/ui/webui/help/BUILD.gn
+@@ -55,8 +55,8 @@ source_set("help") {
+   }
+ 
+   if (is_win) {
+-    # Blanc: the Windows beta checks for updates through Blanc's updater.
+-    if (is_chrome_branded || blanc_channel == "beta") {
++    # Blanc: Blanc and Blanc Beta check for updates through Blanc's updater.
++    if (is_chrome_branded || blanc_win_packaged) {
+       sources = [ "version_updater_win.cc" ]
+       deps += [
+         "//chrome/app:generated_resources_grit",
+diff --git a/chrome/browser/ui/webui/settings/settings_ui.cc b/chrome/browser/ui/webui/settings/settings_ui.cc
+--- a/chrome/browser/ui/webui/settings/settings_ui.cc
++++ b/chrome/browser/ui/webui/settings/settings_ui.cc
+@@ -281,7 +281,7 @@ SettingsUI::SettingsUI(content::WebUI* web_ui)
+   // status About shows. The Electron importer's row shows on the Mac, and on
+   // Windows and Linux everywhere but the betas, whose import there has not
+   // been checked on a real install (the replacement imports on first launch).
+-  html_source->AddBoolean("blancWindowsUpdater", blanc_prototype::IsBetaBuild() && BUILDFLAG(IS_WIN));
++  html_source->AddBoolean("blancWindowsUpdater", blanc_prototype::IsPackagedWindowsBuild());
+ #if BUILDFLAG(IS_MAC)
+   html_source->AddBoolean("blancProfileImportAvailable", true);
+ #else
+diff --git a/chrome/browser/upgrade_detector/upgrade_detector.cc b/chrome/browser/upgrade_detector/upgrade_detector.cc
+--- a/chrome/browser/upgrade_detector/upgrade_detector.cc
++++ b/chrome/browser/upgrade_detector/upgrade_detector.cc
+@@ -36,7 +36,7 @@
+ #include "ui/base/idle/idle.h"
+ 
+ #if BUILDFLAG(IS_LINUX)
+-#include "blanc/buildflags.h"
++#include "blanc/common/packaged_build.h"
+ #endif
+ 
+ namespace {
+@@ -382,8 +382,8 @@ bool UpgradeDetector::ShouldRelaunchFast() {
+ bool UpgradeDetector::ShouldFetchLastServedDate() const {
+   DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
+ #if BUILDFLAG(IS_LINUX)
+-#if BUILDFLAG(BLANC_BETA_CHANNEL)
+-  // Blanc Beta gets its updates from apt or dnf. Even a managed relaunch
++#if BUILDFLAG(BLANC_LINUX_PACKAGED)
++  // Blanc and Blanc Beta get their updates from apt or dnf. Even a managed relaunch
+   // policy must not send the installed version or channel to Google.
+   // (Chosen here, not by an if: Chromium builds with -Wunreachable-code.)
+   return false;
+diff --git a/chrome/common/chrome_paths_linux.cc b/chrome/common/chrome_paths_linux.cc
+--- a/chrome/common/chrome_paths_linux.cc
++++ b/chrome/common/chrome_paths_linux.cc
+@@ -17,7 +17,7 @@
+ #include "build/build_config.h"
+ 
+ #if BUILDFLAG(IS_LINUX)
+-#include "blanc/buildflags.h"
++#include "blanc/common/linux_identity.h"
+ #endif
+ #include "chrome/common/channel_info.h"
+ #include "chrome/common/chrome_paths_internal.h"
+@@ -95,7 +95,7 @@ bool GetDefaultUserDataDirectory(base::FilePath* result) {
+   }
+ 
+ #if BUILDFLAG(IS_LINUX)
+-  *result = config_dir.Append(BUILDFLAG(BLANC_LINUX_PACKAGE));
++  *result = config_dir.Append(BLANC_LINUX_DATA_NAME);
+ #else
+   // LINT.IfChange(DataDirBasename)
+ #if BUILDFLAG(GOOGLE_CHROME_FOR_TESTING_BRANDING)
+diff --git a/chrome/install_static/BUILD.gn b/chrome/install_static/BUILD.gn
+--- a/chrome/install_static/BUILD.gn
++++ b/chrome/install_static/BUILD.gn
+@@ -9,9 +9,9 @@ import("//testing/test.gni")
+ 
+ buildflag_header("buildflags") {
+   header = "buildflags.h"
+-  # Blanc: the Windows beta integrates with Blanc's own updater (Chromium's
++  # Blanc: Blanc and Blanc Beta integrate with Blanc's own updater (Chromium's
+   # //chrome/updater, branded by //blanc/branding/win-beta/updater.gni).
+-  if ((is_chrome_branded || blanc_channel == "beta") && is_win) {
++  if ((is_chrome_branded || blanc_win_packaged) && is_win) {
+     flags = [ "USE_GOOGLE_UPDATE_INTEGRATION=true" ]
+   } else {
+     flags = [ "USE_GOOGLE_UPDATE_INTEGRATION=false" ]
+@@ -25,9 +25,6 @@ if (is_win) {
+   # Blanc: each channel's own Windows names and ids, so it is registered,
+   # listed and pinned beside Chromium, the Electron Blanc and the other
+   # channel without taking any of their names (chromium/windows/identity.md).
+-  # The release channel takes its own when it is built for Windows.
+-  assert(blanc_channel == "preview" || blanc_channel == "beta",
+-         "Blanc's Windows identity is defined for the preview and beta channels")
+   if (blanc_channel == "beta") {
+     blanc_win_defines = [
+       "BLANC_WIN_APP_NAME=L\"Blanc Beta\"",
+@@ -47,6 +44,23 @@ if (is_win) {
+       "BLANC_WIN_APP_GUID=L\"$browser_appid\"",
+       "BLANC_WIN_COMPANY_SHORTNAME=L\"$updater_company_short_name\"",
+     ]
++  } else if (blanc_channel == "release") {
++    blanc_win_defines = [
++      "BLANC_WIN_APP_NAME=L\"Blanc\"",
++      "BLANC_WIN_APP_ID=L\"BlancBrowser\"",
++      "BLANC_WIN_HTML_PROG_ID=L\"BlancHTM\"",
++      "BLANC_WIN_PDF_PROG_ID=L\"BlancPDF\"",
++      "BLANC_WIN_URL_SCHEME=\"blanc-browser\"",
++      "BLANC_WIN_PUBLISHER=L\"Bananify Creative\"",
++      "BLANC_WIN_ACTIVE_SETUP_GUID=L\"{8AA7115D-E64E-4B49-8661-AE4224C66291}\"",
++      "BLANC_WIN_TOAST_CLSID={0x4D5920B7,0x7ACF,0x4863,{0xA9,0x78,0x38,0x10,0xA3,0x94,0x81,0x3A}}",
++      "BLANC_WIN_UPDATE_CHANNEL=L\"\"",
++    ]
++    import("//blanc/branding/win-release/updater.gni")
++    blanc_win_defines += [
++      "BLANC_WIN_APP_GUID=L\"$browser_appid\"",
++      "BLANC_WIN_COMPANY_SHORTNAME=L\"$updater_company_short_name\"",
++    ]
+   } else {
+     blanc_win_defines = [
+       "BLANC_WIN_APP_NAME=L\"Blanc Prototype\"",
+diff --git a/chrome/install_static/chromium_install_modes.h b/chrome/install_static/chromium_install_modes.h
+--- a/chrome/install_static/chromium_install_modes.h
++++ b/chrome/install_static/chromium_install_modes.h
+@@ -56,7 +56,7 @@ inline constexpr auto kInstallModes = std::to_array<InstallConstants>({
+             L"",  // Empty install_suffix for the primary install mode.
+         .logo_suffix = L"",  // No logo suffix for the primary install mode.
+ #if BUILDFLAG(USE_GOOGLE_UPDATE_INTEGRATION)
+-        // Blanc: the Windows beta's app id with Blanc's updater.
++        // Blanc: the channel's app id with Blanc's updater.
+         .app_guid = BLANC_WIN_APP_GUID,
+ #else
+         .app_guid =
+@@ -101,8 +101,13 @@ inline constexpr auto kInstallModes = std::to_array<InstallConstants>({
+                                           // TypeLib
+         .old_tracing_service_iids = kOldTracingServiceIids,
+ #if BUILDFLAG(USE_GOOGLE_UPDATE_INTEGRATION)
+-        // Blanc: the Windows beta follows the beta channel and no other.
++        // Blanc: each build follows its own channel and no other. The empty
++        // string means stable, as it does for Google Chrome.
++#if defined(BLANC_WIN_UPDATE_CHANNEL)
++        .default_channel_name = BLANC_WIN_UPDATE_CHANNEL,
++#else
+         .default_channel_name = L"beta",
++#endif
+         .channel_strategy = ChannelStrategy::FIXED,
+ #else
+         .default_channel_name =
+diff --git a/chrome/installer/linux/BUILD.gn b/chrome/installer/linux/BUILD.gn
+--- a/chrome/installer/linux/BUILD.gn
++++ b/chrome/installer/linux/BUILD.gn
+@@ -311,8 +311,6 @@ copy("common_packaging_files") {
+     "common/default-app-block.template",
+     "common/default-app.template",
+     "common/defaults_list.include",
+-    "common/desktop.template",
+-    "common/metainfo.xml.template",
+     "common/postinst.include",
+     "common/prerm.include",
+     "common/repo.cron",
+@@ -326,6 +324,19 @@ copy("common_packaging_files") {
+     "common/wrapper",
+   ]
+ 
++  if (blanc_channel == "release") {
++    # Blanc: its own menu entry and store text (chromium/linux/stable/README.md).
++    sources += [
++      "//blanc/branding/linux/stable/desktop.template",
++      "//blanc/branding/linux/stable/metainfo.xml.template",
++    ]
++  } else {
++    sources += [
++      "common/desktop.template",
++      "common/metainfo.xml.template",
++    ]
++  }
++
+   if (is_chrome_branded) {
+     sources += [ "common/google-chrome.info" ]
+   } else {
+@@ -354,6 +365,8 @@ copy("theme_files") {
+   visibility = [ ":*" ]
+   if (blanc_beta_channel) {
+     sources = [ "//blanc/branding/beta/BRANDING" ]
++  } else if (blanc_channel == "release") {
++    sources = [ "//blanc/branding/release/BRANDING" ]
+   } else {
+     sources = [ "//blanc/branding/win/BRANDING" ]  # Blanc Prototype
+   }
+@@ -490,7 +503,8 @@ template("linux_package") {
+ 
+   assert(defined(blanc_linux_package),
+          "Linux packages require the browser identity from patch 0113.")
+-  assert(blanc_linux_package == "blanc-$blanc_linux_channel",
++  assert(blanc_linux_package == "blanc-$blanc_linux_channel" ||
++             (blanc_linux_package == "blanc" && blanc_linux_channel == "stable"),
+          "The installer channel must match the browser identity.")
+   package_name = blanc_linux_package
+ 
+diff --git a/chrome/installer/linux/common/installer.py b/chrome/installer/linux/common/installer.py
+--- a/chrome/installer/linux/common/installer.py
++++ b/chrome/installer/linux/common/installer.py
+@@ -161,7 +161,7 @@ def verify_package_deps(
+ 
+ 
+ def normalize_channel(channel: str) -> tuple[str, str]:
+-    if channel not in ("prototype", "beta"):
++    if channel not in ("prototype", "beta", "stable"):
+         raise ValueError(f"Unsupported Blanc Linux package channel: {channel}")
+     return channel, "https://blanc.day/whats-new"
+ 
+@@ -200,7 +200,7 @@ def gen_changelog(
+ 
+     gzlog_dir = (
+         config.staging_dir
+-        / f"usr/share/doc/{config.info_vars['PACKAGE']}-{config.channel}"
++        / f"usr/share/doc/{config.info_vars['PACKAGE']}{config.channel_suffix}"
+     )
+     gzlog_dir.mkdir(parents=True, exist_ok=True)
+     gzlog = gzlog_dir / "changelog.gz"
+@@ -328,6 +328,8 @@ class InstallerConfig:
+     releasenotes: str = ""
+     versionfull: str = ""
+     package_orig: str = ""
++    # "-beta", and nothing for the stable package: it is plainly "blanc".
++    channel_suffix: str = ""
+     usr_bin_symlink_name: str = ""
+     rdn_desktop: str = ""
+ 
+@@ -411,8 +413,10 @@ class InstallerConfig:
+             }
+         )
+ 
+-        origin = ("https://pkg.blanc.day" if args.channel == "beta"
+-                  else "https://pkg-staging.blanc.day")
++        origin = {
++            "beta": "https://pkg.blanc.day",
++            "stable": "https://pkg.blanc.day/stable",
++        }.get(args.channel, "https://pkg-staging.blanc.day")
+         if args.repository != origin:
+             raise ValueError(f"{args.channel} packages require repository {origin}")
+         keyring = output_dir / "installer/common/blanc-repository.gpg"
+@@ -428,7 +432,7 @@ class InstallerConfig:
+             data["repoconfig"] = f"{args.repository}/rpm/stable/$basearch"
+ 
+         config = cls(**data)
+-        config.rpm_package_filename = f"{config.package_orig}-{config.channel}"
++        config.rpm_package_filename = f"{config.package_orig}{config.channel_suffix}"
+         config.desktop_exec = f"/usr/bin/{config.usr_bin_symlink_name}"
+         config.desktop_icon = config.info_vars["PACKAGE"]
+         return config
+@@ -531,8 +535,9 @@ class InstallerConfig:
+         data["channel"] = channel
+         data["versionfull"] = f"{data['version']}-{data['package_release']}"
+         data["package_orig"] = data["info_vars"]["PACKAGE"]
++        data["channel_suffix"] = "" if channel == "stable" else f"-{channel}"
+         data["usr_bin_symlink_name"] = (
+-            f"{data['info_vars']['PACKAGE']}-{channel}"
++            f"{data['info_vars']['PACKAGE']}{data['channel_suffix']}"
+         )
+         if channel != "stable":
+             data["info_vars"]["INSTALLDIR"] += f"-{channel}"
+@@ -548,7 +553,7 @@ class InstallerConfig:
+ 
+     def get_template_context(self) -> dict[str, str]:
+         ctx = self.info_vars | self.version_vars | self.branding_vars
+-        ctx["rpm_repo_source"] = (f"mirrorlist={self.repoconfig}/mirrorlist" if self.channel == "beta"
++        ctx["rpm_repo_source"] = (f"mirrorlist={self.repoconfig}/mirrorlist" if self.channel in ("beta", "stable")
+                                   else f"baseurl={self.repoconfig}")
+         for field in dataclasses.fields(self):
+             val = getattr(self, field.name)
+diff --git a/chrome/installer/linux/debian/build.py b/chrome/installer/linux/debian/build.py
+--- a/chrome/installer/linux/debian/build.py
++++ b/chrome/installer/linux/debian/build.py
+@@ -186,7 +186,7 @@ def main() -> None:
+         )
+ 
+         os.environ["DEB_HOST_ARCH"] = args.arch
+-        pkg_name = f"{config.package_orig}-{config.channel}"
++        pkg_name = f"{config.package_orig}{config.channel_suffix}"
+ 
+         if deb_control.exists():
+             gen_control(
+diff --git a/chrome/installer/linux/debian/changelog.template b/chrome/installer/linux/debian/changelog.template
+--- a/chrome/installer/linux/debian/changelog.template
++++ b/chrome/installer/linux/debian/changelog.template
+@@ -1,4 +1,4 @@
+-@@PACKAGE-@@channel (@@versionfull) @@channel; urgency=low
++@@PACKAGE@@channel_suffix (@@versionfull) @@channel; urgency=low
+ 
+   * Build spec: https://chromium.googlesource.com/chromium/src.git/+/@@version/
+ 
+diff --git a/chrome/installer/linux/debian/control.template b/chrome/installer/linux/debian/control.template
+--- a/chrome/installer/linux/debian/control.template
++++ b/chrome/installer/linux/debian/control.template
+@@ -1,4 +1,4 @@
+-Source: @@PACKAGE-@@channel
++Source: @@PACKAGE@@channel_suffix
+ Section: web
+ Priority: optional
+ Maintainer: @@MAINTNAME <@@MAINTMAIL>
+@@ -6,7 +6,7 @@ Homepage: @@PRODUCTURL
+ Build-Depends: dpkg-dev, devscripts, fakeroot, xz-utils
+ Standards-Version: 3.8.0
+ 
+-Package: @@PACKAGE-@@channel
++Package: @@PACKAGE@@channel_suffix
+ Provides: @@deb_provides
+ Pre-Depends: @@deb_pre_depends
+ Depends: @@deb_depends
+diff --git a/chrome/installer/linux/rpm/build.py b/chrome/installer/linux/rpm/build.py
+--- a/chrome/installer/linux/rpm/build.py
++++ b/chrome/installer/linux/rpm/build.py
+@@ -30,7 +30,7 @@ def gen_spec(
+     if spec_file.exists():
+         spec_file.unlink()
+ 
+-    config.rpm_package_filename = f"{config.package_orig}-{config.channel}"
++    config.rpm_package_filename = f"{config.package_orig}{config.channel_suffix}"
+ 
+     script_dir = pathlib.Path(__file__).parent.absolute()
+     installer.process_template(
+diff --git a/chrome/installer/setup/BUILD.gn b/chrome/installer/setup/BUILD.gn
+--- a/chrome/installer/setup/BUILD.gn
++++ b/chrome/installer/setup/BUILD.gn
+@@ -144,9 +144,9 @@ if (is_win) {
+       deps += [ "//services/webnn/public/cpp:win" ]
+     }
+ 
+-    # Blanc: the Windows beta integrates with Blanc's updater, whose channel
++    # Blanc: Blanc and Blanc Beta integrate with Blanc's updater, whose channel
+     # selection this work item serves (install_worker.cc).
+-    if (is_chrome_branded || blanc_channel == "beta") {
++    if (is_chrome_branded || blanc_win_packaged) {
+       sources += [
+         "channel_override_work_item.cc",
+         "channel_override_work_item.h",
+@@ -219,7 +219,7 @@ if (is_win) {
+ 
+     libs = [ "netapi32.lib" ]
+ 
+-    if (is_chrome_branded || blanc_channel == "beta") {
++    if (is_chrome_branded || blanc_win_packaged) {
+       sources += [ "channel_override_work_item_unittest.cc" ]
+     }
+ 
+diff --git a/chrome/updater/BUILD.gn b/chrome/updater/BUILD.gn
+--- a/chrome/updater/BUILD.gn
++++ b/chrome/updater/BUILD.gn
+@@ -265,9 +265,9 @@ if (is_win || is_mac || is_linux) {
+ 
+     defines = []
+ 
+-    # Blanc: the Windows beta's updater trusts Blanc's update keys
++    # Blanc: the Windows updater trusts Blanc's update keys
+     # (configurator.cc, //blanc/branding/win-beta/cup_public_key.h).
+-    if (blanc_channel == "beta") {
++    if (blanc_beta_channel || blanc_win_packaged) {
+       defines += [ "BLANC_UPDATER_KEYS" ]
+     }
+ 
+diff --git a/chrome/updater/branding.gni b/chrome/updater/branding.gni
+--- a/chrome/updater/branding.gni
++++ b/chrome/updater/branding.gni
+@@ -9,6 +9,9 @@ if (is_chrome_branded) {
+ } else if (blanc_channel == "beta" && target_os == "win") {
+   # Blanc: the Windows beta's own updater names and ids (W3).
+   import("//blanc/branding/win-beta/updater.gni")
++} else if (blanc_win_packaged) {
++  # Blanc: the same updater, installing Blanc itself.
++  import("//blanc/branding/win-release/updater.gni")
+ } else {
+   browser_name = "Chromium"
+   browser_product_name = "Chromium"
+diff --git a/chrome/updater/win/installer/BUILD.gn b/chrome/updater/win/installer/BUILD.gn
+--- a/chrome/updater/win/installer/BUILD.gn
++++ b/chrome/updater/win/installer/BUILD.gn
+@@ -86,8 +86,8 @@ source_set("lib_with_resources") {
+   public_deps = [ ":lib" ]
+   deps = [ "//build:branding_buildflags" ]
+ 
+-  # Blanc: the Windows beta's online installer shows Blanc's Sunrise art.
+-  if (blanc_channel == "beta") {
++  # Blanc: the online installers show Blanc's Sunrise art.
++  if (blanc_beta_channel || blanc_win_packaged) {
+     defines = [ "BLANC_UPDATER_BRANDING" ]
+     inputs = [
+       "//blanc/branding/win-beta/updater/splash.bmp",
+diff --git a/chrome/updater/win/ui/resources/BUILD.gn b/chrome/updater/win/ui/resources/BUILD.gn
+--- a/chrome/updater/win/ui/resources/BUILD.gn
++++ b/chrome/updater/win/ui/resources/BUILD.gn
+@@ -24,7 +24,7 @@ source_set("resources") {
+ 
+   public_deps = [ ":strings" ]
+ 
+-  if (blanc_channel == "beta") {
++  if (blanc_beta_channel || blanc_win_packaged) {
+     public_configs = [ ":blanc_updater_branding" ]
+     inputs += [
+       "//blanc/branding/win-beta/updater/background_dark.bmp",
+diff --git a/components/os_crypt/async/browser/freedesktop_secret_key_provider.h b/components/os_crypt/async/browser/freedesktop_secret_key_provider.h
+--- a/components/os_crypt/async/browser/freedesktop_secret_key_provider.h
++++ b/components/os_crypt/async/browser/freedesktop_secret_key_provider.h
+@@ -30,6 +30,7 @@
+ 
+ #if BUILDFLAG(IS_LINUX)
+ #include "blanc/buildflags.h"
++#include "blanc/common/linux_identity.h"
+ #endif
+ 
+ class PrefRegistrySimple;
+@@ -178,7 +179,7 @@ class FreedesktopSecretKeyProvider : public KeyProvider {
+ #if BUILDFLAG(IS_LINUX)
+   static constexpr char kKWalletFolder[] = BUILDFLAG(BLANC_LINUX_KWALLET_FOLDER);
+   static constexpr char kKeyName[] = BUILDFLAG(BLANC_LINUX_KEY_NAME);
+-  static constexpr char kAppName[] = BUILDFLAG(BLANC_LINUX_PACKAGE);
++  static constexpr char kAppName[] = BLANC_LINUX_DATA_NAME;
+ #elif BUILDFLAG(GOOGLE_CHROME_BRANDING)
+   static constexpr char kKWalletFolder[] = "Chrome Keys";
+   static constexpr char kKeyName[] = "Chrome Safe Storage";

@@ -27,16 +27,18 @@ test('runtime SBOM covers npm closure, Electron, fonts, and blocker provenance',
   const sbom = generated.runtime.sbom;
   const refs = new Set(sbom.components.map((component) => component['bom-ref']));
 
-  assert.equal(generated.runtime.runtimePackages.length, 32);
-  assert.equal(sbom.components.length, 45);
+  assert.equal(generated.runtime.runtimePackages.length, 35);
+  assert.equal(sbom.components.length, 51);
   assert.ok(refs.has('asset:instrument-sans-font'));
+  assert.ok(refs.has('asset:roboto-flex-clock-font'));
   assert.ok(refs.has('asset:ublock-origin'));
-  assert.ok(refs.has('pkg:npm/electron@44.8.0'));
-  assert.ok(refs.has('pkg:npm/%401password/sdk@0.5.0'));
-  assert.ok(refs.has('pkg:npm/%401password/sdk-core@0.5.0'));
+  assert.ok(refs.has('pkg:npm/electron@45.5.0'));
+  assert.ok(refs.has('pkg:npm/%401password/sdk@0.6.0'));
+  assert.ok(refs.has('pkg:npm/%401password/sdk-core@0.6.0'));
   assert.ok(refs.has('asset:inter-font'));
   assert.ok(refs.has('asset:jetbrains-mono-font'));
   assert.ok(refs.has('asset:caveat-font'));
+  assert.ok(refs.has('asset:allo-font'));
   assert.ok(refs.has('asset:easylist-data'));
   assert.ok(refs.has('asset:easyprivacy-data'));
   assert.ok(refs.has('asset:ghostery-resources'));
@@ -47,14 +49,14 @@ test('runtime SBOM covers npm closure, Electron, fonts, and blocker provenance',
   assert.equal([...refs].some((ref) => ref.includes('electron-builder@')), false);
 
   const root = sbom.dependencies.find((item) => item.ref.startsWith('application:runtime:'));
-  assert.ok(root.dependsOn.includes('pkg:npm/electron@44.8.0'));
+  assert.ok(root.dependsOn.includes('pkg:npm/electron@45.5.0'));
   assert.ok(root.dependsOn.includes('asset:blanc-adblock-seed'));
   const seed = sbom.dependencies.find((item) => item.ref === 'asset:blanc-adblock-seed');
   assert.deepEqual(seed.dependsOn, [
     'asset:easylist-data',
     'asset:easyprivacy-data',
     'asset:ghostery-resources',
-    'pkg:npm/%40ghostery/adblocker-electron@2.18.2',
+    'pkg:npm/%40ghostery/adblocker-electron@2.20.3',
   ]);
 });
 
@@ -124,8 +126,8 @@ test('both lock SBOMs include every unique locked name/version with audited lice
   const generated = createComplianceArtifacts();
   const root = JSON.parse(generated.files['compliance/root-lock-sbom.cdx.json']);
   const site = JSON.parse(generated.files['compliance/site-lock-sbom.cdx.json']);
-  assert.equal(root.components.length, 461); // electron-builder 26.17 dedupes @noble/hashes to one version.
-  assert.equal(site.components.length, 290); // Reviewed Astro 7 graph, Three.js, and no retired JetBrains Mono package.
+  assert.equal(root.components.length, 457); // Cucumber 13.3 and Playwright 1.66 graph; electron-builder 26.18 keeps minimatch 10 beside the root's 11, pkijs keeps @noble/hashes 1.8.0 beside 1.8.2, and glob 14 adds @isaacs/nonrecursive-glob-match; tar 8 (overridden) drops its four 7.x dependencies; every semver 7 is overridden to 7.8.6 (GHSA-rfgr-cjwv-66j6), so 7.7.4 and 7.8.5 are gone; plist 5 (overridden, GHSA-rwwr-mcmf-whxp) drops base64-js.
+  assert.equal(site.components.length, 286); // Reviewed Astro 7.5 graph (no esbuild; css-select 7 keeps css-what 8 beside svgo's 7; vite 8.4.4 for GHSA-p4f5-76q4-ffq7), Three.js, no retired JetBrains Mono package, and no Newsreader (removed with the Blanc 2.0 website, December 2026).
   const onePassword = root.components.find((component) => component.name === '@1password/sdk');
   assert.deepEqual(onePassword.licenses, [{ license: { id: 'MIT' } }]);
   const zod = site.components.find((component) => component.name === 'zod');
@@ -140,8 +142,12 @@ test('lock helpers resolve nested packages and convert integrity to CycloneDX ha
   assert.equal(packageName('node_modules/a/node_modules/@scope/pkg'), '@scope/pkg');
   assert.equal(npmPurl('@scope/pkg', '1.2.3'), 'pkg:npm/%40scope/pkg@1.2.3');
   assert.equal(
+    resolveDependencyPath(lock.packages, 'node_modules/app-builder-lib', 'minimatch'),
+    'node_modules/app-builder-lib/node_modules/minimatch'
+  );
+  assert.equal(
     resolveDependencyPath(lock.packages, 'node_modules/electron-updater', 'semver'),
-    'node_modules/electron-updater/node_modules/semver'
+    'node_modules/semver'
   );
   assert.deepEqual(integrityHash('sha256-AA=='), [{ alg: 'SHA-256', content: '00' }]);
 });
@@ -193,15 +199,15 @@ test('after-pack compliance payload contains SBOM, framework notices, and every 
     fs.readFileSync(path.join(resources, 'LICENSE.blanc.txt'), 'utf8'),
     fs.readFileSync(path.join(ROOT, 'LICENSE'), 'utf8')
   );
-  assert.equal(JSON.parse(fs.readFileSync(path.join(resources, 'runtime-sbom.cdx.json'))).components.length, 45);
+  assert.equal(JSON.parse(fs.readFileSync(path.join(resources, 'runtime-sbom.cdx.json'))).components.length, 51);
   assert.equal(fs.readFileSync(path.join(resources, 'LICENSE.electron.txt'), 'utf8'), 'Electron MIT fixture\n');
   assert.equal(fs.readFileSync(path.join(resources, 'LICENSES.chromium.html'), 'utf8'), '<html>Chromium fixture</html>\n');
 
   const licenses = fs.readdirSync(path.join(resources, 'ThirdPartyLicenses'));
-  assert.equal(licenses.length, 41, '32 runtime npm records plus four OFL fonts, uBlock GPL/LGPL, Lucide, Dark Reader and Kagi bangs');
+  assert.equal(licenses.length, 47, '35 runtime npm records plus seven OFL fonts, uBlock GPL/LGPL, Lucide, Dark Reader and Kagi bangs');
   assert.equal(fs.readFileSync(path.join(resources, 'ThirdPartyLicenses/LGPL-3.0.txt'), 'utf8'), fs.readFileSync(path.join(ROOT, 'ublock/licenses/LGPL-3.0.txt'), 'utf8'));
-  assert.ok(licenses.includes('1password__sdk--0.5.0.txt'));
-  assert.ok(licenses.includes('1password__sdk-core--0.5.0.txt'));
+  assert.ok(licenses.includes('1password__sdk--0.6.0.txt'));
+  assert.ok(licenses.includes('1password__sdk-core--0.6.0.txt'));
   assert.ok(licenses.includes('lazy-val--1.0.5.txt'));
   assert.ok(licenses.includes('inter-OFL.txt'));
   assert.equal(fs.readFileSync(path.join(resources, 'ThirdPartyLicenses/LICENSE.txt'), 'utf8'), fs.readFileSync(path.join(ROOT, 'ublock/LICENSE.txt'), 'utf8'));
@@ -210,6 +216,7 @@ test('after-pack compliance payload contains SBOM, framework notices, and every 
   assert.equal(fs.readFileSync(path.join(resources, 'ThirdPartyLicenses/kagi-bangs-LICENSE.txt'), 'utf8'), fs.readFileSync(path.join(ROOT, 'bangs/sources/kagi-bangs-LICENSE.txt'), 'utf8'));
   assert.ok(licenses.includes('jetbrains-mono-OFL.txt'));
   assert.ok(licenses.includes('caveat-OFL.txt'));
+  assert.ok(licenses.includes('roboto-flex-OFL.txt'));
   const { createPackage } = require('@electron/asar');
   const payload = path.join(appOutDir, 'fixture-source');
   fs.mkdirSync(payload);
@@ -244,3 +251,14 @@ test('ordinary packaging records only distributed components when uBO is exclude
   assert.doesNotThrow(() => verifyPackagedCompliance(resources));
 });
 
+
+test("Blanc Player's SBOM names Player and its own version, and changes nothing else", () => {
+  const blanc = JSON.parse(createComplianceArtifacts().files['compliance/runtime-sbom.cdx.json']);
+  const player = JSON.parse(createComplianceArtifacts({
+    application: { name: 'blanc-player', productName: 'Blanc Player', version: '1.0.0' },
+  }).files['compliance/runtime-sbom.cdx.json']);
+  assert.equal(player.metadata.component.name, 'Blanc Player');
+  assert.equal(player.metadata.component.version, '1.0.0');
+  assert.equal(player.metadata.component['bom-ref'], 'application:runtime:blanc-player@1.0.0');
+  assert.deepEqual(player.components, blanc.components);
+});

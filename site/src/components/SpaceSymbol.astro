@@ -1,0 +1,11 @@
+---
+// The desktop SpaceIdentity paths, checked against all three release tags.
+// Hairline Icons (MIT), see /licenses/hairline-icons-MIT.txt.
+import { symbols } from '../data/space-identity.json';
+interface Props { name: keyof typeof symbols }
+const { name } = Astro.props;
+const elements = symbols[name] as Array<['path', { d: string }] | ['circle', { cx: number, cy: number, r: number }]>;
+---
+<svg class="space-symbol" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  {elements.map(([tag, attrs]) => tag === 'circle' ? <circle {...attrs}/> : <path {...attrs}/>)}
+</svg>

@@ -1,0 +1,569 @@
+{
+  "checked": "2026-12-25",
+  "sourcesChecked": "2026-12-23",
+  "checkedAgainst": {
+    "mac": "chromium-beta-2.0.0-beta.32",
+    "windows": "chromium-beta-windows-161.0.8219.977",
+    "linux": "chromium-beta-linux-161.0.8219.982"
+  },
+  "chromium": 161,
+  "notStated": "Not stated.",
+  "columns": [
+    {
+      "id": "blanc",
+      "name": "Blanc 2"
+    },
+    {
+      "id": "crest",
+      "name": "Crest"
+    },
+    {
+      "id": "helium",
+      "name": "Helium"
+    },
+    {
+      "id": "brave",
+      "name": "Brave"
+    }
+  ],
+  "groups": [
+    {
+      "id": "built-in",
+      "label": "Everyday browsing",
+      "rows": [
+        "engine",
+        "extensions",
+        "blocking",
+        "streaming",
+        "ai"
+      ]
+    },
+    {
+      "id": "tabs",
+      "label": "Managing tabs",
+      "rows": [
+        "spaces",
+        "side-tabs",
+        "split"
+      ]
+    },
+    {
+      "id": "devices",
+      "label": "Devices and sync",
+      "rows": [
+        "platforms",
+        "sync"
+      ]
+    },
+    {
+      "id": "basics",
+      "label": "Availability and cost",
+      "rows": [
+        "status",
+        "cost",
+        "open-source"
+      ]
+    }
+  ],
+  "rows": [
+    {
+      "id": "engine",
+      "label": "Browser engine",
+      "cells": {
+        "blanc": {
+          "text": "Chromium 161 on Mac, Windows and Linux.",
+          "sources": []
+        },
+        "crest": {
+          "text": "Chromium by default. Switch to WebKit for individual sites.",
+          "sources": [
+            "crest-engines"
+          ]
+        },
+        "helium": {
+          "text": "Chromium.",
+          "sources": [
+            "helium-home"
+          ]
+        },
+        "brave": {
+          "text": "Chromium.",
+          "sources": [
+            "brave-home"
+          ]
+        }
+      }
+    },
+    {
+      "id": "extensions",
+      "label": "Extensions",
+      "cells": {
+        "blanc": {
+          "text": "Install Chrome Web Store extensions from the Island and manage their site access.",
+          "sources": []
+        },
+        "crest": {
+          "text": "Chrome Web Store extensions work on Chromium pages only.",
+          "sources": [
+            "crest-extensions"
+          ]
+        },
+        "helium": {
+          "text": "Supports Chromium extensions and can import them from another Chromium browser.",
+          "sources": [
+            "helium-home"
+          ]
+        },
+        "brave": {
+          "text": "Supports Chrome Web Store extensions.",
+          "sources": [
+            "brave-features"
+          ]
+        }
+      }
+    },
+    {
+      "id": "blocking",
+      "label": "Ad blocking",
+      "cells": {
+        "blanc": {
+          "text": "Blanc Blocker filters ads and known trackers by default.",
+          "sources": []
+        },
+        "crest": {
+          "text": "Choose Off, Balanced or Strict in either engine.",
+          "sources": [
+            "crest-home",
+            "crest-engines"
+          ]
+        },
+        "helium": {
+          "text": "Blocks ads, trackers and cookie banners by default.",
+          "sources": [
+            "helium-home"
+          ]
+        },
+        "brave": {
+          "text": "Shields blocks ads and trackers by default.",
+          "sources": [
+            "brave-home",
+            "brave-features"
+          ]
+        }
+      }
+    },
+    {
+      "id": "streaming",
+      "label": "Protected streaming",
+      "cells": {
+        "blanc": {
+          "text": "Use the separate Blanc Player app on Apple silicon Macs and Windows x64 PCs. Protected playback is unavailable on Linux.",
+          "sources": []
+        },
+        "crest": {
+          "text": "Protected video normally opens in WebKit.",
+          "sources": [
+            "crest-engines"
+          ]
+        },
+        "helium": {
+          "text": "Offers to install Widevine the first time a site needs it.",
+          "sources": [
+            "helium-home"
+          ]
+        },
+        "brave": {
+          "text": "Enable Widevine when prompted or in Settings.",
+          "sources": [
+            "brave-media"
+          ]
+        }
+      }
+    },
+    {
+      "id": "ai",
+      "label": "AI tools",
+      "cells": {
+        "blanc": {
+          "text": "None, by choice.",
+          "sources": []
+        },
+        "crest": {
+          "text": "Give coding agents access to selected Spaces.",
+          "sources": [
+            "crest-home"
+          ]
+        },
+        "helium": {
+          "text": "Not stated.",
+          "sources": []
+        },
+        "brave": {
+          "text": "Leo is built in. Leo Premium is optional.",
+          "sources": [
+            "brave-premium"
+          ]
+        }
+      }
+    },
+    {
+      "id": "spaces",
+      "label": "Tab organization",
+      "cells": {
+        "blanc": {
+          "text": "Save sets of tabs in Spaces. Ungrouped pins appear as tiles in the Island.",
+          "sources": []
+        },
+        "crest": {
+          "text": "Spaces separate sign-ins. Sub-Spaces can share them.",
+          "sources": [
+            "crest-home",
+            "crest-github"
+          ]
+        },
+        "helium": {
+          "text": "Organize tabs in groups.",
+          "sources": [
+            "helium-home"
+          ]
+        },
+        "brave": {
+          "text": "Use Containers to keep sign-ins separate across tabs.",
+          "sources": [
+            "brave-containers"
+          ]
+        }
+      }
+    },
+    {
+      "id": "side-tabs",
+      "label": "Vertical tabs",
+      "cells": {
+        "blanc": {
+          "text": "Show tabs on the left, resize the sidebar and preview tabs on hover.",
+          "sources": []
+        },
+        "crest": {
+          "text": "The sidebar holds pins, saved tabs and folders.",
+          "sources": [
+            "crest-github"
+          ]
+        },
+        "helium": {
+          "text": "Vertical tabs are available.",
+          "sources": [
+            "helium-home"
+          ]
+        },
+        "brave": {
+          "text": "Vertical tabs are available.",
+          "sources": [
+            "brave-features"
+          ]
+        }
+      }
+    },
+    {
+      "id": "split",
+      "label": "Split view",
+      "cells": {
+        "blanc": {
+          "text": "Open two tabs side by side or preview a link in a floating Glance card.",
+          "sources": []
+        },
+        "crest": {
+          "text": "View two to four pages together or preview a link with Peek.",
+          "sources": [
+            "crest-home"
+          ]
+        },
+        "helium": {
+          "text": "View tabs side by side.",
+          "sources": [
+            "helium-home"
+          ]
+        },
+        "brave": {
+          "text": "View tabs side by side. Drag to split is optional from version 1.99.",
+          "sources": [
+            "brave-split"
+          ]
+        }
+      }
+    },
+    {
+      "id": "platforms",
+      "label": "Desktop support",
+      "cells": {
+        "blanc": {
+          "text": "Apple silicon Macs on macOS 13+, Windows x64 and Debian, Ubuntu or Fedora on x64 or arm64.",
+          "sources": []
+        },
+        "crest": {
+          "text": "Apple silicon and Intel Macs on macOS 15 or later.",
+          "sources": [
+            "crest-home"
+          ]
+        },
+        "helium": {
+          "text": "macOS, Windows and Linux.",
+          "sources": [
+            "helium-home",
+            "helium-download"
+          ]
+        },
+        "brave": {
+          "text": "macOS, Windows and Linux.",
+          "sources": [
+            "brave-download"
+          ]
+        }
+      }
+    },
+    {
+      "id": "sync",
+      "label": "Device sync",
+      "cells": {
+        "blanc": {
+          "text": "Sync Favorites and settings between computers. Sync is still being tested. Use Blanc 1 for iPhone or iPad pairing for now.",
+          "sources": []
+        },
+        "crest": {
+          "text": "Optional iCloud sync for Spaces, tabs and folders across Apple devices.",
+          "sources": [
+            "crest-sync",
+            "crest-home"
+          ]
+        },
+        "helium": {
+          "text": "Sync isn’t available yet.",
+          "sources": [
+            "helium-home"
+          ]
+        },
+        "brave": {
+          "text": "Encrypted sync for bookmarks, passwords and tabs.",
+          "sources": [
+            "brave-features"
+          ]
+        }
+      }
+    },
+    {
+      "id": "status",
+      "label": "Release",
+      "cells": {
+        "blanc": {
+          "text": "Public desktop beta.",
+          "sources": []
+        },
+        "crest": {
+          "text": "Early access.",
+          "sources": [
+            "crest-home"
+          ]
+        },
+        "helium": {
+          "text": "Desktop beta.",
+          "sources": [
+            "helium-home",
+            "helium-download"
+          ]
+        },
+        "brave": {
+          "text": "Stable desktop releases.",
+          "sources": [
+            "brave-latest"
+          ]
+        }
+      }
+    },
+    {
+      "id": "cost",
+      "label": "Price",
+      "cells": {
+        "blanc": {
+          "text": "Free. Blanc Patron is optional and unlocks no extra features.",
+          "sources": []
+        },
+        "crest": {
+          "text": "Free.",
+          "sources": [
+            "crest-home"
+          ]
+        },
+        "helium": {
+          "text": "Free.",
+          "sources": [
+            "helium-home"
+          ]
+        },
+        "brave": {
+          "text": "Free with optional paid services.",
+          "sources": [
+            "brave-home",
+            "brave-premium"
+          ]
+        }
+      }
+    },
+    {
+      "id": "open-source",
+      "label": "Open source",
+      "cells": {
+        "blanc": {
+          "text": "MIT for Blanc’s code. The name and logos are reserved.",
+          "sources": []
+        },
+        "crest": {
+          "text": "MPL 2.0.",
+          "sources": [
+            "crest-home"
+          ]
+        },
+        "helium": {
+          "text": "GPL 3.0 for Helium’s own code.",
+          "sources": [
+            "helium-github"
+          ]
+        },
+        "brave": {
+          "text": "MPL 2.0 for Brave’s client code.",
+          "sources": [
+            "brave-home"
+          ]
+        }
+      }
+    }
+  ],
+  "sources": [
+    {
+      "id": "crest-home",
+      "column": "crest",
+      "title": "Features and downloads",
+      "url": "https://crestbrowser.com/",
+      "publisher": "Crest",
+      "accessedAt": "2026-12-23"
+    },
+    {
+      "id": "crest-engines",
+      "column": "crest",
+      "title": "Chromium and WebKit",
+      "url": "https://crestbrowser.com/guides/engines/",
+      "publisher": "Crest",
+      "accessedAt": "2026-12-23"
+    },
+    {
+      "id": "crest-extensions",
+      "column": "crest",
+      "title": "Extension compatibility",
+      "url": "https://crestbrowser.com/guides/extension-compatibility/",
+      "publisher": "Crest",
+      "accessedAt": "2026-12-23"
+    },
+    {
+      "id": "crest-github",
+      "column": "crest",
+      "title": "Sidebar and Spaces",
+      "url": "https://github.com/crest-browser/Crest",
+      "publisher": "Crest",
+      "accessedAt": "2026-12-23"
+    },
+    {
+      "id": "crest-sync",
+      "column": "crest",
+      "title": "iCloud sync",
+      "url": "https://crestbrowser.com/guides/sync-across-devices/",
+      "publisher": "Crest",
+      "accessedAt": "2026-12-23"
+    },
+    {
+      "id": "helium-home",
+      "column": "helium",
+      "title": "Features and FAQ",
+      "url": "https://helium.computer/",
+      "publisher": "Helium",
+      "accessedAt": "2026-12-23"
+    },
+    {
+      "id": "helium-download",
+      "column": "helium",
+      "title": "Desktop downloads",
+      "url": "https://helium.computer/download",
+      "publisher": "Helium",
+      "accessedAt": "2026-12-23"
+    },
+    {
+      "id": "helium-github",
+      "column": "helium",
+      "title": "Source and licenses",
+      "url": "https://github.com/imputnet/helium",
+      "publisher": "Helium",
+      "accessedAt": "2026-12-23"
+    },
+    {
+      "id": "brave-home",
+      "column": "brave",
+      "title": "Browser FAQ",
+      "url": "https://brave.com/",
+      "publisher": "Brave",
+      "accessedAt": "2026-12-23"
+    },
+    {
+      "id": "brave-features",
+      "column": "brave",
+      "title": "Desktop features",
+      "url": "https://brave.com/features/",
+      "publisher": "Brave",
+      "accessedAt": "2026-12-23"
+    },
+    {
+      "id": "brave-download",
+      "column": "brave",
+      "title": "Supported platforms",
+      "url": "https://brave.com/download/",
+      "publisher": "Brave",
+      "accessedAt": "2026-12-23"
+    },
+    {
+      "id": "brave-latest",
+      "column": "brave",
+      "title": "Release notes",
+      "url": "https://brave.com/latest/",
+      "publisher": "Brave",
+      "accessedAt": "2026-12-23"
+    },
+    {
+      "id": "brave-containers",
+      "column": "brave",
+      "title": "Containers",
+      "url": "https://brave.com/blog/containers/",
+      "publisher": "Brave",
+      "accessedAt": "2026-12-23"
+    },
+    {
+      "id": "brave-split",
+      "column": "brave",
+      "title": "Split view",
+      "url": "https://brave.com/whats-new/split-view-drag-and-drop/",
+      "publisher": "Brave",
+      "accessedAt": "2026-12-23"
+    },
+    {
+      "id": "brave-premium",
+      "column": "brave",
+      "title": "Premium services",
+      "url": "https://brave.com/premium/",
+      "publisher": "Brave",
+      "accessedAt": "2026-12-23"
+    },
+    {
+      "id": "brave-media",
+      "column": "brave",
+      "title": "Protected playback",
+      "url": "https://support.brave.app/hc/en-us/articles/360023851591-How-do-I-view-DRM-protected-content",
+      "publisher": "Brave",
+      "accessedAt": "2026-12-23"
+    }
+  ]
+}

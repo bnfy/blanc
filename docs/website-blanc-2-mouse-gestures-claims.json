@@ -1,0 +1,308 @@
+{
+  "reviewed": "2026-12-24",
+  "releases": {
+    "mac": {
+      "publicRelease": "chromium-beta-2.0.0-beta.31",
+      "sourceSha": "1768d68f1c5842fdbca098450a7546fefdbe6cbb",
+      "releaseEvidence": "docs/website-blanc-beta-2.0.0-beta.31-claims.json"
+    },
+    "windows": {
+      "publicRelease": "chromium-beta-windows-161.0.8219.977",
+      "sourceSha": "00e16b9b68dfdc90d2a89e8a7af89a3d8d20c887",
+      "releaseEvidence": "docs/website-blanc-beta-windows-161.0.8219.977-claims.json"
+    },
+    "linux": {
+      "publicRelease": "chromium-beta-linux-161.0.8219.976",
+      "sourceSha": "02ddec76a364ff1825d15632b8969dc188ef1d96",
+      "releaseEvidence": "docs/website-blanc-beta-linux-161.0.8219.976-claims.json"
+    }
+  },
+  "evidenceGroups": {
+    "defaults": {
+      "evidence": [
+        "chromium/patches/0068-blanc-mouse-gestures.patch",
+        "chromium/blanc/browser/ui/mouse_gesture_controller.inc",
+        "chromium/blanc/browser/ui/blanc_prototype_ui.cc"
+      ],
+      "qualification": "On a fresh desktop profile gestures start off. The four defaults can be changed. Back and Forward require a history entry. Unassigned strokes do not trigger a browser action."
+    },
+    "input": {
+      "evidence": [
+        "chromium/blanc/browser/ui/mouse_gesture_controller.inc",
+        "chromium/blanc/common/settings_strings.h",
+        "chromium/tests/native-mouse-gestures.mjs"
+      ],
+      "qualification": "Hold the secondary button without modifiers or use Option/Alt with the primary button over a visible page. Release completes the stroke. A stationary press is replayed to the page. The website pad uses a normal primary drag or touch for illustration only."
+    },
+    "settings": {
+      "evidence": [
+        "chromium/patches/0155-blanc-appearance-order-and-gestures.patch",
+        "chromium/blanc/common/settings_strings.h",
+        "chromium/blanc/browser/ui/chromium_settings_handler.inc",
+        "chromium/blanc/browser/ui/mouse_gesture_controller.inc",
+        "chromium/tools/appearance-gestures.test.mjs"
+      ],
+      "qualification": "Edit gestures is available once enabled in Appearance. The editor accepts an unused sequence of up to three directions. Consecutive repeats are one direction. Backspace edits the pad. Restore defaults replaces the mapping."
+    },
+    "actions": {
+      "evidence": [
+        "chromium/blanc/browser/ui/blanc_prototype_ui.cc",
+        "chromium/blanc/common/settings_strings.h",
+        "chromium/blanc/browser/ui/mouse_gesture_controller.inc",
+        "chromium/blanc/island/overlay.js"
+      ],
+      "qualification": "The editor lists nine actions. Reopen needs a restorable closed tab. Down then right is a custom example and has no assignment on a new profile."
+    },
+    "navigation": {
+      "evidence": [
+        "chromium/patches/0155-blanc-appearance-order-and-gestures.patch"
+      ],
+      "references": [
+        "site/src/pages/download.astro",
+        "site/src/components/guides/mouse-gestures.astro",
+        "site/src/data/support-products.json",
+        "site/src/components/GesturePractice.astro"
+      ],
+      "qualification": "The desktop beta and the legacy Blanc 1 help are separate. Practice previews the four default gestures without changing any actual tabs or settings."
+    }
+  },
+  "retiredFrom": "site/src/pages/features/mouse-gestures.astro",
+  "retiredWording": [
+    "The page becomes the control.",
+    "With a physical mouse",
+    "Hold the right mouse button, draw the gesture over the active page, then release. A normal right-click without a drag still opens the page’s usual menu.",
+    "Hold Alt on Windows or Option on macOS, click and hold with one finger, then drag and release. A click without the drag stays an ordinary click.",
+    "Only the finished motion runs",
+    "Blanc waits for release before acting. Unassigned gestures and drawings with more than three directions do nothing.",
+    "Draw the shortcut you want to remember.",
+    "Begin with four defaults",
+    "Left goes Back, right goes Forward, up opens a New tab, and down closes the current tab. Restore defaults brings these four motions back at any time.",
+    "Add turns when one direction is not enough",
+    "In Settings → General, choose Add gesture and draw up to three directions. Pick its action, save it, and it is ready on the active page.",
+    "Choose from nine browser actions",
+    "Assign Back, Forward, Reload, New tab, Close tab, Reopen closed tab, Previous tab, Next tab, or Open Island. Existing gestures can be reassigned or removed.",
+    "Off until you ask for it. Local when you do.",
+    "Mouse gestures are disabled by default. Turn them on in Settings → General. Your enabled state and assignments stay on this device rather than following you through Sync.",
+    "Turn on Mouse gestures, then hold one button and draw a direction over the page to go back, open a tab or run another assigned action."
+  ],
+  "metadata": {
+    "title": "Mouse gestures — Navigate and manage tabs in Blanc 2",
+    "description": "Use mouse gestures in Blanc 2 to navigate and manage tabs. Try the four defaults and learn how to set up your own on Mac, Windows and Linux."
+  },
+  "claims": [
+    {
+      "id": "guide-1",
+      "source": "site/src/pages/features/mouse-gestures.astro",
+      "exactWording": "Mouse gestures.",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "defaults"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-2",
+      "source": "site/src/pages/features/mouse-gestures.astro",
+      "exactWording": "Hold the right mouse button and drag left to go back or up to open a new tab. Blanc 2 runs the gesture when you release.",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "defaults",
+        "input"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-3",
+      "source": "site/src/pages/features/mouse-gestures.astro",
+      "exactWording": "Four default gestures.",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "defaults"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-4",
+      "source": "site/src/pages/features/mouse-gestures.astro",
+      "exactWording": "Drag with the left button or swipe on the pad. You can also use the arrow keys or pick a gesture below. Your tabs stay put.",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "navigation"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-5",
+      "source": "site/src/pages/features/mouse-gestures.astro",
+      "exactWording": "Set up gestures.",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "settings"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-6",
+      "source": "site/src/pages/features/mouse-gestures.astro",
+      "exactWording": "Mouse gestures are off by default. On Mac, Windows or Linux, open Settings → Appearance and turn on Mouse gestures.",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "defaults",
+        "settings"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-7",
+      "source": "site/src/pages/features/mouse-gestures.astro",
+      "exactWording": "Mouse — Hold the right button, drag across a page, then release to run the action. A right-click without a drag still opens the usual menu.",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "input"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-8",
+      "source": "site/src/pages/features/mouse-gestures.astro",
+      "exactWording": "Trackpad — Hold Option on Mac or Alt on Windows and Linux, then click and drag. Release the click to run the action.",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "input"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-9",
+      "source": "site/src/pages/features/mouse-gestures.astro",
+      "exactWording": "Choose Edit gestures, then Add gesture. Draw up to three directions in one stroke, or use the arrow keys in the drawing area. Press Backspace to undo the last direction.",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "settings"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-10",
+      "source": "site/src/pages/features/mouse-gestures.astro",
+      "exactWording": "For example, draw down, then right. Choose Reopen closed tab and select Save. Now you can bring a tab back with that motion.",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "settings",
+        "actions"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-11",
+      "source": "site/src/pages/features/mouse-gestures.astro",
+      "exactWording": "Use Back, Forward or Reload to navigate. For tabs, choose New tab, Close tab, Reopen closed tab, Previous tab or Next tab.",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "actions"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-12",
+      "source": "site/src/pages/features/mouse-gestures.astro",
+      "exactWording": "Choose Open Island to see your tabs and search in the Island.",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "actions"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-13",
+      "source": "site/src/pages/features/mouse-gestures.astro",
+      "exactWording": "In Edit gestures, choose a different action beside a stroke or remove it. You can keep up to 16 gestures. Each stroke can have one action.",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "settings"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-14",
+      "source": "site/src/pages/features/mouse-gestures.astro",
+      "exactWording": "Restore defaults replaces your custom gestures with the original four.",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "settings"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-15",
+      "source": "site/src/pages/features/mouse-gestures.astro",
+      "exactWording": "Try it in Blanc 2.",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "navigation"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-16",
+      "source": "site/src/pages/features/mouse-gestures.astro",
+      "exactWording": "Using Blanc 1? Read the original mouse gestures guide.",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "navigation"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "description",
+      "source": "site/src/pages/features/mouse-gestures.astro",
+      "exactWording": "Use mouse gestures in Blanc 2 to navigate and manage tabs. Try the four defaults and learn how to set up your own on Mac, Windows and Linux.",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "defaults",
+        "settings"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "preview-L",
+      "source": "site/src/components/GesturePractice.astro",
+      "exactWording": "'Left', 'Back'",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "defaults"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "preview-R",
+      "source": "site/src/components/GesturePractice.astro",
+      "exactWording": "'Right', 'Forward'",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "defaults"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "preview-U",
+      "source": "site/src/components/GesturePractice.astro",
+      "exactWording": "'Up', 'New tab'",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "defaults"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "preview-D",
+      "source": "site/src/components/GesturePractice.astro",
+      "exactWording": "'Down', 'Close tab'",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "defaults"
+      ],
+      "verdict": "qualified"
+    }
+  ]
+}

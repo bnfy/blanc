@@ -1,0 +1,86 @@
+---
+import { mailImage } from '../lib/mail-image.mjs';
+---
+<div class="mail-film" aria-hidden="true">
+  <img src={mailImage('mail/film/ferry.webp')} width="1920" height="1080" alt="" fetchpriority="high" />
+  <video muted playsinline loop preload="none" disablepictureinpicture
+    data-src={mailImage('mail/film/blancmail.mp4')}></video>
+</div>
+<button class="film-toggle" type="button" aria-label="Play film" hidden>
+  <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true">
+    <path class="play" d="M6.5 4.8a1 1 0 0 1 1.5-.87l12 7.2a1 1 0 0 1 0 1.74l-12 7.2a1 1 0 0 1-1.5-.87Z"/>
+    <path class="pause" d="M6 5h4v14H6zm8 0h4v14h-4z"/>
+  </svg>
+</button>
+<script>
+  const video = document.querySelector<HTMLVideoElement>('.mail-film video')!;
+  const button = document.querySelector<HTMLButtonElement>('.film-toggle')!;
+  const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
+  let wantsPlayback = !motion.matches && !connection?.saveData;
+  let visible = false;
+
+  // Keep the poster alone until playback is wanted. A manual pause survives scrolling.
+  function sync() {
+    if (!wantsPlayback || !visible || document.hidden) {
+      video.pause();
+      return;
+    }
+    if (!video.src) video.src = video.dataset.src!;
+    video.play().catch(error => {
+      if (error.name !== 'AbortError') wantsPlayback = false;
+    });
+  }
+  video.addEventListener('playing', () => {
+    video.classList.add('ready');
+    button.setAttribute('aria-label', 'Pause film');
+  });
+  video.addEventListener('pause', () => button.setAttribute('aria-label', 'Play film'));
+  video.addEventListener('error', () => {
+    wantsPlayback = false;
+    video.classList.remove('ready');
+    button.hidden = true;
+  });
+  button.addEventListener('click', () => {
+    wantsPlayback = video.paused;
+    sync();
+  });
+  motion.addEventListener('change', () => {
+    if (motion.matches) {
+      wantsPlayback = false;
+      sync();
+    }
+  });
+  document.addEventListener('visibilitychange', sync);
+  new IntersectionObserver(([entry]) => {
+    visible = entry.isIntersecting;
+    sync();
+  }).observe(video);
+  button.hidden = false;
+</script>
+<style>
+  .mail-film,.mail-film img,.mail-film video,.mail-film::after{
+    position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:70% 50%;
+  }
+  .mail-film{z-index:-1;pointer-events:none}
+  .mail-film video:not(.ready){opacity:0}
+  .mail-film::after{
+    content:"";background:linear-gradient(180deg,#100f0df2 0%,transparent 25%),
+      linear-gradient(90deg,#100f0dd4 0%,#100f0dbb 41%,transparent 71%);
+  }
+  .film-toggle{
+    position:absolute;right:max(5%,50% - 43.5rem);bottom:clamp(1.5rem,5svh,4rem);cursor:pointer;
+    color:white;background:#100f0d66;border:1px solid #ffffffa8;border-radius:50%;width:48px;height:48px;padding:0;
+  }
+  .film-toggle:not([hidden]){display:grid;place-items:center}
+  .film-toggle:hover{background:#100f0dcc}
+  .film-toggle[aria-label="Play film"] .pause,.film-toggle[aria-label="Pause film"] .play{display:none}
+  @media(max-aspect-ratio:1/1){
+    .mail-film::after{background:linear-gradient(#100f0df5 0%,transparent 22%,#100f0d11 30%,#100f0dc4 62%,#100f0df2 100%)}
+    .film-toggle{top:calc(var(--mail-bar-h) + 1rem);bottom:auto;width:44px;height:44px}
+  }
+  @media(prefers-reduced-transparency:reduce),(prefers-contrast:more){
+    .film-toggle{background:var(--mail-coal);border-color:currentColor}
+    .mail-film{filter:brightness(.65)}
+  }
+</style>

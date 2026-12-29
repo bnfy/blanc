@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; font-src 'self'; img-src 'self' data: blanc:;" />
+  <script src="adapter.js"></script>
+  <script src="ui-language.js"></script>
+  <script src="strings.js"></script>
+  <script src="i18n.js"></script>
+  <title data-i18n="overlay.surfaceTitle">Blanc Overlay</title>
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="prototype.css" />
+<meta name="blanc-preview-build" content="{&quot;schemaVersion&quot;:1,&quot;status&quot;:&quot;not-released&quot;,&quot;statusUrl&quot;:&quot;https://github.com/bnfy/blanc/pull/1304&quot;,&quot;supportUrl&quot;:&quot;mailto:support@blanc.day?subject=Blanc%20Chromium%20Preview&quot;,&quot;maintainer&quot;:&quot;Anthony Loria&quot;,&quot;supportedPlatform&quot;:&quot;Apple Silicon · macOS 27 (tested on 27.2)&quot;,&quot;version&quot;:&quot;158.0.8127.2&quot;,&quot;revision&quot;:&quot;development&quot;,&quot;packagedAt&quot;:&quot;Development assets — not a signed candidate&quot;}">
+</head>
+<body class="overlay-body">
+  <div id="backdrop" hidden></div>
+  <div id="displayShareBackdrop" hidden>
+    <section id="displaySharePicker" class="display-share-picker" role="dialog" aria-modal="true"
+      aria-labelledby="displayShareTitle" aria-describedby="displayShareOrigin displayShareStatus">
+      <header><h2 id="displayShareTitle" data-i18n="share.picker.title">Share your screen</h2>
+        <p id="displayShareOrigin"></p></header>
+      <p id="displayShareStatus" role="status"></p>
+      <div id="displayShareSources" class="display-share-sources" aria-label="Screens and windows" data-i18n-aria-label="share.picker.sources"></div>
+      <label id="displayShareAudioLabel" class="display-share-audio">
+        <input id="displayShareAudio" type="checkbox" /> <span data-i18n="share.picker.audio">Share computer audio</span>
+      </label>
+      <footer>
+        <button id="displayShareCancel" type="button" data-i18n="common.cancel">Cancel</button>
+        <button id="displayShareAllow" type="button" class="display-share-allow" disabled data-i18n="share.picker.share">Share</button>
+      </footer>
+    </section>
+  </div>
+  <div id="panelAnchor" hidden>
+    <div id="islandPanel">
+      <div class="panel-row">
+        <button id="panelSiteInfo" class="site-info-button" type="button"
+          data-tooltip="Site information" aria-label="Site information" data-i18n-tooltip="panel.siteInfo" data-i18n-aria-label="panel.siteInfo" aria-expanded="false" hidden></button>
+        <input id="addressInput" spellcheck="false" autocomplete="off" placeholder="Search, enter address, or / for commands" data-i18n-placeholder="panel.addressPlaceholder" />
+        <div class="panel-actions">
+          <button id="backBtn" class="act-btn" aria-label="Back" data-tooltip="Back" data-i18n-aria-label="pill.back" data-i18n-tooltip="pill.back" disabled>
+            <svg data-hl="16" viewBox="0 0 16 16"><path d="M9.87 4.25 L7.30 6.82 C6.65 7.47 6.65 8.52 7.30 9.17 L9.87 11.74"/></svg>
+          </button>
+          <button id="fwdBtn" class="act-btn" aria-label="Forward" data-tooltip="Forward" data-i18n-aria-label="pill.forward" data-i18n-tooltip="pill.forward" disabled>
+            <svg data-hl="16" viewBox="0 0 16 16"><path d="M6.12 4.25 L8.69 6.82 C9.34 7.47 9.34 8.52 8.69 9.17 L6.12 11.74"/></svg>
+          </button>
+          <button id="reloadBtn" class="act-btn" aria-label="Reload" data-tooltip="Reload" data-i18n-aria-label="pill.reload" data-i18n-tooltip="pill.reload"></button>
+          <button id="readerBtn" class="act-btn" type="button" aria-label="Enter Reader Mode" data-tooltip="Enter Reader Mode" data-i18n-aria-label="reader.enter" data-i18n-tooltip="reader.enter" aria-pressed="false" hidden>
+            <svg data-hl="16" viewBox="0 0 16 16"><path d="M6.25 4.06 L5 3.73 C2.21 3.00 1.75 3.35 1.75 6.19 L1.75 9.11 C1.75 11.82 2.19 12.36 4.86 12.98 L5 13.01 C7.78 13.65 8.25 13.29 8.25 10.47 L8.25 6.61 C8.25 4.87 7.96 4.51 6.25 4.06 Z"/><path d="M10.09 4.06 L11.25 3.73 C13.82 3.00 14.25 3.35 14.25 6.19 L14.25 9.11 C14.25 11.82 13.84 12.36 11.37 12.98 L11.25 13.01 C8.67 13.65 8.25 13.29 8.25 10.47 L8.25 6.61 C8.25 4.87 8.51 4.51 10.09 4.06 Z"/></svg>
+          </button>
+          <button id="heartBtn" class="act-btn" aria-label="Favorite this page (Ctrl/Cmd+D)" data-tooltip="Favorite this page (Ctrl/Cmd+D)" data-i18n-aria-label="panel.favoriteShortcut" data-i18n-tooltip="panel.favoriteShortcut">
+            <svg data-hl="16" viewBox="0 0 16 16"><path d="M8 14.17 C7.73 14.17 7.47 14.09 7.25 13.91 C4.11 11.48 1.6 9.28 1.6 6.23 C1.6 4.16 3.18 2.48 5.26 2.48 C6.41 2.48 7.42 3.05 8 3.93 C8.57 3.05 9.58 2.48 10.73 2.48 C12.81 2.48 14.4 4.16 14.4 6.23 C14.4 9.28 11.88 11.48 8.75 13.91 C8.53 14.09 8.26 14.17 8 14.17 Z"/></svg>
+          </button>
+          <button id="dismissBtn" class="act-btn" data-tooltip="Collapse island (Esc)" aria-label="Collapse island" data-i18n-tooltip="panel.collapse.title" data-i18n-aria-label="panel.collapse.label">
+            <svg data-hl="16" viewBox="0 0 16 16"><path d="M4.25 9.87 L6.82 7.30 C7.47 6.65 8.52 6.65 9.17 7.30 L11.74 9.87"/></svg>
+          </button>
+        </div>
+      </div>
+      <div id="islandList"></div>
+      <div id="islandDrawer" hidden></div>
+      <div id="islandFooter">
+        <div class="footer-launchers">
+        <button id="footerNewTab" class="footer-new">
+          <svg data-hl="16" viewBox="0 0 16 16"><path d="M8.25 3.25 L8.25 13.24 M3.25 8.25 L13.24 8.25"/></svg>
+          <span data-i18n="footer.newTab">New tab</span>
+          <span id="footerNewTabKbd" class="footer-kbd" data-i18n-ignore></span>
+        </button>
+        <button id="footerNewPrivate" class="footer-new private">
+          <svg data-hl="16" viewBox="0 0 16 16"><mask id="hl-eye-off-0" maskUnits="userSpaceOnUse" x="0" y="0" width="16" height="16" stroke="none"><rect width="16" height="16" fill="#fff"/><path d="M2.56 2.56 L13.43 13.43" stroke="#000" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none"/></mask><g mask="url(#hl-eye-off-0)"><path d="M1.80 8.75 C1.47 8.29 1.47 7.70 1.80 7.24 C3.48 4.82 5.65 3.39 8 3.39 C10.34 3.39 12.51 4.82 14.19 7.24 C14.52 7.70 14.52 8.29 14.19 8.75 C12.51 11.18 10.34 12.60 8 12.60 C5.65 12.60 3.48 11.18 1.80 8.75 Z"/><circle cx="8" cy="8" r="2.30"/></g><path d="M2.56 2.56 L13.43 13.43"/></svg>
+          <span data-i18n="footer.private">Private</span>
+        </button>
+        <button id="footerDevices" class="footer-new devices" type="button" aria-expanded="false" aria-controls="islandDrawer" hidden>
+          <svg data-hl="16" viewBox="0 0 16 16"><mask id="hl-monitor-smartphone-0" maskUnits="userSpaceOnUse" x="0" y="0" width="16" height="16" stroke="none"><rect width="16" height="16" fill="#fff"/><path d="M12.36 6.67 L12.42 6.67 C14.42 6.67 14.75 6.99 14.75 8.95 L14.75 12.01 C14.75 13.84 14.42 14.15 12.42 14.15 L12.36 14.15 C10.53 14.15 10.25 13.84 10.25 12.01 L10.25 8.95 C10.25 6.99 10.53 6.67 12.36 6.67 Z" fill="#000" stroke="#000" stroke-width="4" stroke-linejoin="round"/></mask><g mask="url(#hl-monitor-smartphone-0)"><path d="M4.52 2.25 L8.79 2.25 C11.33 2.25 11.75 2.71 11.75 5.51 L11.75 6.98 C11.75 9.78 11.33 10.25 8.79 10.25 L4.52 10.25 C1.71 10.25 1.25 9.78 1.25 6.98 L1.25 5.51 C1.25 2.71 1.71 2.25 4.52 2.25 Z"/><path d="M6.75 10.25 L6.75 12.75 M4.63 12.75 L8.5 12.75"/></g><path d="M12.36 6.67 L12.42 6.67 C14.42 6.67 14.75 6.99 14.75 8.95 L14.75 12.01 C14.75 13.84 14.42 14.15 12.42 14.15 L12.36 14.15 C10.53 14.15 10.25 13.84 10.25 12.01 L10.25 8.95 C10.25 6.99 10.53 6.67 12.36 6.67 Z"/></svg>
+          <span data-i18n="footer.devices">Other devices</span>
+          <span id="footerDevicesCount" class="footer-kbd" data-i18n-ignore></span>
+          <svg data-hl="16" class="devices-caret" viewBox="0 0 16 16" aria-hidden="true"><path d="M4.25 9.87 L6.82 7.30 C7.47 6.65 8.52 6.65 9.17 7.30 L11.74 9.87"/></svg>
+        </button>
+        </div>
+        <div class="footer-tools">
+        <button
+          id="footerWorkspace"
+          class="footer-act ws"
+          type="button"
+          data-tooltip="Spaces"
+          aria-label="Spaces"
+          data-i18n-tooltip="footer.workspaces"
+          data-i18n-aria-label="footer.workspaces"
+          aria-expanded="false"
+          aria-haspopup="true"
+        >
+          <!-- The Spaces planet: SpaceIdentity.SPACES_GLYPH on its 24 grid, kept
+               identical by test/unit/spaces-glyph.test.js. -->
+          <svg data-hl="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M6.94 14.17 A6.26 6.26 0 0 0 13.42 4.84 M9.05 1.82 A6.26 6.26 0 0 0 2.57 11.15"/><circle cx="8" cy="8" r="1.97"/><circle cx="12.41" cy="3.58" r="1.34"/><circle cx="3.58" cy="12.41" r="1.34"/></svg>
+        </button>
+        <button id="footerFavorites" class="footer-act" aria-label="Favorites" data-tooltip="Favorites" data-i18n-aria-label="footer.favorites" data-i18n-tooltip="footer.favorites">
+          <svg data-hl="16" viewBox="0 0 16 16"><path d="M7.18 1.75 L8.81 1.75 C12.62 1.75 13.25 2.35 13.25 5.99 L13.25 10.92 A1.59 1.59 0 0 1 10.68 12.27 L8.89 11.18 A1.59 1.59 0 0 0 7.10 11.18 L5.31 12.27 A1.59 1.59 0 0 1 2.75 10.92 L2.75 5.99 C2.75 2.35 3.38 1.75 7.18 1.75 Z"/></svg>
+        </button>
+        <button id="footerHistory" class="footer-act" aria-label="History" data-tooltip="History" data-i18n-aria-label="footer.history" data-i18n-tooltip="footer.history">
+          <svg data-hl="16" viewBox="0 0 16 16"><path d="M1.75 7.98 A6.38 6.38 0 1 0 8.25 1.60 A6.93 6.93 0 0 0 3.37 3.65 L2.23 4.76 M1.75 1.60 L1.75 3.60 C1.75 4.51 2.49 5.25 3.42 5.25 L5.46 5.25"/><path d="M8.25 5.02 L8.25 6.93 C8.25 7.58 8.60 8.18 9.17 8.49 L10.30 9.12"/></svg>
+        </button>
+        <button id="footerDownloads" class="footer-act" aria-label="Downloads" data-tooltip="Downloads" data-i18n-aria-label="pill.downloads" data-i18n-tooltip="pill.downloads">
+          <svg data-hl="16" viewBox="0 0 16 16"><path d="M8.25 1.48 L8.25 8.93 M4.53 6.04 L6.93 8.4 C7.66 9.11 8.79 9.11 9.46 8.4 L11.67 6.04"/><path d="M1.75 9.69 L1.75 11.97 A2.28 2.28 0 0 0 4.07 14.25 L12.10 14.25 A2.28 2.28 0 0 0 14.25 11.97 L14.25 9.69"/></svg>
+        </button>
+        <button
+          id="footerTabLayout"
+          class="footer-act"
+          type="button"
+          data-tooltip="Turn vertical tabs on"
+          aria-label="Vertical tabs"
+          data-i18n-tooltip="footer.tabLayoutOn"
+          data-i18n-aria-label="rail.label"
+          aria-pressed="false"
+        >
+          <svg data-hl="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M6.16 2.75 L9.66 2.75 C13.6 2.75 14.25 3.40 14.25 7.34 L14.25 9.16 C14.25 13.09 13.6 13.75 9.66 13.75 L6.16 13.75 C2.36 13.75 1.75 13.09 1.75 9.16 L1.75 7.34 C1.75 3.40 2.36 2.75 6.16 2.75 Z"/><path d="M4.75 5.71 L4.75 10.78"/></svg>
+        </button>
+        <button id="footerSettings" class="footer-act" aria-label="Settings" data-tooltip="Settings" data-i18n-aria-label="footer.settings" data-i18n-tooltip="footer.settings">
+          <svg data-hl="16" viewBox="0 0 16 16"><path d="M6.58 2.55 L6.65 1.97 A0.79 0.79 0 0 1 7.40 1.25 L8.59 1.25 A0.79 0.79 0 0 1 9.34 1.97 L9.41 2.55 A0.79 0.79 0 0 0 9.79 3.16 L10.95 3.90 A0.79 0.79 0 0 0 11.63 3.94 L12.13 3.71 A0.79 0.79 0 0 1 13.10 4.06 L13.72 5.18 A0.79 0.79 0 0 1 13.51 6.25 L13.06 6.60 A0.79 0.79 0 0 0 12.75 7.26 L12.75 8.73 A0.79 0.79 0 0 0 13.06 9.39 L13.51 9.74 A0.79 0.79 0 0 1 13.72 10.81 L13.10 11.93 A0.79 0.79 0 0 1 12.13 12.28 L11.63 12.05 A0.79 0.79 0 0 0 10.95 12.09 L9.79 12.83 A0.79 0.79 0 0 0 9.41 13.44 L9.34 14.02 A0.79 0.79 0 0 1 8.59 14.75 L7.40 14.75 A0.79 0.79 0 0 1 6.65 14.02 L6.58 13.44 A0.79 0.79 0 0 0 6.21 12.83 L5.04 12.09 A0.79 0.79 0 0 0 4.36 12.05 L3.86 12.28 A0.79 0.79 0 0 1 2.89 11.93 L2.27 10.81 A0.79 0.79 0 0 1 2.48 9.74 L2.93 9.39 A0.79 0.79 0 0 0 3.25 8.73 L3.25 7.26 A0.79 0.79 0 0 0 2.93 6.60 L2.48 6.25 A0.79 0.79 0 0 1 2.27 5.18 L2.89 4.06 A0.79 0.79 0 0 1 3.86 3.71 L4.36 3.94 A0.79 0.79 0 0 0 5.04 3.90 L6.21 3.16 A0.79 0.79 0 0 0 6.58 2.55 Z"/><circle cx="8" cy="8" r="2.21"/></svg>
+        </button>
+        </div>
+      </div>
+      <div id="workspaceFeedback" hidden></div>
+      <button id="previewStatusLink" class="preview-notice-button" type="button" hidden>Security &amp; updates</button>
+<div id="islandHint"></div>
+    </div>
+  </div>
+  <!-- The Spaces menu: below the Island from the ⌘L footer button, or alone in
+       the 'spaces' overlay mode opened from the Island's space mark. Outside
+       #panelAnchor so it can show without the panel. -->
+  <div id="workspaceSwitcher" class="ws-switcher" hidden role="dialog" aria-label="Spaces" data-i18n-aria-label="footer.workspaces">
+    <div id="workspaceSwitcherList"></div>
+    <div id="workspaceSwitcherCommands" class="ws-commands" hidden></div>
+  </div>
+  <div id="groupMenu" class="group-menu" role="dialog" hidden></div>
+  <div id="glancePicker" class="glance-picker" role="dialog" aria-labelledby="glancePickerTitle" hidden>
+    <header class="glance-picker-head">
+      <span class="glance-picker-mark" aria-hidden="true"></span>
+      <h2 id="glancePickerTitle" data-i18n="glance.picker.title">Choose a tab for Glance</h2>
+      <button id="glancePickerClose" class="glance-picker-close" type="button" data-tooltip="Cancel" aria-label="Cancel choosing a Glance tab" data-i18n-tooltip="common.cancel" data-i18n-aria-label="glance.picker.cancelLabel">
+        <svg data-hl="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.84 3.84 L12.16 12.16 M12.16 3.84 L3.84 12.16"/></svg>
+      </button>
+    </header>
+    <label class="sr-only" for="glancePickerInput" data-i18n="glance.picker.filter">Filter open tabs</label>
+    <div class="glance-picker-search">
+      <input
+        id="glancePickerInput"
+        class="glance-picker-input"
+        type="text"
+        spellcheck="false"
+        autocomplete="off"
+        placeholder="Filter open tabs"
+        data-i18n-placeholder="glance.picker.filter"
+        role="combobox"
+        aria-autocomplete="list"
+        aria-controls="glancePickerList"
+        aria-expanded="true"
+      />
+    </div>
+    <div id="glancePickerList" class="glance-picker-list" role="listbox" aria-label="Open tabs" data-i18n-aria-label="rail.list"></div>
+    <div id="glancePickerState" class="glance-picker-state" hidden></div>
+    <footer class="glance-picker-hint" aria-hidden="true">
+      <span data-i18n="glance.picker.hintNavigate">↑↓ navigate</span><span data-i18n="glance.picker.hintOpen">↵ open</span><span data-i18n="glance.picker.hintCancel">esc cancel</span>
+    </footer>
+    <div id="glancePickerLive" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+  </div>
+  <!-- Outside the picker on purpose: that section is hidden in every other
+       overlay mode, and a live region inside display:none is never spoken. -->
+  <div id="islandDragLive" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+  <div id="findBar" role="search" aria-label="Find in page" data-i18n-aria-label="find.placeholder" hidden>
+    <label class="find-field" for="findInput">
+      <input id="findInput" role="searchbox" dir="auto" spellcheck="false" autocomplete="off"
+        placeholder="Find in page" data-i18n-placeholder="find.placeholder"
+        aria-label="Find in page" data-i18n-aria-label="find.placeholder" aria-describedby="findStatus" />
+      <span id="findCount" aria-hidden="true"></span>
+    </label>
+    <span id="findStatus" class="sr-only" role="status" aria-atomic="true"></span>
+    <div class="find-steps">
+      <button id="findPrevBtn" class="act-btn" disabled aria-label="Previous match" data-tooltip="Previous match" data-i18n-aria-label="find.prev" data-i18n-tooltip="find.prev">
+        <svg data-hl="16" viewBox="0 0 16 16"><path d="M4.25 9.87 L6.82 7.30 C7.47 6.65 8.52 6.65 9.17 7.30 L11.74 9.87"/></svg>
+      </button>
+      <button id="findNextBtn" class="act-btn" disabled aria-label="Next match" data-tooltip="Next match" data-i18n-aria-label="find.next" data-i18n-tooltip="find.next">
+        <svg data-hl="16" viewBox="0 0 16 16"><path d="M4.25 6.12 L6.82 8.69 C7.47 9.34 8.52 9.34 9.17 8.69 L11.74 6.12"/></svg>
+      </button>
+    </div>
+    <button id="findCloseBtn" class="act-btn" aria-label="Close" data-tooltip="Close" data-i18n-aria-label="window.close" data-i18n-tooltip="window.close">
+      <svg data-hl="16" viewBox="0 0 16 16"><path d="M3.84 3.84 L12.16 12.16 M12.16 3.84 L3.84 12.16"/></svg>
+    </button>
+  </div>
+  <div id="shieldPopPointer" aria-hidden="true" hidden></div>
+  <section id="shieldPop" role="dialog" aria-labelledby="shieldPopTitle" aria-describedby="shieldPopHost" hidden>
+    <header class="shield-pop-header">
+      <button id="shieldPopBack" class="shield-pop-nav shield-pop-back" aria-label="Back to site protection" data-i18n-aria-label="shield.back" hidden><svg data-hl="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M9.87 4.25 L7.30 6.82 C6.65 7.47 6.65 8.52 7.30 9.17 L9.87 11.74"/></svg></button>
+      <img class="shield-pop-mark" src="icons/blanc-2.svg" width="40" height="40" alt="" />
+      <h2 id="shieldPopTitle" data-i18n="shield.title">Site protection</h2>
+      <p id="shieldPopHost"></p>
+      <button id="shieldPopClose" class="shield-pop-nav shield-pop-close" aria-label="Close site protection" data-i18n-aria-label="shield.close"><svg data-hl="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.84 3.84 L12.16 12.16 M12.16 3.84 L3.84 12.16"/></svg></button>
+    </header>
+    <div id="shieldPopSummary">
+      <div class="shield-pop-provider-summary">
+        <div class="shield-pop-provider-row">
+          <div><p class="shield-pop-eyebrow" data-i18n="shield.currentBlocker">Current blocker</p><strong id="shieldPopCurrentProvider">Blanc Blocker</strong></div>
+          <button id="shieldPopChangeProvider" class="shield-pop-change" aria-label="Change blocker" data-i18n-aria-label="shield.changeLabel"><span data-i18n="shield.change">Change</span> <svg data-hl="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M6.12 4.25 L8.69 6.82 C9.34 7.47 9.34 8.52 8.69 9.17 L6.12 11.74"/></svg></button>
+        </div>
+        <p id="shieldPopProviderStatus"></p>
+        <div id="shieldPopCount" role="status"></div>
+        <img class="shield-pop-art" src="blocker-shield-bronze.webp" width="96" height="96" alt="" />
+      </div>
+      <div class="shield-pop-summary">
+        <div id="shieldPopSiteControl" class="shield-pop-head">
+          <div class="shield-pop-state"><span id="shieldPopLabel" data-i18n="shield.adBlocking">Ad &amp; tracker blocking</span> <strong id="shieldPopOnOff" data-i18n="shield.on">on</strong></div>
+          <button id="shieldPopToggle" role="switch" aria-checked="true" aria-label="Ad &amp; tracker protection for this site" data-i18n-aria-label="shield.toggleLabel" aria-describedby="shieldPopNote"><span class="knob"></span></button>
+        </div>
+        <div id="shieldPopNote" class="shield-pop-note" data-i18n="shield.reloadNote">Changing site protection reloads this page.</div>
+        <button id="shieldPopUblock" class="shield-pop-ubo" aria-label="Open uBlock Origin controls" data-i18n-aria-label="shield.uboLabel" hidden><span data-i18n="shield.uboOpen">Open controls</span> <svg data-hl="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M7.11 2.25 L4.68 2.25 C2.59 2.25 2.25 2.59 2.25 4.68 L2.25 9.63 C2.25 13.16 2.83 13.75 6.36 13.75 L11.31 13.75 C13.40 13.75 13.75 13.40 13.75 11.31 L13.75 8.88"/><path d="M9.76 2.25 L11.98 2.25 C12.95 2.25 13.75 3.04 13.75 4.01 L13.75 6.23 M13.23 2.76 L8 8"/></svg></button>
+      </div>
+      <div id="shieldPopDark" class="shield-pop-dark" hidden>
+        <div class="shield-pop-head">
+          <div class="shield-pop-state"><span data-i18n="shield.dark">Dark website</span> <strong id="shieldPopDarkOnOff" data-i18n="shield.off">off</strong></div>
+          <button id="shieldPopDarkToggle" role="switch" aria-checked="false" aria-label="Dark website for this site" data-i18n-aria-label="shield.darkLabel" aria-describedby="shieldPopDarkNote"><span class="knob"></span></button>
+        </div>
+        <p id="shieldPopDarkNote" class="shield-pop-note" hidden data-i18n="shield.darkNote">Applies while Blanc is dark.</p>
+      </div>
+      <div id="shieldPopRoute" class="shield-pop-dark" hidden>
+        <div class="shield-pop-head">
+          <div class="shield-pop-state"><span id="shieldPopRouteLabel" data-i18n="shield.route">Open links to this site in this profile</span></div>
+          <button id="shieldPopRouteToggle" role="switch" aria-checked="false" aria-labelledby="shieldPopRouteLabel" aria-describedby="shieldPopRouteNote"><span class="knob"></span></button>
+        </div>
+        <p id="shieldPopRouteNote" class="shield-pop-note" data-i18n="shield.routeNote">For links from other apps.</p>
+      </div>
+      <div class="shield-pop-metadata">
+        <div id="shieldPopConnection" hidden><span data-i18n="shield.connection">Connection</span><span id="shieldPopConnectionValue"></span></div>
+        <button id="shieldPopSettings" class="shield-pop-footer"><span data-i18n="shield.settings">Blocking settings</span> <svg data-hl="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M6.12 4.25 L8.69 6.82 C9.34 7.47 9.34 8.52 8.69 9.17 L6.12 11.74"/></svg></button>
+      </div>
+      <p id="shieldPopProviderScope" class="shield-pop-note"></p>
+    </div>
+    <div id="shieldPopChooser" hidden>
+      <fieldset id="shieldPopProvider" aria-describedby="shieldPopRestartNote shieldPopPrivateNote shieldPopAvailability">
+        <legend class="sr-only" data-i18n="shield.chooseBlocker">Choose a blocker</legend>
+        <label><span class="shield-provider-name"><span class="shield-provider-heading"><strong>Blanc Blocker</strong><span class="shield-provider-active" data-provider="blanc" hidden data-i18n="shield.active">Active</span></span><small>EasyList + EasyPrivacy</small></span><input type="radio" name="shieldProvider" value="blanc" /></label>
+        <label><span class="shield-provider-name"><span class="shield-provider-heading"><strong>uBlock Origin</strong><span class="shield-provider-active" data-provider="ublock-origin" hidden data-i18n="shield.active">Active</span></span><small data-i18n="shield.uboTagline">Advanced filtering and controls</small></span><input type="radio" name="shieldProvider" value="ublock-origin" /></label>
+      </fieldset>
+      <div class="shield-pop-chooser-note">
+        <p id="shieldPopRestartNote" data-i18n="shield.restartNote">Changes take effect after restarting Blanc.</p>
+        <p id="shieldPopPrivateNote" data-i18n="shield.privateNote">Private tabs use Blanc Blocker; uBO isn’t supported in temporary private sessions.</p>
+      </div>
+      <p id="shieldPopAvailability" class="shield-pop-note" hidden></p>
+      <p id="shieldPopChooserError" role="alert" hidden></p>
+      <div class="shield-pop-actions"><button id="shieldPopApply" class="shield-pop-primary" data-i18n="shield.done">Done</button></div>
+    </div>
+  </section>
+  <section id="capturePop" class="capture-pop" role="dialog" aria-labelledby="capturePopHead" hidden>
+    <header class="capture-pop-head">
+      <img src="icons/blanc-2.svg" width="36" height="36" alt="" />
+      <h2 id="capturePopHead" data-i18n="capture.controls">Sharing controls</h2>
+      <button id="capturePopClose" class="capture-pop-close" aria-label="Close" data-i18n-aria-label="sheet.close"><svg data-hl="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.84 3.84 L12.16 12.16 M12.16 3.84 L3.84 12.16"/></svg></button>
+    </header>
+    <ul id="capturePopRows" class="capture-pop-rows"></ul>
+  </section>
+  <!-- Ctrl+Tab by most recent use (spec 2026-10-24-mru-tab-switcher-design.md
+       §3.3). Never focused: main reads every key, the page keeps focus. -->
+  <section id="switcherCard" class="switcher-card" hidden>
+    <ul id="switcherTiles" class="switcher-tiles" role="listbox" aria-label="Tab switcher" data-i18n-aria-label="switcher.label"></ul>
+    <div class="switcher-caption">
+      <div class="switcher-copy">
+        <div id="switcherTitle" class="switcher-title" dir="auto"></div>
+        <div id="switcherHost" class="switcher-host" dir="auto"></div>
+      </div>
+      <span id="switcherCount" class="switcher-count" dir="ltr" aria-hidden="true"></span>
+    </div>
+    <div id="switcherStatus" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+  </section>
+  <!-- Hairline Icons (MIT, Copyright (c) 2026 Hairline UI). Local artwork
+       from tools/hairline.mjs, shared by single and selected tab actions. -->
+  <template id="tabMenuIcons">
+    <svg data-icon="globe" data-hl="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M1.6 8.25 A6.4 6.4 0 1 0 14.4 8.25 A6.4 6.4 0 1 0 1.6 8.25 Z"/><path d="M8 1.85 C5.26 4.36 5.26 12.13 8 14.65 C10.73 12.13 10.73 4.36 8 1.85"/><path d="M1.6 8.25 L14.4 8.25"/></svg>
+    <svg data-icon="chevron-left" data-hl="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M9.87 4.25 L7.30 6.82 C6.65 7.47 6.65 8.52 7.30 9.17 L9.87 11.74"/></svg>
+    <svg data-icon="chevron-right" data-hl="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M6.12 4.25 L8.69 6.82 C9.34 7.47 9.34 8.52 8.69 9.17 L6.12 11.74"/></svg>
+    <svg data-icon="check" data-hl="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.8 8.41 L4.95 10.56 C5.60 11.21 6.65 11.21 7.30 10.56 L13.2 4.67"/></svg>
+    <svg data-icon="copy" data-hl="16" viewBox="0 0 16 16" aria-hidden="true"><mask id="hl-copy-0" maskUnits="userSpaceOnUse" x="0" y="0" width="16" height="16" stroke="none"><rect width="16" height="16" fill="#fff"/><path d="M9.51 5.25 L10.15 5.25 C13.67 5.25 14.25 5.85 14.25 9.51 L14.25 10.15 C14.25 13.67 13.67 14.25 10.15 14.25 L9.51 14.25 C5.85 14.25 5.25 13.67 5.25 10.15 L5.25 9.51 C5.25 5.85 5.85 5.25 9.51 5.25 Z" fill="#000" stroke="#000" stroke-width="4.5" stroke-linejoin="round"/></mask><g mask="url(#hl-copy-0)"><path d="M5.84 1.75 L6.48 1.75 C10.14 1.75 10.75 2.32 10.75 5.84 L10.75 6.48 C10.75 10.14 10.14 10.75 6.48 10.75 L5.84 10.75 C2.32 10.75 1.75 10.14 1.75 6.48 L1.75 5.84 C1.75 2.32 2.32 1.75 5.84 1.75 Z"/></g><path d="M9.51 5.25 L10.15 5.25 C13.67 5.25 14.25 5.85 14.25 9.51 L14.25 10.15 C14.25 13.67 13.67 14.25 10.15 14.25 L9.51 14.25 C5.85 14.25 5.25 13.67 5.25 10.15 L5.25 9.51 C5.25 5.85 5.85 5.25 9.51 5.25 Z"/></svg>
+    <svg data-icon="orbit" data-hl="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M6.94 14.17 A6.26 6.26 0 0 0 13.42 4.84 M9.05 1.82 A6.26 6.26 0 0 0 2.57 11.15"/><circle cx="8" cy="8" r="1.97"/><circle cx="12.41" cy="3.58" r="1.34"/><circle cx="3.58" cy="12.41" r="1.34"/></svg>
+    <svg data-icon="plus" data-hl="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8.25 3.25 L8.25 13.24 M3.25 8.25 L13.24 8.25"/></svg>
+    <svg data-icon="folder" data-hl="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M1.75 9.31 L1.75 5.44 C1.75 3.55 2.04 3.25 3.83 3.25 L4.88 3.25 C5.77 3.25 6.02 3.35 6.64 4 L6.64 4 C7.27 4.64 7.52 4.75 8.40 4.75 L10.81 4.75 C13.76 4.75 14.25 5.29 14.25 8.49 L14.25 9.31 C14.25 12.69 13.7 13.25 10.37 13.25 L5.62 13.25 C2.3 13.25 1.75 12.69 1.75 9.31 Z"/><path d="M9.66 7.75 L11.75 7.75"/></svg>
+    <svg data-icon="folder-plus" data-hl="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M1.75 8.95 L1.75 5.36 C1.75 3.55 2.05 3.25 3.91 3.25 L5.01 3.25 C5.93 3.25 6.19 3.35 6.84 4 L6.84 4 C7.49 4.64 7.75 4.75 8.64 4.75 L10.95 4.75 C13.78 4.75 14.25 5.23 14.25 8.13 L14.25 8.95 C14.25 12.64 13.72 13.25 10.53 13.25 L5.78 13.25 C2.32 13.25 1.75 12.64 1.75 8.95 Z"/><path d="M8.25 7.21 L8.25 10.48 M6.62 8.75 L9.75 8.75"/></svg>
+    <svg data-icon="minus" data-hl="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.00 8.25 L12.99 8.25"/></svg>
+    <svg data-icon="pin" data-hl="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M5.84 1.75 L10.16 1.75 A0.73 0.73 0 0 1 10.72 2.91 L9.89 3.91 A0.65 0.65 0 0 0 9.75 4.31 L9.75 5.84 C9.75 6.34 9.81 6.48 10.18 6.81 L12.09 8.54 C12.50 8.91 12.57 9.06 12.57 9.61 L12.57 9.61 A0.65 0.65 0 0 1 11.91 10.25 L4.08 10.25 A0.65 0.65 0 0 1 3.43 9.61 L3.43 9.61 C3.43 9.06 3.49 8.91 3.90 8.54 L5.81 6.81 C6.18 6.48 6.25 6.34 6.25 5.84 L6.25 4.31 A0.65 0.65 0 0 0 6.10 3.91 L5.27 2.91 A0.73 0.73 0 0 1 5.84 1.75 Z"/><path d="M8.25 10.25 L8.25 14.37"/></svg>
+    <svg data-icon="pin-off" data-hl="16" viewBox="0 0 16 16" aria-hidden="true"><mask id="hl-pin-off-0" maskUnits="userSpaceOnUse" x="0" y="0" width="16" height="16" stroke="none"><rect width="16" height="16" fill="#fff"/><path d="M1.69 1.96 L14.30 13.93" stroke="#000" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/></mask><g mask="url(#hl-pin-off-0)"><path d="M5.84 1.75 L10.16 1.75 A0.73 0.73 0 0 1 10.72 2.91 L9.89 3.91 A0.65 0.65 0 0 0 9.75 4.31 L9.75 5.84 C9.75 6.34 9.81 6.48 10.18 6.81 L12.09 8.54 C12.50 8.91 12.57 9.06 12.57 9.61 L12.57 9.61 A0.65 0.65 0 0 1 11.91 10.25 L4.08 10.25 A0.65 0.65 0 0 1 3.43 9.61 L3.43 9.61 C3.43 9.06 3.49 8.91 3.90 8.54 L5.81 6.81 C6.18 6.48 6.25 6.34 6.25 5.84 L6.25 4.31 A0.65 0.65 0 0 0 6.10 3.91 L5.27 2.91 A0.73 0.73 0 0 1 5.84 1.75 Z"/><path d="M8.25 10.25 L8.25 14.37"/></g><path d="M1.69 1.96 L14.30 13.93"/></svg>
+    <svg data-icon="volume" data-hl="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.14 5.75 L4.27 5.75 A0.68 0.68 0 0 0 4.73 5.58 L6.39 4.15 A1.1 1.1 0 0 1 8.25 4.98 L8.25 11.01 A1.1 1.1 0 0 1 6.39 11.84 L4.73 10.42 A0.68 0.68 0 0 0 4.27 10.25 L3.14 10.25 A1.36 1.36 0 0 1 1.75 8.9 L1.75 7.1 A1.36 1.36 0 0 1 3.14 5.75 Z"/><path d="M10.75 5.52 A3.42 3.42 0 0 1 10.75 10.47 M12.76 3.51 A6.38 6.38 0 0 1 12.76 12.48"/></svg>
+    <svg data-icon="volume-x" data-hl="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.14 5.75 L4.27 5.75 A0.66 0.66 0 0 0 4.73 5.58 L6.39 4.20 A1.06 1.06 0 0 1 8.25 5.00 L8.25 10.99 A1.06 1.06 0 0 1 6.39 11.79 L4.73 10.41 A0.66 0.66 0 0 0 4.27 10.25 L3.14 10.25 A1.32 1.32 0 0 1 1.75 8.9 L1.75 7.1 A1.32 1.32 0 0 1 3.14 5.75 Z"/><path d="M10.89 5.97 L14.87 10.02 M14.87 5.97 L10.89 10.02"/></svg>
+    <svg data-icon="refresh" data-hl="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M14.25 7.98 A6.38 6.38 0 1 1 7.86 1.60 A6.93 6.93 0 0 1 12.65 3.65 L13.76 4.76 M14.25 1.60 L14.25 3.60 C14.25 4.51 13.51 5.25 12.60 5.25 L10.60 5.25"/></svg>
+    <svg data-icon="leaf" data-hl="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.83 13.16 C2.38 6.42 7.32 1.71 14.06 1.93 C14.28 8.67 9.57 13.61 2.83 13.16 Z"/><path d="M1.48 14.51 L8.89 7.10"/></svg>
+    <svg data-icon="link" data-hl="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.16 9.29 L5.42 7.03 A2.50 2.50 0 0 1 8.96 7.03 L8.96 7.03 A2.50 2.50 0 0 1 8.96 10.57 L6.71 12.83 A2.50 2.50 0 0 1 3.16 12.83 L3.16 12.83 A2.50 2.50 0 0 1 3.16 9.29 Z"/><path d="M7.03 5.42 L9.29 3.16 A2.50 2.50 0 0 1 12.83 3.16 L12.83 3.16 A2.50 2.50 0 0 1 12.83 6.71 L10.57 8.96 A2.50 2.50 0 0 1 7.03 8.96 L7.03 8.96 A2.50 2.50 0 0 1 7.03 5.42 Z"/></svg>
+    <svg data-icon="app-window" data-hl="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M5.38 2.25 L10.61 2.25 C13.73 2.25 14.25 2.77 14.25 5.97 L14.25 9.87 C14.25 13.2 13.73 13.75 10.61 13.75 L5.38 13.75 C2.26 13.75 1.75 13.2 1.75 9.87 L1.75 5.97 C1.75 2.77 2.26 2.25 5.38 2.25 Z"/><path d="M1.75 6.25 L14.25 6.25"/><circle cx="4.28" cy="4.25" r="1" fill="currentColor" stroke="none"/><circle cx="6.24" cy="4.25" r="1" fill="currentColor" stroke="none"/></svg>
+    <svg data-icon="x" data-hl="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.84 3.84 L12.16 12.16 M12.16 3.84 L3.84 12.16"/></svg>
+    <svg data-icon="pencil" data-hl="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M1.93 12.73 L2.33 10.54 A0.91 0.91 0 0 1 2.58 10.05 L9.06 3.58 A2.18 2.18 0 0 1 12.15 3.58 L12.41 3.84 A2.18 2.18 0 0 1 12.41 6.93 L5.94 13.41 A0.91 0.91 0 0 1 5.46 13.66 L3.26 14.06 A1.14 1.14 0 0 1 1.93 12.73 Z"/><path d="M9.48 5.10 L10.89 6.51"/></svg>
+    <svg data-icon="heart" data-hl="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 14.17 C7.73 14.17 7.47 14.09 7.25 13.91 C4.11 11.48 1.6 9.28 1.6 6.23 C1.6 4.16 3.18 2.48 5.26 2.48 C6.41 2.48 7.42 3.05 8 3.93 C8.57 3.05 9.58 2.48 10.73 2.48 C12.81 2.48 14.4 4.16 14.4 6.23 C14.4 9.28 11.88 11.48 8.75 13.91 C8.53 14.09 8.26 14.17 8 14.17 Z"/></svg>
+    <svg data-icon="arrow-undo" data-hl="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M5.92 2.42 L3.76 4.57 C3.11 5.22 3.11 6.27 3.76 6.91 L5.92 9.04 M3.28 5.75 L9.87 5.75 A3.53 3.53 0 0 1 9.87 12.75 L7.58 12.75"/></svg>
+    <svg data-icon="home" data-hl="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.02 5.60 L5.51 3.48 C7.64 1.66 8.35 1.66 10.48 3.48 L12.97 5.60 C14.06 6.54 14.25 6.93 14.25 8.4 L14.25 10.21 C14.25 13.24 13.76 13.75 10.81 13.75 L5.18 13.75 C2.23 13.75 1.75 13.24 1.75 10.21 L1.75 8.4 C1.75 6.93 1.93 6.54 3.02 5.60 Z"/><path d="M6.33 10.75 L9.66 10.75"/></svg>
+    <svg data-icon="grid-2x2" data-hl="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M4.35 1.75 L11.85 1.75 A2.56 2.56 0 0 1 14.25 4.35 L14.25 11.85 A2.56 2.56 0 0 1 11.85 14.25 L4.35 14.25 A2.56 2.56 0 0 1 1.75 11.85 L1.75 4.35 A2.56 2.56 0 0 1 4.35 1.75 Z"/><path d="M8.25 1.75 L8.25 14.25 M1.75 8.25 L14.25 8.25"/></svg>
+    <svg data-icon="undo" data-hl="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M1.75 7.98 A6.38 6.38 0 1 0 8.13 1.60 A6.93 6.93 0 0 0 3.34 3.65 L2.23 4.76 M1.75 1.60 L1.75 3.60 C1.75 4.51 2.48 5.25 3.39 5.25 L5.39 5.25"/></svg>
+    <svg data-icon="picture-in-picture" data-hl="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M6.24 2.25 L9.84 2.25 C13.69 2.25 14.25 2.95 14.25 7.22 L14.25 8.93 C14.25 12.98 13.69 13.75 9.84 13.75 L6.24 13.75 C2.38 13.75 1.75 12.98 1.75 8.93 L1.75 7.22 C1.75 2.95 2.38 2.25 6.24 2.25 Z"/><path d="M8.74 7.75 L11.26 7.75 A0.93 0.93 0 0 1 12.25 8.57 L12.25 9.92 A0.93 0.93 0 0 1 11.26 10.75 L8.74 10.75 A0.93 0.93 0 0 1 7.75 9.92 L7.75 8.57 A0.93 0.93 0 0 1 8.74 7.75 Z" fill="currentColor" stroke="none"/></svg>
+    <svg data-icon="columns" data-hl="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M6.45 2.25 L9.91 2.25 C13.63 2.25 14.25 2.93 14.25 7.04 L14.25 8.95 C14.25 13.06 13.63 13.75 9.91 13.75 L6.45 13.75 C2.41 13.75 1.75 13.06 1.75 8.95 L1.75 7.04 C1.75 2.93 2.41 2.25 6.45 2.25 Z"/><path d="M8.25 2.25 L8.25 13.75"/></svg>
+    <svg data-icon="send" data-hl="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M11.41 2.21 L3.84 5.17 A1.40 1.40 0 0 0 3.78 7.77 L6.54 8.99 A0.91 0.91 0 0 1 7.00 9.46 L8.22 12.21 A1.40 1.40 0 0 0 10.82 12.15 L13.78 4.58 A1.82 1.82 0 0 0 11.41 2.21 Z"/><path d="M6.86 9.14 L11.19 4.80"/></svg>
+    <svg data-icon="monitor-smartphone" data-hl="16" viewBox="0 0 16 16" aria-hidden="true"><mask id="hl-monitor-smartphone-0" maskUnits="userSpaceOnUse" x="0" y="0" width="16" height="16" stroke="none"><rect width="16" height="16" fill="#fff"/><path d="M12.36 6.67 L12.42 6.67 C14.42 6.67 14.75 6.99 14.75 8.95 L14.75 12.01 C14.75 13.84 14.42 14.15 12.42 14.15 L12.36 14.15 C10.53 14.15 10.25 13.84 10.25 12.01 L10.25 8.95 C10.25 6.99 10.53 6.67 12.36 6.67 Z" fill="#000" stroke="#000" stroke-width="4" stroke-linejoin="round"/></mask><g mask="url(#hl-monitor-smartphone-0)"><path d="M4.52 2.25 L8.79 2.25 C11.33 2.25 11.75 2.71 11.75 5.51 L11.75 6.98 C11.75 9.78 11.33 10.25 8.79 10.25 L4.52 10.25 C1.71 10.25 1.25 9.78 1.25 6.98 L1.25 5.51 C1.25 2.71 1.71 2.25 4.52 2.25 Z"/><path d="M6.75 10.25 L6.75 12.75 M4.63 12.75 L8.5 12.75"/></g><path d="M12.36 6.67 L12.42 6.67 C14.42 6.67 14.75 6.99 14.75 8.95 L14.75 12.01 C14.75 13.84 14.42 14.15 12.42 14.15 L12.36 14.15 C10.53 14.15 10.25 13.84 10.25 12.01 L10.25 8.95 C10.25 6.99 10.53 6.67 12.36 6.67 Z"/></svg>
+    <svg data-icon="smartphone" data-hl="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8.25 1.85 L8.25 1.85 C11.68 1.85 12.25 2.41 12.25 5.85 L12.25 10.65 C12.25 14.08 11.68 14.65 8.25 14.65 L8.25 14.65 C4.81 14.65 4.25 14.08 4.25 10.65 L4.25 5.85 C4.25 2.41 4.81 1.85 8.25 1.85 Z"/><path d="M7.25 12.25 L9.25 12.25"/></svg>
+    <svg data-icon="laptop" data-hl="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M6.19 2.75 L9.80 2.75 C12.76 2.75 13.25 3.22 13.25 6.11 L13.25 6.88 C13.25 9.77 12.76 10.25 9.80 10.25 L6.19 10.25 C3.23 10.25 2.75 9.77 2.75 6.88 L2.75 6.11 C2.75 3.22 3.23 2.75 6.19 2.75 Z"/><path d="M1.35 13.25 L14.65 13.25"/></svg>
+    <svg data-icon="arrow-up" data-hl="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8.25 12.89 L8.25 3.78 M3.76 7.59 L7.09 4.26 C7.73 3.62 8.76 3.62 9.40 4.26 L12.73 7.59"/></svg>
+    <svg data-icon="arrow-down" data-hl="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8.25 3.10 L8.25 12.21 M3.76 8.40 L7.09 11.73 C7.73 12.37 8.76 12.37 9.40 11.73 L12.73 8.40"/></svg>
+    <svg data-icon="circle-x" data-hl="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M1.6 8 A6.4 6.4 0 1 0 14.4 8 A6.4 6.4 0 1 0 1.6 8 Z"/><path d="M5.79 5.79 L10.20 10.20 M10.20 5.79 L5.79 10.20"/></svg>
+  </template>
+  <script src="favicon-contrast.js"></script>
+  <script src="tab-sections.js"></script>
+  <script src="tab-drag.js"></script>
+  <script src="space-identity.js"></script>
+  <script src="space-picker.js"></script>
+  <script src="workspace-ui.js"></script>
+  <script src="pages/bangs-catalog.js"></script>
+  <script src="pages/bangs.js"></script>
+  <script src="hover-panel-leave.js"></script>
+  <script src="overlay.js"></script>
+</body>
+</html>

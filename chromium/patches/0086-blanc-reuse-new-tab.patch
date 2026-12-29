@@ -1,0 +1,59 @@
+diff --git a/chrome/browser/extensions/api/settings_private/prefs_util.cc b/chrome/browser/extensions/api/settings_private/prefs_util.cc
+index 764e3e8..8644d5e 100644
+--- a/chrome/browser/extensions/api/settings_private/prefs_util.cc
++++ b/chrome/browser/extensions/api/settings_private/prefs_util.cc
+@@ -264,6 +264,7 @@ const PrefsUtil::TypedPrefMap& PrefsUtil::GetAllowlistedKeys() {
+       {"blanc.webrtc.audio_buffer", settings_api::PrefType::kString},
+ 
+       {"blanc.tabs.archive", settings_api::PrefType::kString},
++      {"blanc.tabs.reuse_new_tab", settings_api::PrefType::kBoolean},
+ 
+       // Miscellaneous
+       {::embedder_support::kAlternateErrorPagesEnabled,
+diff --git a/chrome/browser/prefs/browser_prefs.cc b/chrome/browser/prefs/browser_prefs.cc
+index fc57262..8abfb8e 100644
+--- a/chrome/browser/prefs/browser_prefs.cc
++++ b/chrome/browser/prefs/browser_prefs.cc
+@@ -2314,6 +2314,9 @@ void RegisterProfilePrefs(user_prefs::PrefRegistrySyncable* registry,
+   registry->RegisterStringPref("blanc.vertical_tabs.text_size", "default");
+   // Tab Archive's first-run offer (F52 spec D5); F52 itself is S3.
+   registry->RegisterStringPref("blanc.tabs.archive", "off");
++  // #1505: New Tab goes to an unused Start Page; on, as shipping's
++  // reuseNewTab.
++  registry->RegisterBooleanPref("blanc.tabs.reuse_new_tab", true);
+   registry->RegisterListPref("blanc.tabs.archive_entries");
+   registry->RegisterDictionaryPref("blanc.tabs.archive_notice");
+   registry->RegisterDictionaryPref("blanc.spaces.meta");
+diff --git a/chrome/browser/resources/settings/appearance_page/appearance_page.html.ts b/chrome/browser/resources/settings/appearance_page/appearance_page.html.ts
+index fe61932..cd4356c 100644
+--- a/chrome/browser/resources/settings/appearance_page/appearance_page.html.ts
++++ b/chrome/browser/resources/settings/appearance_page/appearance_page.html.ts
+@@ -158,6 +158,11 @@ export function getHtml(this: SettingsAppearancePageElement) {
+           .menuOptions="${this.blancTabArchiveOptions_}">
+       </settings-dropdown-menu>
+     </div>
++    <settings-toggle-button id="blancReuseNewTab" class="hr"
++        pref-key="blanc.tabs.reuse_new_tab"
++        label="$i18n{blancReuseNewTab}"
++        sub-label="$i18n{blancReuseNewTabHint}">
++    </settings-toggle-button>
+     <settings-toggle-button id="blancIslandHoverOpen" class="hr"
+         pref-key="blanc.island.hover_open"
+         label="$i18n{blancIslandHoverOpen}"
+diff --git a/chrome/browser/ui/browser_commands.cc b/chrome/browser/ui/browser_commands.cc
+index ec96674..b9c61f0 100644
+--- a/chrome/browser/ui/browser_commands.cc
++++ b/chrome/browser/ui/browser_commands.cc
+@@ -1451,6 +1451,12 @@ content::WebContents& NewTab(BrowserWindowInterface* browser,
+ 
+   if (WindowFeatureController::From(browser)->SupportsWindowFeature(
+           WindowFeatureController::WindowFeature::kFeatureTabStrip)) {
++    // Blanc (#1505): ⌘T goes to an unused Start Page when the window has one.
++    if (context == NewTabTypes::kNewTabCommand && blanc_prototype::IsEnabled()) {
++      if (auto* reused = blanc_prototype::ReuseNewTab(browser, /*is_private=*/false)) {
++        return *reused;
++      }
++    }
+     auto* contents = AddAndReturnTabAt(browser, GURL(), -1, /*foreground=*/true,
+                                        std::nullopt, /*pinned=*/false, window_action);
+     if (context == NewTabTypes::kNewTabCommand && blanc_prototype::IsEnabled())

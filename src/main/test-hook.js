@@ -11,13 +11,20 @@
 const settings = require('./settings');
 const sync = require('./sync');
 const history = require('./history');
+const archive = require('./archive');
 const bookmarks = require('./bookmarks');
+const favoritesLayout = require('./favorites-layout');
+const startPagePins = require('./start-page-pins');
 const path = require('node:path');
-const { app, Menu, clipboard, nativeImage, webContents } = require('electron');
+const fs = require('node:fs');
+const { app, BrowserWindow, Menu, clipboard, nativeImage, powerMonitor, session, webContents } = require('electron');
+const siteZoom = require('./site-zoom');
+const { levelToPercent } = require('./page-zoom');
 // A 1×1 PNG the bang icon server stub answers with (stubBangIconServer).
 const TEST_BANG_ICON_PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8DwHwAFBQIAX8jx0gAAAABJRU5ErkJggg==';
 const { buildAddressMenu } = require('./address-menu-model');
 const { sameGroupName } = require('./group-name-case');
+const { terminateRenderer } = require('./renderer-discard');
 const { resolveDeviceName } = require('./device-names');
 const { blockableHostname } = require('./adblock-exceptions');
 const { syncSnapshot } = require('./session-snapshot');
@@ -60,18 +67,42 @@ function install(refs) {
     // `(fn) => bindWindowRuntime(primaryRuntime, fn)`; every method below is
     // wrapped with it, once, mechanically, at the end of this function.
     bindRoot,
+    rearmLaunchSunrise,
+    miniWindowTest,
+    playerTest,
+    pairingProtectedWindow,
     bangIcons,
     clearRecentBangsAndIcons,
     tabs,
     liveContents,
     getTabOrder,
     getGroups,
+    getSplits,
     getActiveTabId,
     getIslandRect,
     getIslandHoverRect,
     getIslandHoverState,
     setIslandHoverOpen,
     setIslandAutoHide,
+    setIslandAutoHideStyle,
+    getFloatViewState,
+    getFloatWebContents,
+    getGlanceCardWebContents,
+    getGlanceCardViewVisible,
+    getSavedGlanceFrame,
+    getGlancePageViewVisible,
+    destroyGlanceCardViewForTest,
+    getTooltipViewState,
+    getFloatWebContentsIds,
+    isChromeSurfaceRegistered,
+    getChromeButtonRects,
+    getMainWindowState,
+    restoreMainWindow,
+    getMainMenuRequests,
+    holdIslandInWindow,
+    floatPillWebContentsId,
+    focusWindowRuntime,
+    floatPillDiagnostics,
     getIslandAutoHideState,
     getOverlayShowCount,
     resetOverlayShowCount,
@@ -92,14 +123,12 @@ function install(refs) {
     getSessionRecoveryState,
     setGlanceTab,
     closeGlance: closeGlanceAction,
-    promoteGlance: promoteGlanceAction,
-    resizeGlanceAt,
-    resetGlanceRatio: resetGlanceRatioAction,
+    openGlanceAsTab: openGlanceAsTabAction,
+    resetGlanceCardFrame,
     getGlanceTabId,
     getFocusedPaneTabId,
-    getGlanceGeometry,
-    getGlanceMinimums,
-    openLinkInGlance,
+    getGlanceCard,
+    openLinkInGlance, runLinkSpaceMenuItem,
     groupTabByName,
     renameTab,
     beginRenameTab,
@@ -161,6 +190,7 @@ function install(refs) {
     hideUtilitySheet,
     getUtilitySheetState,
     getUtilitySheetWebContents,
+    zoomActiveTab,
     getOverlayWebContents,
     getChromeWebContents,
     setWindowContentSize,
@@ -179,9 +209,31 @@ function install(refs) {
     persistedSessionData,
     serializedTabsPayload,
     sleepTab,
+    quietRefusal,
     wakeTab,
     runSleepSweep,
+    createSplitFromTabs,
+    keepGlanceAsSplit,
+    moveGroupToNewWindowForTest,
+    moveGroupToSpaceForTest,
+    beginNewSpaceForGroupForTest,
+    straySplitIds,
+    windowChildViewCount,
+    menuContextActionsForTest,
+    tabMenuItemsForTest,
+    selectTabRows, runTabsAction, getSelectedTabIds,
+    closedEntrySummaries,
+    splitLayoutForTest,
+    splitCornerTabsForTest,
+    clickSplitCornerForTest,
+    raiseTabViewForTest,
+    attachedTabViewIds,
     sleepBackgroundTabsNow,
+    runArchiveSweep,
+    restoreArchivedEntry,
+    setArchiveGraceUntil,
+    setArchiveProbeObserver,
+    runArchiveSweepInEveryWindow,
     getPermissionPrompts,
     showFillStatusForTest,
     onePasswordTargetForTest,
@@ -189,6 +241,7 @@ function install(refs) {
     readFillStatusDom,
     setSleepThresholdOverride,
     setRemoteDevicesSource,
+    setSendsSource,
     getSleepSnapshots,
     getClosedEntries,
     clearClosedEntries,
@@ -214,6 +267,19 @@ function install(refs) {
   // Regression checks for "did this page really load" must use this.
   const committedUrlOf = (t) => { try { return t.view.webContents.getURL(); } catch { return ''; } };
   const isLoadingOf = (t) => { try { return t.view.webContents.isLoadingMainFrame(); } catch { return false; } };
+  // The Favorites page is a tab (November 18, 2026): the active tab when it
+  // shows Favorites, else any Favorites tab.
+  const favoritesPageWebContents = () => {
+    const isFavorites = (t) => !!t && committedUrlOf(t).startsWith('blanc://bookmarks/');
+    const active = tabs.get(getActiveTabId());
+    const tab = isFavorites(active) ? active : [...tabs.values()].find(isFavorites);
+    const wc = tab?.view?.webContents;
+    return wc && !wc.isDestroyed() ? wc : null;
+  };
+  // A page in the showing sheet, else the Favorites page: a hidden sheet's
+  // contents can outlive it, and Favorites is never in the sheet now.
+  const sheetOrFavoritesWebContents = () => (getUtilitySheetState()?.visible
+    ? getUtilitySheetWebContents() : favoritesPageWebContents());
   const sessionPersistentOf = (t) => { try { return t.view.webContents.session.isPersistent(); } catch { return null; } };
   const titleOf = (t) => { try { return t.view.webContents.getTitle(); } catch { return ''; } };
   let focusObservation = null;
@@ -270,6 +336,29 @@ function install(refs) {
         tab.view?.webContents?.send('pages:start:remote-tabs', shown);
       }
     }
+  }
+
+  // Send to device (M7b): an in-memory stand-in for sync's sends store. The
+  // targets and inbox are what a scenario injects; sends are recorded and
+  // answered with the scenario's chosen status.
+  let injectedSends = null;
+  function injectSends({ targets = [], inbox = [], sendStatus = 'sent' } = {}) {
+    injectedSends = { targets: structuredClone(targets), inbox: structuredClone(inbox), hidden: new Set(), sent: [], sendStatus };
+    const state = injectedSends;
+    const source = {
+      targets: () => structuredClone(state.targets),
+      inbox: () => state.inbox.filter((item) => !state.hidden.has(item.id)).map((item) => ({ ...item })),
+      hide: (id) => {
+        const item = state.inbox.find((row) => row.id === id && !state.hidden.has(id));
+        if (!item) return null;
+        state.hidden.add(id);
+        // sync's store notifies the surfaces when a page is hidden; so does this.
+        queueMicrotask(() => { if (injectedSends === state) setSendsSource(source); });
+        return { id: item.id, url: item.url };
+      },
+      send: async (request) => { state.sent.push({ ...request }); return { status: state.sendStatus }; },
+    };
+    setSendsSource(source);
   }
 
   async function readTabImportDom() {
@@ -465,6 +554,8 @@ function install(refs) {
     };
   }
 
+  // The settings setCrowdedStartPage() replaced, until the reset restores them.
+  let crowdedStartPageSaved = null;
   globalThis.__blanc = {
     blockingStatus() { return refs.blockingStatus(); },
     blockingStatusInWindow(id) { return refs.runInWindowRuntime(id, () => refs.blockingStatus()); },
@@ -533,6 +624,70 @@ function install(refs) {
     islandHoverState() { return getIslandHoverState(); },
     setIslandHoverOpen(on) { return setIslandHoverOpen(on); },
     setIslandAutoHide(on) { return setIslandAutoHide(on === true); },
+    setIslandAutoHideStyle(style) { return setIslandAutoHideStyle(style); },
+    /** A floating Island view (auto-hide, float style): its native state, or
+     * null when the window has none for that role. */
+    floatViewState(role) { return getFloatViewState(String(role)); },
+    floatEval(role, script) {
+      const wc = getFloatWebContents(String(role));
+      if (!wc || wc.isDestroyed()) return null;
+      return wc.executeJavaScript(String(script));
+    },
+    sendFloatMouseInput(role, input) {
+      const wc = getFloatWebContents(String(role));
+      if (!wc || wc.isDestroyed()) return false;
+      wc.sendInputEvent(input);
+      return true;
+    },
+    tooltipViewState() { return getTooltipViewState(); },
+    glanceCardFocused() {
+      const wc = getGlanceCardWebContents();
+      return !!wc && !wc.isDestroyed() && wc.isFocused();
+    },
+    // Keys and pointer events to the floating Glance card's own document.
+    sendGlanceCardInput(input) {
+      const wc = getGlanceCardWebContents();
+      if (!wc || wc.isDestroyed()) return false;
+      wc.focus();
+      wc.sendInputEvent(input);
+      return true;
+    },
+    floatWebContentsIds(runtimeId) { return getFloatWebContentsIds(runtimeId == null ? null : String(runtimeId)); },
+    chromeSurfaceRegistered(webContentsId) { return isChromeSurfaceRegistered(Number(webContentsId)); },
+    /** The strip's own report of its Windows/Linux window buttons. */
+    chromeButtonRects() { return getChromeButtonRects(); },
+    /** The floating copies of the window controls and the menu button: each
+     * visible element's rect in window coordinates (x, y) and in its own
+     * view (viewX, viewY). */
+    async floatControlsState() {
+      const read = (role, script) => {
+        const wc = getFloatWebContents(role);
+        return wc && !wc.isDestroyed() ? wc.executeJavaScript(script) : null;
+      };
+      const measure = `(el) => {
+        const stage = document.getElementById('chrome').getBoundingClientRect();
+        const r = el.getBoundingClientRect();
+        return { x: r.left - stage.left, y: r.top - stage.top, viewX: r.left, viewY: r.top, width: r.width, height: r.height,
+          visible: getComputedStyle(el).visibility !== 'hidden' && r.width > 0 };
+      }`;
+      const [controls, menu] = await Promise.all([
+        read('controls', `(() => { const m = ${measure}; return [...document.querySelectorAll('#windowControls button')].map(m).filter((b) => b.visible); })()`),
+        read('menu', `(() => { const m = ${measure}; const b = document.getElementById('mainMenuButton'); return b && !b.hidden ? m(b) : null; })()`),
+      ]);
+      return { controls, menu };
+    },
+    mainWindowState() { return getMainWindowState(); },
+    restoreMainWindow() { return restoreMainWindow(); },
+    mainMenuRequests() { return getMainMenuRequests(); },
+    holdIslandInWindow(runtimeId, on) { return holdIslandInWindow(String(runtimeId), on === true); },
+    floatPillWebContentsId(runtimeId) { return floatPillWebContentsId(String(runtimeId)); },
+    focusWindowRuntime(runtimeId) { return focusWindowRuntime(String(runtimeId)); },
+    floatPillDiagnostics(runtimeId) { return floatPillDiagnostics(String(runtimeId)); },
+    chromeEval(script) {
+      const wc = getChromeWebContents();
+      if (!wc || wc.isDestroyed()) return null;
+      return wc.executeJavaScript(String(script));
+    },
     /** Auto-hide state plus where the page view starts (0 = strip hidden). */
     islandAutoHideState() { return getIslandAutoHideState(); },
     overlayShowCount() { return getOverlayShowCount(); },
@@ -552,6 +707,19 @@ function install(refs) {
       wc.sendInputEvent(input);
       return true;
     },
+    // The strip document's top drag band: 'none' while it is not drawn,
+    // else its computed app-region.
+    async dragBandAppRegion() {
+      const wc = getChromeWebContents();
+      if (!wc || wc.isDestroyed()) return null;
+      return wc.executeJavaScript(`(() => {
+        const band = document.getElementById('dragBand');
+        if (!band) return null;
+        const style = getComputedStyle(band);
+        if (style.display === 'none') return 'none';
+        return style.getPropertyValue('-webkit-app-region') || style.appRegion;
+      })()`);
+    },
     // The strip's window-drag region: the computed app-region of #strip.
     async stripAppRegion() {
       const wc = getChromeWebContents();
@@ -569,6 +737,9 @@ function install(refs) {
     pinnedHome(tabId) { return tabs.get(String(tabId))?.pinnedHomeUrl ?? null; },
     chooseSessionRecovery(choice) { return chooseSessionRecovery(String(choice)); },
     sessionRecoveryState() { return getSessionRecoveryState(); },
+    selectTabRows(id, mode) { return selectTabRows(id, mode); },
+    selectedTabIds() { return getSelectedTabIds(); },
+    runSelectedTabsAction(action, args = {}) { return runTabsAction(action, args); },
     state() {
       const list = [];
       for (const [id, t] of tabs) {
@@ -583,6 +754,7 @@ function install(refs) {
           customTitle: t.customTitle ?? null,
           favicon: t.favicon || null,
           groupId: t.groupId ?? null,
+          splitId: t.splitId ?? null,
           pinned: !!t.pinned,
           // What the tab shows as muted, a site mute included (tab-audio.js
           // shownMuted), and what its page's audio really is.
@@ -618,11 +790,11 @@ function install(refs) {
           tabIds: [...slot.tabIds],
         })),
         groups: getGroups().map((g) => ({ id: g.id, name: g.name, collapsed: !!g.collapsed, color: g.color ?? null })),
+        splits: getSplits().map((sp) => ({ id: sp.id, tabIds: [...sp.tabIds], layout: sp.layout, focusedIndex: sp.focusedIndex })),
         activeTabId: getActiveTabId(),
         glanceTabId: getGlanceTabId(),
         focusedPaneTabId: getFocusedPaneTabId(),
-        glanceGeometry: getGlanceGeometry(),
-        glanceMinimums: getGlanceMinimums(),
+        glanceCard: getGlanceCard(),
       };
     },
 
@@ -646,10 +818,48 @@ function install(refs) {
     closeTab(id) { closeTab(id); },
     reopenClosed() { reopenClosedTab(); },
     setGlance(id) { return setGlanceTab(id); },
+    // ---- Split View (F53) ----
+    makeSplit(initiatorId, otherIds) { return createSplitFromTabs(initiatorId, otherIds)?.id ?? null; },
+    splitLayout() { return splitLayoutForTest(); },
+    splitCornerTabs() { return splitCornerTabsForTest(); },
+    clickSplitCorner(tabId, part) { return clickSplitCornerForTest(tabId, part); },
+    raiseTabView(tabId) { return raiseTabViewForTest(tabId); },
+    keepGlanceAsSplit() { return keepGlanceAsSplit()?.id ?? null; },
+    /** A tab-menu item as a click runs it: the real dispatcher and actions. */
+    runTabMenuItem(tabId, itemId, extra = {}) {
+      const { runTabContextMenuItem } = require('./tab-context-menu');
+      return runTabContextMenuItem(itemId, { tab: { id: tabId, url: tabs.get(tabId)?.url }, ...extra, actions: menuContextActionsForTest() });
+    },
+    closedEntrySummaries() { return closedEntrySummaries(); },
+    /** One tab-menu item's label and state, as a right-click on its row shows it. */
+    tabMenuItem(tabId, itemId) {
+      const item = tabMenuItemsForTest(String(tabId))?.find((entry) => entry.id === itemId);
+      return item ? { label: item.label, enabled: item.enabled !== false } : null;
+    },
+    moveGroupToNewWindow(groupId) { return !!moveGroupToNewWindowForTest(groupId); },
+    // Move Group to Space ▸ (D8): the menu's actions, by group name.
+    moveGroupToSpaceByName(name, workspaceId) {
+      const group = getGroups().find((g) => sameGroupName(g.name, name));
+      return group ? moveGroupToSpaceForTest(group.id, workspaceId) : null;
+    },
+    beginNewSpaceForGroupByName(name) {
+      const group = getGroups().find((g) => sameGroupName(g.name, name));
+      return group ? beginNewSpaceForGroupForTest(group.id) : false;
+    },
+    straySplitIds() { return straySplitIds(); },
+    windowChildViewCount() { return windowChildViewCount(); },
+    attachedTabViewIds() { return attachedTabViewIds(); },
+    /** Give a pane keyboard focus, as a click into it does. */
+    focusPane(id) {
+      const wc = liveContents(tabs.get(id));
+      if (!wc) return false;
+      wc.focus();
+      return true;
+    },
     closeGlance() { return closeGlanceAction({ focusContent: false }); },
-    promoteGlance() { return promoteGlanceAction(); },
-    resizeGlance(point) { return resizeGlanceAt(point); },
-    resetGlanceRatio() { return resetGlanceRatioAction(); },
+    openGlanceAsTab() { return openGlanceAsTabAction(); },
+    resetGlanceCard() { return resetGlanceCardFrame(); },
+    getGlanceCard() { return getGlanceCard(); },
     setWindowGlance(runtimeId, tabId) {
       return setGlanceTabInWindow(String(runtimeId), String(tabId));
     },
@@ -661,7 +871,7 @@ function install(refs) {
       return refs.runInWindowRuntime(String(runtimeId), async () => {
         setWindowContentSize(Number(width), 800);
         await setGlanceTab(String(tabId));
-        return getGlanceGeometry();
+        return getGlanceCard();
       });
     },
     closeTabInWindow(runtimeId, tabId) {
@@ -670,6 +880,7 @@ function install(refs) {
     reopenClosedInWindow(runtimeId) { return reopenClosedTabInWindow(String(runtimeId)); },
     groupActiveByName(name) { groupTabByName(getActiveTabId(), name); },
     groupTabByName(id, name) { groupTabByName(id, name); },
+    groupTabInWindow(runtimeId, id, name) { return refs.runInWindowRuntime(String(runtimeId), () => groupTabByName(id, name)); },
     renameTab(id, name) { renameTab(id, name); },
     beginRenameTab(id) { beginRenameTab(id); },
     beginRenameDeviceByName(name) {
@@ -715,8 +926,45 @@ function install(refs) {
       const tab = tabs.get(id);
       return tab?.view ? tab.view.getBounds() : null;
     },
-    focusedWebContentsId() { return webContents.getFocusedWebContents()?.id ?? null; },
+    // On macOS a tab view detached while it had focus (an inactive tab) can
+    // keep reporting isFocused(), and getFocusedWebContents() returns the
+    // first contents that does. Only contents on screen in the focused window
+    // can hold the keyboard, so those are asked first.
+    focusedWebContentsId() {
+      const window = BrowserWindow.getFocusedWindow();
+      const onScreen = window && !window.isDestroyed()
+        ? [window.webContents, ...window.contentView.children
+          .filter((view) => view.getVisible?.() !== false)
+          .map((view) => view.webContents)]
+        : [];
+      const focused = onScreen.find((contents) => contents && !contents.isDestroyed() && contents.isFocused());
+      return (focused ?? webContents.getFocusedWebContents())?.id ?? null;
+    },
     zoomLevel(tabId) { return liveContents(tabs.get(tabId))?.getZoomLevel() ?? null; },
+    zoomMode(tabId) { return liveContents(tabs.get(tabId))?.getZoomMode() ?? null; },
+    zoomPercent(tabId) {
+      const level = liveContents(tabs.get(tabId))?.getZoomLevel();
+      return typeof level === 'number' ? levelToPercent(level) : null;
+    },
+    /** What the page is really drawn at, not what Electron reports: in manual
+     * mode a level reads back without the page changing. */
+    async drawnZoomPercent(tabId) {
+      const tab = tabs.get(tabId);
+      const wc = liveContents(tab);
+      if (!wc) return null;
+      return Math.round(100 * tab.view.getBounds().width / await wc.executeJavaScript('innerWidth'));
+    },
+    tabUrl(tabId) { return liveContents(tabs.get(tabId))?.getURL() ?? null; },
+    pageZoom() { return settings.getSettings().pageZoom; },
+    setPageZoom(percent) { return settings.setSettings({ pageZoom: percent }).pageZoom; },
+    siteZoomSites() { return siteZoom.sites(); },
+    clearSiteZoom() { siteZoom.clearSites(); },
+    /** Hosts in Chromium's saved per-host zoom for the Personal session. */
+    chromiumZoomHosts() {
+      const file = path.join(session.defaultSession.getStoragePath(), 'Preferences');
+      const partitions = JSON.parse(fs.readFileSync(file, 'utf8')).partition?.per_host_zoom_levels ?? {};
+      return Object.values(partitions).flatMap((hosts) => Object.keys(hosts));
+    },
     // A real mouse click on an element of a tab's page, so the page's own
     // target=_blank / modifier handling decides the window-open disposition.
     async clickInTab(tabId, selector, modifiers = []) {
@@ -753,6 +1001,7 @@ function install(refs) {
         reload: ['R', ['control']], 'hard-reload': ['R', ['control', 'shift']],
         'close-tab': ['W', ['control']], find: ['F', ['control']],
         back: ['Left', ['alt']], forward: ['Right', ['alt']], 'new-tab': ['T', ['control']],
+        'new-private-tab': ['N', ['control', 'shift']],
       };
       if (!keys[commandId]) throw new Error(`no key for ${commandId}`);
       const [keyCode, modifiers] = keys[commandId];
@@ -900,6 +1149,17 @@ function install(refs) {
     bookmarkRecords() {
       return bookmarks.listBookmarks().map(({ url, title, folder }) => ({ url, title, folder }));
     },
+    saveFavoriteTo(url, title, folder) { return bookmarks.saveFavorite(url, title, null, folder); },
+    /** The native Favorites menu as labels, '—' for a separator and
+     * { label: [...] } for a submenu; null until the menu is built. */
+    favoritesMenuOutline() {
+      const show = Menu.getApplicationMenu()?.getMenuItemById('favorites-show');
+      const outline = (menu) => (menu?.items ?? []).map((item) => {
+        if (item.type === 'separator') return '—';
+        return item.submenu ? { [item.label]: outline(item.submenu) } : item.label;
+      });
+      return show ? outline(show.menu) : null;
+    },
 
     // ---- history store ----
     seedHistory() { history.addVisit('http://seed.local/', 'Seed'); },
@@ -948,7 +1208,7 @@ function install(refs) {
       }
       return history.listTopSites({ limit: 48 }).map((site) => site.key);
     },
-    clearHistory() { history.clearHistory(); },
+    clearHistory() { history.clearHistory(); archive.clearArchive(); },
     historyCount() { return history.listHistory({ limit: 5000 }).length; },
 
     // ---- 1Password fill capsule + hint (macOS-only; null off-platform) ----
@@ -963,6 +1223,54 @@ function install(refs) {
 
     // ---- settings ----
     setAdblock(on) { settings.setSettings({ adblockEnabled: !!on }); },
+    setIslandTabIcons(on) { return settings.setSettings({ islandTabIcons: !!on }).islandTabIcons; },
+    // Mini Window (#1138).
+    playerWindows() { return playerTest.windows(); },
+    playerMinimize(id) { return playerTest.minimize(id); },
+    playerClose(id) { return playerTest.close(id); },
+    playerSessionFile() { return playerTest.sessionFile(); },
+    playerSetBlancApps(apps) { return playerTest.setBlancApps(apps); },
+    playerBlancRequests() { return playerTest.blancRequests(); },
+    playerArmQuit() { return playerTest.armQuit(); },
+    playerHomeState() { return playerTest.home(); },
+    playerHomeScript(script) { return playerTest.homeScript(script); },
+    playerCloseHome() { return playerTest.closeHome(); },
+    playerOpenSettings() { return playerTest.openSettings(); },
+    playerMenuItem(id, options) { return playerTest.menuItem(id, options); },
+    playerAdExceptions() { return playerTest.adExceptions(); },
+    playerCanGoBack(site) { return playerTest.canGoBack(site); },
+    playerLivePages() { return playerTest.livePages(); },
+    playerDownloadFinished(site) { return playerTest.downloadFinished(site); },
+    playerUpdateReady() { return playerTest.updateReady(); },
+    playerRestartRequests() { return playerTest.restartRequests(); },
+    playerSettingsScript(script) { return playerTest.settingsScript(script); },
+    playerSheetShown() { return playerTest.sheetShown(); },
+    playerRecentSites() { return playerTest.recentSites(); },
+    playerResetRecentSites() { return playerTest.resetRecentSites(); },
+    playerMenuAccelerators() { return playerTest.menuAccelerators(); },
+    playerIsland(site, options) { return playerTest.island(site, options); },
+    openMiniWindow() { return miniWindowTest.open(); },
+    keepMiniWindow(id) { return miniWindowTest.keep(id); },
+    expireMiniWindow(id) { return miniWindowTest.expire(id); },
+    miniWindowState(id) { return miniWindowTest.state(id); },
+    miniWindowChip(id, options) { return miniWindowTest.chip(id, options); },
+    miniWindowSpaces(id, options) { return miniWindowTest.spaces(id, options); },
+    miniWindowOverlay(id, script) { return miniWindowTest.overlay(id, script); },
+    miniWindowOverlayMode(id) { return miniWindowTest.overlayMode(id); },
+    setMiniWindowShortcut(id) {
+      const saved = settings.setSettings({ miniWindowShortcut: id }).miniWindowShortcut;
+      return { saved, status: miniWindowTest.shortcutStatus() };
+    },
+    setMiniWindowForLinks(on) { return settings.setSettings({ miniWindowForLinks: !!on }).miniWindowForLinks; },
+    setIslandSize(size) { return settings.setSettings({ islandSize: size }).islandSize; },
+    // The launch Sunrise plays once per launch; acceptance rearms that launch.
+    setLaunchSunrise(on) {
+      const saved = settings.setSettings({ launchSunrise: !!on }).launchSunrise;
+      rearmLaunchSunrise();
+      return saved;
+    },
+    setTabSwitchOrder(order) { settings.setSettings({ tabSwitchOrder: order }); return settings.getSettings().tabSwitchOrder; },
+    setReuseNewTab(on) { settings.setSettings({ reuseNewTab: !!on }); return settings.getSettings().reuseNewTab; },
     async probeOnePasswordUtilityProcess() {
       const result = await probeOnePasswordPackage();
       return {
@@ -1033,6 +1341,14 @@ function install(refs) {
     setNewtabDynamicWallpaper(on) { return settings.setSettings({ newtabDynamicWallpaper: !!on }).newtabDynamicWallpaper; },
     newtabLayout() { return settings.getSettings().newtabLayout; },
     setNewtabLayout(layout) { return settings.setSettings({ newtabLayout: layout }).newtabLayout; },
+    // The one Start Page (V24): an old layout's name stands for the widgets
+    // it migrates to, so a scenario can draw what that layout showed.
+    newtabWidgets() { return settings.getNewtabWidgets(); },
+    setNewtabWidgets(widgets) { return settings.setNewtabWidgets(widgets); },
+    setNewtabWidgetsLike(layout) {
+      settings.setNewtabWidgets(require('./start-widgets').migrateFromLayout(layout));
+      return layout;
+    },
     readNewtabLayoutDom() {
       const tab = tabs.get(getActiveTabId());
       if (!tab || !urlOf(tab).startsWith('blanc://newtab')) return null;
@@ -1043,6 +1359,25 @@ function install(refs) {
         visible: ['Ledger', 'Billboard', 'Shelf', 'Tally']
           .filter((name) => getComputedStyle(document.getElementById('layout' + name)).display !== 'none'),
       }))()`);
+    },
+    // The launch Sunrise on the active Start Page: absent once it has ended
+    // (or was never due), else whether it shows and how far it has got.
+    readLaunchSunrise() {
+      const tab = tabs.get(getActiveTabId());
+      const wc = tab && urlOf(tab).startsWith('blanc://newtab') ? liveContents(tab) : null;
+      if (!wc) return null;
+      return wc.executeJavaScript(`(() => {
+        const scene = document.getElementById('launchSunrise');
+        if (!scene) return { present: false, layoutReady: document.body.classList.contains('layout-ready') };
+        const style = getComputedStyle(scene);
+        return {
+          present: true,
+          shown: !scene.hidden && style.display !== 'none',
+          pointerEvents: style.pointerEvents,
+          animations: scene.getAnimations({ subtree: true }).map((animation) => animation.animationName).sort(),
+          layoutReady: document.body.classList.contains('layout-ready'),
+        };
+      })()`);
     },
     readMigrationChecklistDom() {
       const tab = tabs.get(getActiveTabId());
@@ -1243,6 +1578,7 @@ function install(refs) {
         sync: 'migrationSyncAction',
         tabs: 'migrationTabsAction',
         space: 'migrationSpaceAction',
+        iphone: 'migrationIphoneAction',
         hide: 'migrationChecklistHide',
         compact: 'migrationChecklistCompact',
       };
@@ -1274,6 +1610,7 @@ function install(refs) {
         syncMigrationCompleted: false,
         tabImportCompleted: false,
         spaceMigrationCompleted: false,
+        iphoneMigrationCompleted: false,
       });
       const current = settings.getSettings();
       return {
@@ -1288,6 +1625,119 @@ function install(refs) {
       return settings.getSettings().patronCalloutDismissedAt;
     },
     patronCalloutDismissedAt() { return settings.getSettings().patronCalloutDismissedAt; },
+    // The Blancmail card (2026-12-04). The scenario reset turns it off so
+    // other Start Page scenarios keep their corner; F35-20/21 turn it on.
+    setBlancmailPromoState({ minimized = false, enabled = true } = {}) {
+      globalThis.__blancTestBlancmailPromoOff = enabled !== true;
+      settings.setSettings({ blancmailPromoMinimized: minimized === true });
+      return { minimized: settings.getSettings().blancmailPromoMinimized, enabled: enabled === true };
+    },
+    blancmailPromoState() {
+      return { minimized: settings.getSettings().blancmailPromoMinimized };
+    },
+    // The footer's What's new pill, as the first launch after an update shows
+    // it (F35-23). The scenario reset takes it away again.
+    showWhatsNewPill() {
+      settings.setSettings({ whatsNewVersion: app.getVersion(), whatsNewSince: Date.now() });
+      return settings.getSettings().whatsNewVersion;
+    },
+    // A Start Page as crowded as a real one (#1870 follow-up): twelve
+    // shortcuts, the tallest clock and a narrower window put the shortcut grid
+    // under the Blancmail corner. The reset puts both settings back.
+    setCrowdedStartPage() {
+      if (!crowdedStartPageSaved) {
+        const saved = settings.getSettings();
+        crowdedStartPageSaved = {
+          widgets: settings.getNewtabWidgets(),
+          font: saved.newtabClockFont,
+          height: saved.newtabClockHeight,
+        };
+      }
+      history.clearHistory();
+      for (let index = 0; index < 12; index++) {
+        const key = `crowded-${String(index).padStart(2, '0')}.example`;
+        for (let visit = 0; visit < 12 - index; visit++) history.addVisit(`https://${key}/${visit}`, `Crowded ${index}`);
+      }
+      settings.setNewtabWidgets({ ...settings.getNewtabWidgets(), shortcutCount: 12 });
+      settings.setSettings({ newtabClockFont: 'flex', newtabClockHeight: 200 });
+      setWindowContentSize(1180, 820);
+      return true;
+    },
+    readBlancmailPromo() {
+      const tab = tabs.get(getActiveTabId());
+      const wc = tab && urlOf(tab).startsWith('blanc://newtab') ? liveContents(tab) : null;
+      if (!wc) return null;
+      return wc.executeJavaScript(`(() => {
+        const rect = (el) => {
+          if (!el) return null;
+          const r = el.getBoundingClientRect();
+          return r.width && r.height ? { left: r.left, top: r.top, right: r.right, bottom: r.bottom } : null;
+        };
+        const settledEl = (el) => !!el && !el.hidden && !el.classList.contains('is-leaving') &&
+          getComputedStyle(el).opacity === '1';
+        const card = document.getElementById('blancmailPromo');
+        const pill = document.getElementById('blancmailPromoPill');
+        const patron = document.getElementById('patronCallout');
+        return {
+          private: document.documentElement.dataset.theme === 'private',
+          visible: settledEl(card),
+          pillVisible: settledEl(pill),
+          pillExpanded: pill?.getAttribute('aria-expanded') || '',
+          card: card && !card.hidden ? rect(card) : null,
+          pill: pill && !pill.hidden ? rect(pill) : null,
+          closeButtons: card ? card.querySelectorAll('[aria-label*="Hide"], [aria-label*="Close"]').length : 0,
+          footer: rect(document.getElementById('layoutFooter')),
+          footerLeft: rect(document.querySelector('#layoutFooter .footer-left')),
+          pillInFooterLeft: !!pill && pill.parentElement?.classList.contains('footer-left') === true,
+          pillMarks: pill ? [...pill.querySelectorAll('img')].map((img) => img.getAttribute('src')) : [],
+          // The visible footer item before the pill (shipping's version, the
+          // fork's Mahjong pill), which the pill lines up with.
+          pillBefore: (() => {
+            for (let el = pill?.previousElementSibling; el; el = el.previousElementSibling) {
+              const r = rect(el);
+              if (r) return r;
+            }
+            return null;
+          })(),
+          title: document.getElementById('blancmailPromoTitle')?.textContent || '',
+          reserveHref: document.getElementById('blancmailPromoReserve')?.href || '',
+          reserveText: document.getElementById('blancmailPromoReserve')?.textContent || '',
+          patronVisible: !!patron && !patron.hidden && !!rect(patron),
+          whatsNew: (() => {
+            const el = document.getElementById('whatsNew');
+            return el && !el.hidden ? rect(el) : null;
+          })(),
+          viewportWidth: innerWidth,
+          shortcuts: [...document.querySelectorAll('#bbFavorites .bb-site')].map(rect).filter(Boolean),
+        };
+      })()`);
+    },
+    clickBlancmailPromoButton(id) {
+      if (id !== 'blancmailPromoMinimize' && id !== 'blancmailPromoPill') return false;
+      const tab = tabs.get(getActiveTabId());
+      const wc = tab && urlOf(tab).startsWith('blanc://newtab') ? liveContents(tab) : null;
+      if (!wc) return false;
+      return wc.executeJavaScript(`(() => {
+        const btn = document.getElementById(${JSON.stringify(id)});
+        if (!btn || btn.hidden || btn.closest('[hidden]')) return false;
+        btn.click();
+        return true;
+      })()`);
+    },
+    // Follows the Reserve link without leaving for the website: the page's own
+    // handler runs on the link, then a document listener cancels navigation.
+    clickBlancmailPromoReserve() {
+      const tab = tabs.get(getActiveTabId());
+      const wc = tab && urlOf(tab).startsWith('blanc://newtab') ? liveContents(tab) : null;
+      if (!wc) return false;
+      return wc.executeJavaScript(`(() => {
+        const link = document.getElementById('blancmailPromoReserve');
+        if (!link || link.closest('[hidden]')) return false;
+        document.addEventListener('click', (event) => event.preventDefault(), { once: true });
+        link.click();
+        return true;
+      })()`);
+    },
     clickPatronCalloutClose() {
       const tab = tabs.get(getActiveTabId());
       const wc = tab && urlOf(tab).startsWith('blanc://newtab') ? liveContents(tab) : null;
@@ -1299,8 +1749,12 @@ function install(refs) {
         return document.getElementById('patronCallout').hidden;
       })()`);
     },
-    setMigrationChecklistProgress(syncComplete, tabsComplete, spaceComplete = false) {
-      settings.setSettings({ syncMigrationCompleted: !!syncComplete, tabImportCompleted: !!tabsComplete, spaceMigrationCompleted: !!spaceComplete });
+    // iphoneComplete undefined keeps the stored value (design 2026-10-28 §6.1).
+    setMigrationChecklistProgress(syncComplete, tabsComplete, spaceComplete = false, iphoneComplete) {
+      settings.setSettings({
+        syncMigrationCompleted: !!syncComplete, tabImportCompleted: !!tabsComplete, spaceMigrationCompleted: !!spaceComplete,
+        ...(iphoneComplete === undefined ? {} : { iphoneMigrationCompleted: !!iphoneComplete }),
+      });
       return true;
     },
     migrationChecklistSettings() {
@@ -1312,6 +1766,7 @@ function install(refs) {
         spaceComplete: current.spaceMigrationCompleted === true,
       };
     },
+    sharedSpacesTest(action,payload) {return refs.sharedSpacesTest(action,payload);},
     syncEnabled() { return sync.status().enabled === true; },
     async readStartPageFontUsage() {
       const tab = tabs.get(getActiveTabId());
@@ -1322,8 +1777,8 @@ function install(refs) {
         ]).catch(() => []);
         const selectors = [
           '.start-brand-date', '.ledger-label', '.bb-clock',
-          '.bb-blocked', '.shelf-label', '.shelf-count', '.tally-count',
-          '.tally-caption', '.ledger-footer', '.layout-switcher button',
+          '.bb-blocked', '.shelf-label', '.shelf-count', '.ledger-footer',
+          '.widget-tile', '.customize-row-label',
           '.ob-step-label', '.ob-content p'
         ];
         if (selectors.some((selector) => !document.querySelector(selector))) return null;
@@ -1439,6 +1894,8 @@ function install(refs) {
           label: item.querySelector('.label')?.textContent ?? null,
           hasIcon: item.querySelector('.tile')?.classList.contains('has-icon') ?? false,
           dismissLabel: item.querySelector('.bb-site-dismiss')?.getAttribute('aria-label') ?? null,
+          pinned: item.classList.contains('pinned'),
+          pinLabel: item.querySelector('.bb-site-pin')?.getAttribute('aria-label') ?? null,
           title: item.querySelector('.label')?.title ?? null,
           ariaLabel: item.querySelector('.bb-fav')?.getAttribute('aria-label') ?? null,
           top: Math.round(item.getBoundingClientRect().top),
@@ -1450,7 +1907,140 @@ function install(refs) {
           })(),
         })),
         hidden: JSON.parse(localStorage.getItem('blanc.billboard.hidden-top-sites.v1') || '[]'),
+        status: document.getElementById('bbTopSitesStatus')?.textContent ?? '',
+        focusedPinOf: document.activeElement?.classList.contains('bb-site-pin')
+          ? document.activeElement.closest('.bb-site')?.dataset.siteKey ?? null
+          : null,
       }))()`);
+    },
+    clearStartPagePins() {
+      for (const pin of startPagePins.listPins()) startPagePins.unpin(pin.url);
+      return startPagePins.listPins().length === 0;
+    },
+    startPagePins() { return startPagePins.listPins(); },
+    /** Edit a favorite on the Favorites page as a person does: F2 on its row
+     * opens the Edit dialog; type a name and an address, Enter. False when
+     * the row or the dialog never showed. */
+    async editFavoriteInSheet(title, newTitle, newUrl) {
+      const wc = favoritesPageWebContents();
+      if (!wc) return false;
+      return wc.executeJavaScript(`(async () => {
+        const settle = () => new Promise((resolve) => setTimeout(resolve, 50));
+        const row = [...document.querySelectorAll('.fav-row[data-url]')]
+          .find((candidate) => candidate.querySelector('.title')?.textContent === ${JSON.stringify(String(title))});
+        if (!row) return false;
+        row.focus();
+        row.dispatchEvent(new KeyboardEvent('keydown', { key: 'F2', bubbles: true }));
+        await settle();
+        const edit = document.querySelector('.fav-edit-dialog[open]');
+        const name = edit?.querySelector('[data-field="title"]');
+        const address = edit?.querySelector('[data-field="url"]');
+        if (!name || !address || document.activeElement !== name) return false;
+        const type = (input, text) => { input.value = text; input.dispatchEvent(new Event('input', { bubbles: true })); };
+        type(name, ${JSON.stringify(String(newTitle))});
+        type(address, ${JSON.stringify(String(newUrl))});
+        edit.querySelector('form').requestSubmit();
+        return true;
+      })()`);
+    },
+    /** The Favorites page's rows as drawn: name, address, and whether an edit is open. */
+    favoritesSheetRows() {
+      const wc = favoritesPageWebContents();
+      if (!wc) return null;
+      return wc.executeJavaScript(`(() => ({
+        editing: !!document.querySelector('.fav-edit-dialog[open]'),
+        status: document.getElementById('importStatus')?.textContent ?? '',
+        rows: [...document.querySelectorAll('.fav-row[data-url]')]
+          .map((row) => ({ title: row.querySelector('.title')?.textContent, url: row.dataset.url })),
+      }))()`);
+    },
+    // The Favorites page's rows and their Start Page pins. A row shows only
+    // the pin mark; Pin and Unpin are in its ⋮ menu.
+    readFavoritesSheetPins() {
+      const wc = favoritesPageWebContents();
+      if (!wc) return null;
+      return wc.executeJavaScript(`(() => {
+        if (location.host !== 'bookmarks') return null;
+        return [...document.querySelectorAll('#list .row[data-url], #manager .fav-row[data-url]')].map((row) => ({
+          url: row.dataset.url,
+          title: row.querySelector('.title')?.textContent ?? '',
+          pinned: row.classList.contains('start-pinned'),
+          mark: row.querySelector('.row-pin-mark')?.getAttribute('aria-label') ?? null,
+          focused: document.activeElement === row,
+        }));
+      })()`);
+    },
+    /** Pin or unpin a favorite from its row's ⋮ menu, as a person does. */
+    toggleFavoritesSheetPin(title) {
+      const wc = favoritesPageWebContents();
+      if (!wc) return false;
+      return wc.executeJavaScript(`(async () => {
+        const row = [...document.querySelectorAll('#manager .fav-row[data-url]')]
+          .find((candidate) => candidate.querySelector('.title')?.textContent === ${JSON.stringify(String(title))});
+        row?.querySelector('.fav-more')?.click();
+        await new Promise((resolve) => setTimeout(resolve, 50));
+        const labels = [blancI18n.t('favorites.manager.pin'), blancI18n.t('favorites.manager.unpin')];
+        const item = [...document.querySelectorAll('.fav-menu-item')].find((b) => labels.includes(b.textContent));
+        if (!item || item.disabled) return false;
+        item.click();
+        return true;
+      })()`);
+    },
+    // The favorites the showing favorites layout draws.
+    readStartFavorites() {
+      const tab = tabs.get(getActiveTabId());
+      if (!tab || !urlOf(tab).startsWith('blanc://newtab')) return null;
+      return tab.view.webContents.executeJavaScript(`(() => {
+        const layout = document.body.dataset.layout;
+        const list = { billboard: 'favoritesList', ledger: 'favoritesList', shelf: 'shFavorites', tally: 'tlFavorites' }[layout];
+        const items = list ? [...document.getElementById(list).querySelectorAll('[data-favorite-url]')] : [];
+        return {
+          layout,
+          favorites: items.map((item) => ({
+            url: item.dataset.favoriteUrl,
+            title: item.querySelector('.name')?.textContent ?? null,
+            pinned: item.classList.contains('pinned'),
+            pinLabel: item.querySelector('.fav-pin')?.getAttribute('aria-label') ?? null,
+            pinShown: (() => {
+              const pin = item.querySelector('.fav-pin');
+              return !!pin && getComputedStyle(pin).opacity === '1';
+            })(),
+          })),
+          status: document.getElementById('favoritesPinStatus')?.textContent ?? '',
+          focusedPinOf: document.activeElement?.classList.contains('fav-pin')
+            ? document.activeElement.closest('[data-favorite-url]')?.dataset.favoriteUrl ?? null
+            : null,
+        };
+      })()`);
+    },
+    // Clicks a favorite's pin in the showing favorites layout.
+    toggleFavoritePin(title) {
+      const tab = tabs.get(getActiveTabId());
+      if (!tab || !urlOf(tab).startsWith('blanc://newtab')) return false;
+      return tab.view.webContents.executeJavaScript(`(() => {
+        const list = { billboard: 'favoritesList', ledger: 'favoritesList', shelf: 'shFavorites', tally: 'tlFavorites' }[document.body.dataset.layout];
+        const item = list && [...document.getElementById(list).querySelectorAll('[data-favorite-url]')]
+          .find((candidate) => candidate.querySelector('.name')?.textContent === ${JSON.stringify(String(title))});
+        const button = item?.querySelector('.fav-pin');
+        if (!button) return false;
+        button.focus();
+        button.click();
+        return true;
+      })()`);
+    },
+    // Clicks a site's pin, which pins an unpinned site and unpins a pinned one.
+    toggleBillboardPin(key) {
+      const tab = tabs.get(getActiveTabId());
+      if (!tab || !urlOf(tab).startsWith('blanc://newtab')) return false;
+      return tab.view.webContents.executeJavaScript(`(() => {
+        const item = [...document.querySelectorAll('#bbFavorites .bb-site')]
+          .find((candidate) => candidate.dataset.siteKey === ${JSON.stringify(String(key))});
+        const button = item?.querySelector('.bb-site-pin');
+        if (!button) return false;
+        button.focus();
+        button.click();
+        return true;
+      })()`);
     },
     hideBillboardSite(key) {
       const tab = tabs.get(getActiveTabId());
@@ -1487,6 +2077,15 @@ function install(refs) {
           const frameRect = document.querySelector('.mj-board-frame')?.getBoundingClientRect();
           const wrapRect = document.getElementById('mjBoardWrap')?.getBoundingClientRect();
           const boardRect = document.getElementById('mjBoard')?.getBoundingClientRect();
+          const wrapStyles = document.getElementById('mjBoardWrap')
+            ? getComputedStyle(document.getElementById('mjBoardWrap')) : null;
+          const safe = (name) => Math.max(0, Number.parseFloat(wrapStyles?.getPropertyValue(name)) || 0);
+          const boardSafeOffsetX = (safe('--mj-board-safe-left') - safe('--mj-board-safe-right')) / 2;
+          const tileRects = [...document.querySelectorAll('.mj-tile:not([hidden])')].map((tile) => tile.getBoundingClientRect());
+          const tilesRect = tileRects.length ? {
+            left: Math.min(...tileRects.map((r) => r.left)),
+            right: Math.max(...tileRects.map((r) => r.right)),
+          } : null;
           const dockRect = document.querySelector('.mj-dock')?.getBoundingClientRect();
           const dockButtons = [...document.querySelectorAll('.mj-dock > button')]
             .map((button) => button.getBoundingClientRect());
@@ -1504,8 +2103,15 @@ function install(refs) {
             tileHeight: tileRect?.height ?? 0,
             boardFrameHeight: frameRect?.height ?? 0,
             boardWrapWidth: wrapRect?.width ?? 0,
-            boardCenterDeltaX: boardRect && frameRect
-              ? Math.abs((boardRect.left + boardRect.right - frameRect.left - frameRect.right) / 2)
+            // The visible tiles centre in the frame's space beside the dock:
+            // since #931 the wrap keeps a safe area on the left for the dock
+            // rail (--mj-board-safe-left/right) and fitBoard() shifts the board
+            // by half the difference. Measured on the tiles, not the board's
+            // box, which fitBoard() also offsets so the tiles of each layout
+            // (Daily changes every day) sit centred.
+            boardCenterDeltaX: tilesRect && frameRect
+              ? Math.abs((tilesRect.left + tilesRect.right - frameRect.left - frameRect.right) / 2
+                - boardSafeOffsetX)
               : Infinity,
             boardFrameLeft: frameRect?.left ?? 0,
             boardFrameRight: frameRect?.right ?? 0,
@@ -1529,7 +2135,25 @@ function install(refs) {
               .filter((element) => getComputedStyle(element).fontFamily.includes('Instrument Sans'))
               .slice(0, 20)
               .map((element) => element.id || element.className || element.tagName),
-            tileFaceFamily: getComputedStyle(document.querySelector('.mj-face text')).fontFamily,
+            // Text that still falls back to Inter anywhere in its font stack
+            // (the game's labels never do since #1489); tile art is excluded.
+            interText: [...document.querySelectorAll('body, body *')]
+              .filter((element) => !element.closest('.mj-face')
+                && /(^|,)\\s*"?Inter"?\\s*(,|$)/.test(getComputedStyle(element).fontFamily))
+              .slice(0, 20)
+              .map((element) => element.id || element.className || element.tagName),
+            // Tile faces are the shipped art since #931: SVG images, no glyphs.
+            tileFaces: (() => {
+              const faces = [...document.querySelectorAll('.mj-tile .mj-face')];
+              const hrefs = faces.flatMap((face) => [...face.querySelectorAll('image')]
+                .map((image) => image.getAttribute('href') ?? ''));
+              return {
+                count: faces.length,
+                withArt: faces.filter((face) => face.querySelector('image')).length,
+                glyphs: faces.reduce((total, face) => total + face.querySelectorAll('text').length, 0),
+                hrefs: [...new Set(hrefs)],
+              };
+            })(),
             viewportWidth: innerWidth,
             viewportHeight: innerHeight,
           };
@@ -1954,7 +2578,89 @@ function install(refs) {
         expanded: document.getElementById('customizeButton')?.getAttribute('aria-expanded') ?? null,
         focusedId: document.activeElement?.id ?? null,
         pressed: [...document.querySelectorAll('[data-layout-pick][aria-pressed="true"]')].map((b) => b.dataset.layoutPick),
+        switchedOn: [...document.querySelectorAll('[data-widget-pick][aria-checked="true"]')].map((b) => b.dataset.widgetPick),
       }))()`);
+    },
+    // The one Start Page with widgets (V24): what it draws, where, and what
+    // Customize says. Rects are viewport CSS pixels; a hidden card has none.
+    readStartWidgets() {
+      const tab = tabs.get(getActiveTabId());
+      const wc = tab && urlOf(tab).startsWith('blanc://newtab') ? liveContents(tab) : null;
+      if (!wc) return null;
+      return wc.executeJavaScript(`(() => {
+        const rect = (el) => {
+          if (!el || el.hidden || getComputedStyle(el).display === 'none') return null;
+          const r = el.getBoundingClientRect();
+          return r.width && r.height ? { left: r.left, top: r.top, right: r.right, bottom: r.bottom } : null;
+        };
+        const card = (name) => document.querySelector('.bb-widget[data-card="' + name + '"]');
+        const rail = (side) => [...document.getElementById(side === 'left' ? 'bbRailLeft' : 'bbRailRight').children]
+          .filter((el) => el.matches('.bb-widget')).map((el) => el.dataset.card);
+        const hint = document.getElementById('shortcutsHint');
+        return {
+          root: document.body.dataset.layout ?? null,
+          visibleRoots: ['Ledger', 'Billboard', 'Shelf', 'Tally']
+            .filter((name) => getComputedStyle(document.getElementById('layout' + name)).display !== 'none'),
+          widgets: state.widgets ? { favorites: state.widgets.favorites, devices: state.widgets.devices,
+            shortcutCount: state.widgets.shortcutCount } : null,
+          switches: Object.fromEntries([...document.querySelectorAll('[data-widget-pick]')]
+            .map((b) => [b.dataset.widgetPick, b.getAttribute('aria-checked') === 'true'])),
+          shown: { favorites: !!rect(card('favorites')), devices: !!rect(card('devices')), sent: !!rect(card('sent')) },
+          cards: { favorites: rect(card('favorites')), devices: rect(card('devices')), sent: rect(card('sent')) },
+          place: { left: rail('left'), right: rail('right') },
+          tileLimit: billboardSiteCount(),
+          tiles: [...document.querySelectorAll('#bbFavorites > *')].map(rect).filter(Boolean),
+          chips: [...document.querySelectorAll('#bbGroups .group-chip')].map(rect).filter(Boolean),
+          footer: rect(document.getElementById('layoutFooter')),
+          blockedLine: document.getElementById('bbBlocked')?.textContent.trim() ?? null,
+          stepperValue: document.getElementById('shortcutCount')?.textContent.trim() ?? null,
+          focusedId: document.activeElement?.id ?? null,
+          hint: hint && !hint.hidden ? hint.textContent.trim() : null,
+          moveStatus: document.getElementById('widgetMoveStatus')?.textContent.trim() ?? '',
+          saveStatus: (() => { const el = document.getElementById('widgetSaveStatus'); return el && !el.hidden ? el.textContent.trim() : null; })(),
+        };
+      })()`);
+    },
+    clickStartWidgetSwitch(name) {
+      const tab = tabs.get(getActiveTabId());
+      const wc = tab && urlOf(tab).startsWith('blanc://newtab') ? liveContents(tab) : null;
+      if (!wc) return false;
+      return wc.executeJavaScript(`(() => {
+        const popover = document.getElementById('customizePopover');
+        if (!popover.matches(':popover-open')) document.getElementById('customizeButton').click();
+        const button = popover.querySelector('[data-widget-pick="${String(name).replace(/[^a-z]/g, '')}"]');
+        if (!button) return false;
+        button.focus();
+        button.click();
+        return true;
+      })()`);
+    },
+    // Presses the shortcut stepper's minus or plus, focused, as a person would.
+    clickShortcutStep(direction, times = 1) {
+      const tab = tabs.get(getActiveTabId());
+      const wc = tab && urlOf(tab).startsWith('blanc://newtab') ? liveContents(tab) : null;
+      if (!wc) return false;
+      const id = direction === 'fewer' ? 'shortcutFewer' : 'shortcutMore';
+      return wc.executeJavaScript(`(() => {
+        const popover = document.getElementById('customizePopover');
+        if (!popover.matches(':popover-open')) document.getElementById('customizeButton').click();
+        const button = document.getElementById('${id}');
+        if (!button) return false;
+        for (let i = 0; i < ${Math.max(1, Math.min(24, Number(times) | 0))}; i += 1) { button.focus(); button.click(); }
+        return true;
+      })()`);
+    },
+    focusStartCardGrip(card) {
+      const tab = tabs.get(getActiveTabId());
+      const wc = tab && urlOf(tab).startsWith('blanc://newtab') ? liveContents(tab) : null;
+      if (!wc) return false;
+      wc.focus();
+      return wc.executeJavaScript(`(() => {
+        const grip = document.querySelector('.bb-widget[data-card="${String(card).replace(/[^a-z]/g, '')}"] > .bb-widget-grip');
+        if (!grip) return false;
+        grip.focus();
+        return document.activeElement === grip;
+      })()`);
     },
     pressStartPageKey(keyCode) {
       const tab = tabs.get(getActiveTabId());
@@ -1973,7 +2679,7 @@ function install(refs) {
         href: document.getElementById('mahjongLink')?.href ?? null,
         target: document.getElementById('mahjongLink')?.target ?? null,
         layout: document.body.dataset.layout,
-        switcherCount: document.querySelectorAll('[data-layout-pick]').length,
+        switcherCount: document.querySelectorAll('[data-widget-pick]').length,
         frameCount: document.querySelectorAll('iframe').length,
       }))()`);
     },
@@ -1988,6 +2694,53 @@ function install(refs) {
         return true;
       })()`);
     },
+    /** Click Continue until the walkthrough shows `step`. */
+    advanceOnboardingTo(step) {
+      const tab = tabs.get(getActiveTabId());
+      if (!tab || !urlOf(tab).startsWith('blanc://newtab')) return false;
+      return tab.view.webContents.executeJavaScript(`(async () => {
+        const dialog = document.getElementById('onboardDialog');
+        if (!dialog || dialog.hidden) return false;
+        for (let i = 0; i < 200 && Number(dialog.dataset.step) < ${Number(step)}; i += 1) {
+          const next = document.getElementById('obNext');
+          if (!next.disabled) next.click();
+          await new Promise((resolve) => setTimeout(resolve, 25));
+        }
+        return dialog.dataset.step === '${Number(step)}';
+      })()`);
+    },
+    // F52 spec D5: the Tab Archive row in "Meet the island".
+    readOnboardingArchiveOffer() {
+      const tab = tabs.get(getActiveTabId());
+      if (!tab || !urlOf(tab).startsWith('blanc://newtab')) return null;
+      return tab.view.webContents.executeJavaScript(`(() => {
+        const row = document.getElementById('obArchiveRow');
+        const toggle = document.getElementById('obArchive');
+        return {
+          hidden: !row || row.hidden || row.closest('section')?.hidden === true,
+          checked: toggle?.getAttribute('aria-checked') === 'true',
+          label: row?.textContent.replace(/\\s+/g, ' ').trim() ?? '',
+        };
+      })()`);
+    },
+    clickOnboarding(selector) {
+      const tab = tabs.get(getActiveTabId());
+      if (!tab || !urlOf(tab).startsWith('blanc://newtab')) return false;
+      return tab.view.webContents.executeJavaScript(`(() => {
+        const el = document.querySelector(${JSON.stringify(String(selector))});
+        if (!el || el.disabled || document.getElementById('onboardDialog').hidden) return false;
+        el.click();
+        return true;
+      })()`);
+    },
+    /** The new tab page's own onboarding bridge, called directly. */
+    sendOnboardingSet(partial) {
+      const tab = tabs.get(getActiveTabId());
+      if (!tab || !urlOf(tab).startsWith('blanc://newtab')) return false;
+      return tab.view.webContents.executeJavaScript(
+        `window.bowserPages.start.onboardingSet(${JSON.stringify(partial ?? {})}).then(() => true)`);
+    },
+    tabArchiveSetting() { return settings.getSettings().tabArchive; },
     readOnboardingDom() {
       const tab = tabs.get(getActiveTabId());
       if (!tab || !urlOf(tab).startsWith('blanc://newtab')) return null;
@@ -2204,10 +2957,45 @@ function install(refs) {
     // divider, and the overlay's picker when one is up.
     // The page context menu's Open Link in Glance, which Playwright cannot
     // click (a native menu): the same main-process action the item calls.
+    runLinkSpaceMenuItem(tabId, url, text, itemId) { return runLinkSpaceMenuItem(String(tabId), String(url), String(text ?? ""), itemId); },
     openLinkInGlance(tabId, url) { return openLinkInGlance(String(tabId), String(url)); },
+    // The floating Glance card's computed motion, read in its own document.
+    async glanceCardMotion() {
+      const wc = getGlanceCardWebContents();
+      if (!wc || wc.isDestroyed()) return null;
+      return wc.executeJavaScript(`(() => {
+        const card = document.getElementById('glanceCard');
+        if (!card) return null;
+        const style = getComputedStyle(card);
+        return { transition: style.transition, transform: style.transform, opacity: style.opacity, hidden: card.hidden };
+      })()`);
+    },
+    // Close the Glance and, in the same turn, read whether the card's view is
+    // still visible: a visible view would take the page's clicks.
+    closeGlanceAndReadCard() {
+      const closed = closeGlanceAction({ focusContent: false });
+      const wc = getGlanceCardWebContents();
+      return { closed, cardViewVisible: wc && !wc.isDestroyed() ? getGlanceCardViewVisible() : false };
+    },
+    // Close a tab and, in the same turn, read whether a Glance is still open,
+    // whether the card view is visible and the frame settings hold for it.
+    // A window's first Glance: the card view goes first, so this open makes
+    // it again (as a new window would), and in the same turn read what shows.
+    async openFirstGlanceAndRead(id) {
+      destroyGlanceCardViewForTest();
+      const opened = await setGlanceTab(String(id));
+      return { opened, cardViewVisible: getGlanceCardViewVisible(), glancePageVisible: getGlancePageViewVisible() };
+    },
+    glancePageViewVisible() { return getGlancePageViewVisible(); },
+    closeTabAndReadGlance(id) {
+      closeTab(String(id));
+      return { glanceTabId: getGlanceTabId(), cardViewVisible: getGlanceCardViewVisible(), savedFrame: getSavedGlanceFrame() };
+    },
+    // The Glance header's identity cross-fade (in the card's document) and
+    // the overlay's picker motion.
     async glanceHeaderMotion() {
-      const strip = getChromeWebContents();
-      if (!strip) return null;
+      const strip = getGlanceCardWebContents();
+      if (!strip || strip.isDestroyed()) return null;
       const read = (selector) => `(() => {
         const element = document.querySelector(${JSON.stringify(selector)});
         if (!element) return null;
@@ -2215,14 +3003,13 @@ function install(refs) {
         return { transition: style.transition, transform: style.transform, opacity: style.opacity, transformOrigin: style.transformOrigin, width: element.getBoundingClientRect().width };
       })()`;
       const header = await strip.executeJavaScript(read('#glanceHeader'));
-      const divider = await strip.executeJavaScript(read('#glanceDivider'));
       const identity = await strip.executeJavaScript(`(() => {
         const element = document.querySelector('#glanceHeader .glance-tab-identity');
         return element ? { transition: getComputedStyle(element).transition, swapping: element.classList.contains('swapping') } : null;
       })()`);
       const overlay = getOverlayWebContents();
       const picker = overlay && getOverlayMode() === 'glance' ? await overlay.executeJavaScript(read('#glancePicker')) : null;
-      return { header, divider, identity, picker };
+      return { header, identity, picker };
     },
     pillPlaceholderState() {
       const wc = getChromeWebContents();
@@ -2263,6 +3050,18 @@ function install(refs) {
       );
     },
     /**
+     * The id of the overlay element that holds keyboard focus, or null when
+     * the overlay document itself does not have focus — a focused input in
+     * an unfocused view would take no keystrokes.
+     */
+    overlayFocusedId() {
+      const wc = getOverlayWebContents();
+      if (!wc) return null;
+      return wc.executeJavaScript(
+        `document.hasFocus() ? (document.activeElement?.id ?? null) : null`,
+      );
+    },
+    /**
      * Dispatch a real keydown on the active tab's page, as a person typing
      * with the page focused would. Goes through the page's own listener and
      * the pages:start:open-island channel — not a shortcut into main.
@@ -2300,8 +3099,18 @@ function install(refs) {
           toggleShown: !document.getElementById('shieldPopToggle').hidden,
           connection: row && !row.hidden ? 'Connection · ' + document.getElementById('shieldPopConnectionValue').textContent : null,
           header: document.querySelector('.shield-pop-state')?.textContent.trim() ?? '',
+          route: document.getElementById('shieldPopRoute')?.hidden === false ? {
+            label: document.getElementById('shieldPopRouteLabel').textContent,
+            on: document.getElementById('shieldPopRouteToggle').getAttribute('aria-checked') === 'true',
+            note: document.getElementById('shieldPopRouteNote').textContent,
+          } : null,
         };
       })()`);
+    },
+    clickShieldRouteToggle() {
+      const wc = getOverlayWebContents();
+      if (!wc) throw new Error('overlay webContents unavailable');
+      return wc.executeJavaScript(`document.getElementById('shieldPopRouteToggle').click()`);
     },
     clickShieldPopoverToggle() {
       const wc = getOverlayWebContents();
@@ -2357,6 +3166,8 @@ function install(refs) {
           const parts = [document.getElementById('pillSpaceSymbol'), document.getElementById('pillSpaceName')];
           return {
             hidden: mark.hidden,
+            inIsland: !!mark.closest('#islandPill'),
+            inRail: !!mark.closest('.vertical-tabs-toolbar'),
             state: mark.dataset.state,
             name: parts[1].textContent,
             label: mark.getAttribute('aria-label'),
@@ -2469,6 +3280,28 @@ function install(refs) {
     handoffDecision(url) { return classifyExternalNavigation(url).action; },
     openDownloads() { openInternalPage('blanc://downloads/'); },
     openHistorySheet() { openInternalPage('blanc://history/'); },
+    // F52: the History sheet's Archived view, read and clicked through its own DOM.
+    async historySheetArchivedRows() {
+      const wc = getUtilitySheetWebContents();
+      if (!wc || !wc.getURL().startsWith('blanc://history/')) return null;
+      return wc.executeJavaScript(`(() => ({
+        view: document.getElementById('viewArchived')?.getAttribute('aria-pressed') === 'true' ? 'archived' : 'visits',
+        rows: [...document.querySelectorAll('#list .row')].map((row) => ({
+          title: row.querySelector('.title')?.textContent ?? '',
+          url: row.querySelector('.url')?.textContent ?? '',
+        })),
+      }))()`);
+    },
+    async historySheetClick(selector) {
+      const wc = getUtilitySheetWebContents();
+      if (!wc) return false;
+      return wc.executeJavaScript(`(() => {
+        const el = document.querySelector(${JSON.stringify(String(selector))});
+        if (!el || el.hidden) return false;
+        el.click();
+        return true;
+      })()`);
+    },
     openSettings() { openInternalPage('blanc://settings/'); },
     // F47: Settings → General → Your bangs, through the page's own controls.
     async settingsBangControls() {
@@ -2509,6 +3342,43 @@ function install(refs) {
         return true;
       })()`);
     },
+    /** ⌘+ in one window, whichever window the OS has focused. */
+    zoomInWindow(id) { return refs.runInWindowRuntime(String(id), () => zoomActiveTab(1)); },
+    openSettingsInWindow(id) { return refs.runInWindowRuntime(String(id), () => openInternalPage('blanc://settings/')); },
+    async settingsSiteZoomRowsInWindow(id) {
+      return refs.runInWindowRuntime(String(id), () => getUtilitySheetWebContents()?.executeJavaScript(
+        `[...document.querySelectorAll('#siteZoomList .site-row-name')].map((name) => name.textContent)`) ?? []);
+    },
+    closeUtilitySurfaceInWindow(id) { return refs.runInWindowRuntime(String(id), () => hideUtilitySheet()); },
+    async settingsChoosePageZoom(percent) {
+      const wc = getUtilitySheetWebContents();
+      if (!wc) return false;
+      return wc.executeJavaScript(`(() => {
+        const select = document.getElementById('pageZoom');
+        if (!select?.options.length) return false;
+        select.value = ${JSON.stringify(String(percent))};
+        select.dispatchEvent(new Event('change', { bubbles: true }));
+        return true;
+      })()`);
+    },
+    async settingsSiteZoomRows() {
+      const wc = getUtilitySheetWebContents();
+      if (!wc) return [];
+      return wc.executeJavaScript(`[...document.querySelectorAll('#siteZoomList .site-row')].map((row) => ({
+        name: row.querySelector('.site-row-name')?.textContent ?? '',
+        detail: row.querySelector('.site-row-detail')?.textContent ?? '',
+      }))`);
+    },
+    async settingsRemoveSiteZoom(site) {
+      const wc = getUtilitySheetWebContents();
+      if (!wc) return false;
+      return wc.executeJavaScript(`(() => {
+        const row = [...document.querySelectorAll('#siteZoomList .site-row')]
+          .find((candidate) => candidate.querySelector('.site-row-name')?.textContent === ${JSON.stringify(String(site))});
+        row?.querySelector('.site-row-remove').click();
+        return !!row;
+      })()`);
+    },
     async settingsProfileRows() {
       const wc = getUtilitySheetWebContents();
       if (!wc) return [];
@@ -2543,9 +3413,9 @@ function install(refs) {
       }))()`);
     },
     async utilitySheetRowIcons() {
-      const wc = getUtilitySheetWebContents();
+      const wc = sheetOrFavoritesWebContents();
       if (!wc) return null;
-      return wc.executeJavaScript(`[...document.querySelectorAll('.row')].map((row) => {
+      return wc.executeJavaScript(`[...document.querySelectorAll('.row, .fav-row[data-url]')].map((row) => {
         const icon = row.querySelector('.row-icon');
         return { image: !!icon?.querySelector('img'), letter: icon?.classList.contains('fallback') ? icon.textContent : '' };
       })`);
@@ -2567,6 +3437,56 @@ function install(refs) {
       const wc = getUtilitySheetWebContents();
       if (!wc) return false;
       return wc.executeJavaScript(`(() => { const b = document.querySelector('.hint-toggle'); b?.click(); return !!b; })()`);
+    },
+    /** Settings → Profiles → Open links from other apps (F60): read the
+     * group, or drive its controls the way a person does. */
+    async settingsLinkRoutes(action, ...args) {
+      const wc = getUtilitySheetWebContents();
+      if (!wc) return null;
+      return wc.executeJavaScript(`(() => {
+        const [action, ...args] = ${JSON.stringify([String(action), ...args])};
+        const card = document.getElementById('linkRoutesCard');
+        if (!card) return null;
+        const rows = () => [...document.querySelectorAll('#linkRoutesList .link-route-row')];
+        const fire = (element, ...events) => { for (const type of events) element.dispatchEvent(new Event(type, { bubbles: true })); };
+        if (action === 'state') {
+          return {
+            ready: card.dataset.ready === 'true',
+            shown: !card.hidden,
+            fallback: card.querySelector('.link-route-fallback')?.textContent ?? '',
+            rows: rows().map((row) => {
+              const [profile, space] = row.querySelectorAll('select');
+              const input = row.querySelector('input[type="text"]');
+              return {
+                label: row.getAttribute('aria-label'),
+                value: input.value,
+                invalid: input.getAttribute('aria-invalid') === 'true',
+                error: row.querySelector('.field-error')?.textContent ?? '',
+                note: row.querySelector('.link-route-note')?.textContent ?? '',
+                profileId: profile.value,
+                spaceId: space.value || null,
+                private: row.querySelector('input[type="checkbox"]').checked,
+              };
+            }),
+          };
+        }
+        if (action === 'add') { document.getElementById('linkRouteAdd').click(); return rows().length; }
+        const row = rows()[args[0]];
+        if (!row) return false;
+        if (action === 'fill') {
+          const input = row.querySelector('input[type="text"]');
+          input.value = args[1];
+          fire(input, 'input', 'change');
+          return true;
+        }
+        if (action === 'profile') {
+          const select = row.querySelectorAll('select')[0];
+          select.value = args[1];
+          fire(select, 'change');
+          return select.value === args[1];
+        }
+        return false;
+      })()`);
     },
     async settingsCreateProfile(name) {
       const wc = getUtilitySheetWebContents();
@@ -2815,6 +3735,11 @@ function install(refs) {
             .map((dot) => dot.title),
           overflowText: overflow?.textContent ?? '',
           overflowLabel: overflow?.getAttribute('aria-label') ?? '',
+          // Site icons instead of dots (#1175): the row's mode and, per
+          // direct tab, whether it draws an icon at rest.
+          iconsMode: document.getElementById('pillDots')?.classList.contains('icons') === true,
+          iconCount: document.querySelectorAll('#pillDots .island-dot > .dot-icon').length,
+          peekCount: document.querySelectorAll('#pillDots .island-dot > .dot-peek').length,
         };
       })()`);
     },
@@ -2998,6 +3923,40 @@ function install(refs) {
       return structuredClone(devices);
     },
     clearRemoteDevices() { pushRemoteDevices([]); },
+    /** Send to device: `{targets, inbox, sendStatus}` replace sync's sends. */
+    injectSends(options) { injectSends(options); return true; },
+    clearSends() { injectedSends = null; setSendsSource(null); return true; },
+    sentRequests() { return structuredClone(injectedSends?.sent ?? []); },
+    setSendStatus(status) { if (injectedSends) injectedSends.sendStatus = status; return true; },
+    /** The Ledger's Sent to this device rows on every open start page. */
+    async sentStartPageRows() {
+      const rows = [];
+      for (const tab of tabs.values()) {
+        if (!urlOf(tab).startsWith('blanc://newtab')) continue;
+        try {
+          rows.push(...await tab.view.webContents.executeJavaScript(`[...document.querySelectorAll('#sentList .sent-item')].map((item) => ({
+            title: item.querySelector('.name')?.textContent ?? '',
+            from: item.querySelector('.host')?.textContent ?? '',
+            visible: !document.getElementById('sentSection').hidden,
+          }))`));
+        } catch { /* a start page mid-navigation has nothing to read */ }
+      }
+      return rows;
+    },
+    async clickSentStartPageRow(title, part) {
+      for (const tab of tabs.values()) {
+        if (!urlOf(tab).startsWith('blanc://newtab')) continue;
+        const clicked = await tab.view.webContents.executeJavaScript(`(() => {
+          const item = [...document.querySelectorAll('#sentList .sent-item')].find((el) => el.querySelector('.name')?.textContent === ${JSON.stringify(title)});
+          const target = item?.querySelector(${JSON.stringify(part === 'dismiss' ? '.sent-dismiss' : 'a.fav')});
+          if (!target) return false;
+          target.click();
+          return true;
+        })()`).catch(() => false);
+        if (clicked) return true;
+      }
+      return false;
+    },
     // Mirrors addressResultRows' favicon reporting so the start page and the
     // Quick Switcher are guarded to the same standard: the tile letter is
     // replaced by the icon only once the bytes actually decode.
@@ -3029,6 +3988,8 @@ function install(refs) {
                 return {
                   title: row.querySelector('.name')?.textContent ?? '',
                   host: row.querySelector('.host')?.textContent ?? '',
+                  // Rows are grouped under each device (V24); the device is the row's own.
+                  device: row.dataset.device ?? null,
                   href: row.href,
                   tileLetter: tile ? tile.textContent : '',
                   faviconHasIcon: !!(tile && tile.classList.contains('has-icon')),
@@ -3053,7 +4014,13 @@ function install(refs) {
       visit(Menu.getApplicationMenu());
       return labels;
     },
+    // Favorites is a page in a tab (November 18, 2026); the old name stays
+    // for the steps that call it.
     openFavoritesSheet() { openInternalPage('blanc://bookmarks/'); },
+    favoritesPageReady() {
+      const wc = favoritesPageWebContents();
+      return !!wc && !wc.isLoading() && wc.getURL().startsWith('blanc://bookmarks/');
+    },
     openTabImport() { openInternalPage('blanc://tab-import/'); },
     readTabImportDom,
     getTabImportSessionProjection() { return projectRootTabImportSession(); },
@@ -3165,6 +4132,13 @@ function install(refs) {
     // Settings → Sync device pairing (design 2026-10-16): the off-state code
     // path as the person sees it, and the clicks/typing that drive it. Reads
     // DOM state only; the pairing code itself never appears in this record.
+    // Design 2026-10-28 §6.2: which windows ask to be left out of capture.
+    windowsContentProtected() {
+      // Blanc's own record of the window it protected: macOS 27 keeps
+      // isContentProtected() true after protection is lifted (see main.js).
+      const win = pairingProtectedWindow?.();
+      return win && !win.isDestroyed() ? 1 : 0;
+    },
     settingsSyncPairingDom() {
       const wc = getUtilitySheetWebContents();
       if (!wc || !wc.getURL().startsWith('blanc://settings')) return null;
@@ -3179,6 +4153,27 @@ function install(refs) {
           connectDisabled: !!byId('syncCodeSubmit')?.disabled,
           codeValue: byId('syncCode')?.value ?? '',
           status: byId('syncCodeStatus')?.textContent ?? '',
+          // Design 2026-10-28: Turn on Sync, Other ways, the on state and the sheet.
+          turnOnVisible: visible(byId('syncTurnOn')),
+          firstPath: document.querySelector('#syncPaths button')?.id ?? '',
+          otherWays: [...document.querySelectorAll('#syncOtherWays .sync-path')].map((b) => b.id),
+          syncOn: visible(byId('syncActive')),
+          handle: byId('syncStatusHandle')?.textContent ?? '',
+          recoveryPromptVisible: visible(byId('syncRecoveryPrompt')),
+          sheetOpen: !!byId('syncPairingDialog')?.open,
+          // Open is not enough: a modal inside a hidden ancestor opens at 0×0.
+          sheetVisible: !!byId('syncPairingDialog')?.open && byId('syncPairingDialog').getBoundingClientRect().width > 0,
+          sheetCode: byId('syncPairingDialog')?.open && !byId('syncPairing')?.hidden ? (byId('syncPairingCode')?.textContent ?? '') : '',
+          joinedTitle: byId('syncPairingDialog')?.open && !byId('syncPairingJoined')?.hidden ? (byId('syncPairingJoinedTitle')?.textContent ?? '') : '',
+          askingSpaces: !!byId('syncPairingDialog')?.open && !byId('syncPairingQuestion')?.hidden && !byId('syncPairingJoined')?.hidden,
+          doneVisible: !!byId('syncPairingDialog')?.open && !byId('syncPairingJoined')?.hidden,
+          // Connect your iPhone (design 2026-10-28 §6.1–§6.2).
+          connectIphoneVisible: visible(byId('syncConnectIphone')),
+          startShown: !!byId('syncPairingDialog')?.open && !byId('syncPairingStart')?.hidden,
+          sheetTitle: byId('syncPairingDialog')?.open ? (!byId('syncPairingStart')?.hidden ? byId('syncPairingStartTitle') : byId('syncPairingTitle'))?.textContent ?? '' : '',
+          // An <svg> has no .hidden property: judge the QR by what's drawn.
+          qrPath: byId('syncPairingQr')?.getBoundingClientRect().width > 0 ? (byId('syncPairingQr')?.firstElementChild?.getAttribute('d') ?? '') : '',
+          qrViewBox: byId('syncPairingQr')?.getAttribute('viewBox') ?? '',
         };
       })()`);
     },
@@ -3191,6 +4186,12 @@ function install(refs) {
         if (action === 'choose-code') { document.getElementById('syncPathCode').click(); return true; }
         if (action === 'use-passphrase') { document.getElementById('syncUsePassphrase').click(); return true; }
         if (action === 'back') { document.getElementById('syncCodeBack').click(); return true; }
+        if (action === 'turn-on') { document.getElementById('syncTurnOn').click(); return true; }
+        if (action === 'add-device') { document.getElementById('syncAddDevice').click(); return true; }
+        if (action === 'spaces-not-now') { document.getElementById('syncPairingSpacesNotNow').click(); return true; }
+        if (action === 'connect-iphone') { document.getElementById('syncConnectIphone').click(); return true; }
+        if (action === 'continue') { document.getElementById('syncPairingContinue').click(); return true; }
+        if (action === 'add-this-first') { document.getElementById('syncPairingAddThisFirst').click(); return true; }
         if (action === 'type-code') {
           const input = document.getElementById('syncCode');
           input.value = value;
@@ -3212,32 +4213,42 @@ function install(refs) {
       return true;
     },
     readBrowserImportDom() {
-      const wc = getUtilitySheetWebContents();
+      const wc = favoritesPageWebContents();
       if (!wc) return null;
-      return wc.executeJavaScript(`(() => ({
-        options: [...document.querySelectorAll('#browserSource option')].map((o) => ({
-          value: o.value,
-          label: o.textContent,
-        })),
-        buttonHidden: document.getElementById('browserImportBtn')?.hidden ?? true,
-        findHidden: document.getElementById('browserFindBtn')?.hidden ?? true,
-        status: document.getElementById('importStatus')?.textContent ?? '',
-      }))()`);
+      // "Bring my stuff to Blanc" is one dialog: opening it looks for
+      // browsers. buttonHidden: no detected profile can be imported yet (the
+      // dialog is closed, still looking, or found none); findHidden: the
+      // button that opens the dialog is not offered.
+      return wc.executeJavaScript(`(() => {
+        const dialog = document.getElementById('importDialog');
+        const options = [...document.querySelectorAll('#browserSource option')];
+        const profiles = options.filter((o) => !o.disabled && o.value && o.value !== 'file');
+        const go = document.getElementById('browserImportBtn');
+        return {
+          dialogOpen: dialog?.open ?? false,
+          options: options.map((o) => ({ value: o.value, label: o.textContent })),
+          buttonHidden: !(dialog?.open && profiles.length && go && !go.disabled),
+          findHidden: document.getElementById('importMenuBtn')?.closest('[hidden]') !== null,
+          status: document.getElementById('importStatus')?.textContent
+            || document.getElementById('importDialogNote')?.textContent || '',
+        };
+      })()`);
     },
     clickBrowserFind() {
-      const wc = getUtilitySheetWebContents();
+      const wc = favoritesPageWebContents();
       if (!wc) return false;
       return wc.executeJavaScript(`(() => {
-        const button = document.getElementById('browserFindBtn');
-        if (!button || button.hidden) return false;
-        button.click();
+        // Opening "Bring my stuff to Blanc" is the ask to look (F30, D22).
+        const button = document.getElementById('importMenuBtn');
+        if (!button || button.closest('[hidden]') || button.disabled) return false;
+        if (!document.getElementById('importDialog')?.open) button.click();
         return true;
       })()`);
     },
     // Chooses a detected profile by its visible label, as picking it from the
     // Favorites page's profile menu would.
     selectBrowserSource(label) {
-      const wc = getUtilitySheetWebContents();
+      const wc = favoritesPageWebContents();
       if (!wc) return false;
       return wc.executeJavaScript(`((label) => {
         const select = document.getElementById('browserSource');
@@ -3249,11 +4260,11 @@ function install(refs) {
       })(${JSON.stringify(String(label))})`);
     },
     clickBrowserImport() {
-      const wc = getUtilitySheetWebContents();
+      const wc = favoritesPageWebContents();
       if (!wc) return false;
       return wc.executeJavaScript(`(() => {
         const button = document.getElementById('browserImportBtn');
-        if (!button || button.hidden) return false;
+        if (!button || button.disabled || !document.getElementById('importDialog')?.open) return false;
         button.click();
         return true;
       })()`);
@@ -3261,6 +4272,10 @@ function install(refs) {
     showTestFirstRunMigration() {
       const tab = tabs.get(getActiveTabId());
       if (!tab || !urlOf(tab).startsWith('blanc://newtab')) return false;
+      // The acceptance profile completes first run at launch; the synthetic
+      // status below stands for a fresh profile, so main's own first-run gate
+      // (the Tab Archive offer, spec D5) must agree with it.
+      refs.setFirstRunPendingForTest(true);
       tab.view.webContents.send('pages:start:status', {
         startup: { phase: 'skipped', attempt: 0, error: null },
         privacy: {
@@ -3372,10 +4387,17 @@ function install(refs) {
       if (ran !== true) throw new Error('window.open attempt did not execute');
     },
     async clickFirstSheetLink() {
-      const wc = getUtilitySheetWebContents();
+      const wc = sheetOrFavoritesWebContents();
       if (!wc) throw new Error('sheet not open');
-      const clicked = await wc.executeJavaScript(
-        `(() => { const a = document.querySelector('a[href^="https"], a[href^="http"]'); if (a) a.click(); return !!a; })()`);
+      // The Favorites page draws its rows after it loads; wait for a link.
+      const clicked = await wc.executeJavaScript(`(async () => {
+        for (let i = 0; i < 50; i += 1) {
+          const a = document.querySelector('a[href^="https"], a[href^="http"]');
+          if (a) { a.click(); return true; }
+          await new Promise((resolve) => setTimeout(resolve, 100));
+        }
+        return false;
+      })()`);
       if (!clicked) throw new Error('no outbound link rendered in sheet');
     },
     async clickPatronCheckout() {
@@ -3402,6 +4424,12 @@ function install(refs) {
     // Every method drives the real main-process implementation; a mirror here
     // would keep the acceptance suite green if the shipping code regressed.
     async sleepTab(id) { return sleepTab(id); },
+    // quietTab refuses whenever anything is uncertain and records why; the
+    // desktop smokes read the reason so a refusal can't fail them silently.
+    async quietTabOutcome(id) {
+      const rested = await sleepTab(id);
+      return { rested, reason: rested ? null : (quietRefusal(id) ?? 'unknown') };
+    },
     async wakeTab(id, navigateTo = null) { return wakeTab(id, { navigateTo }); },
     async wakeTabAtIndex(id, atIndex) { return wakeTab(id, { atIndex }); },
     async sleepBackgroundTabsNow() { return sleepBackgroundTabsNow(); },
@@ -3434,6 +4462,21 @@ function install(refs) {
     },
     /** With an id: that tab's redacted state. Without: every tab in tab order.
      * NEVER returns entries: snapshots can contain POST bodies and form data. */
+    /** Kill a tab's renderer exactly as Blanc's renderer discard does: a
+     *  SIGKILL of the verified own renderer on Linux, where Electron's crash
+     *  request is only a request, and forcefullyCrashRenderer() elsewhere. */
+    crashTabRenderer(id) {
+      const wc = tabs.get(id)?.view?.webContents;
+      if (!wc || wc.isDestroyed()) return null;
+      return terminateRenderer(wc);
+    },
+    /** For the acceptance harness's self-test: an uncaught main-process
+     *  exception, which the BLANC_TEST handler logs before exiting. */
+    raiseMainProcessExceptionForTest() {
+      // Late enough that this call's reply reaches the harness first.
+      setTimeout(() => { throw new Error('acceptance harness: synthetic main-process exception'); }, 100);
+      return true;
+    },
     sleepState(id) {
       const snapshots = getSleepSnapshots();
       const one = (tabId, tab) => ({
@@ -3462,6 +4505,36 @@ function install(refs) {
       return true;
     },
     async runSleepSweep() { return runSleepSweep(); },
+    // ---- Tab Archive (F52) ----
+    setTabArchive(value) { return settings.setSettings({ tabArchive: value }).tabArchive; },
+    /** Backdate a tab's last-viewed clock so an archive sweep sees it as idle. */
+    setTabViewedSince(id, msAgo) {
+      const tab = tabs.get(id);
+      if (!tab) return false;
+      tab.lastViewedAt = Date.now() - Number(msAgo || 0);
+      return true;
+    },
+    setArchiveGraceUntil(ms) { setArchiveGraceUntil(ms); },
+    /** The real resume listeners, as when the machine wakes from sleep. */
+    emitPowerResume() { powerMonitor.emit('resume'); },
+    async runArchiveSweep() { return runArchiveSweep(); },
+    /** One-shot: once the sweep has probed `id`, make it the active tab, as a
+     *  person switching to it mid-sweep would. */
+    activateCandidateDuringArchiveProbe(id) {
+      setArchiveProbeObserver((probedId) => {
+        if (probedId !== id) return;
+        setArchiveProbeObserver(null);
+        setActiveTab(id, { focusContent: false });
+      });
+      return true;
+    },
+    async runArchiveSweepsConcurrently() { return Promise.all([runArchiveSweep(), runArchiveSweep()]); },
+    /** The 30-second timer's fan-out: one archive sweep per window runtime,
+     *  set-aside Spaces included. */
+    async runArchiveSweepInEveryWindow() { return runArchiveSweepInEveryWindow(); },
+    archiveEntries() { return archive.listArchive({ now: Date.now() }); },
+    archiveNoticePending() { return archive.pendingNotice(); },
+    restoreArchived(id) { return restoreArchivedEntry(id); },
     setSleepThresholdOverride(ms) { return setSleepThresholdOverride(ms); },
     /** Falsifiability hook: only an OS process count proves a discarded view
      * released its renderer rather than merely disappearing from the tab map. */
@@ -3473,6 +4546,8 @@ function install(refs) {
     async reset() {
       refs.workspaceTestAction('reset');
       clearFocusObservation();
+      injectedSends = null;
+      setSendsSource(null);
       activeTabImportFixtureName = null;
       // Keep the current deletion lifecycle authoritative: it settles native
       // visibility and closes profile windows before clearing their sessions.
@@ -3498,6 +4573,8 @@ function install(refs) {
       setTestCursorPoint(null);
       setTestCursorSamplingUnavailable(false);
       beforeUnloadProbes.clear();
+      // Start Page pins outlive history by design; no scenario inherits them.
+      for (const pin of startPagePins.listPins()) startPagePins.unpin(pin.url);
       setSleepThresholdOverride(null);
       // No scenario inherits another's open surface.
       hideOverlay({ refocusContent: false });
@@ -3505,6 +4582,7 @@ function install(refs) {
       pushRemoteDevices([]);
       // A device a scenario renamed shows its published name again.
       for (const id of Object.keys(settings.getDeviceNames())) settings.setDeviceName(id, '');
+      settings.setLinkRoutes([]);
       setWindowContentSize(1280, 800);
       // A fresh tab first so closing the rest never empties the window.
       const keep = createTab(newTabUrl());
@@ -3519,7 +4597,13 @@ function install(refs) {
       clearClosedEntries();
       getGroups().length = 0;
       history.clearHistory();
+      archive.clearArchive();
+      archive.resetNoticeForTest();
+      setArchiveGraceUntil(0);
+      refs.setFirstRunPendingForTest(false);
       for (const b of bookmarks.listBookmarks()) bookmarks.removeBookmark(b.id);
+      // Folders the removals emptied, and any order a scenario chose.
+      favoritesLayout.resetForTests();
       settings.setSettings({
         searchEngine: 'duckduckgo',
         searchEngineTemplate: '',
@@ -3530,6 +4614,10 @@ function install(refs) {
         tabLayout: 'island',
         newtabLayout: 'billboard',
         verticalTabsWidth: 248,
+        verticalTabsTextSize: 'default',
+        miniWindowShortcut: 'off',
+        miniWindowForLinks: false,
+        islandSize: 'default',
         appIcon: 'sunrise',
         adblockExceptions: [],
         bangsEnabled: true,
@@ -3537,13 +4625,37 @@ function install(refs) {
         onePasswordEnabled: false,
         onePasswordAccount: '',
         tabSleep: '1h',
+        tabArchive: 'off',
         islandHoverOpen: false,
+        islandTabIcons: false,
+        launchSunrise: false,
+        linkRoutesInApp: false,
+        // Off between scenarios (#1505): each reset leaves one unused New Tab
+        // page, which reuse would hand back to /new, ⌘T and the rail's New Tab
+        // in scenarios that expect a new tab (F7-2, F28-8). The reuse scenarios
+        // turn it on in their Before hook (support/hooks.js).
+        reuseNewTab: false,
+        // The Blancmail card would take the Start Page's lower-left corner
+        // and the Patron pill's turn in every scenario: it is switched off
+        // below (globalThis), and F35-20/21 bring it back.
+        blancmailPromoMinimized: false,
+        // F35-23 shows the What's new pill; no other scenario expects it.
+        whatsNewVersion: '',
+        whatsNewSince: 0,
         islandAutoHide: false,
+        islandAutoHideStyle: 'float',
+        surfaceStyle: 'sunrise',
         // The launch-time auto-complete records false; F36-2 seeds true and
         // relies on Skip to overwrite it — a failure before Skip must not
         // leak that seed into later scenarios.
         usagePing: false,
       });
+      globalThis.__blancTestBlancmailPromoOff = true;
+      if (crowdedStartPageSaved) {
+        settings.setNewtabWidgets(crowdedStartPageSaved.widgets);
+        settings.setSettings({ newtabClockFont: crowdedStartPageSaved.font, newtabClockHeight: crowdedStartPageSaved.height });
+        crowdedStartPageSaved = null;
+      }
       settings.setPatron(null);
       clearRecentBangsAndIcons();
       bangIcons.resetForTest();

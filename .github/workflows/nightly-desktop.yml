@@ -27,7 +27,10 @@ concurrency:
 jobs:
   acceptance:
     runs-on: macos-15
-    timeout-minutes: 30
+    # The suite alone took 36.5 minutes here on December 20, 2026 (675
+    # scenarios), so a 30-minute limit cancelled every night from November 22
+    # at the latest and hid what failed. Raise this as the suite grows.
+    timeout-minutes: 75
     env:
       PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: "1"
     steps:
@@ -43,3 +46,8 @@ jobs:
         run: swift scripts/ci-macos-tall-display.swift
       - name: Full runnable desktop acceptance suite
         run: npm run test:acceptance:desktop
+      # The harness's own self-test: a crash or main-process exception fails
+      # only its own scenario. Runs even when the suite above failed.
+      - name: Acceptance harness healing
+        if: ${{ !cancelled() }}
+        run: npm run test:acceptance:healing:desktop

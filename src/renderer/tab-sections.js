@@ -8,7 +8,7 @@
 // load it as window.TabSections; main and Node tests require it.
 // Spec: docs/superpowers/specs/2026-10-17-ungrouped-tab-placement-design.md
 //
-// `list` is always [{ id, groupId|null, pinned }] in the window's tab order.
+// `list` is always [{ id, groupId|null, pinned, splitId? }] in the window's tab order.
 (function (root) {
   const isLoose = (tab) => !tab.groupId && !tab.pinned;
   const isShelfPin = (tab) => !tab.groupId && !!tab.pinned;
@@ -130,7 +130,60 @@
     el.style.setProperty('--group-color', color);
   }
 
-  const api = { sectionsOf, normalizeOrder, itemsOf, layoutItems, legacyOrder, firstTabOf, placeInGroup, paintGroup };
+  /** Rows for `tabIds` as the panel and the rail draw them (Split View, F53):
+   * a split's consecutive tabs collapse into one row. Unknown ids are skipped. */
+  function rowsOf(tabIds, list) {
+    const byId = new Map(list.map((tab) => [tab.id, tab]));
+    const rows = [];
+    for (const id of tabIds) {
+      const tab = byId.get(id);
+      if (!tab) continue;
+      const last = rows[rows.length - 1];
+      if (tab.splitId && last?.kind === 'split' && last.splitId === tab.splitId) last.tabIds.push(id);
+      else if (tab.splitId) rows.push({ kind: 'split', splitId: tab.splitId, tabIds: [id] });
+      else rows.push({ kind: 'tab', id });
+    }
+    return rows;
+  }
+
+  /** Cmd/Ctrl+1–9 targets when a window has no groups: every tab in order,
+   * with a split counted once, at its first tab. */
+  function numberedTabIds(list) {
+    return rowsOf(list.map((tab) => tab.id), list).map((row) => (row.kind === 'split' ? row.tabIds[0] : row.id));
+  }
+
+  /** The address a blanc://error page stands in for (the page that failed,
+   * carried in its query), or null when it names none. */
+  function failedPageUrl(url) {
+    if (typeof url !== 'string' || !url.startsWith('blanc://error')) return null;
+    try {
+      const failed = new URL(url).searchParams.get('url');
+      return failed && new URL(failed).host ? failed : null;
+    } catch {
+      return null;
+    }
+  }
+
+  /** Short label for a tab's location: the host for a web page (for a failed
+   * page, the host that failed), the page name for an internal one, empty for
+   * a blank new tab. `stripWww` drops a leading "www." for dense lists. */
+  function locationLabel(url, { stripWww = false } = {}) {
+    if (typeof url !== 'string' || !url || url.startsWith('blanc://newtab')) return '';
+    // Chromium's view-source: is a non-special scheme with no host of its own.
+    const source = url.startsWith('view-source:') ? url.slice('view-source:'.length) || null : null;
+    try {
+      const u = new URL(source ?? failedPageUrl(url) ?? url);
+      if (u.protocol === 'blanc:') return `blanc://${u.host}`;
+      return stripWww ? u.host.replace(/^www\./, '') : u.host;
+    } catch {
+      return url;
+    }
+  }
+
+  const api = {
+    sectionsOf, normalizeOrder, itemsOf, layoutItems, legacyOrder, firstTabOf, placeInGroup, paintGroup, rowsOf, numberedTabIds,
+    locationLabel,
+  };
   if (typeof module !== 'undefined') module.exports = api;
   else root.TabSections = api;
 })(typeof window !== 'undefined' ? window : globalThis);

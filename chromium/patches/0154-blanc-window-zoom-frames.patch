@@ -1,0 +1,61 @@
+diff --git a/chrome/browser/ui/views/frame/browser_native_widget_mac.mm b/chrome/browser/ui/views/frame/browser_native_widget_mac.mm
+index ec64f61..1b48f7d 100644
+--- a/chrome/browser/ui/views/frame/browser_native_widget_mac.mm
++++ b/chrome/browser/ui/views/frame/browser_native_widget_mac.mm
+@@ -1256,9 +1256,10 @@ void BrowserNativeWidgetMac::UpdateBackgroundColor() {
+     return;
+   }
+ 
+-  const bool is_active = GetWidget()->ShouldPaintAsActive();
+-  const SkColor theme_color = browser_view_->GetColorProvider()->GetColor(
+-      is_active ? ui::kColorFrameActive : ui::kColorFrameInactive);
++  // Blanc draws no Chromium frame. This is what shows for a moment where a
++  // window's edge gets ahead of its page: Blanc's canvas, not the frame's blue.
++  const SkColor theme_color =
++      browser_view_->GetColorProvider()->GetColor(ui::kColorSysBase);
+ 
+   const bool is_vertical_tabs = browser_view_->ShouldDrawVerticalTabStrip();
+ 
+diff --git a/components/remote_cocoa/app_shim/native_widget_ns_window_bridge.mm b/components/remote_cocoa/app_shim/native_widget_ns_window_bridge.mm
+index 21733f2..71317fa 100644
+--- a/components/remote_cocoa/app_shim/native_widget_ns_window_bridge.mm
++++ b/components/remote_cocoa/app_shim/native_widget_ns_window_bridge.mm
+@@ -1947,11 +1947,21 @@ bool NativeWidgetNSWindowBridge::ShouldWaitInPreCommit() {
+ }
+ 
+ base::TimeDelta NativeWidgetNSWindowBridge::PreCommitTimeout() {
++  // Blanc: a child window resized with its parent (the Island's) may hold the
++  // parent up for one frame. Held longer, the parent's page shows at its next
++  // size before its window gets there.
++  if (parent_ && parent_->IsWindowInLiveResize()) return base::Milliseconds(16);
+   return kUIPaintTimeout;
+ }
+ 
+ bool NativeWidgetNSWindowBridge::IsWindowInLiveResize() {
+-  return [window_ inLiveResize];
++  // Blanc: a child window resized along with its parent (the Island's) takes
++  // part in the parent's live resize. AppKit says so only of the parent, and
++  // the wait for frames ended without the child's.
++  for (auto* bridge = this; bridge; bridge = bridge->parent_) {
++    if ([bridge->window_ inLiveResize]) return true;
++  }
++  return false;
+ }
+ 
+ ////////////////////////////////////////////////////////////////////////////////
+@@ -2407,7 +2417,14 @@ void NativeWidgetNSWindowBridge::UpdateWindowGeometry() {
+   CheckAndNotifyAllWorkspacesStateChanged();
+ 
+   if (content_resized && window_.visible && !ca_transaction_sync_suppressed_) {
+-    if (!base::FeatureList::IsEnabled(::features::kAsyncLiveResize)) {
++    // Blanc: only an edge drag resizes behind its frames (kAsyncLiveResize),
++    // and it has returned above. AppKit steps a zoom, a tile or a setFrame:
++    // by itself, so wait for each step's frame here; without it the window
++    // grew over its bare background until the page caught up. A child window
++    // resized with its parent (the Island's) leaves the waiting to the parent,
++    // which is in the middle of its own step and waits for both.
++    const bool with_parent = parent_ && parent_->IsWindowInLiveResize();
++    if (!base::FeatureList::IsEnabled(::features::kAsyncLiveResize) || !with_parent) {
+       ui::CATransactionCoordinator::Get().Synchronize();
+     }
+   }

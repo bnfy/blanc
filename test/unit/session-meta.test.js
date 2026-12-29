@@ -20,6 +20,8 @@ const fnSource = mainSource.match(/function persistSession\(\) \{[\s\S]*?\n\}/)?
 const captureSource = mainSource.match(/function captureWindowEntry\([\s\S]*?\n\}/)?.[0];
 // captureWindowEntry reconciles the tab order and the Recently closed band first.
 const syncSource = mainSource.match(/function syncTabLayout\([\s\S]*?\n\}/)?.[0];
+const pruneSplitsSource = mainSource.match(/function pruneSplits\([\s\S]*?\n\}/)?.[0];
+const savedWindowSplitsSource = mainSource.match(/function savedWindowSplits\([\s\S]*?\n\}/)?.[0];
 const layoutListSource = mainSource.match(/function tabLayoutList\([\s\S]*?\n\}/)?.[0];
 const closedSlotModel = require('../../src/main/closed-slot');
 const tabSections = require('../../src/renderer/tab-sections');
@@ -33,7 +35,7 @@ test('persistSession is still liftable out of main.js', () => {
 
 function run(tabList, activeTabId, {
   sessionHeldForQuit = false, primaryWindow = {}, primaryTabs = null, others = [], groups = [], closedSlot = 0,
-  closedSlotIds = null,
+  closedSlotIds = null, sharedGroupPersistence = false, sharedGroupIds = [],
 } = {}) {
   const data = {};
   const runtime = {
@@ -41,6 +43,7 @@ function run(tabList, activeTabId, {
     window: primaryWindow,
     tabOrder: primaryTabs ?? tabList.map((t) => t.id),
     groups,
+    sharedGroupPersistence, sharedGroupIds,
     closedSlot,
     closedSlotIds: closedSlotIds ?? groups.map((group) => group.id),
     activeTabId,
@@ -57,6 +60,7 @@ function run(tabList, activeTabId, {
     PRIMARY_WINDOW_ID,
     ensureSessionStore: () => ({ update: (fn) => fn(data) }),
     persistableEntries,
+    documentPolicy: require('../../src/main/document-policy'),
     savesSessionEntry,
     sessionTabMeta,
     loadWorkspace,
@@ -69,8 +73,9 @@ function run(tabList, activeTabId, {
     autosaveWorkspaceBindings: () => {},
     ...closedSlotModel,
     ...tabSections,
+    ...require('../../src/main/split-model'),
   };
-  vm.runInNewContext(`${layoutListSource}\n${syncSource}\n${captureSource}\n${fnSource}\nthis.__fn = persistSession;`, sandbox);
+  vm.runInNewContext(`${layoutListSource}\n${pruneSplitsSource}\n${savedWindowSplitsSource}\n${syncSource}\n${captureSource}\n${fnSource}\nthis.__fn = persistSession;`, sandbox);
   sandbox.__fn();
   return data;
 }
@@ -212,4 +217,14 @@ test('a window entry marks its order as drawn and saves the band as an item inde
   const top = run(tabsList, 'w', { groups, closedSlot: 0, closedSlotIds: items }).windows[0];
   assert.equal('closedIndex' in top, false);
   assert.equal('closedSlot' in top, false);
+});
+
+test('shared receipts can durably represent a group before its first tab is materialized',()=>{
+ const result=run([tab({id:'anchor',url:'https://anchor.test/'})],'anchor',{groups:[{id:'empty',name:'Waiting',color:null,collapsed:false}],sharedGroupPersistence:true,sharedGroupIds:['empty']});
+ assert.equal(result.windows[0].groups[0].id,'empty');
+});
+
+test('unreferenced local groups do not gain the shared persistence exception',()=>{
+ const result=run([tab({id:'anchor'})],'anchor',{groups:[{id:'private-only',name:'Private'}],sharedGroupPersistence:true,sharedGroupIds:[]});
+ assert.equal(result.windows[0].groups.length,0);
 });

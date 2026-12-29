@@ -1,0 +1,111 @@
+diff --git a/chrome/browser/themes/BUILD.gn b/chrome/browser/themes/BUILD.gn
+index d624c8c..04cf2ad 100644
+--- a/chrome/browser/themes/BUILD.gn
++++ b/chrome/browser/themes/BUILD.gn
+@@ -28,6 +28,7 @@ source_set("themes") {
+     "theme_service_utils.cc",
+   ]
+   deps = [
++    "//blanc:color_mixer",
+     "//chrome/browser:browser_process",
+     "//chrome/browser/infobars",
+     "//chrome/browser/new_tab_page/chrome_colors",
+diff --git a/chrome/browser/themes/theme_service.cc b/chrome/browser/themes/theme_service.cc
+index 02a4703..1390b81 100644
+--- a/chrome/browser/themes/theme_service.cc
++++ b/chrome/browser/themes/theme_service.cc
+@@ -31,6 +31,8 @@
+ #include "base/task/single_thread_task_runner.h"
+ #include "base/task/thread_pool.h"
+ #include "base/trace_event/trace_event.h"
++#include "blanc/browser/ui/color/blanc_color_mixer.h"
++#include "blanc/common/visual_theme.h"
+ #include "build/build_config.h"
+ #include "chrome/browser/browser_process.h"
+ #include "chrome/browser/infobars/browser_infobar_manager.h"
+@@ -452,6 +454,10 @@ void ThemeService::Init() {
+         base::BindRepeating(&ThemeService::NotifyThemeChanged,
+                             base::Unretained(this)));
+   }
++  pref_change_registrar_.Add(
++      blanc::kVisualThemePref,
++      base::BindRepeating(&ThemeService::NotifyThemeChanged,
++                          base::Unretained(this)));
+ }
+ 
+ void ThemeService::Shutdown() {
+@@ -831,6 +837,19 @@ ui::ColorProviderKey ThemeService::GetColorProviderKey(
+   ui::ColorProviderKey key = base_key;
+   const bool is_incognito = profile->IsIncognitoBranded();
+   const bool is_isolated = profile->IsEnterpriseIsolatedModeProfile();
++  // Install before the incognito early return. Keep Chromium's own custom,
++  // policy, isolated and accessibility palettes intact.
++  if (!is_isolated && !key.app_controller && !key.custom_theme &&
++      key.contrast_mode == ui::ColorProviderKey::ContrastMode::kNormal &&
++      key.forced_colors == ui::ColorProviderKey::ForcedColors::kNone &&
++      !UsingPolicyTheme() && !GetThemeSupplier() && GetIsBaseline() &&
++      !GetIsGrayscale() && !UsingDeviceTheme()) {
++    key.app_controller =
++        blanc::GetColorSupplier(blanc::GetVisualTheme(profile_->GetPrefs()));
++    if (profile->IsOffTheRecord()) {
++      return GetIncognitoOrIsolatedColorProviderKey(std::move(key), true);
++    }
++  }
+   if (is_incognito || is_isolated) {
+     return GetIncognitoOrIsolatedColorProviderKey(std::move(key), is_incognito);
+   }
+diff --git a/ui/color/BUILD.gn b/ui/color/BUILD.gn
+index ebaa262..9c75180 100644
+--- a/ui/color/BUILD.gn
++++ b/ui/color/BUILD.gn
+@@ -192,6 +192,7 @@ component("mixers") {
+     ":color",
+     ":color_headers",
+     ":color_provider_key",
++    "//blanc:color_mixer_headers",
+     "//skia",
+     "//third_party/material_color_utilities",
+     "//ui/base:features",
+diff --git a/ui/color/sys_color_mixer.cc b/ui/color/sys_color_mixer.cc
+index 688497b..fedf937 100644
+--- a/ui/color/sys_color_mixer.cc
++++ b/ui/color/sys_color_mixer.cc
+@@ -4,7 +4,10 @@
+ 
+ #include "ui/color/sys_color_mixer.h"
+ 
++#include <atomic>
++
+ #include "base/feature_list.h"
++#include "blanc/browser/ui/color/blanc_color_mixer.h"
+ #include "third_party/skia/include/core/SkColor.h"
+ #include "ui/base/ui_base_features.h"
+ #include "ui/color/color_id.h"
+@@ -14,6 +17,14 @@
+ #include "ui/color/color_recipe.h"
+ #include "ui/color/color_transform.h"
+ 
++namespace {
++std::atomic<blanc::SystemColorHook> g_blanc_system_colors{nullptr};
++}  // namespace
++
++void blanc::SetSystemColorHook(SystemColorHook hook) {
++  g_blanc_system_colors.store(hook);
++}
++
+ namespace ui {
+ 
+ namespace {
+@@ -421,6 +432,12 @@ void AddSysColorMixer(ColorProvider* provider, const ColorProviderKey& key) {
+              key.user_color.has_value()) {
+     AddThemedSysColorOverrides(mixer, key);
+   }
++
++  if (key.app_controller) {
++    if (auto hook = g_blanc_system_colors.load()) {
++      hook(mixer, key);
++    }
++  }
+ }
+ 
+ }  // namespace ui

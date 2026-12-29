@@ -1,0 +1,62 @@
+---
+// The four preset illustrations and Custom artwork come from the Performance
+// view in Chromium patch 0159. Show just the Quiet Tabs part of each preset.
+const modes = [
+  { name: 'Conserve', delay: 'After 30 min' },
+  { name: 'Chill', delay: 'After 30 min' },
+  { name: 'Comfortable', delay: 'After 1 hour' },
+  { name: 'Cook', delay: 'After 6 hours' },
+];
+const initial = 2;
+---
+<div class="qt-modes" role="group" aria-label="Mac performance preset preview">
+  <div class="qt-riders" aria-hidden="true">
+    {modes.map(({name}, i) =>
+      <img src={`/blanc-2/performance-${name.toLowerCase()}.webp`} width="1440" height="631" alt=""
+        loading="lazy" class:list={{'qt-visible': i === initial}} />
+    )}
+    <strong>Performance<svg viewBox="0 0 72 78">
+      <path d="M1 47Q1 23 12 4C15-1 27 1 26 8Q18 33 6 49Q2 53 1 47ZM17 56Q35 24 52 18C59 15 67 25 62 30L21 60Q15 63 17 56ZM27 71Q48 59 65 59C73 59 73 72 67 73L29 76Q23 76 27 71Z"/>
+    </svg></strong>
+  </div>
+  <div class="qt-tuning">
+    <div class="qt-slider">
+      <div class="qt-track" aria-hidden="true">{modes.map(() => <i></i>)}</div>
+      <input type="range" aria-label="Performance preset" min="0" max="3" step="1" value={initial}
+        aria-valuetext={modes[initial].name} disabled />
+    </div>
+    <div class="qt-presets">
+      {modes.map(({name, delay}, i) =>
+        <button type="button" aria-pressed={i === initial} data-delay={delay} disabled>{name}</button>
+      )}
+    </div>
+    <div role="status" class="qt-delay">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 14A9 9 0 0 1 10 3a9 9 0 1 0 11 11Z"/></svg>
+      Quiet Tabs <b>{modes[initial].delay}</b>
+    </div>
+  </div>
+</div>
+
+<script>
+  const modes = document.querySelector<HTMLElement>('.qt-modes')!;
+  const slider = modes.querySelector('input')!;
+  const buttons = modes.querySelectorAll('button');
+  const riders = modes.querySelectorAll('img');
+  const delay = modes.querySelector('.qt-delay b')!;
+  function preview(index: number) {
+    slider.value = String(index);
+    modes.style.setProperty('--stop', index * 100 / (buttons.length - 1) + '%');
+    slider.setAttribute('aria-valuetext', buttons[index].textContent!);
+    delay.textContent = buttons[index].dataset.delay!;
+    buttons.forEach((button, i) => {
+      button.setAttribute('aria-pressed', String(i === index));
+      riders[i].classList.toggle('qt-visible', i === index);
+    });
+  }
+  buttons.forEach((button, i) => {
+    button.disabled = false;
+    button.addEventListener('click', () => preview(i));
+  });
+  slider.disabled = false;
+  slider.addEventListener('input', () => preview(slider.valueAsNumber));
+</script>

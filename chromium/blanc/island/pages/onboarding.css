@@ -1,0 +1,421 @@
+/* Kickturn moves the date from the header into the clock before the first
+   layout. Keep both locations measurable but invisible until the launch
+   decision. Recovery and browser protection controls stay accessible. */
+.ledger-body:not(.layout-ready):not([data-wallpaper-style]) {
+  background-image: none;
+}
+.ledger-body:not(.layout-ready) :is(.start-header, .start-content, .ledger-footer, .start-wallpaper-layer) {
+  visibility: hidden;
+}
+
+/* Desktop only. The launch screen and setup poster share the same lockup.
+   The lettering takes ink from its background. The marker keeps its orange. */
+.welcome-brand {
+  display: flex;
+  align-items: center;
+  aspect-ratio: 551 / 184;
+}
+.welcome-type {
+  width: 66.6%;
+  aspect-ratio: 374.5 / 110;
+  background: currentColor;
+  mask: url("welcome-type.svg") center / contain no-repeat;
+}
+.welcome-signature {
+  width: 33.4%;
+  aspect-ratio: 1;
+  background: url("welcome-signature.svg") center / contain no-repeat;
+}
+
+/* Keep the controls on the chosen browser palette, even over a custom photo.
+   Only the content scrolls. The navigation stays put between steps. */
+.ob-scrim { background: rgb(16 11 6 / .42); backdrop-filter: blur(12px); }
+.ob-dialog {
+  --surface: var(--paper);
+  --text: var(--ink);
+  --text-dim: var(--secondary);
+  --gutter: clamp(22px, 4vw, 32px);
+  color: var(--ink);
+  background: var(--surface);
+  border: var(--panel-edge);
+  border-radius: 38px;
+  corner-shape: squircle;
+  box-shadow: var(--shadow-popover), 0 24px 80px rgb(22 13 3 / .22);
+  width: 902px;
+  height: 586px;
+  container-type: inline-size;
+  overflow: hidden;
+  grid-template: auto minmax(0, 1fr) auto / 40% minmax(0, 1fr);
+}
+.ob-dialog:not([hidden]) { display: grid; }
+.ob-poster {
+  grid-row: 1 / -1;
+  position: relative;
+  overflow: hidden;
+  color: #221c13;
+  background: #ffc159;
+}
+.ob-poster .welcome-brand {
+  position: absolute;
+  top: 11%;
+  left: 17%;
+  width: 66%;
+}
+.ob-poster::before, .ob-poster::after {
+  content: "";
+  position: absolute;
+  inset: 29% 0 0;
+}
+.ob-poster::before {
+  background: url("welcome-stroke.svg") center / 100% 100% no-repeat;
+}
+.ob-poster::after {
+  background: center 47% / contain no-repeat;
+  margin-inline: 3%;
+}
+.ob-dialog[data-step="0"] .ob-poster::after { background-image: url("welcome-skater-680.png"); }
+.ob-dialog[data-step="1"] .ob-poster::after { background-image: url("welcome-sync-flight.png"); }
+.ob-dialog[data-step="2"] .ob-poster::after { background-image: url("welcome-dancer-680.png"); }
+.ob-dialog[data-step="3"] .ob-poster::after { background-image: url("welcome-goalkeeper.png"); }
+.ob-dialog[data-step="4"] .ob-poster::after {
+  background-image: url("welcome-private-reader.png");
+  margin-inline: 0;
+  background-size: auto 89%;
+  background-position: center bottom;
+}
+.ob-dialog[data-step="5"] .ob-poster::after { background-image: url("welcome-listener.png"); }
+
+.ob-head, .ob-foot {
+  gap: 12px;
+  padding: 22px var(--gutter);
+  margin: 0;
+}
+.ob-step-label, .ob-status, .ob-error, .ob-theme-caption {
+  font-size: 13px;
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
+}
+.ob-skip, .ob-privacy-details a {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: var(--raised-edge);
+}
+.ob-skip:hover, .ob-privacy-details a:hover { text-decoration-color: currentColor; }
+.ob-content {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: auto;
+  overscroll-behavior: contain;
+  overflow-wrap: anywhere;
+  scrollbar-width: thin;
+  scrollbar-color: var(--secondary) transparent;
+  padding: 8px var(--gutter) 10px;
+}
+.ob-content section { margin-block: auto; }
+.ob-content h1 {
+  font-size: clamp(32px, 4.2vw, 46px);
+  font-weight: 900;
+  font-variation-settings: "ROND" 10, "opsz" 14;
+  letter-spacing: var(--text-tracking);
+  line-height: 1.02;
+  margin: 0;
+}
+.ob-content p { margin-top: 14px; font-size: 16px; line-height: 1.45; text-wrap: pretty; }
+.ob-content section:is([data-step="1"], [data-step="4"]) h1 { font-size: 32px; }
+.ob-content section:is([data-step="1"], [data-step="4"]) p { margin-top: 8px; font-size: 14px; }
+.ob-content .ob-island-hint { margin-top: 6px; font-size: 13px; }
+.ob-island-example { padding-top: 18px; }
+:root[data-theme="light"] .ob-quiet-island { content: url("onboarding-island-light.png"); }
+:root[data-theme="dark"] .ob-quiet-island { content: url("onboarding-island-dark.png"); }
+
+.ob-control-row, .ob-srclist, .ob-theme-card {
+  background: var(--muted-surface);
+  border: 1px solid var(--hairline);
+  border-radius: 18px;
+  corner-shape: squircle;
+}
+.ob-control-row, .ob-src-row {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+.ob-control-row span small { font-size: 12.5px; font-weight: 400; }
+.ob-src-row + .ob-src-row { border-top-color: var(--hairline); }
+.ob-src-row.selected .ob-radio, .ob-theme-card.selected { border-color: var(--accent); }
+.ob-theme-card.selected .ob-theme-caption { color: var(--accent); }
+.ob-status:empty { display: none; }
+.ob-theme-preview { height: 98px; background-size: cover; background-position: center; }
+.ob-theme-preview-light { background-image: var(--kickturn-light); }
+.ob-theme-preview-dark { background-image: var(--kickturn-dark); }
+:root[data-default-kickturn="carve"] .ob-theme-preview-light { background-image: var(--carve-light); }
+:root[data-default-kickturn="carve"] .ob-theme-preview-dark { background-image: var(--carve-dark); }
+.ob-theme-preview span {
+  background-image: url("../icons/blanc-2.svg");
+  background-size: 8px;
+  background-repeat: no-repeat;
+  background-position: 5px center;
+}
+.ob-foot { display: grid; grid-template-columns: 1fr auto 1fr; border-top: 0; }
+#obBack { justify-self: start; }
+#obNext { justify-self: end; }
+.ob-dots { align-items: center; }
+.ob-dots span:not(.on) { background: var(--raised-edge); }
+.ob-dots span.on { background: #f04a0a; width: 20px; border-radius: 10px; }
+.ob-btn-primary, .ob-btn-secondary, .ob-btn-default {
+  border-radius: var(--radius-full);
+  padding: 10px 18px;
+  font-size: 14px;
+  font-weight: 650;
+}
+.ob-btn-primary, .ob-btn-primary:hover {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--surface);
+}
+.ob-btn-secondary, .ob-btn-default:disabled {
+  background: transparent;
+  border-color: var(--raised-edge);
+}
+.ob-btn-secondary:hover { background: var(--subtle-fill); }
+.ob-btn-default:enabled { color: var(--on-accent); }
+.ob-dialog :focus-visible { outline: 1px solid var(--text-dim); outline-offset: 1px; }
+.ob-dialog .ob-src-row:focus-visible { outline-offset: -2px; }
+@media (prefers-contrast: more) {
+  .ob-dialog, .ob-control-row, .ob-srclist, .ob-theme-card, .ob-btn-secondary {
+    border: 1.5px solid var(--ink);
+  }
+  .ob-dialog :focus-visible { outline: 2px solid var(--ink); }
+}
+@media (max-width: 780px) {
+  .ob-dialog { width: 520px; height: 640px; grid-template: min(18vh, 132px) auto minmax(0, 1fr) auto / 100%; }
+  .ob-poster { grid-row: 1; }
+  .ob-poster .welcome-brand { width: 40%; left: 7%; top: 50%; transform: translateY(-50%); }
+  .ob-poster::before { inset: 0 0 0 50%; }
+  .ob-poster::after { inset: 5% 0 5% 50%; }
+  .ob-dialog[data-step="4"] .ob-poster::after { bottom: 0; }
+  .ob-head, .ob-foot { padding-block: 16px; }
+}
+@media (max-width: 440px), (max-height: 480px) {
+  .ob-dialog { --gutter: 16px; }
+  .ob-head, .ob-foot { padding-block: 12px; }
+  .ob-content h1 { font-size: 30px; }
+  .ob-btn-primary, .ob-btn-secondary, .ob-btn-default { padding: 9px 13px; }
+}
+@media (max-height: 420px) and (max-width: 780px) {
+  .ob-poster { display: none; }
+  .ob-dialog { grid-template-rows: auto minmax(0, 1fr) auto; }
+}
+/* Page zoom can reduce the available space without changing media queries. */
+@container (width < 700px) {
+  .ob-head, .ob-content, .ob-foot { grid-column: 1 / -1; }
+  @media (width > 780px) {
+    .ob-poster { display: none; }
+  }
+}
+@container (width < 500px) {
+  .ob-foot { display: flex; }
+  .ob-dots { display: none; }
+  .ob-head, .ob-content, .ob-foot { padding-inline: 16px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .welcome-signature { background-image: url("../icons/blanc-2.svg"); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ob-content section:not([hidden]) { animation: ob-enter 260ms ease-out; }
+  .ob-poster::after { animation: ob-lift 420ms cubic-bezier(.2,.8,.3,1) both; }
+  .ob-poster .welcome-type { animation: ob-enter 320ms ease-out; }
+  .ob-dialog:is([data-step="1"], [data-step="3"], [data-step="5"]) .ob-poster::after { animation-name: ob-settle; }
+  .ob-dots span { transition: width 200ms ease; }
+}
+@keyframes ob-enter { from { opacity: 0; transform: translateY(7px); } }
+@keyframes ob-lift { from { opacity: 0; transform: translate(-10%, 7%) rotate(-4deg); } }
+@keyframes ob-settle { from { opacity: 0; transform: translate(6%, -3%) rotate(3deg); } }
+
+/* Finish setup lives above Extras, outside the first-run dialog. Keep the
+   popover anchor, native dismissal and the user's chosen surface colors. */
+#migrationChecklist {
+  width: 340px;
+  min-width: 0;
+  max-height: calc(100dvh - 108px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  padding: 0;
+  color: var(--ink);
+  border-radius: 30px;
+  corner-shape: squircle;
+  overflow-wrap: anywhere;
+
+  .migration-checklist-heading {
+    display: grid;
+    justify-content: stretch;
+    gap: 10px;
+    padding: 16px 49% 18px 20px;
+    color: #221c13;
+    background: #ffc159;
+    position: relative;
+    min-height: 148px;
+  }
+  .migration-checklist-heading::before, .migration-checklist-heading::after {
+    content: "";
+    position: absolute;
+    inset: 0 0 0 51%;
+    background: url("welcome-sync-flight.png") left center / 97% auto no-repeat;
+  }
+  .migration-checklist-heading::before {
+    background: url("welcome-stroke.svg") right -16px center / 102% 100% no-repeat;
+    mask: linear-gradient(to right, transparent 8%, black 34%);
+  }
+  .welcome-brand { width: 84px; }
+  h2 {
+    color: inherit;
+    font-size: clamp(20px, 9vw - 8px, 26px);
+    font-weight: 900;
+    font-variation-settings: "ROND" 10, "opsz" 14;
+    letter-spacing: var(--text-tracking);
+    line-height: 1.02;
+    text-wrap: balance;
+  }
+  .migration-progress-ring {
+    display: block;
+    color: inherit;
+    font-size: 13px;
+    font-weight: 700;
+  }
+  .js-migration-progress {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    column-gap: 10px;
+  }
+  .js-migration-progress::before, .js-migration-progress::after {
+    content: "";
+    grid-area: 1 / 1;
+    height: 5px;
+    border-radius: 5px;
+    background: currentColor;
+  }
+  .js-migration-progress::before { opacity: .18; }
+  .js-migration-progress::after { width: var(--setup-progress); }
+
+  .migration-checklist-tasks { margin: 0; padding: 9px; gap: 1px; }
+  .migration-task {
+    grid-template-columns: 20px minmax(0, 1fr) 12px;
+    min-height: 44px;
+    padding: 9px 13px;
+    gap: 12px;
+    color: var(--ink);
+    border-radius: 14px;
+    text-align: start;
+  }
+  .migration-task-label { font-size: 15px; font-weight: 610; }
+  .migration-task:focus-visible { outline: 2px solid currentColor; outline-offset: -2px; }
+  .migration-task-check {
+    width: 20px;
+    height: 20px;
+    border: 1.5px solid var(--secondary);
+  }
+  li:not(.is-complete) .migration-task::after {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-block-start: 2px solid var(--secondary);
+    border-inline-end: 2px solid var(--secondary);
+    rotate: 45deg;
+  }
+  .is-complete .migration-task-label { opacity: 1; color: var(--secondary); }
+  .is-complete .migration-task-check {
+    border: none;
+    background: var(--ink);
+    color: var(--extras-paper);
+  }
+  .is-complete .migration-task-check::after {
+    box-sizing: border-box;
+    left: 7px;
+    top: 4px;
+    width: 6px;
+    height: 10px;
+    border-width: 0 2px 2px 0;
+  }
+}
+
+#startExtras #migrationChecklistCompact .extra-progress {
+  border: 0;
+  position: relative;
+}
+#migrationChecklistCompact .extra-progress::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: conic-gradient(var(--kickturn-paint) var(--setup-progress), var(--hairline) 0);
+  mask: radial-gradient(closest-side, transparent calc(100% - 3px), black calc(100% - 2px));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  #migrationChecklist .js-migration-progress::after { transition: width .32s var(--start-ease); }
+  @starting-style {
+    #migrationChecklist:popover-open .js-migration-progress::after { width: 0; }
+  }
+}
+
+/* A short window should still fit every action. Leave scrolling available
+   for larger text, long translations and very small windows. */
+@media (max-height: 510px), (max-width: 310px) {
+  #migrationChecklist {
+    .migration-checklist-heading {
+      padding: 13px 18px;
+      min-height: 0;
+      gap: 7px;
+    }
+    h2 { font-size: 21px; }
+    .welcome-brand, .migration-checklist-heading::before, .migration-checklist-heading::after { display: none; }
+    .migration-task { min-height: 38px; padding-block: 7px; }
+  }
+}
+@media (forced-colors: active) {
+  #migrationChecklist {
+    border: 1px solid CanvasText;
+    .welcome-brand, .migration-checklist-heading::before, .migration-checklist-heading::after { display: none; }
+    .is-complete .migration-task-check { border: 1px solid CanvasText; }
+  }
+}
+
+/* Confirm the last task in just one place, even after returning from Settings. */
+#startExtras .is-completing #migrationChecklistCompact small { display: none; }
+.setup-confirmation { display: none; }
+#startExtras:not(.is-open):has(> .is-completing) + #migrationChecklist:not(:popover-open) + .setup-confirmation {
+  display: flex;
+  position: absolute;
+  bottom: calc(100% + 9px);
+  width: max-content;
+  max-width: calc(100vw - 32px);
+  align-items: center;
+  gap: 9px;
+  padding: 10px 16px;
+  background: var(--extras-paper);
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 700;
+  border-radius: 20px;
+  box-shadow: var(--shadow-popover);
+  pointer-events: none;
+
+  &::before {
+    content: "";
+    width: 23px;
+    height: 23px;
+    background: url("../icons/blanc-2.svg") center / contain no-repeat;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    animation: extras-in .2s var(--start-ease), migration-checklist-retire .2s 1.3s ease forwards;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #startExtras:has(> .is-completing) ~ #migrationChecklist { animation: none; }
+}

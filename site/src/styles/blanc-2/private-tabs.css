@@ -1,0 +1,82 @@
+.private-guide h1 { font-size: min(8.7vw, 137px); line-height: .88; margin-block: .28em .29em; }
+.private-art { position: relative; container-type: inline-size; aspect-ratio: 1.36; user-select: none; }
+.private-art img { display: block; width: 100%; height: auto; }
+.private-rays { position: absolute; left: 13%; top: 8%; width: 14%; fill: var(--orange); transform: rotate(-12deg); }
+.private-pill {
+  position: absolute;
+  left: 52%;
+  bottom: 2%;
+  display: flex;
+  align-items: center;
+  gap: .48em;
+  font-size: 6.1cqw;
+  font-weight: 660;
+  line-height: 1;
+  padding: .56em 1em .56em .88em;
+  color: var(--paper);
+  background: #2b2824;
+  border-radius: 2em;
+  transform: rotate(-7deg);
+  box-shadow: inset 0 2px 3px #fff2, inset 0 -2px 4px #fff2, 0 .6em 1.25em #43200032;
+}
+.private-pill svg, .guest-reader svg { width: 1.13em; height: 1.13em; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; fill: none; }
+.private-try { background: var(--coal); color: var(--paper); }
+.private-try .guide-split { align-items: center; }
+.private-try a:hover { color: var(--gold); }
+.private-try a:focus-visible { outline-color: var(--gold); }
+.private-guide .guide-split p + p { margin-top: 1em; max-width: 34ch; text-wrap: pretty; }
+.private-try small { display: block; margin-top: 1.2em; color: #c6beaf; }
+.private-demo {
+  background: #2b2824;
+  padding: .55em;
+  border-radius: 1.75em;
+  box-shadow: inset 0 1px 1px #fff3, 0 1.1em 2.2em #0003;
+  width: min(100%, 29em);
+  justify-self: center;
+  box-sizing: border-box;
+}
+.private-choices { display: grid; grid-template-columns: repeat(3, 1fr); gap: .25em; margin-bottom: .55em; }
+.private-demo label { display: grid; position: relative; place-items: center; min-height: 46px; border-radius: 3em; }
+.private-demo input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+/* WebKit moves radio focus with the arrow keys without matching :focus-visible. */
+.private-choices label:focus-within, .private-action label:has(:focus-visible) { outline: 2px solid; outline-offset: 2px; }
+.private-choices label { line-height: 1; padding: .84em 0; font-weight: 640; }
+.private-choices label:hover { background: #ffffff12; }
+.private-choices label:has(:checked) { background: var(--gold); color: var(--ink); outline-color: var(--paper); }
+.private-paper { color: var(--ink); background: var(--paper); border-radius: 1.25em; padding: 1.05em 1.35em 2em; }
+.private-masthead { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 3px double; padding-bottom: .54em; }
+.private-masthead strong { font: bold 1.62em/1 Georgia, serif; letter-spacing: -.065em; }
+.private-masthead span { font-size: .8em; }
+.private-account { padding: 1.6em 0 1em; text-align: center; font-weight: 680; font-size: 1.26em; }
+.private-account > div { display: grid; gap: .63em; justify-items: center; }
+.private-account b, .private-account svg { box-sizing: border-box; display: grid; place-items: center; font: 900 1.55em/1 var(--site-font-display); width: 2.15em; height: 2.15em; border-radius: 50%; background: var(--gold); }
+.private-account svg { padding: .5em; background: #e5dece; }
+.private-reader b { background: var(--orange); color: var(--coal); }
+.private-action { display: grid; justify-items: center; align-items: center; font-size: .95em; font-weight: 650; }
+.private-action > span, .private-action label { box-sizing: border-box; width: 11em; min-height: max(46px, 2.85em); display: grid; place-items: center; }
+.private-action label { background: var(--ink); color: var(--paper); outline-color: var(--ink); }
+.private-action label:hover { background: #4a3e30; }
+
+/* The two private views share a single sign-in control. Switching tabs keeps its state. */
+.private-demo:has([value="0"]:checked) :is(.guest-reader, .private-reader, .private-action label),
+.private-demo:not(:has([value="0"]:checked)) .regular-reader,
+.private-demo:has([type="checkbox"]:checked) .guest-reader,
+.private-demo:not(:has([type="checkbox"]:checked)) .private-reader { display: none; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .private-pill { animation: private-float 5s ease-in-out infinite; }
+  .private-choices label { transition: background-color .18s, color .18s; }
+  .private-account > div { animation: reader-in .23s ease-out; }
+  @keyframes private-float { 50% { transform: translateY(-.15em) rotate(-4deg); } }
+  @keyframes reader-in { from { transform: translateY(.24em); opacity: 0; } }
+}
+@media (max-width: 800px) {
+  .private-guide h1 { font-size: min(13.3vw, 88px); }
+  .private-guide .guide-intro { gap: 2.8em; }
+  .private-guide .guide-split p + p { max-width: 48ch; }
+}
+@media (max-width: 440px) {
+  .private-demo { font-size: clamp(14px, 4vw, 17px); }
+  .private-paper { padding: 1.2em 1em 1.55em; }
+  .private-guide .guide-actions { gap: .95em; }
+}

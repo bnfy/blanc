@@ -1,0 +1,74 @@
+/* Share the Blanc 2 display and text cuts with the homepage. */
+@font-face {
+  font-family: "Allo Display";
+  src: url("/fonts/allo/allo-display-latin.woff2") format("woff2");
+  font-weight: 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Allo";
+  src: url("/fonts/allo/allo-text-latin.woff2") format("woff2");
+  font-weight: 400 700;
+  font-display: swap;
+}
+
+:root {
+  --mail-orange: #f04a0a;
+  --mail-coal: #151411;
+  --mail-display: "Allo Display", var(--mail-font);
+  --mail-font: "Allo", var(--font-app), system-ui, sans-serif;
+  /* Blanc from MailThemeTokens.swift. Keep ink for small text and orange for accents. */
+  --blanc-canvas: #ffffff;
+  --blanc-message-list: #fcfcfb;
+  --blanc-surface: #ffffff;
+  --blanc-muted-surface: #eceef0;
+  --blanc-selected: #e0e3e7;
+  --blanc-glyph: #433b30;
+  --blanc-secondary: #605648;
+  --blanc-separator: #d5d7db;
+  --blanc-hairline: rgb(96 86 72 / 0.14);
+  --blanc-accent: #231c11;
+  --blanc-accent-pressed: #151411;
+  --blanc-on-accent: #ffffff;
+  --blanc-ink: #231c11;
+  --blanc-dark-canvas: #151411;
+  --blanc-dark-message-list: #151411;
+  --blanc-dark-surface: #26241f;
+  --blanc-dark-muted-surface: #302d27;
+  --blanc-dark-secondary: #c9bead;
+  --blanc-dark-separator: #433f38;
+  --blanc-dark-hairline: rgb(201 190 173 / 0.14);
+  --blanc-dark-accent: #ffbd56;
+  --blanc-dark-on-accent: #151411;
+  --blanc-dark-ink: #f5efe1;
+
+  --mail-paper-0: var(--blanc-muted-surface);
+  --mail-paper-1: var(--blanc-message-list);
+  --mail-paper-2: var(--blanc-canvas);
+  --mail-ink-0: var(--blanc-ink);
+  --mail-ink-1: var(--blanc-secondary);
+  --mail-ink-2: var(--blanc-secondary);
+  --mail-rule: var(--blanc-separator);
+  --mail-accent-ink: var(--blanc-accent);
+  --mail-spring: cubic-bezier(.16, 1, .3, 1);
+}
+
+/* Type, in rem so a larger browser text size scales the layout. */
+.mail-type {
+  font-family: var(--mail-font);
+  font-variation-settings: "ROND" 50;
+  font-feature-settings: "clig" 0, "calt" 0;
+  letter-spacing: 0;
+}
+.mail-type :is(h1, h2, h3, h4) {
+  font-family: var(--mail-display);
+  font-weight: 900;
+  font-optical-sizing: auto;
+  font-variation-settings: "ROND" 10;
+  font-feature-settings: "ss01", "ss05", "clig" 0, "calt" 0;
+  text-wrap: balance;
+}
+.mail-type :is(input, button, select, textarea) { font-family: inherit; font-feature-settings: inherit; font-variation-settings: inherit; }
+.mail-type .mail-num { font-variant-numeric: tabular-nums; }
+
+.mail-dot { color: var(--mail-orange); }

@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright 2026 Bananify Creative. MIT; see LICENSE. -->
+<!-- The first-run bottom sheet and Blanc 2 artwork. -->
+<resources>
+    <dimen name="blanc_walkthrough_corner">30dp</dimen>
+    <dimen name="blanc_walkthrough_padding_horizontal">24dp</dimen>
+    <dimen name="blanc_walkthrough_padding_top">24dp</dimen>
+    <dimen name="blanc_walkthrough_padding_bottom">20dp</dimen>
+    <dimen name="blanc_walkthrough_gap">16dp</dimen>
+    <dimen name="blanc_walkthrough_line_gap">8dp</dimen>
+    <dimen name="blanc_walkthrough_title_size">29sp</dimen>
+    <dimen name="blanc_walkthrough_body_size">15sp</dimen>
+    <dimen name="blanc_walkthrough_button_size">16sp</dimen>
+    <dimen name="blanc_walkthrough_button_radius">32dp</dimen>
+    <dimen name="blanc_walkthrough_primary_height">52dp</dimen>
+    <dimen name="blanc_walkthrough_quiet_height">48dp</dimen>
+    <dimen name="blanc_walkthrough_max_width">560dp</dimen>
+    <dimen name="blanc_walkthrough_art_height">172dp</dimen>
+    <dimen name="blanc_walkthrough_close_clearance">30dp</dimen>
+    <dimen name="blanc_walkthrough_art_radius">22dp</dimen>
+    <dimen name="blanc_walkthrough_portrait_width">106dp</dimen>
+    <dimen name="blanc_walkthrough_portrait_height">72dp</dimen>
+    <color name="blanc_walkthrough_gold">#FFC059</color>
+    <dimen name="blanc_walkthrough_close_target">48dp</dimen>
+    <dimen name="blanc_walkthrough_close_margin">6dp</dimen>
+    <dimen name="blanc_walkthrough_close_inset">10dp</dimen>
+    <dimen name="blanc_walkthrough_close_padding">18dp</dimen>
+</resources>

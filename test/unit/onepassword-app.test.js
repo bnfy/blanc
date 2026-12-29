@@ -27,7 +27,7 @@ test('each supported platform has fixed 1Password app locations', () => {
     'C:\\Program Files\\1Password\\app\\8\\1Password.exe',
     'C:\\Program Files (x86)\\1Password\\app\\8\\1Password.exe',
   ]);
-  // The Snap is absent: SDK 0.5.0 cannot load the IPC library from it.
+  // The Snap is absent: the pinned SDK (0.6.0) cannot load the IPC library from it.
   assert.deepEqual(onePasswordAppCandidates({ platform: 'linux', env: {} }),
     ['/opt/1Password/1password']);
   assert.deepEqual(onePasswordAppCandidates({ platform: 'freebsd', env: {} }), []);

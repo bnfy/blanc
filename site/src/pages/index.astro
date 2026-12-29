@@ -1,657 +1,272 @@
 ---
-import BaseLayout from "../layouts/BaseLayout.astro";
-import GestureDemo from "../components/GestureDemo.astro";
-import GlanceDemo from "../components/GlanceDemo.astro";
-import HorizonShield from "../components/HorizonShield.astro";
-import SpacesDemo from "../components/SpacesDemo.astro";
-import "../styles/home.css";
-import pkg from "../../../package.json";
-import chromiumMark from "../assets/summary-icons/chromium.svg?raw";
-import electronMark from "../assets/summary-icons/electron.svg?raw";
-const structuredData = {
-  "@context": "https://schema.org",
-  "@graph": [
-    {
-      "@type": "Organization",
-      "@id": "https://blanc.day/#organization",
-      name: "Blanc",
-      url: "https://blanc.day/",
-      logo: "https://blanc.day/logo.png",
-      sameAs: [
-        "https://github.com/bnfy/blanc",
-        "https://www.facebook.com/blancbrowser/",
-        "https://www.threads.net/@blancbrowser",
-        "https://www.instagram.com/blancbrowser/",
-        "https://www.reddit.com/r/blancbrowser/",
-      ],
-    },
-    {
-      "@type": "WebSite",
-      "@id": "https://blanc.day/#website",
-      url: "https://blanc.day/",
-      name: "Blanc Browser",
-      alternateName: "Blanc",
-      description:
-        "A minimal desktop browser for macOS, Windows, and Linux with built-in ad and tracker blocking, private tabs, tab groups, and keyboard-first commands.",
-      publisher: {
-        "@id": "https://blanc.day/#organization",
-      },
-    },
-    {
-      "@type": "SoftwareApplication",
-      "@id": "https://blanc.day/#software",
-      name: "Blanc Browser",
-      alternateName: "Blanc",
-      url: "https://blanc.day/",
-      description:
-        "Blanc is a minimal desktop browser for macOS, Windows, and Linux with built-in ad and tracker blocking, private tabs, tab groups, and keyboard-first commands.",
-      applicationCategory: "BrowserApplication",
-      operatingSystem: "macOS, Windows, Linux",
-      softwareVersion: pkg.version,
-      downloadUrl: "https://github.com/bnfy/blanc/releases/latest",
-      offers: {
-        "@type": "Offer",
-        price: "0",
-        priceCurrency: "USD",
-      },
-      publisher: {
-        "@id": "https://blanc.day/#organization",
-      },
-    },
-  ],
-};
-// Switching steps. Step 1 is the same for everyone; steps 2 and 3 depend on
-// the browser you come from. Wording and limits: docs/website-cinematic-claims-v1.34.json.
-const sources = [
-  {
-    id: "chromium",
-    label: "Chrome, Edge, Brave or Vivaldi",
-    name: "From Chrome, Edge, Brave or Vivaldi",
-    steps: [
-      { title: "Bring your tabs", body: "Bring Your Tabs reads the browser profile you choose on this computer and can keep its tab groups and pins. You pick which tabs come over.", limit: "Sign-ins, passwords, history and cookies stay in your old browser." },
-      { title: "Bring your Favorites", body: "Import Favorites (Blanc’s name for bookmarks) from the same profile, or from an HTML bookmarks file.", limit: "Blanc only reads your old browser’s files; everything stays where it was." },
-    ],
-  },
-  {
-    id: "arc",
-    label: "Arc",
-    name: "From Arc",
-    steps: [
-      { title: "Bring your Spaces", body: "Pick the Arc Spaces you want. Pinned tabs, Today tabs, and folders as tab groups come over, and each becomes a space in Blanc Spaces.", limit: "Sign-ins, passwords, history, archived tabs, Notes and Easels stay in Arc. On Linux, choose a sidebar file copied from a Mac or PC." },
-      { title: "Bring your Favorites", body: "Arc’s top-row Favorites can come over into one Favorites folder named Arc.", limit: "Your Arc sidebar is read, never changed." },
-    ],
-  },
-  {
-    id: "safari",
-    label: "Safari",
-    name: "From Safari",
-    steps: [
-      { title: "Send your tabs", body: "The companion extension sends the open tabs of one Safari window to Blanc, encrypting the list on your Mac first.", limit: "One time, up to 100 tabs: address, title, order and the active tab. Groups and pins don’t come over." },
-      { title: "Bring your Favorites", body: "Export your bookmarks from Safari as an HTML file, then import it in Blanc.", limit: "Favorites is Blanc’s name for bookmarks." },
-    ],
-  },
-  {
-    id: "firefox",
-    label: "Firefox",
-    name: "From Firefox",
-    steps: [
-      { title: "Send your tabs", body: "The companion add-on sends the open tabs of one Firefox window to Blanc, encrypting the list on your computer first.", limit: "One time, up to 100 tabs: address, title, order and the active tab. Groups and pins don’t come over." },
-      { title: "Bring your Favorites", body: "Export your bookmarks from Firefox as an HTML file, then import it in Blanc.", limit: "Favorites is Blanc’s name for bookmarks." },
-    ],
-  },
-];
-const systems = [
-  { id: "mac", label: "macOS", step: "Open Settings → General in Blanc, click Make default, and confirm when macOS asks.", note: "First-run setup offers this too." },
-  { id: "win", label: "Windows", step: "Open Settings → General in Blanc and click Make default. Windows Settings opens at Default apps, where you choose Blanc.", note: "Needs the installed version of Blanc." },
-  { id: "linux", label: "Linux", step: "Choose Blanc in your desktop’s default applications settings.", note: "Blanc can’t set itself as the default on Linux, and the steps differ between desktops." },
-];
-// Blanc against a default Chrome install. Chrome cells come from Google's own
-// pages (note 2); "part" is drawn as a half-filled circle and always carries a note.
-const comparison = [
-  ["Ad and tracker blocking on by default", "yes", "Blanc Blocker", "part", "Removes ads only on sites that violate the Better Ads Standards"],
-  ["Full uBlock Origin", "yes", "Optional, on supported builds", "no", "Manifest V2 off since Chrome 138; uBlock Origin Lite available"],
-  ["macOS, Windows and Linux", "yes", "", "yes", ""],
-  ["Phone and tablet apps", "no", "Desktop only", "yes", ""],
-  ["Chrome Web Store extensions", "no", "", "yes", "On desktop"],
-  ["Built-in password manager", "no", "1Password fill", "yes", "Google Password Manager"],
-  ["Plays protected streaming video", "no", "", "yes", ""],
-  ["Free and open source", "yes", "MIT; name and logo reserved", "part", "Free; built on the open-source Chromium project, under Google’s terms"],
-];
-const markLabel = { yes: "Yes", no: "No", part: "Partly" };
-const faqs = [
-  ["Does Blanc run on Windows and Linux?", "Yes. Blanc runs on macOS 13 or later (Apple Silicon or Intel), Windows 10 or later (64-bit) and 64-bit Linux as an AppImage."],
-  ["Will my Chrome extensions work?", "Blanc doesn’t install extensions from the Chrome Web Store. Ad and tracker blocking is built in, and on supported builds you can choose the full uBlock Origin instead."],
-  ["Will my websites work?", "Blanc runs on Chromium, the open-source engine Chrome is built on. Protected streaming video, such as Netflix, doesn’t play in Blanc."],
-  ["Is Blanc really free?", "Yes. Every feature, including Blanc Spaces, is free. Blanc Patron is optional support at US$30 a year or US$4 a month, plus tax, and unlocks nothing."],
-  ["What does Blanc send?", "Nothing optional until you save your setup choices. Usage measurement (no addresses, searches or page contents) and search suggestions are preselected; turn either off before saving or later in Settings."],
-  ["Can I sync with my phone?", "No. Blanc is a desktop browser. Optional sync keeps Favorites, settings and open tabs in step across your computers, end-to-end encrypted with a passphrase only you know. History and passwords never sync."],
-  ["Does Blanc support passkeys?", "On a Mac with Touch ID, Blanc creates passkeys that stay on that Mac, in Apple’s Secure Enclave. It can’t use passkeys saved in other password managers."],
-  ["Can Blanc translate web pages?", "No. Blanc’s own menus and settings are available in English, German, Spanish, French, Italian and Portuguese (Brazil)."],
-  ["Does Blanc organize my tabs for me?", "No. You choose what goes in each group and space. Blanc doesn’t guess."],
-  ["Can I go back to my old browser?", "Yes. Importing reads your old browser’s files without changing them, so everything stays where it was."],
-];
+import BrowserIcons from '../components/BrowserIcons.astro';
+import SearchTrigger from '../components/SearchTrigger.astro';
+import SiteSearch from '../components/SiteSearch.astro';
+import Consent from '../components/Consent.astro';
+import Blanc2Footer from '../components/Blanc2Footer.astro';
+import HorizonShield from '../components/HorizonShield.astro';
+import { browserCard } from '../lib/social-card.mjs';
+import { SITE_ORIGIN } from '../lib/site-origin.mjs';
+import '../styles/blanc-2/story.css';
+import '../styles/blanc-2/extensions.css';
+import '../styles/blanc-2/features.css';
+import '../styles/blanc-2/site.css';
+import MobileShowcase from '../components/MobileShowcase.astro';
+import HomeIsland from '../components/HomeIsland.astro';
+
+const title = 'Blanc 2 — Try the desktop browser beta';
+const description = 'Explore the new Island, Chrome extensions and built-in ad blocking in Blanc 2. Try the desktop beta for Mac, Windows and Linux, or discover Blancmail.';
+const image = SITE_ORIGIN + browserCard.image;
+const imageAlt = browserCard.alt;
+const home = SITE_ORIGIN + '/';
 ---
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>{title}</title>
+  <meta name="description" content={description} />
+  <meta name="robots" content="index,follow,max-image-preview:large" />
+  <meta name="theme-color" content="#f5efe1" />
+  <meta name="application-name" content="Blanc" />
+  <link rel="canonical" href={home} />
+  <BrowserIcons />
+  <link rel="preload" href="/fonts/allo/allo-display-latin.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="/fonts/allo/allo-text-latin.woff2" as="font" type="font/woff2" crossorigin />
+  <meta property="og:site_name" content="Blanc" />
+  <meta property="og:title" content={title} />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content={home} />
+  <meta property="og:description" content={description} />
+  <meta property="og:image" content={image} />
+  <meta property="og:image:secure_url" content={image} />
+  <meta property="og:image:type" content="image/png" />
+  <meta property="og:image:alt" content={imageAlt} />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content={title} />
+  <meta name="twitter:description" content={description} />
+  <meta name="twitter:image" content={image} />
+  <meta name="twitter:image:alt" content={imageAlt} />
+  <script type="application/ld+json" is:inline set:html={JSON.stringify({
+    '@context':'https://schema.org', '@type':'WebSite', '@id':home+'#website', name:'Blanc', url:home, description,
+    publisher:{'@type':'Organization','@id':home+'#organization',name:'Bananify',url:'https://bnfy.me'}
+  })} />
+  <script is:inline>
+    // Existing campaign links to the Blanc 1 comparison and switching guides.
+    if (['#compare', '#switch', '#switching', '#tools', '#spaces', '#foundations', '#privacy',
+         '#note-chrome', '#browser', '#patron', '#device-iphone', '#device-ipad', '#device-duo'].includes(location.hash)) {
+      location.replace('/blanc-1/tour' + location.search + location.hash);
+    }
+    if(location.hash === '#features') location.replace('/features' + location.search);
+  </script>
+</head>
+<body data-page="home">
+<a class="skip-link" href="#main-content">Skip to content</a>
 
-<BaseLayout
-  title="Blanc Browser — A Minimal Browser with Built-in Ad Blocking"
-  description="A minimal desktop browser with one compact Island for tabs, navigation and commands. Free for macOS, Windows and Linux, with built-in ad and tracker blocking."
-  path="/"
-  page="home"
-  current="home"
-  social="rich"
-  ogImageAlt="Blanc’s compact Island and a Sunrise Start Page inside a desktop browser."
->
-  <script
-    type="application/ld+json"
-    is:inline
-    slot="head"
-    set:html={JSON.stringify(structuredData)}
-  />
-  <link
-    rel="preload"
-    slot="head"
-    href="/lockup/sunrise-mark-2048.webp"
-    as="image"
-    type="image/webp"
-  />
-  <main class="home-cinema" id="main-content">
-    <section class="sunrise" id="opening" aria-labelledby="opening-title">
-      <div class="sun-stage">
-        <div class="sun-sky" aria-hidden="true"></div>
-        <div
-          class="sun-mark"
-          role="img"
-          aria-label="The Blanc Sunrise mark: a sun rising over the horizon, with its reflection"
-        >
-          <div class="sun-reflect"><img src="/lockup/sunrise-mark-2048.webp" width="2048" height="2048" alt="" /></div>
-          <div class="sun-horizon"><img src="/lockup/sunrise-mark-2048.webp" width="2048" height="2048" alt="" /></div>
-          <div class="sun-rays"><img src="/lockup/sunrise-mark-2048.webp" width="2048" height="2048" alt="" /></div>
-          <div class="sun-disc-clip"><img class="sun-disc" src="/lockup/sunrise-mark-2048.webp" width="2048" height="2048" alt="" /></div>
-        </div>
-        <div class="sun-copy">
-          <h1 id="opening-title">A little less browser.</h1>
-          <p class="lead">
-            Tabs, search and commands live in one compact Island, in a slim
-            band above the page. Free for macOS, Windows and Linux, with ad and
-            tracker blocking on from the first launch.
-          </p>
-          <div class="actions">
-            <a class="planned-action" href="/download" data-download-cta data-track="download_click" data-cta-position="hero" data-handheld-share="hero-share-status" data-handheld-label="Send to my computer" data-handheld-text="Blanc is a desktop browser for macOS, Windows and Linux.">Download Blanc Browser</a><a
-              class="more-link"
-              href="#switch">See how to switch <span aria-hidden="true">›</span></a>
-          </div>
-          <p class="handheld-note" data-handheld-note hidden>
-            Blanc is a desktop browser for macOS, Windows and Linux.
-            <span id="hero-share-status" role="status" aria-live="polite"></span>
-          </p>
-        </div>
-      </div>
-    </section>
+<main id="opening">
+<div id="home" class="intro">
+<header class="bar wrap">
+  <a class="word" href="#home" aria-label="Blanc 2 home"><img src="/blanc-2/Blanc-2.svg" alt="Blanc 2"></a>
+  <nav class="links" aria-label="Primary navigation">
+    <a href="/features" data-track="feature_cta_click" data-feature="features" data-cta-position="home-features-header">Features</a>
+    <a href="/support" data-track="feature_cta_click" data-feature="support" data-cta-position="home-support-header">Support</a>
+    <a class="mail-link" data-track="feature_cta_click" data-feature="blanc-mail" data-cta-position="home-mail-header" href="/mail"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4.5" width="20" height="15" rx="3.5"/><path d="m3 6 8 6a1.7 1.7 0 0 0 2 0l8-6"/></svg>Blancmail</a>
+    <SearchTrigger />
+  </nav>
+  <a class="button" href="#download" data-track="feature_cta_click" data-feature="desktop-beta" data-cta-position="home-beta-header"><span>Try the beta</span> <img src="/blanc-2/arrow-down.svg" alt=""></a>
+</header>
+<div class="hero wrap" id="main-content" tabindex="-1">
+  <div class="lead">
+    <h1>Go<br /> anywhere.</h1>
+    <p>Meet Blanc 2. The browser built around one little Island, now on full Chromium.</p>
+    <a class="simple" href="#island" data-track="feature_cta_click" data-feature="island" data-cta-position="home-island">Explore the Island <img src="/blanc-2/arrow-down.svg" alt=""></a>
+  </div>
+  <figure class="trick" aria-label="A skateboarder in orange rides along Blanc’s Island.">
+    <div id="start"></div>
+    <div class="flight"><img class="rail" src="/blanc-2/Island.svg" alt="Blanc 2 Island. Search or type URL."></div>
+    <img alt="" class="marker back" src="/blanc-2/Backstrokes.svg">
+    <div class="skate">
+      <img alt="" src="/blanc-2/skater-1400.webp" srcset="/blanc-2/skater-680.webp 680w, /blanc-2/skater-1400.webp 1400w" sizes="(max-width: 760px) 96vw, 47vw" width="1400" height="1120" fetchpriority="high">
+    </div>
+    <img alt="" class="marker front" src="/blanc-2/Accents.svg">
+  </figure>
+</div>
+<div class="release wrap"><span>Coming in late January</span><button type="button" class="pause" aria-label="Pause motion" aria-pressed="false" title="Pause motion"></button></div>
+</div>
 
-    <section class="device" id="wallpaper" aria-labelledby="wallpaper-title">
-      <div class="device-stage">
-        <div class="device-copy">
-          <h2 id="wallpaper-title">Your Start Page, from dawn to night.</h2>
-          <p class="lead">Turn on Time-of-day wallpaper in Settings → General, and the Start Page follows your computer’s clock.</p>
-          <p class="lead">Or choose your own image or a color from Customize on the Start Page.</p>
-        </div>
-        <div class="device-frame">
-          <img
-            class="device-shell"
-            src="/revamp/space-black-laptop-v2-display.webp"
-            width="1536"
-            height="1024"
-            alt=""
-          />
-          <div
-            class="device-screen"
-            role="img"
-            aria-label="Blanc’s Billboard Start Page with the time-of-day wallpaper, from dawn to night, on a MacBook"
-          >
-            <img
-              src="/feature-captures/home-wallpaper-dawn-v1.38.0.webp"
-              width="1440"
-              height="900"
-              alt=""
-            />{
-              ["day", "dusk", "night"].map((time) => (
-                <img
-                  class={`wallpaper-${time}`}
-                  src={`/feature-captures/home-wallpaper-${time}-v1.38.0.webp`}
-                  width="1440"
-                  height="900"
-                  loading="lazy"
-                  decoding="async"
-                  alt=""
-                />
-              ))
-            }
-          </div>
-        </div>
-        <div class="device-phases" aria-hidden="true"><span class="phase-dawn">Dawn</span><span class="phase-day">Day</span><span class="phase-dusk">Dusk</span><span class="phase-night">Night</span></div>
-      </div>
-    </section>
+<section class="island" id="island" aria-labelledby="island-name">
+  <div class="stage">
+    <div class="island-shell">
+      <div class="slot"><button id="resting" class="hide" aria-label="Open the Island"></button></div>
+      <HomeIsland />
+    </div>
+  </div>
+  <div class="explain">
+    <h2 id="island-name">Keep it close.</h2>
+    <p>Pin sites, group tabs by project and reopen recently closed pages, all from the Island. Try a tile or a tab.</p>
+    <div class="controls">
+      <button id="island-toggle" type="button" aria-expanded="true" aria-controls="example"><img src="/blanc-2/chevron-right.svg" alt=""><span>Close Island</span></button>
+    </div>
+  </div>
+</section>
+<section class="ext-film" id="extensions" aria-label="Extensions dialog animation">
+<svg class="arc" viewBox="0 0 1600 810" fill="#f04a0a" aria-hidden="true" preserveAspectRatio="xMidYMid slice"><path d="M-75 668C138 710 337 462 184 415C56 379 71 612 343 593C760 560 1652 136 1661 71L1688 87C1650 191 796 567 341 615C42 641 16 347 191 391C376 445 172 741-81 693Z"/><path d="M1369 365Q1459 303 1531 286Q1550 288 1546 302Q1542 311 1524 313L1370 373Q1363 372 1369 365ZM1374 401Q1490 378 1510 402Q1517 419 1497 419L1374 410Q1362 406 1374 401ZM1348 433Q1445 458 1443 477Q1437 497 1411 480L1344 440Q1341 436 1348 433Z"/></svg>
+<div class="ride" id="chromium">
+<section id="bmxScene" class="pair wrap" aria-labelledby="chromium-name">
+  <div class="copy">
+    <h2 id="chromium-name">Full<br>Chromium.</h2>
+    <p>We rebuilt Blanc directly on Chromium. Add your favorite extensions from the Chrome Web Store and open them from the Island.</p>
+  </div>
+  <figure class="bike" aria-label="A BMX rider lands on the Island. Use the puzzle piece to open Extensions.">
+    <div class="under">
+      <img class="rail" alt="" src="/blanc-2/Island.svg">
+      <button id="launchExtensions" type="button" aria-label="Open Extensions from the Island" aria-controls="extensionsPanel">
+        <svg aria-hidden="true" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8Q4 6 6 6h5V5a3.4 3.4 0 1 1 6.8 0v1H23q2 0 2 2v5h1.2a3.35 3.35 0 0 1 0 6.7H25v6q0 2-2 2h-5a3.7 3.7 0 1 0-7.4 0H6q-2 0-2-2v-5.4a3.75 3.75 0 1 0 0-7.5Z"/></svg>
+        <span aria-hidden="true">Extensions</span>
+      </button>
+    </div>
+    <div class="wheel">
+      <img alt="" src="/blanc-2/rider-1400.webp" srcset="/blanc-2/rider-680.webp 680w, /blanc-2/rider-1400.webp 1400w" sizes="(max-width: 760px) 96vw, 47vw" width="1400" height="1050" loading="lazy" decoding="async">
+    </div>
+  </figure>
+</section>
+<div class="moviewrap">
+<div class="scene" role="group" aria-label="The pointer presses the puzzle piece beneath the BMX rider. Extensions opens from the button. The pointer moves from Installed to Discover, types color, and previews a palette tool and a color picker. The cursor clicks Esc. The dialog shrinks back into the puzzle piece and reveals the BMX rider. The walkthrough repeats after a short pause.">
+ <div id="extReel">
+ <section id="extensionsPanel" inert aria-hidden="true">
+   <header class="extensions-heading">
+     <button id="extensionListBack" hidden><img alt="" src="/blanc-2/chevron-left.svg"></button>
+     <h2 style="margin:0 auto 0 0;font-size:22px;font-variation-settings:'ROND' 10,'opsz' 14">Extensions</h2>
+     <div class="extension-tabs"><button id="extensionsDiscover" aria-selected="false">Discover</button><button id="extensionsInstalled" aria-selected="true">Installed</button></div>
+     <div class="extension-search"><img src="/blanc-2/search.svg" alt=""><span id="extensionSearch" data-placeholder="Search your extensions"></span></div>
+     <button id="extensionsEscape">Esc</button>
+   </header>
+   <div id="extensionBody">
+     <div class="extension-catalog"><div id="extensionList"></div><div id="extensionEmpty" hidden></div></div>
+     <section id="extensionDetail"><div id="extensionContent"></div></section>
+   </div>
+   <p id="extensionMessage"></p>
+ </section>
+ <button id="dismissFilm" type="button" aria-label="Close Extensions walkthrough" title="Back to the BMX rider" hidden></button>
+ <div id="extPulse"></div>
+ <svg id="extCursor" viewBox="0 0 27 32" aria-hidden="true"><path d="M2 3Q1.5.6 4 2L24.3 17.3Q26.5 19 23.7 19.1L15.8 19.7L20.3 28.9L15.1 31L10.8 21.5L5.3 27Q3.4 29 3.4 26Z" fill="#181716" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"/></svg>
+ </div>
+</div>
+</div>
+</div>
+</section>
 
-    <section class="proof dark" id="first-launch" aria-labelledby="proof-title">
-      <div class="wrap">
-        <h2 id="proof-title" class="rise">What you get from the first launch.</h2>
-        <div class="proof-grid">
-          <article class="proof-card rise">
-            <p class="proof-figure">⌘L</p>
-            <p class="proof-claim">One shortcut for everything.</p>
-            <p class="proof-limit">Switch tabs, search or run a command from the Island. Ctrl+L on Windows and Linux.</p>
-          </article>
-          <article class="proof-card rise">
-            <p class="proof-figure">On</p>
-            <p class="proof-claim">Ad and tracker blocking, on by default.</p>
-            <p class="proof-limit">Blanc Blocker reduces known ads and tracking; no blocker catches everything. Prefer uBlock Origin? Choose it on supported builds.</p>
-          </article>
-          <article class="proof-card rise">
-            <p class="proof-figure">1.5 GB</p>
-            <p class="proof-claim">Under a third of Chrome’s 4.9 GB, with six ad-heavy sites open.</p>
-            <p class="proof-limit">Brave, which also blocks by default, used a little more: 1.7 GB. With its blocker off, Blanc used 5.2 GB, about the same as Chrome. <a href="#note-memory">How it was measured<sup>1</sup></a></p>
-          </article>
-          <article class="proof-card rise">
-            <p class="proof-figure">Free</p>
-            <p class="proof-claim">And open source, on macOS, Windows and Linux.</p>
-            <p class="proof-limit">MIT for Blanc’s own code. The Blanc name and logo stay reserved.</p>
-          </article>
-        </div>
-      </div>
-    </section>
+<section class="blocker" id="blocker" aria-labelledby="blocker-title">
+  <div class="wrap blocker-layout">
+    <div class="copy">
+      <h2 id="blocker-title">Blanc <br>Blocker.</h2>
+      <p>Blocks ads and known trackers from your first tab. It’s on by default.</p>
+      <a class="simple" href="/features/ad-blocking" data-track="feature_cta_click" data-feature="ad-blocking" data-cta-position="home-blocker">How blocking works <img src="/blanc-2/arrow-up-right.svg" alt=""></a>
+    </div>
+    <HorizonShield variant="blocker" />
+  </div>
+</section>
 
-    <section class="island-pin" id="island" aria-labelledby="island-title">
-      <span id="features" class="anchor-alias" aria-hidden="true"></span>
-      <div class="pin-stage">
-        <h2 id="island-title">Tabs, search and commands. One Island.</h2>
-        <div class="pin-media">
-          <figure class="pin-a">
-            <picture><source media="(max-width: 760px)" srcset="/revamp/island-smithsonian-rest-v1.36.0-800.webp" width="800" height="571" /><img
-              src="/revamp/island-smithsonian-rest-v1.36.0-display.webp"
-              width="1960"
-              height="1400"
-              alt="Blanc’s resting Island above Albert Bierstadt’s Among the Sierra Nevada, California, on the Smithsonian American Art Museum’s site"
-            /></picture>
-            <figcaption><strong>At rest</strong> Back and forward, your tabs as dots, the site and the blocker count, in one slim band.</figcaption>
-          </figure>
-          <figure class="pin-b">
-            <picture><source media="(max-width: 760px)" srcset="/revamp/island-smithsonian-tabs-v1.36.0-800.webp" width="800" height="571" /><img
-              src="/revamp/island-smithsonian-tabs-v1.36.0-display.webp"
-              width="1960"
-              height="1400"
-              loading="lazy"
-              alt="Blanc’s open Island lists three Smithsonian tabs: Smithsonian Open Access, The Grand Canyon of the Yellowstone and Among the Sierra Nevada, California"
-            /></picture>
-            <figcaption><strong>Open it</strong> Every tab and group in one list. Choose a tab, or type to find a page.</figcaption>
-          </figure>
-          <figure class="pin-c">
-            <picture><source media="(max-width: 760px)" srcset="/revamp/island-smithsonian-command-v1.36.0-800.webp" width="800" height="571" /><img
-              src="/revamp/island-smithsonian-command-v1.36.0-display.webp"
-              width="1960"
-              height="1400"
-              loading="lazy"
-              alt="In Blanc’s Island, typing / reveals the slash-command list, starting with Favorites, Bring Your Tabs, Save, History, Downloads and Settings"
-            /></picture>
-            <figcaption><strong>Type a slash</strong> Run a command without leaving the keyboard. Close the Island, and you’re back on the page.</figcaption>
-          </figure>
-        </div>
-        <div class="pin-dots" aria-hidden="true"><span><span class="pin-a"></span></span><span><span class="pin-b"></span></span><span><span class="pin-c"></span></span></div>
-        <a class="more-link pin-more" href="/features/island" data-track="feature_cta_click" data-feature="island" data-cta-position="home-island">How the Island works <span aria-hidden="true">›</span></a>
-      </div>
-    </section>
+<MobileShowcase />
 
-    <section class="spaces" id="spaces" aria-labelledby="spaces-title">
-      <div class="wrap spaces-layout">
-        <div class="spaces-copy drift">
-          <h2 id="spaces-title">Organize tabs your way.</h2>
-          <p class="lead">Save a window’s tabs and groups as a space. Give each one a colour and a symbol, then switch between them from the Island.</p>
-          <p class="lead">Group related tabs and give each group a name. Drag tabs and groups to put them in order. You decide what goes together.</p>
-          <p class="spaces-note">Tab groups and Blanc Spaces are free. Coming from Arc? <a href="#switch" data-switch-source="arc">Bring your Spaces with you.</a></p>
-          <div class="actions">
-            <a class="planned-action" href="/download" data-track="download_click" data-cta-position="home-spaces">Download Blanc Browser</a><a
-              class="more-link" href="/features/workspaces" data-track="feature_cta_click" data-feature="named-workspaces" data-cta-position="home-spaces-detail">Explore Blanc Spaces <span aria-hidden="true">›</span></a><a
-              class="more-link" href="/features/tab-groups" data-track="feature_cta_click" data-feature="tab-groups" data-cta-position="home-spaces-groups">Tab groups <span aria-hidden="true">›</span></a>
-          </div>
-        </div>
-        <div class="spaces-demo">
-          <SpacesDemo />
-        </div>
-      </div>
-    </section>
-
-    <section class="privacy dark-deep" id="privacy" aria-labelledby="privacy-title">
-      <div class="wrap">
-        <h2 id="privacy-title" class="sweep">Blocking is on before you ask.</h2>
-        <p class="lead privacy-lead">Blanc Blocker is on from first launch. Prefer uBlock Origin? On supported builds, you can choose it for regular tabs.</p>
-        <HorizonShield variant="blocker" />
-        <div class="privacy-grid rise-late">
-          <div>
-            <h3>Blanc Blocker <span class="badge">Default</span></h3>
-            <p>Ghostery’s blocking engine with bundled EasyList ad filters, EasyPrivacy tracker filters and scriptlets.</p>
-          </div>
-          <div>
-            <h3>uBlock Origin <span class="badge">Optional</span></h3>
-            <p>Customizable filter lists, advanced settings and a request logger for regular tabs.</p>
-          </div>
-          <div>
-            <h3>Private tabs</h3>
-            <p>Open a private tab when you choose. Its cookies, storage and history disappear when Blanc quits.</p>
-          </div>
-          <div>
-            <h3>Your choices first</h3>
-            <p>Optional connections start only after you save your setup choices.</p>
-          </div>
-        </div>
-        <p class="privacy-note">Private tabs use Blanc Blocker. Changing blockers requires a restart. Site settings stay separate. Blocking reduces known ads and tracking; coverage is not universal.</p>
-        <div class="data-sends-card">
-          <h3 class="data-sends-title">What Blanc sends</h3>
-          <ul class="data-sends">
-            <li>Usage measurement, preselected: pseudonymous launch and fixed feature-use events to Blanc’s collector, with an optional Google Analytics mirror. No URLs, searches or page contents.</li>
-            <li>Search suggestions, preselected: an eligible prefix you type in the Island goes to your selected search provider.</li>
-            <li>Turn either off before saving, or later in Settings.</li>
-          </ul>
-        </div>
-        <p class="privacy-links">
-          <a href="/features/ad-blocking">How blocking works <span aria-hidden="true">›</span></a>
-          <a href="/features/private-tabs">Private tabs <span aria-hidden="true">›</span></a>
-          <a href="/trust#ad-blocking">Blocking details <span aria-hidden="true">›</span></a>
-          <a href="/trust#connections">Connections, defaults and security evidence <span aria-hidden="true">›</span></a>
-          <a href="/ublock-origin-after-chrome">Using uBlock Origin after Chrome <span aria-hidden="true">›</span></a>
-        </p>
-      </div>
-    </section>
-
-    <section class="tools dark" id="tools" aria-labelledby="tools-title">
-      <div class="wrap">
-        <h2 id="tools-title" class="rise">Everyday browser tools.</h2>
-        <div class="tools-grid">
-          <article class="tool-card tool-card-full rise">
-            <div class="tool-media tool-demo"><GlanceDemo compact /></div>
-            <div class="tool-copy">
-              <h3>Glance</h3>
-              <p>Bring another open tab into view beside the page you’re on.</p>
-              <p class="tool-limit">Narrow windows stack it below the main page.</p>
-              <a class="more-link" href="/features/glance">How Glance works <span aria-hidden="true">›</span></a>
-            </div>
-          </article>
-          <article class="tool-card tool-card-wide rise">
-            <div class="tool-media"><img class="zoom" id="layout-image" src="/feature-captures/billboard-v1.38.0.webp" width="1440" height="900" loading="lazy" alt="Blanc’s Billboard Start Page" /></div>
-            <div class="tool-copy">
-              <h3>Start Page layouts and wallpaper</h3>
-              <p>Choose Ledger, Billboard, Shelf or Tally, and set the wallpaper to the time of day, your own image or a color.</p>
-              <p class="tool-limit">Your own image stays on this device and never shows in private tabs.</p>
-              <div class="segmented layout-switch" role="group" aria-label="Choose a Start Page layout or your own image" data-layouts hidden>
-                {
-                  ["Ledger", "Billboard", "Shelf", "Tally"].map((name) => (
-                    <button
-                      type="button"
-                      aria-pressed={String(name === "Billboard")}
-                      data-layout-src={`/feature-captures/${name.toLowerCase()}-v1.38.0.webp`}
-                      data-layout-alt={`Blanc’s ${name} Start Page`}
-                    >{name}</button>
-                  ))
-                }
-                <button
-                  type="button"
-                  aria-pressed="false"
-                  data-layout-src="/feature-captures/billboard-image-v1.38.0.webp"
-                  data-layout-alt="Blanc’s Billboard Start Page over your own image, Van Gogh’s Wheat Field with Cypresses"
-                >Your image</button>
-              </div>
-              <a class="more-link" href="/features/start-page">Start Page layouts and wallpaper <span aria-hidden="true">›</span></a>
-            </div>
-          </article>
-          <article class="tool-card rise">
-            <div class="tool-media tool-illustration" role="img" aria-label="Illustration of the open Island listing four tabs. Two are quiet, their rows dimmed to half strength.">
-              <div class="quiet-list" aria-hidden="true">
-                <span class="is-active"><i>W</i><b>Typography — Wikipedia</b></span>
-                <span class="is-quiet"><i>C</i><b>Copenhagen city guide</b></span>
-                <span><i>N</i><b>The New York Times</b></span>
-                <span class="is-quiet"><i>R</i><b>Lemon tart recipe</b></span>
-              </div>
-            </div>
-            <div class="tool-copy">
-              <h3>Quiet Tabs</h3>
-              <p>Quiet Tabs can release memory from eligible inactive background pages while retaining their tabs.</p>
-              <p class="tool-limit">Quiet pages reload when you return to them.</p>
-              <a class="more-link" href="/features/quiet-tabs">How Quiet Tabs work <span aria-hidden="true">›</span></a>
-            </div>
-          </article>
-          <article class="tool-card rise">
-            <div class="tool-media tool-illustration fill-scene" role="img" aria-label="Illustration of the resting Island above a sign-in page, with the 1Password key hint beside the shield.">
-              <div class="fill-pill" aria-hidden="true">
-                <svg viewBox="0 0 16 16" class="is-dim"><path d="M10 3.5 5.5 8 10 12.5"></path></svg>
-                <svg viewBox="0 0 16 16" class="is-faint"><path d="M6 3.5 10.5 8 6 12.5"></path></svg>
-                <span class="fill-dots"><i></i><i class="is-on"></i><i></i></span>
-                <span class="fill-favicon"></span>
-                <span class="fill-domain">accounts.example.com</span>
-                <svg viewBox="0 0 16 16" class="is-dim fill-key"><circle cx="6" cy="6.4" r="3.1"></circle><path d="M8.3 8.7 13.2 13.6M10.9 11.3l1.7-1.7M12.7 13.1l1.3-1.3"></path></svg>
-                <svg viewBox="0 0 16 16" class="fill-shield"><path d="M8 1.8l5 1.9v3.8c0 3.1-2.1 5.3-5 6.7-2.9-1.4-5-3.6-5-6.7V3.7z"></path><path d="M4.4 11.47 12.61 3.55"></path></svg>
-                <span class="fill-rule"></span>
-                <svg viewBox="0 0 16 16" class="is-dim"><path d="M13 8a5 5 0 1 1-1.6-3.7M13 2.8v2.9h-2.9"></path></svg>
-              </div>
-              <div class="fill-form" aria-hidden="true">
-                <b>Sign in</b>
-                <span></span>
-                <span class="fill-secret">••••••</span>
-                <span class="fill-button"></span>
-              </div>
-            </div>
-            <div class="tool-copy">
-              <h3>1Password</h3>
-              <p>The optional integration fills a matching login when you ask, on macOS, Windows and Linux.</p>
-              <p class="tool-limit">Off by default. Needs the 1Password app and account. Not on Windows on Arm. <a href="/support#1password">Setup and shortcuts <span aria-hidden="true">›</span></a></p>
-              <a class="more-link" href="/features/1password">How 1Password fill works <span aria-hidden="true">›</span></a>
-            </div>
-          </article>
-          <article class="tool-card tool-card-wide rise">
-            <div class="tool-media tool-illustration bang-scene" role="img" aria-label="Illustration of the open Island with !yt lofi typed and the hint row Search YouTube for “lofi” selected.">
-              <div class="bang-panel" aria-hidden="true">
-                <span class="bang-input">!yt lofi<i></i></span>
-                <span class="bang-row"><b>!yt</b><span>Search YouTube for “lofi”</span><kbd>↵</kbd></span>
-              </div>
-            </div>
-            <div class="tool-copy">
-              <h3>Bangs</h3>
-              <p>Type a site’s code before your search, like <kbd class="bang-chip">!yt lofi</kbd>, to go straight to its results.</p>
-              <p class="tool-limit">Works with any search engine.</p>
-              <a class="more-link" href="/bangs">How bangs work <span aria-hidden="true">›</span></a>
-            </div>
-          </article>
-          <article class="tool-card tool-card-wide rise">
-            <div class="tool-media tool-demo"><GestureDemo compact /></div>
-            <div class="tool-copy">
-              <h3>Mouse gestures</h3>
-              <p>Go back, move forward or open a new tab with a simple mouse movement.</p>
-              <p class="tool-limit">Off by default. Right-drag with a mouse, or Option/Alt-drag with a trackpad.</p>
-              <a class="more-link" href="/features/mouse-gestures">How mouse gestures work <span aria-hidden="true">›</span></a>
-            </div>
-          </article>
-        </div>
-        <p class="tools-more">Also in Blanc: <a href="/features/vertical-tabs">Vertical tabs</a> <span aria-hidden="true">·</span> <a href="/features/profiles">Profiles</a> <span aria-hidden="true">·</span> <a href="/features/reopen-closed-tabs">Reopen closed tabs</a> <span aria-hidden="true">·</span> <a href="/features/sync">Sync</a> <span aria-hidden="true">·</span> <a href="/features/security">Security</a> <span aria-hidden="true">·</span> <a href="/features">All features <span aria-hidden="true">›</span></a></p>
-      </div>
-    </section>
-
-    <section class="compare" id="compare" aria-labelledby="compare-title">
-      <div class="wrap compare-wrap">
-        <h2 id="compare-title" class="grow">Blanc vs. Chrome</h2>
-        <p class="lead centered">What Blanc does, and what it doesn’t.</p>
-        <div class="compare-scroll">
-          <table class="compare-table">
-            <caption class="sr-only">Blanc compared with a default Chrome install</caption>
-            <thead>
-              <tr>
-                <th scope="col">Feature</th>
-                <th scope="col">Blanc</th>
-                <th scope="col">Chrome<a class="note-ref" href="#note-chrome" aria-label="Sources for the Chrome column"><sup>2</sup></a></th>
-              </tr>
-            </thead>
-            <tbody>
-              {comparison.map(([feature, blanc, blancNote, chrome, chromeNote]) => (
-                <tr>
-                  <th scope="row">{feature}</th>
-                  {[[blanc, blancNote], [chrome, chromeNote]].map(([mark, note]) => (
-                    <td>
-                      <span class={`mark mark--${mark}`} role="img" aria-label={markLabel[mark]}></span>
-                      {note && <span class="mark-note">{note}</span>}
-                    </td>
-                  ))}
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-
-    <section class="switch" id="switch" aria-labelledby="switch-title">
-      <span id="switching" class="anchor-alias" aria-hidden="true"></span>
-      <div class="wrap">
-        <h2 id="switch-title" class="grow">Switching to Blanc is easy.</h2>
-        <p class="lead centered">Bring your tabs and Favorites, then make Blanc your default.</p>
-        <div class="segmented-row">
-          <div class="segmented" role="group" aria-label="Choose the browser you’re coming from" data-switch-sources hidden>
-            {sources.map((source, index) => (
-              <button type="button" data-source={source.id} aria-pressed={index === 0 ? "true" : "false"}>{source.label}</button>
-            ))}
-          </div>
-        </div>
-        <div class="switch-steps" data-switch-steps>
-          <article class="step-card rise">
-            <p class="step-label">Step 1</p>
-            <h3>Download Blanc</h3>
-            <p>For macOS 13 or later on Apple Silicon or Intel, Windows 10 or later (64-bit), and 64-bit Linux as an AppImage.</p>
-            <p class="step-limit">Free. No account needed.</p>
-          </article>
-          {sources.map((source) => (
-            <div class="switch-panel" data-source-panel={source.id}>
-              <h3 class="switch-panel-title">{source.name}</h3>
-              {source.steps.map((step, index) => (
-                <article class="step-card rise">
-                  <p class="step-label">Step {index + 2}</p>
-                  <h4>{step.title}</h4>
-                  <p>{step.body}</p>
-                  <p class="step-limit">{step.limit}</p>
-                </article>
-              ))}
-            </div>
-          ))}
-        </div>
-        <p class="switch-passwords"><strong>Passwords:</strong> Blanc doesn’t import or save passwords. Keep them in your password manager; Blanc can fill logins from 1Password when you ask.</p>
-        <p class="switch-more"><a href="/support#bookmark-import">How importing works <span aria-hidden="true">›</span></a> <a href="/arc-alternative">Switching from Arc <span aria-hidden="true">›</span></a></p>
-
-        <h3 class="default-title">Then make Blanc your default</h3>
-        <div class="segmented-row">
-          <div class="segmented" role="group" aria-label="Choose your system" data-switch-systems hidden>
-            {systems.map((system, index) => (
-              <button type="button" data-os={system.id} aria-pressed={index === 0 ? "true" : "false"}>{system.label}</button>
-            ))}
-          </div>
-        </div>
-        <div class="default-steps" data-default-steps>
-          {systems.map((system) => (
-            <div class="default-panel" data-os-panel={system.id}>
-              <p class="default-step"><strong class="default-os">{system.label}:</strong> {system.step}</p>
-              <p class="default-note">{system.note}</p>
-            </div>
-          ))}
-        </div>
-      </div>
-    </section>
-
-    <section class="faq" id="faq" aria-labelledby="faq-title">
-      <div class="wrap faq-wrap">
-        <div class="faq-head">
-          <h2 id="faq-title">Questions? Answers.</h2>
-          <button type="button" class="text-button" data-faq-toggle hidden>Expand all</button>
-        </div>
-        <div class="faq-list">
-          {faqs.map(([question, answer]) => (
-            <details>
-              <summary><h3>{question}</h3><span class="faq-sign" aria-hidden="true"></span></summary>
-              <p>{answer}</p>
-            </details>
-          ))}
-        </div>
-        <p class="faq-more"><a href="/support">More answers in Support <span aria-hidden="true">›</span></a></p>
-      </div>
-    </section>
-
-    <section class="patron-section" id="patron" aria-labelledby="patron-title">
-      <span class="patron-anchor" id="home-patron-title" aria-hidden="true"></span>
-      <div class="wrap patron-card">
-        <div class="patron-intro">
-          <img class="patron-mark" src="/lockup/sunrise-mark-256.webp" width="256" height="256" alt="" />
-          <h2 class="patron-title" id="patron-title">Blanc Patron.</h2>
-          <p class="patron-description">
-            Blanc Patron is how you support Blanc’s development. Every
-            feature, including Blanc Spaces, is free for everyone; Patron
-            is an optional subscription.
-          </p>
-          <a class="more-link" href="/support#workspaces" data-track="feature_cta_click" data-feature="named-workspaces" data-cta-position="home-patron"
-            >Explore Blanc Spaces <span aria-hidden="true">›</span></a>
-        </div>
-        <div class="patron-offer">
-          <p class="patron-price">
-            <span class="patron-annual"
-              ><span class="patron-currency">US$</span><span
-                class="patron-amount">30</span><span class="patron-period"
-                > / year</span></span>
-            <span class="patron-monthly"
-              >or US$4 / month, plus applicable tax.</span>
-          </p>
-          <a
-            class="planned-action"
-            data-track="supporter_click"
-            data-feature="patron"
-            data-cta-position="home-patron-close"
-            href="https://buy.polar.sh/polar_cl_auwRq39Q2hIVLJwANEqFWgWuZ8DGjdJmEI4mE0JaNDf"
-            >Become a Patron <span aria-hidden="true">↗</span></a>
-          <p class="patron-boundary">
-            Patron unlocks nothing. Ending a subscription changes nothing in
-            the browser.
-          </p>
-        </div>
-      </div>
-    </section>
-
-    <section class="closing dark" id="download" aria-labelledby="download-title">
-      <div class="wrap">
-        <h2 id="download-title" class="grow">Try a little less browser.</h2>
-        <div class="actions centered">
-          <a class="planned-action is-light" href="/download" data-track="download_click" data-cta-position="home-close">Download Blanc Browser</a>
-        </div>
-        <p class="closing-platforms">
-          <a href="/download#download-options">macOS 13 or later</a> · <a href="/download#dl-win">Windows 10 or later</a> · <a href="/download#dl-linux">64-bit Linux</a>
-        </p>
-        <p class="closing-patron">Every feature is free. <a href="#patron">Blanc Patron</a> is optional support and unlocks nothing.</p>
-        <div class="foundations" aria-label="About the browser" role="group">
-          <div>
-            <span class="foundation-label"><span class="foundation-icons" aria-hidden="true"><Fragment set:html={chromiumMark} /><Fragment set:html={electronMark} /></span>Built on</span>
-            <strong>Chromium + Electron</strong>
-            <a href="/trust#engine">How they fit together <span aria-hidden="true">↗</span></a>
-          </div>
-          <div>
-            <span class="foundation-label">Open source</span>
-            <strong>MIT for Blanc’s own code</strong>
-            <a href="/support#open-source">Licensing and exceptions <span aria-hidden="true">↗</span></a>
-          </div>
-          <div>
-            <span class="foundation-label">Official downloads</span>
-            <strong>Release evidence, in public</strong>
-            <a href="/trust#release-verification-title">Check your download <span aria-hidden="true">↗</span></a>
-          </div>
-        </div>
-        <div class="studio">
-          <h2 class="studio-title">Built by Bananify, an independent software studio.</h2>
-          <p class="studio-links"><a href="/about">About Blanc</a> <a href="https://github.com/bnfy/blanc">Source code</a> <a href="/trust">Privacy and security</a></p>
-        </div>
-      </div>
-    </section>
-  </main>
-  <ol class="page-notes" slot="footnotes">
-    <li id="note-memory">Measured October 19, 2026 on one Apple Silicon Mac with 24 GB of memory, with Blanc 1.38.0 and Chrome 155.0.8059.80: six ad-heavy sites in each browser (five news sites and Speedtest), fresh profiles, no extensions, median of three runs. The figure is physical memory footprint summed across every process the browser starts. Method and raw data are in <a href="https://github.com/bnfy/blanc/tree/main/bench/memory">the Blanc repository</a>.</li>
-    <li id="note-chrome">Chrome entries describe a default Chrome install, from Google’s own documentation, read October 15, 2026: <a href="https://support.google.com/chrome/answer/7632919">ad blocking</a>, <a href="https://developer.chrome.com/docs/extensions/develop/migrate/mv2-deprecation-timeline">the Manifest V2 timeline</a>, <a href="https://chromewebstore.google.com/detail/ublock-origin-lite/ddkjiahejlhfcafbddmgiahcphecmpfh">uBlock Origin Lite</a>, <a href="https://support.google.com/chrome/answer/95346">downloads and system requirements</a>, <a href="https://support.google.com/chrome_webstore/answer/2664769">extensions</a>, <a href="https://support.google.com/chrome/answer/95606">passwords</a>, <a href="https://developer.chrome.com/docs/chromium">Chromium</a>, <a href="https://support.google.com/chrome/a/answer/16190511">terms</a> and <a href="https://support.google.com/chrome/answer/4410268">protected content</a>.</li>
-  </ol>
-  <script src="../scripts/home.js"></script>
-</BaseLayout>
+<section class="beta" id="download" aria-labelledby="beta-name">
+ <div class="pair wrap">
+  <figure class="bounce" aria-label="A dancer balances on a raised pin between two favorite sites.">
+    <div class="tile t0"><img alt="" src="/blanc-2/threads.net.png"></div>
+    <div class="tile t2"><img alt="" src="/blanc-2/notion.so.png"></div>
+    <div class="tile t1"><img alt="" src="/blanc-2/reddit.com.png"></div>
+    <div class="dance">
+      <img alt="" src="/blanc-2/dancer-1400.webp" srcset="/blanc-2/dancer-680.webp 680w, /blanc-2/dancer-1400.webp 1400w" sizes="(max-width: 760px) 96vw, 47vw" width="1400" height="933" loading="lazy" decoding="async">
+    </div>
+  </figure>
+  <div class="copy">
+    <h2 id="beta-name">Try the<br>beta.</h2>
+    <p>Blanc 2 arrives in late January. Get a first look with the desktop beta.</p>
+    <nav class="platforms" aria-label="Choose a beta">
+      <a class="button" href="/download#beta" data-track="download_click" data-cta-position="home-beta-mac" target="_blank" rel="noopener">Mac <img alt="" src="/blanc-2/arrow-up-right.svg"></a>
+      <a class="button" href="/download#beta-windows" data-track="download_click" data-cta-position="home-beta-windows" target="_blank" rel="noopener">Windows <img alt="" src="/blanc-2/arrow-up-right.svg"></a>
+      <a class="button" href="/download#beta-linux" data-track="download_click" data-cta-position="home-beta-linux" target="_blank" rel="noopener">Linux <img alt="" src="/blanc-2/arrow-up-right.svg"></a>
+    </nav>
+    <details class="legacy">
+      <summary>Download legacy Blanc</summary>
+      <nav aria-labelledby="legacy-version">
+        <strong id="legacy-version">Blanc 1.56.1</strong>
+        <a href="https://github.com/bnfy/blanc/releases/download/v1.56.1/Blanc-1.56.1-arm64.dmg">Mac (Apple silicon)<img alt="" src="/blanc-2/arrow-down.svg"></a>
+        <a href="https://github.com/bnfy/blanc/releases/download/v1.56.1/Blanc-1.56.1.dmg">Mac (Intel)<img alt="" src="/blanc-2/arrow-down.svg"></a>
+        <a href="https://github.com/bnfy/blanc/releases/download/v1.56.1/Blanc-Setup-1.56.1.exe">Windows<img alt="" src="/blanc-2/arrow-down.svg"></a>
+        <a href="https://github.com/bnfy/blanc/releases/download/v1.56.1/Blanc-1.56.1.AppImage">Linux<img alt="" src="/blanc-2/arrow-down.svg"></a>
+      </nav>
+      <a class="legacy-info" href="/blanc-1">Explore Blanc 1 <img src="/blanc-2/arrow-up-right.svg" alt=""></a>
+    </details>
+  </div>
+ </div>
+</section>
+<section class="post" id="blanc-mail" aria-labelledby="post-name">
+  <div class="post-inner wrap">
+    <h2 id="post-name">
+      <img class="post-mark" src="/mail/wordmark/ping-light.png" width="793" height="561" alt="" loading="lazy">
+      <img class="post-lettering" src="/mail/wordmark/blancmail-lettering-light.svg?v=45bd3238" width="636" height="103" alt="Blancmail" loading="lazy">
+    </h2>
+    <p>Connect up to five accounts on Mac. Get your own encrypted inbox.day mailbox on Mac, iPhone and the web.</p>
+    <a class="button" data-track="feature_cta_click" data-feature="blanc-mail" data-cta-position="home-mail-detail" href="/mail">Explore Blancmail <img alt="" src="/blanc-2/arrow-up-right.svg"></a>
+  </div>
+</section>
+<section class="faq wrap" id="faq" aria-labelledby="faq-title">
+  <div class="faq-heading">
+    <h2 id="faq-title" aria-label="Frequently asked questions">Questions<span class="faq-mark">?<svg viewBox="0 0 108 135" aria-hidden="true">
+      <path d="M10 48C7 22 53 5 75 19C101 35 79 60 60 71C47 78 41 84 39 94C37 101 25 100 25 91C26 74 38 65 55 54C88 31 61 23 41 33C30 38 26 44 21 51C17 57 11 54 10 48Z"/>
+      <path d="M24 46C38 26 66 22 73 33C64 25 40 32 24 51ZM38 95Q41 80 64 68Q44 83 42 96ZM23 112C38 101 49 116 36 125C22 136 10 122 23 112Z"/>
+      <path d="M69 10Q74 0 80 0Q85 1 81 5L73 12ZM85 17L100 7Q107 5 105 12Q103 15 88 21ZM93 27Q107 23 107 30Q106 34 94 32Z"/>
+    </svg></span></h2>
+    <a class="simple" href="/support">Visit support <img alt="" src="/blanc-2/arrow-up-right.svg"></a>
+  </div>
+  <div class="answers">
+    <button id="allAnswers" hidden type="button" aria-controls="faq-list">Expand all</button>
+    <div id="faq-list">
+      <details id="chromium-updates">
+        <summary>How often will Blanc update Chromium?</summary>
+        <p>We’re targeting Chromium 161 for Blanc 2.0. After launch, we plan to follow each <a href="https://developer.chrome.com/blog/chrome-two-week-start">Chrome Stable milestone</a>, usually every two weeks. Our targets start with the first Stable release that includes a change, excluding Early Stable previews.</p>
+        <dl class="update-targets" aria-label="Desktop update targets">
+          <div><dt>7 days</dt><dd>For new milestones and routine security patches.</dd></div>
+          <div><dt>72 hours</dt><dd>For fixes when Google reports that attackers are already exploiting a flaw.</dd></div>
+        </dl>
+        <p><a href="/download#betas">Check your beta’s Chromium version</a>.</p>
+      </details>
+      <details>
+        <summary>Can I try Blanc 2 for free?</summary>
+        <p>Yes. The beta has its own profile and passkeys. You can <a href="/support#beta-data">keep using Blanc 1</a> while you try it.</p>
+        <p>All features, including Blanc Spaces, are free. <a href="/patron">Blanc Patron</a> supports development and doesn’t unlock any features.</p>
+      </details>
+      <details>
+        <summary>Can I use Chrome extensions?</summary>
+        <p>On desktop, yes. Click the puzzle piece in the Island and choose <strong>Discover</strong> to browse the Chrome Web Store. Under <strong>Installed</strong>, you can review site access or turn an extension off. <a href="#extensions">See the demo</a>.</p>
+      </details>
+      <details>
+        <summary>Will my sites and streaming services work?</summary>
+        <p>Most sites that work in Chrome should work in Blanc 2. On Mac and Windows, <a href="/player">download Blanc Player</a> for Netflix and Spotify. This separate app requires an Apple silicon Mac or Windows x64. The Linux beta doesn’t support protected playback yet.</p>
+      </details>
+      <details id="privacy-faq">
+        <summary>What data does Blanc 2 send?</summary>
+        <p>With <a href="/trust#connections">search suggestions</a> on, your provider can receive part of your search as you type, except in private tabs. Your provider still gets the search you submit.</p>
+        <p>“Help improve Blanc” lets Mac beta 36, Windows build 995 and Linux build 997 send one <a href="/privacy#usage-measurement">launch report</a> per session. It excludes searches, pages you visit and feature use.</p>
+        <p>Both settings start on. You can turn either off during setup or later in Settings.</p>
+      </details>
+    </div>
+  </div>
+</section>
+</main>
+<Blanc2Footer home />
+<SiteSearch blanc2 />
+<Consent blanc2 />
+<script src="../scripts/site.js"></script>
+<script>
+  import '../scripts/blanc-2/story.js';
+  import '../scripts/blanc-2/extensions.js';
+  import '../scripts/blanc-2/blocker.js';
+  import '../scripts/blanc-2/questions.js';
+</script>
+</body>
+</html>

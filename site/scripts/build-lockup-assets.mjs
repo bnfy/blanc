@@ -3,21 +3,19 @@
  * Builds the Blanc lockup assets the website uses (header, footer and the
  * homepage sunrise) into site/public/lockup/.
  *
- *   - The Sunrise mark, rendered from the vector assets/sunrise-mark.svg as
+ *   - The Sunrise mark, rendered from the master assets/sunrise-mark.svg as
  *     WebP: 2048 px for the homepage sunrise, sharp on Retina screens and when
- *     zoomed, and 256 px for lockups. The SVG sits on the same 1024 canvas as
- *     the macOS icon's raster artwork (build/app-icons/Icon.icon/Assets/
- *     sunrise-mark.png), so one set of lockup percentages and the hero's clip
- *     paths fit every file. librsvg renders the SVG slightly differently on
- *     each platform, so --check never re-renders it: writing records the
- *     SVG's sha256 and each export's in site/scripts/lockup-mark.lock.json,
- *     and --check requires the SVG and the committed exports to match it.
- *     Changing the SVG therefore means running this script and committing
- *     the new exports and lock together.
+ *     zoomed, and 256 px for lockups. The exports share the Icon Composer
+ *     canvas and the homepage animation's clipping coordinates. The lock
+ *     records the master and output digests so any platform can check them.
  *   - The outlined "Blanc" wordmark in Blubird Regular Display (large sizes)
  *     and Blubird Regular Text (about 32 px tall and under), copied unchanged
  *     from assets/wordmark/. They are outlines drawn from the licensed font,
  *     not font files, so they can live in the repository.
+ *   - Blanc 2.0's custom "Blanc" lettering (H4, docs/design-system/wordmark/,
+ *     checked against its lock), copied unchanged as blanc-lettering-ink.svg
+ *     and blanc-lettering-white.svg. BlancLockup.astro draws the H3 and S2
+ *     lockups from it and the Sunrise exports above.
  *
  *   node site/scripts/build-lockup-assets.mjs           (write)
  *   node site/scripts/build-lockup-assets.mjs --check   (fail if stale)
@@ -31,6 +29,8 @@ import sharp from 'sharp';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const MARK = path.join(ROOT, 'assets/sunrise-mark.svg');
 const WORDS = path.join(ROOT, 'assets/wordmark');
+const LETTERING = path.join(ROOT, 'docs/design-system/wordmark');
+const LETTERING_LOCK = JSON.parse(fs.readFileSync(path.join(LETTERING, 'wordmarks.lock.json'), 'utf8'));
 const OUT = path.join(ROOT, 'site/public/lockup');
 const check = process.argv.includes('--check');
 
@@ -41,7 +41,7 @@ const markSha = sha256(fs.readFileSync(MARK));
 
 const outputs = new Map();
 // Mark exports: rendered when writing; in --check, the expected sha256 from
-// the lock (and the lock must name the current SVG).
+// the lock (and the lock must name the current master).
 const expectedMark = new Map();
 const problems = [];
 if (check) {
@@ -60,7 +60,7 @@ if (check) {
   const lock = { source: { file: 'assets/sunrise-mark.svg', sha256: markSha }, exports: {} };
   for (const size of MARK_SIZES) {
     const name = `sunrise-mark-${size}.webp`;
-    const bytes = await sharp(MARK, { density: (72 * size) / 1024 })
+    const bytes = await sharp(MARK, { density: 72 * 2 * size / 1024 })
       .resize(size, size)
       .webp({ quality: 95, alphaQuality: 100, effort: 6 })
       .toBuffer();
@@ -71,6 +71,16 @@ if (check) {
 }
 for (const name of fs.readdirSync(WORDS).filter(name => name.endsWith('.svg')).sort()) {
   outputs.set(name, fs.readFileSync(path.join(WORDS, name)));
+}
+for (const [tone, out] of [['light', 'blanc-lettering-ink.svg'], ['dark', 'blanc-lettering-white.svg']]) {
+  const master = `blanc-wordmark-lettering-${tone}.svg`;
+  const bytes = fs.readFileSync(path.join(LETTERING, master));
+  if (sha256(bytes) !== LETTERING_LOCK[master]) {
+    const problem = `docs/design-system/wordmark/${master} does not match wordmarks.lock.json`;
+    if (!check) throw new Error(problem);
+    problems.push(problem);
+  }
+  outputs.set(out, bytes);
 }
 
 // Read the current file directly rather than checking for it first, so there

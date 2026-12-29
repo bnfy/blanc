@@ -51,20 +51,51 @@ const jobs = [
     output: `feature-captures/${name}-v1.35.0.webp`,
   })),
   { source: 'feature-captures/mahjong-v1.21.0.png', output: 'feature-captures/mahjong-v1.21.0.webp' },
-  // Blanc Mail screenshots (capture-public-shots.sh in bnfy/blanc-mail):
-  // 1100px copies for MailShot's srcset; the 2200px captures stay as taken.
-  ...['main', 'dark', 'island', 'zero', 'zero-night', 'rules'].map(name => ({
+  // The Blancmail rule editor, dark, from the Mail repository's
+  // capture-public-shots.sh (scene rule-editor, bnfy/blanc-mail#147): a 1100px
+  // copy for MailShot's srcset; the 1400px capture stays as taken.
+  { source: 'mail/screens/rule-editor.webp', output: 'mail/screens/rule-editor-1100.webp', width: 1100 },
+  // The Mac demos in Blanc and the iPhone Inbox and welcome screens.
+  { source: 'mail/screens/hero-light.webp', output: 'mail/screens/hero-light-1100.webp', width: 1100 },
+  { source: 'mail/screens/hero-dark.webp', output: 'mail/screens/hero-dark-1100.webp', width: 1100 },
+  // The /mail Mac tour with the full rail in view, from
+  // capture-public-shots.sh's website-inbox-light scene.
+  { source: 'mail/screens/mac-hero-light.webp', output: 'mail/screens/mac-hero-light-1100.webp', width: 1100 },
+  { source: 'mail/screens/iphone-inbox.webp', output: 'mail/screens/iphone-inbox-640.webp', width: 640 },
+  { source: 'mail/screens/iphone-welcome.webp', output: 'mail/screens/iphone-welcome-640.webp', width: 640 },
+  // Keep the full-width Ink bar on iPhone. The Mailboxes and Vacation sheets cover it.
+  ...['iphone-inbox-light', 'iphone-welcome-dark', 'iphone-mailboxes-dark', 'iphone-spaces-light', 'iphone-party', 'iphone-vacation'].map(name => ({
     source: `mail/screens/${name}.webp`,
-    output: `mail/screens/${name}-1100.webp`,
-    width: 1100,
+    output: `mail/screens/${name}-640.webp`,
+    width: 640,
   })),
+  // Address setup dialogs rendered on transparency, shown at up to 512 CSS pixels.
+  ...['address-offer', 'address-choose', 'address-ready'].map(name => ({
+    source: `mail/teasers/${name}.webp`,
+    output: `mail/teasers/${name}-512.webp`,
+    width: 512,
+  })),
+  // The homepage's first screen: the floating Island from public v1.40.0
+  // (docs/website-captures-float-island-v1.40.0.json). The hidden capture is
+  // the window; the macOS buttons are cut from the revealed one at their
+  // measured place (the system draws them, not the app).
+  { source: 'feature-captures/float-island-hidden-v1.40.0.png', output: 'revamp/float-island-hidden-v1.40.0-display.webp' },
+  { source: 'feature-captures/float-island-hidden-v1.40.0.png', output: 'revamp/float-island-hidden-v1.40.0-800.webp', width: 800 },
+  { source: 'feature-captures/float-island-revealed-v1.40.0.png', output: 'revamp/float-island-lights-v1.40.0.webp', extract: floatIslandLights() },
 ];
+
+function floatIslandLights() {
+  const { measured } = JSON.parse(readFileSync(join(site, '../docs/website-captures-float-island-v1.40.0.json'), 'utf8'));
+  const { trafficLightsRect: rect, scale } = measured;
+  return { left: rect.x * scale, top: rect.y * scale, width: rect.width * scale, height: rect.height * scale };
+}
 
 const sha256 = bytes => createHash('sha256').update(bytes).digest('hex');
 const manifest = [];
 for (const job of jobs) {
   const input = readFileSync(pub(job.source));
   let image = sharp(input).keepIccProfile();
+  if (job.extract) image = image.extract(job.extract);
   if (job.width) image = image.resize({ width: job.width });
   const { data, info } = await image.webp({ quality: 88, alphaQuality: 100, effort: 6 }).toBuffer({ resolveWithObject: true });
   writeFileSync(pub(job.output), data);

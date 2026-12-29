@@ -157,7 +157,7 @@ test('an unreadable candidate stops projection instead of opening an ambiguous p
   );
 });
 
-// Modeled on @1password/sdk 0.5.0's Item type and 1Password's official
+// Modeled on @1password/sdk's Item type (unchanged from 0.5.0 to 0.6.0) and 1Password's official
 // manage-items example. The live DesktopAuth gate must reconfirm the shape.
 test('official Login built-in ids are read from the redacted SDK contract fixture', () => {
   assert.equal(readBuiltIn(loginFixture, 'username'), 'alice@example.test');
@@ -171,6 +171,14 @@ test('the broker exposes no separate username or bulk credential read method', a
 
 test('raw SDK errors collapse to fixed non-secret codes', () => {
   assert.equal(fixedErrorCode(new Error('1Password desktop application not found')), 'desktop-unavailable');
+  // SDK 0.6.0 rejects createClient with process.dlopen's own error when the
+  // library is there but won't load; its message names a local path.
+  const dlopenFailed = Object.assign(
+    new Error('dlopen(/Users/alice/Applications/1Password.app/Contents/Frameworks/libop_sdk_ipc_client.dylib, 0x0001): permission denied'),
+    { code: 'ERR_DLOPEN_FAILED' }
+  );
+  assert.equal(fixedErrorCode(dlopenFailed), 'desktop-unavailable');
+  assert.equal(fixedErrorCode(new Error('Failed to initialize native library: sendMessage function not found on module.')), 'desktop-unavailable');
   // The app is installed but not running, or its SDK integration is off.
   assert.equal(fixedErrorCode(new Error('IPC operation failed: -2')), 'desktop-unavailable');
   // Other IPC failures stay generic rather than claiming the app is missing.

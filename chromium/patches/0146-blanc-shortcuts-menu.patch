@@ -1,0 +1,44 @@
+diff --git a/chrome/browser/ui/toolbar/app_menu_model.cc b/chrome/browser/ui/toolbar/app_menu_model.cc
+--- a/chrome/browser/ui/toolbar/app_menu_model.cc
++++ b/chrome/browser/ui/toolbar/app_menu_model.cc
+@@ -180,6 +180,11 @@
+ #include "ui/gfx/text_elider.h"
+ #include "ui/menus/simple_menu_model.h"
+ 
++#if BUILDFLAG(IS_WIN) || BUILDFLAG(IS_LINUX)
++#include "blanc/browser/ui/blanc_prototype_ui.h"
++#include "blanc/common/menu_strings.h"
++#endif
++
+ #if BUILDFLAG(GOOGLE_CHROME_BRANDING) || BUILDFLAG(IS_CHROMEOS)
+ #include "base/feature_list.h"
+ #endif
+@@ -2107,6 +2112,10 @@ bool AppMenuModel::IsCommandIdChecked(int command_id) const {
+ }
+ 
+ bool AppMenuModel::IsCommandIdEnabled(int command_id) const {
++#if BUILDFLAG(IS_WIN) || BUILDFLAG(IS_LINUX)
++  if (command_id == blanc_prototype::kShortcutsMenuCommand)
++    return true;
++#endif
+   GlobalError* error =
+       GlobalErrorServiceFactory::GetForProfile(browser_->GetProfile())
+           ->GetGlobalErrorByMenuItemCommandID(command_id);
+@@ -2547,6 +2556,17 @@ void AppMenuModel::Build() {
+ #if BUILDFLAG(IS_CHROMEOS)
+   AddItem(IDC_ABOUT, l10n_util::GetStringUTF16(IDS_ABOUT));
+ #else
++#if BUILDFLAG(IS_WIN) || BUILDFLAG(IS_LINUX)
++  // Blanc: the Island has no menu bar on Windows and Linux, so its menu
++  // carries Keyboard Shortcuts (shipping's Help menu submenu) above About.
++  if (blanc_prototype::IsIslandWindow(browser_)) {
++    sub_menus_.push_back(blanc_prototype::CreateShortcutsMenu(browser_));
++    AddSubMenu(blanc_prototype::kShortcutsMenuCommand,
++               std::u16string(blanc::menu::ForLocale(
++                   g_browser_process->GetApplicationLocale()).keyboard_shortcuts),
++               sub_menus_.back().get());
++  }
++#endif
+   AddItemWithStringIdAndVectorIcon(this, IDC_ABOUT, IDS_ABOUT,
+                                    features::IsRoundedIconsEnabled()
+                                        ? vector_icons::kInfoIcon

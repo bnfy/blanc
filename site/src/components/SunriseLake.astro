@@ -1,0 +1,91 @@
+---
+// All positions use a single horizon at y=300. Keep the mark's original
+// rays and reflection together, even when a narrow viewport crops the shores.
+const trees = [
+  [4, 403, 2.4], [48, 416, 1.6], [98, 429, 2.15], [153, 433, 1.17],
+  [180, 440, 1.44], [220, 451, .89], [245, 452, 1.18], [274, 462, .76],
+  [1350, 467, .64], [1370, 458, .79], [1398, 452, 1.2], [1435, 435, .92],
+  [1464, 425, 1.6], [1508, 423, 1.28], [1558, 418, 2.6], [1596, 406, 1.85],
+];
+---
+<div class="sunrise-lake" aria-hidden="true">
+  <svg viewBox="0 0 1600 540" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="lake-sky" x2="0" y2="1">
+        <stop stop-color="#f5efe1"/><stop offset=".56" stop-color="#ffe8b5"/><stop offset="1" stop-color="#ffbc51"/>
+      </linearGradient>
+      <linearGradient id="lake-water" x2="0" y2="1">
+        <stop stop-color="#ffcf76"/><stop offset=".33" stop-color="#e9a141"/><stop offset="1" stop-color="#8c4b21"/>
+      </linearGradient>
+      <radialGradient id="lake-glow">
+        <stop stop-color="#fff8d9"/><stop offset="1" stop-color="#fff4c6" stop-opacity="0"/>
+      </radialGradient>
+      <path id="lake-pine" d="M0-100 -4-83 -2-84 -9-74 -5-75 -11-65 -5-67 -15-52 -10-53 -19-42 -9-45 -20-30 -13-32 -24-20 -18-20 -27-8 -2-12 -2 0 2 0 2-12 26-8 16-19 22-18 12-31 19-30 8-45 18-41 9-54 15-51 5-67 11-64 4-76 9-74 2-85 4-83Z"/>
+      <path id="lake-gull" d="M0 0Q12-2 19 5Q24-6 40-9Q24-1 20 10Q11 3 0 0Z"/>
+      <filter id="lake-grain">
+        <feTurbulence type="fractalNoise" baseFrequency=".62" numOctaves="3" stitchTiles="stitch"/>
+        <feColorMatrix type="saturate" values="0"/>
+      </filter>
+      <pattern id="lake-paper" width="160" height="160" patternUnits="userSpaceOnUse">
+        <rect width="160" height="160" filter="url(#lake-grain)"/>
+      </pattern>
+      <pattern id="lake-grove" width="63" height="68" patternUnits="userSpaceOnUse">
+        <use href="#lake-pine" transform="translate(8 61) scale(.37 .54)"/>
+        <use href="#lake-pine" transform="translate(20 61) scale(.32 .39)"/>
+        <use href="#lake-pine" transform="translate(33 61) scale(.44 .57)"/>
+        <use href="#lake-pine" transform="translate(47 61) scale(.29 .42)"/>
+        <use href="#lake-pine" transform="translate(56 61) scale(.27 .33)"/>
+        <path d="M0 54H63V68H0Z"/>
+      </pattern>
+    </defs>
+    <path fill="url(#lake-sky)" d="M0 0H1600V302H0Z"/>
+    <ellipse fill="url(#lake-glow)" cx="800" cy="290" rx="494" ry="260"/>
+    <g fill="#fffcdf" opacity=".76">
+      <path d="M95 122q48-10 108-9l78 2 57-4 82 11Zm295 38q37-10 91-5l90 5Z"/>
+      <path d="M1018 166q88-4 116-10t104 1q79-1 121 9Zm315-65q70-12 194 0Z"/>
+    </g>
+    <path fill="#f3ba63" d="M0 127 133 171 231 213 365 168 396 179 442 175 492 200 534 210 601 245 647 250 731 300H0ZM1600 158 1395 228 1340 190 1280 193 1228 163 1172 199 1145 202 1108 233 1077 229 1021 252 980 256 889 300H1600Z"/>
+    <path fill="#d49139" d="M0 86 86 112 178 167 221 176 299 222 384 237 442 255 486 236 518 243 551 263 611 281 673 300H0ZM1600 102 1486 120 1422 151 1388 154 1322 191 1285 199 1213 241 1139 264 1099 258 1040 281 991 287 934 300H1600Z"/>
+    <path fill="#ac6427" d="M0 164 98 184 159 211 252 226 338 257 416 266 504 290 560 300H0ZM1600 153 1547 182 1473 199 1422 219 1388 218 1342 241 1245 264 1210 260 1116 295 1078 300H1600Z"/>
+    <path fill="url(#lake-water)" d="M0 300H1600V540H0Z"/>
+    <ellipse fill="url(#lake-glow)" cx="800" cy="306" rx="351" ry="168"/>
+    <g fill="#ffedaf">
+      <path d="M362 307h876l-200 3H560ZM490 325h173l-19 3H490ZM917 334l157-3 31 3ZM307 349h230l33 2H353ZM1111 355l194-4-57 4ZM542 376h108l-20 3h-102ZM941 385h152l-19 3H951Z"/>
+      <path class="lake-shine" d="M688 391l171-2 25 3-205 2ZM744 401l96-1-10 4H710ZM767 418l116-2 16 3-155 2ZM658 439l146-5-5 5ZM831 452l98-2 39 2ZM710 465l159-1-89 5Z"/>
+    </g>
+    <g fill="#fff6d8">
+      <path class="lake-shine" d="M681 329h22l-2 2h-28ZM872 352h65l-25 2h-43ZM676 361h56l-7 2h-63ZM785 380h67l-6 2h-76ZM945 372h31l-17 2h-19Z"/>
+    </g>
+    <g class="lake-sun">
+      <image href="/lockup/sunrise-mark-2048.webp" width="340" height="340" x="630" y="87"/>
+    </g>
+    <g fill="#69401f" class="lake-birds">
+      <use href="#lake-gull" transform="translate(1054 117) rotate(-8)"/>
+      <use href="#lake-gull" transform="translate(1110 89) scale(.72) rotate(19)"/>
+      <use href="#lake-gull" transform="translate(1108 137) scale(.52)"/>
+    </g>
+    <path fill="#81451e" d="M0 218Q154 236 302 280L390 296 458 296 498 311 251 321 0 318ZM1600 207 1420 257 1364 261 1294 288 1199 297 1136 316 1600 327Z"/>
+    <g class="lake-boat">
+      <path fill="#492712" d="M545 361h53l-10 6h-34ZM574 359v-56h2v56Z"/>
+      <path fill="#fff2cd" d="M570 315v42h-26ZM579 322l15 35h-15Z"/>
+      <path fill="#934d1e" d="M541 372h61l-23 2h-33ZM555 377h25l-9 2h-16Z"/>
+    </g>
+    <g fill="#512e19">
+      <path d="M0 249q109 51 216 61l47 14 69 8 60 21L0 376ZM1600 260l-215 53-103 7-71 24 389 19Z"/>
+      <use href="#lake-pine" transform="translate(306 339) scale(.47)"/>
+      <use href="#lake-pine" transform="translate(330 341) scale(.31)"/>
+      <use href="#lake-pine" transform="translate(1308 336) scale(.42)"/>
+      <use href="#lake-pine" transform="translate(1322 336) scale(.59)"/>
+    </g>
+    <g fill="#2e1e13">
+      <path d="M0 310l200 49 91 13 83 31 137 12 47 15L0 464ZM1600 298l-120 51-152 22-58 31-119 4-93 30 542 23Z"/>
+      <path fill="url(#lake-grove)" d="M0 0H199V65H0Z" transform="translate(269 335) skewY(13) scale(.68)"/>
+      <path fill="url(#lake-grove)" d="M0 0H195V65H0Z" transform="translate(1235 355) skewY(-13) scale(.78)"/>
+    </g>
+    <path d="M0 86 86 112 178 167 221 176 299 222 365 168 396 179 442 175 492 200 601 245 647 250 731 300H889L980 256 1021 252 1077 229 1108 233 1145 202 1172 199 1228 163 1280 193 1322 191 1388 154 1422 151 1486 120 1600 102V540H0Z" opacity=".27" fill="url(#lake-paper)" style="mix-blend-mode:soft-light"/>
+    <g fill="#151411">
+      {trees.map(([x,y,s]) => <use href="#lake-pine" transform={`translate(${x} ${y}) scale(${s})`} />)}
+      <path d="M0 371 185 420 297 450 432 457 558 483 715 500 844 505 1003 489 1160 457 1320 448 1435 418 1600 366V540H0Z"/>
+    </g>
+  </svg>
+</div>

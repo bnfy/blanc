@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright 2026 Bananify Creative. MIT; see LICENSE. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:padding="@dimen/blanc_walkthrough_gap">
+
+    <include android:id="@+id/blanc_sync_poster" layout="@layout/blanc_walkthrough_mark" />
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:accessibilityHeading="true"
+        android:fontFamily="sans-serif-black"
+        android:gravity="center"
+        android:paddingTop="@dimen/blanc_walkthrough_line_gap"
+        android:text="@string/blanc_ios_settings_sync_off_title"
+        android:textColor="?attr/colorOnSurface"
+        android:textSize="@dimen/blanc_sync_title_size" />
+
+    <include android:id="@+id/blanc_sync_body" layout="@layout/blanc_walkthrough_body" />
+</LinearLayout>

@@ -1,11 +1,16 @@
 ---
 import NewsletterForm from "./NewsletterForm.astro";
+import BlancLockup from "./BlancLockup.astro";
 // notes: the page passes numbered notes (its footnotes slot) to show above the links.
-const { measurementControls = true, notes = false } = Astro.props;
+// tone: a white band everywhere; the homepage passes "dark" to follow its dark
+// closing section.
+const { measurementControls = true, notes = false, tone = "light" } = Astro.props;
+const dark = tone === "dark";
+import { social } from "../data/blanc-social.mjs";
 ---
 
 <footer
-  class="website-footer"
+  class:list={["website-footer", { "website-footer--dark": dark }]}
   id="site-footer"
   aria-label="Blanc website footer"
 >
@@ -20,28 +25,14 @@ const { measurementControls = true, notes = false } = Astro.props;
     <div class="website-footer-grid">
       <div class="website-footer-identity">
         <a class="website-footer-brand" href="/#opening" aria-label="Blanc home"
-          ><span class="site-lockup site-lockup--display" aria-hidden="true"
-            ><img
-              class="site-lockup-mark"
-              src="/lockup/sunrise-mark-256.webp"
-              width="256"
-              height="256"
-              alt=""
-            /><img
-              class="site-lockup-word"
-              src="/lockup/blanc-word-display-white.svg"
-              width="2217"
-              height="742"
-              alt=""
-            /></span
-          ></a
-        ><p>A little less browser.</p><NewsletterForm />
+          ><BlancLockup class="site-lockup site-lockup--display" /></a
+        ><NewsletterForm />
       </div>
       <nav aria-label="Explore Blanc">
         <h2>Explore</h2><a href="/features">Feature guides</a><a href="/download"
           >Download</a
         ><a href="/changelog">What’s new</a><a href="/roadmap">Feature roadmap</a><a href="/patron">Blanc Patron</a
-        ><a href="/arc-alternative">Switching from Arc</a><a href="/mail">Blanc Mail</a>
+        ><a href="/arc-alternative">Switching from Arc</a><a href="/compare">Compare browsers</a><a href="/mail">Blancmail</a>
       </nav>
       <nav aria-label="Blanc resources">
         <h2>Resources</h2><a href="/support">Support</a><a href="/features/security"
@@ -72,12 +63,15 @@ const { measurementControls = true, notes = false } = Astro.props;
           )
         }
       </nav><nav class="footer-social" aria-label="Follow Blanc">
-        <a href="https://blancbrowser.substack.com/">Substack</a><a
-          href="https://www.instagram.com/blancbrowser/">Instagram</a
-        ><a href="https://www.threads.net/@blancbrowser">Threads</a><a
-          href="https://www.facebook.com/blancbrowser/">Facebook</a
-        ><a href="https://www.tiktok.com/@blancbrowser">TikTok</a><a
-          href="https://www.reddit.com/r/blancbrowser/">Reddit</a>
+        {
+          social.map(({ name, href, path }) => (
+            <a href={href} aria-label={`Blanc on ${name}`} title={name}>
+              <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+                <path d={path} />
+              </svg>
+            </a>
+          ))
+        }
       </nav>
     </div>
   </div>

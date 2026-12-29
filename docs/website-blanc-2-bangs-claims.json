@@ -1,0 +1,411 @@
+{
+  "reviewed": "2026-12-24",
+  "releases": {
+    "mac": {
+      "publicRelease": "chromium-beta-2.0.0-beta.32",
+      "sourceSha": "a13899d78b8fbfcb625ec3ed77cb5b1c18c215ae",
+      "releaseEvidence": "docs/website-blanc-beta-2.0.0-beta.32-claims.json"
+    },
+    "windows": {
+      "publicRelease": "chromium-beta-windows-161.0.8219.977",
+      "sourceSha": "00e16b9b68dfdc90d2a89e8a7af89a3d8d20c887",
+      "releaseEvidence": "docs/website-blanc-beta-windows-161.0.8219.977-claims.json"
+    },
+    "linux": {
+      "publicRelease": "chromium-beta-linux-161.0.8219.982",
+      "sourceSha": "f787ecbd504d7a4eed8cc33170eb8fb2275e4067",
+      "releaseEvidence": "docs/website-blanc-beta-linux-161.0.8219.982-claims.json"
+    }
+  },
+  "nextReview": {
+    "branch": "chromium/next",
+    "sourceSha": "455441a0b610e323e83aadad78a1eae9d3df77ba",
+    "qualification": "The built-in catalog, popular order and parser match the public desktop tags. Checked the picker, suggestion guard, custom bang form and synced settings on chromium/next."
+  },
+  "evidenceGroups": {
+    "directory": {
+      "evidence": [
+        "chromium/blanc/island/pages/bangs-catalog.js",
+        "chromium/blanc/island/pages/bangs.js",
+        "chromium/blanc/island/overlay.js",
+        "copy/messages/en.json"
+      ],
+      "references": [
+        "site/src/data/bangs.json",
+        "site/src/scripts/bangs-directory.mjs",
+        "site/public/licenses/kagi-bangs-MIT.txt"
+      ],
+      "qualification": "The directory covers 10,624 built-in entries. Aliases share a row. The preview shows example Island hints only. The next-example button belongs to the website."
+    },
+    "privacy": {
+      "evidence": [
+        "chromium/blanc/browser/ui/browser_api/search.cc",
+        "chromium/blanc/browser/ui/browser_api/suggestion_policy.h",
+        "chromium/blanc/island/pages/bangs.js"
+      ],
+      "references": [
+        "site/scripts/build-bangs-data.mjs"
+      ],
+      "qualification": "The browser excludes first and last bang tokens from search suggestions. Initial keystrokes before a trailing code can already have reached the provider. The directory identifies site-specific searches using Google or DuckDuckGo."
+    },
+    "settings": {
+      "evidence": [
+        "chromium/blanc/common/settings_strings.h",
+        "chromium/patches/0022-blanc-settings-lists.patch",
+        "chromium/blanc/browser/ui/chromium_settings_handler.inc",
+        "chromium/blanc/browser/ui/browser_api/bangs.cc",
+        "chromium/blanc/island/pages/bangs.js",
+        "chromium/blanc/browser/sync/sync_merge.h"
+      ],
+      "references": [
+        "docs/website-blanc-2-sync-claims.json"
+      ],
+      "qualification": "Desktop Settings exposes the Bangs switch and Your bangs in Search engine. A custom code takes precedence. The switch and custom list are eligible settings. The Sync guide records the beta setup caveat."
+    }
+  },
+  "directoryCount": "10,624 built-in bangs in Blanc 2 for desktop.",
+  "retiredFrom": "site/src/pages/bangs.astro",
+  "retiredWording": [
+    "Search the site. Skip the engine.",
+    "Type a site’s code before your search, like !yt lofi, to go straight to its results. Works with any search engine.",
+    "First or last. !yt lofi and lofi !yt do the same thing, and a code on its own, like !yt, opens the site’s home page.",
+    "Don’t know the code? Type !.",
+    "The Island lists the bangs you used recently and a set of popular ones.",
+    "Add your own.",
+    "Settings, General, Your bangs: pick a code, a name, and the site’s search address with %s where your words go. With Sync on, your bangs follow you to your other computers.",
+    "Your words skip your search engine.",
+    "A bang opens the address it names, and Blanc sends your words only there, never to your own search engine first. A few bangs send your words through Google or DuckDuckGo to search one site; the list marks them.",
+    "Blanc doesn’t ask your search engine for suggestions while a bang is in the box. A bang typed at the end is different: the words before it may already have gone to your search engine as suggestions, unless suggestions are off in Settings.",
+    "The list ships inside Blanc and changes only with a Blanc update.",
+    "The bang list comes from Kagi’s open-source bang collection (MIT), checked and bundled with each Blanc release.",
+    "Try bangs in Blanc.",
+    "Download Blanc",
+    "Bangs: Search Any Site From the Address Bar | Blanc Browser",
+    "Type !yt lofi in Blanc to search YouTube directly, with any search engine. Find the code for any site in Blanc's built-in list.",
+    "Type a site's code before your search and Blanc opens its results directly, with any search engine.",
+    "Blanc's Island with !yt lofi typed and the hint row reading Search YouTube for lofi.",
+    "10,624 bangs, exactly the list in Blanc 1.56.1. Search by site or by code.",
+    "Search them"
+  ],
+  "claims": [
+    {
+      "id": "guide-1",
+      "source": "site/src/pages/bangs.astro",
+      "exactWording": "← All guides",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "directory"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-2",
+      "source": "site/src/pages/bangs.astro",
+      "exactWording": "She Bangs! (IYKYK)",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "directory"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-3",
+      "source": "site/src/pages/bangs.astro",
+      "exactWording": "Put a site’s code before your search in the Island. Type !yt lofi and press Enter to go straight to YouTube results for “lofi”.",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "directory"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-4",
+      "source": "site/src/pages/bangs.astro",
+      "exactWording": "Find a bang ↓",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "directory"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-5",
+      "source": "site/src/pages/bangs.astro",
+      "exactWording": "How it works",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "directory"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-6",
+      "source": "site/src/pages/bangs.astro",
+      "exactWording": "Find a bang.",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "directory"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-7",
+      "source": "site/src/pages/bangs.astro",
+      "exactWording": "Find a code",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "directory"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-8",
+      "source": "site/src/pages/bangs.astro",
+      "exactWording": "Browse all",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "directory"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-9",
+      "source": "site/src/pages/bangs.astro",
+      "exactWording": "Every bang in Blanc",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "directory"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-10",
+      "source": "site/src/pages/bangs.astro",
+      "exactWording": "Back to popular bangs",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "directory"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-11",
+      "source": "site/src/pages/bangs.astro",
+      "exactWording": "Show more",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "directory"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-12",
+      "source": "site/src/pages/bangs.astro",
+      "exactWording": "From Kagi’s open-source collection (MIT license).",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "directory"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-13",
+      "source": "site/src/pages/bangs.astro",
+      "exactWording": "How bangs work.",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "directory"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-14",
+      "source": "site/src/pages/bangs.astro",
+      "exactWording": "Open the Island with ⌘ L on Mac or Ctrl L on Windows and Linux. Type ! to see popular bangs and any you’ve used recently.",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "directory"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-15",
+      "source": "site/src/pages/bangs.astro",
+      "exactWording": "Where does the code go?",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "directory"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-16",
+      "source": "site/src/pages/bangs.astro",
+      "exactWording": "Put it first or last, with a space between the code and your words. Both !yt lofi and lofi !yt search YouTube. Type !yt alone and press Enter to open YouTube’s home page.",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "directory"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-17",
+      "source": "site/src/pages/bangs.astro",
+      "exactWording": "How do I add my own bang?",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "directory",
+        "settings"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-18",
+      "source": "site/src/pages/bangs.astro",
+      "exactWording": "Open Settings → Search engine → Your bangs. Enter a code, a name and the site’s search address. Replace the search term in the address with %s, then choose Add.",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "directory",
+        "settings"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-19",
+      "source": "site/src/pages/bangs.astro",
+      "exactWording": "For example, use clips with https://www.youtube.com/results?search_query=%s. Now !clips lofi searches YouTube. A custom code takes priority over the same built-in code.",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "directory",
+        "settings"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-20",
+      "source": "site/src/pages/bangs.astro",
+      "exactWording": "Who sees my search?",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "directory",
+        "privacy"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-21",
+      "source": "site/src/pages/bangs.astro",
+      "exactWording": "Type the code first to keep your words out of search suggestions. A bang typed at the end is different. Your search provider may already have received the words you typed before it.",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "directory",
+        "privacy"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-22",
+      "source": "site/src/pages/bangs.astro",
+      "exactWording": "The destination receives your search. Some bangs search a single site through Google or DuckDuckGo. The directory marks those with “via”.",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "directory",
+        "privacy"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-23",
+      "source": "site/src/pages/bangs.astro",
+      "exactWording": "Can I turn bangs off?",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "directory",
+        "settings"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-24",
+      "source": "site/src/pages/bangs.astro",
+      "exactWording": "Turn off Bangs in Settings → Search engine. The switch and your custom bangs can sync across computers linked with Blanc Sync. In the current beta, turning on Sync can reset these settings.",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "directory",
+        "settings"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-25",
+      "source": "site/src/pages/bangs.astro",
+      "exactWording": "Try it in Blanc 2.",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "directory"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-26",
+      "source": "site/src/pages/bangs.astro",
+      "exactWording": "Download the beta ↓",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "directory"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-27",
+      "source": "site/src/pages/bangs.astro",
+      "exactWording": "Explore keyboard shortcuts and commands.",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "directory"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-28",
+      "source": "site/src/pages/bangs.astro",
+      "exactWording": "Bangs — Search sites from the Island | Blanc 2",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "directory"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-29",
+      "source": "site/src/pages/bangs.astro",
+      "exactWording": "Find a bang by site or code. Type !yt lofi in the Island to search YouTube, browse popular shortcuts or add a custom bang in Blanc 2 for desktop.",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "directory",
+        "settings"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-30",
+      "source": "site/src/pages/bangs.astro",
+      "exactWording": "Search YouTube, Wikipedia and thousands of other sites from the Island in Blanc 2.",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "directory"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-31",
+      "source": "site/src/pages/bangs.astro",
+      "exactWording": "Blanc 2 Bangs. A woman with a megaphone above a YouTube search in the Island.",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "directory"
+      ],
+      "verdict": "qualified"
+    }
+  ]
+}

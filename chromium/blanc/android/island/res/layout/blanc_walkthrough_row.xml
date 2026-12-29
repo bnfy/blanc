@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright 2026 Bananify Creative. MIT; see LICENSE. -->
+<!-- A first-sync result or a sharing choice. Keep the value at the trailing edge. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:gravity="center_vertical"
+    android:minHeight="@dimen/blanc_sync_row_min_height"
+    android:orientation="horizontal"
+    android:paddingHorizontal="@dimen/blanc_sync_row_padding_horizontal"
+    android:paddingVertical="@dimen/blanc_sync_row_padding_vertical">
+
+    <TextView
+        android:id="@+id/blanc_walkthrough_label"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:paddingEnd="@dimen/blanc_walkthrough_line_gap"
+        android:textColor="?attr/colorOnSurface"
+        android:textSize="@dimen/blanc_sync_row_title_size" />
+
+    <TextView
+        android:id="@+id/blanc_walkthrough_count"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:textColor="?attr/colorOnSurface"
+        android:textSize="@dimen/blanc_sync_row_title_size"
+        android:textStyle="bold"
+        android:visibility="gone" />
+
+    <Switch
+        android:id="@+id/blanc_walkthrough_switch"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:visibility="gone" />
+</LinearLayout>

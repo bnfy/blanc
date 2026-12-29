@@ -17,8 +17,10 @@ const CARDS = [
   'feature-island.png',
   'feature-ad-blocking.png',
   'feature-command-palette.png',
+  'feature-mouse-gestures.png',
   'feature-private-tabs.png',
   'feature-tab-groups.png',
+  'feature-vertical-tabs.png',
   'feature-start-page.png',
   'feature-glance.png',
   'feature-workspaces.png',
@@ -28,6 +30,7 @@ const CARDS = [
   'feature-security.png',
   'feature-sync.png',
   'feature-bangs.png',
+  'feature-ublock-origin.png',
 ];
 
 function png(relativePath) {
@@ -58,10 +61,20 @@ test('each feature page ships its own distinct share card', () => {
   for (const card of CARDS) {
     const digest = crypto.createHash('sha256').update(png(card).bytes).digest('hex');
     const clash = digests.get(digest);
-    // og-image.png intentionally reuses the Island figure, but it is a separate
-    // render with the homepage's headline, so even that one differs.
     assert.equal(clash, undefined, `${card} is byte-identical to ${clash}`);
     digests.set(digest, card);
+  }
+});
+
+test('every Blanc 2 guide uses the share artwork for its own topic', () => {
+  const dir = path.join(ROOT, 'site/src/pages/features');
+  for (const page of fs.readdirSync(dir).filter(file => file.endsWith('.astro'))) {
+    const name = path.basename(page, '.astro');
+    const image = 'feature-' + (name === 'spaces' ? 'workspaces' : name) + '.png';
+    assert.ok(CARDS.includes(image), image);
+    const source = fs.readFileSync(path.join(dir, page), 'utf8');
+    assert.ok(source.includes('ogImage="/' + image + '?blanc-2"'), page);
+    assert.match(source, /ogImageAlt="[^"]+"/, page);
   }
 });
 
@@ -78,16 +91,29 @@ test('the OG cards are generated, not hand-placed', () => {
   assert.match(source, /\.demo-shot, \$\{card\.figure\} \.demo-page \{ display: none/);
 });
 
-test('the card generators set their titles in Blubird Display and their text in Blubird Text, like the website', () => {
-  for (const script of ['site/scripts/render-og-cards.mjs', 'site/scripts/render-press-card.mjs', 'site/scripts/render-mail-og-card.mjs']) {
+test('the card generators set their titles in Allo Display and their text in Allo Text, like the website', () => {
+  for (const script of ['site/scripts/render-og-cards.mjs', 'site/scripts/render-press-card.mjs']) {
     const source = fs.readFileSync(path.join(ROOT, script), 'utf8');
-    assert.match(source, /import \{ blubirdFontFaces \} from '\.\/blubird-card-fonts\.mjs';/, `${script} embeds Blubird`);
-    assert.match(source, /h1[ ]?\{[^}]*'Blubird Display'[^}]*/, `${script} sets the title in Blubird Display`);
+    assert.match(source, /import \{ alloFontFaces \} from '\.\/allo-card-fonts\.mjs';/, `${script} embeds Allo`);
+    assert.match(source, /h1[ ]?\{[^}]*'Allo Display'[^}]*/, `${script} sets the title in Allo Display`);
     assert.match(source, /h1[ ]?\{[^}]*letter-spacing:[ ]?0[;}]/, `${script} sets the title at 0 tracking`);
-    assert.doesNotMatch(source, /Newsreader|newsreader/, `${script} no longer uses Newsreader`);
+    assert.doesNotMatch(source, /Newsreader|newsreader|Blubird|blubird/, `${script} uses neither Newsreader nor Blubird`);
   }
-  const fonts = fs.readFileSync(path.join(ROOT, 'site/scripts/blubird-card-fonts.mjs'), 'utf8');
-  // The licensed files are never committed, so rendering stops without them.
-  assert.match(fonts, /Blubird is not installed/);
-  assert.match(fonts, /public\/fonts\/blubird/);
+  // The family card retains the stacked master. The site-wide and Glance
+  // cards use the launch lockup and art from the new guide.
+  const og = fs.readFileSync(path.join(ROOT, 'site/scripts/render-og-cards.mjs'), 'utf8');
+  assert.match(og, /docs\/design-system\/wordmark\/blanc-wordmark-stacked-light\.svg/);
+  assert.ok(og.includes('/blanc-2/Blanc-2.svg'));
+  for (const selector of ['.glance-art', '.reopen-art']) assert.ok(og.includes("art: '" + selector + "'"));
+  assert.doesNotMatch(og, /little less browser/i);
+  // Blancmail's card is set in Allo, never Blubird (owner, December 4, 2026).
+  const mail = fs.readFileSync(path.join(ROOT, 'site/scripts/render-mail-og-card.mjs'), 'utf8');
+  assert.doesNotMatch(mail, /Blubird|blubird/, 'the Blancmail card uses no Blubird');
+  assert.match(mail, /fonts\/allo\/allo-variable-latin\.woff2/, 'the Blancmail card embeds Allo');
+  assert.match(mail, /'Blancmail Beta'/);
+  assert.match(mail, /'Private email for Mac and iPhone\.'/);
+  // The faces are the website's own committed files; nothing is installed.
+  const fonts = fs.readFileSync(path.join(ROOT, 'site/scripts/allo-card-fonts.mjs'), 'utf8');
+  assert.match(fonts, /public\/fonts\/allo/);
+  assert.equal(fs.existsSync(path.join(ROOT, 'site/scripts/blubird-card-fonts.mjs')), false);
 });

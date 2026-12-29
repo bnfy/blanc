@@ -1,0 +1,553 @@
+diff --git a/chrome/browser/resources/pdf/elements/viewer_pdf_sidenav.css b/chrome/browser/resources/pdf/elements/viewer_pdf_sidenav.css
+index 10b60d4..b5fda6b 100644
+--- a/chrome/browser/resources/pdf/elements/viewer_pdf_sidenav.css
++++ b/chrome/browser/resources/pdf/elements/viewer_pdf_sidenav.css
+@@ -26,6 +26,7 @@
+ #icons {
+   display: flex;
+   flex-direction: column;
++  box-shadow: inset 0 0 0 1px var(--viewer-border-color);
+   min-width: 64px;
+ }
+ 
+@@ -41,7 +42,9 @@
+ }
+ 
+ .selected cr-icon-button {
+-  --cr-icon-button-fill-color: var(--sidenav-selected-tab-color);
++  --cr-icon-button-fill-color: var(--viewer-on-accent);
++  background: var(--sidenav-selected-tab-color);
++  border-radius: 12px;
+ }
+ 
+ .button-wrapper {
+diff --git a/chrome/browser/resources/pdf/elements/viewer_thumbnail.css b/chrome/browser/resources/pdf/elements/viewer_thumbnail.css
+index 382b804..383f347 100644
+--- a/chrome/browser/resources/pdf/elements/viewer_thumbnail.css
++++ b/chrome/browser/resources/pdf/elements/viewer_thumbnail.css
+@@ -18,6 +18,7 @@
+ #thumbnail {
+   align-items: center;
+   background-color: white;
++  box-shadow: 0 2px 8px rgb(0 0 0 / 18%);
+   cursor: pointer;
+   display: inline-flex;
+   height: 140px;
+@@ -29,18 +30,28 @@
+ }
+ 
+ :host([is-active]) #thumbnail {
+-  box-shadow: 0 0 0 1px var(--viewer-accent);
++  box-shadow: 0 0 0 2px var(--viewer-side-background-color),
++      0 0 0 4px var(--viewer-accent);
+ }
+ 
+ :host([is-active]) #pageNumber {
+-  color: var(--viewer-accent);
+-  font-weight: 600;
++  color: var(--viewer-on-accent);
++  font-weight: 700;
++}
++
++:host([is-active]) #pageNumber::before {
++  background: var(--viewer-accent);
++  border-radius: 999px;
++  content: '';
++  inset: -4px -10px;
++  position: absolute;
++  z-index: -1;
+ }
+ 
+ /* Leave a gap so keyboard focus remains distinct on the current page. */
+ :host(:focus-visible) #thumbnail {
+   outline: 1px solid var(--viewer-icon-focus-outline-color);
+-  outline-offset: 4px;
++  outline-offset: 7px;
+ }
+ 
+ canvas {
+@@ -58,5 +69,16 @@ canvas:hover {
+ }
+ 
+ #pageNumber {
++  font-variant-numeric: tabular-nums;
++  isolation: isolate;
+   line-height: 1;
++  margin-inline: auto;
++  position: relative;
++  width: fit-content;
++}
++
++@media (forced-colors: active) {
++  :host([is-active]) #thumbnail {
++    border: 2px solid Highlight;
++  }
+ }
+diff --git a/chrome/browser/resources/pdf/elements/viewer_toolbar.css b/chrome/browser/resources/pdf/elements/viewer_toolbar.css
+index 57b62d1..ccf9512 100644
+--- a/chrome/browser/resources/pdf/elements/viewer_toolbar.css
++++ b/chrome/browser/resources/pdf/elements/viewer_toolbar.css
+@@ -12,6 +12,8 @@
+ 
+ :host {
+   --viewer-pdf-toolbar-height: 56px;
++  --blanc-control: color-mix(in srgb, var(--viewer-ink) 8%,
++      var(--viewer-pdf-toolbar-background-color));
+   position: relative;
+ }
+ 
+@@ -24,6 +26,7 @@
+ #toolbar {
+   align-items: center;
+   background-color: var(--viewer-pdf-toolbar-background-color);
++  box-shadow: inset 0 -1px var(--viewer-border-color);
+   color: var(--viewer-ink);
+   display: flex;
+   height: var(--viewer-pdf-toolbar-height);
+@@ -31,14 +34,27 @@
+ }
+ 
+ #title {
+-  font-size: 0.87rem;
+-  font-weight: 500;
+-  margin-inline-start: 16px;
++  font-size: 0.9rem;
++  font-weight: 650;
++  margin-inline-start: 10px;
+   overflow: hidden;
+   text-overflow: ellipsis;
+   white-space: nowrap;
+ }
+ 
++/* The filename gives up space before any of the document controls do. */
++@media (min-width: 880px) and (forced-colors: none) {
++  #title::before {
++    background: url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHhtbG5zOnhsaW5rPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5L3hsaW5rIiB2aWV3Qm94PSIwIDAgMTAwMCAxMDAwIiB3aWR0aD0iMTAwMCIgaGVpZ2h0PSIxMDAwIj4KPHRpdGxlPkJsYW5jIDIg4oCUIGZhdmljb248L3RpdGxlPgo8ZyBzdHJva2U9IiNGMDRBMEEiIHN0cm9rZS13aWR0aD0iMTIiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPgo8ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSg1MDggNTAwKSBzY2FsZSguOTY1KSByb3RhdGUoLTguMSkgdHJhbnNsYXRlKC01MDAgLTQ5MikiIGZpbGw9IiNGMDRBMEEiPgogIDxwYXRoIGQ9Ik0xODcgNDQwIEMxNzEgNDE3IDE4MiAzODkgMjEyIDM1NSBDMjkwIDI3MiA0NjMgMjAzIDYxNCAyMDkgQzcyNCAyMTggNzc1IDI3MCA3NTMgMzUzIEM3MjIgNDc1IDUzMCA1OTUgMzkwIDY1NyBDNTYwIDYyOSA3NDggNTk1IDg4NyA2MjAgQzkyMSA2MjYgOTM5IDY2MyA5MTQgNjcxIFE4NzYgNjc1IDc5NiA2OTAgQzYyOCA3MTggNDA5IDc2NCAxOTMgNzk3IEMxNTAgODAzIDEwNSA3NDkgMTA3IDcxMSBDMTA4IDcwMiAxMTUgNjkxIDEzMiA2ODEgQzI4MiA1OTMgNjA5IDQwNiA2MDggMzI2IEM1NDEgMzA4IDQwNyAzNzggMzE0IDQ1MiBRMjY4IDQ5MiAyNDMgNDgzIFEyMDUgNDcwIDE4NyA0NDBaIi8+CiAgPHBhdGggZD0iTTI1OSA4MjcgUTU1MSA3NjQgNzY3IDc0NCBRODA1IDc0OCA3NjYgNzYxIFE1NTEgODE0IDI5MiA4NjYgUTI2NSA4NjQgMjU5IDgyN1oiLz4KICA8cGF0aCBkPSJNMzE2IDg5MCBRNTQ3IDgzMSA2NTQgODI5IFE2NzcgODM5IDY1MyA4NDYgUTQ5NSA4ODIgMzYxIDkyMiBRMzM0IDkyOCAzMTYgODkwWiIvPgogIDxwYXRoIGQ9Ik00MTYgOTM5IFE0NjAgOTIwIDU2NCA4OTkgUTU4NSA5MTAgNTU5IDkyMyBRNTIwIDk0MiA0NDMgOTY4IFE0MjUgOTY1IDQxNiA5MzlaIi8+CiAgPHBhdGggZD0iTTIwOSAzMTkgUTEzNyAyOTkgNzkgMjY1IFE1NCAyNTAgODQgMjE3IFExMTQgMTk0IDIyMyAzMDAgUTIzNSAzMTMgMjA5IDMxOVoiLz4KICA8cGF0aCBkPSJNMjk0IDI2MyBRMjQwIDIyNCAxODUgMTM5IFExNzQgMTEwIDIyNSAxMDkgUTI0NiAxMTUgMzEwIDI0OSBRMzEwIDI2NyAyOTQgMjYzWiIvPgogIDxwYXRoIGQ9Ik0zOTYgMjA4IFEzMzQgOTUgMzQ1IDUyIFEzNTkgMjQgNDAxIDU0IEw0MTkgMTk0IFE0MTggMjExIDM5NiAyMDhaIi8+CiAgPHBhdGggZD0iTTUwNSAxNjkgUTUxMSA1OCA1NDIgMjUgUTU3MyA5IDU5NiAzOSBRNTYwIDEyMCA1MjUgMTc2IFE1MTMgMTg0IDUwNSAxNjlaIi8+CiAgPHBhdGggZD0iTTY0MiAxNjEgUTcwMyA3MCA3NjYgNjAgUTc5MiA3OSA3NjcgMTAzIFE3MDcgMTM5IDY1NCAxNzQgUTY0MCAxODEgNjQyIDE2MVoiLz4KICA8cGF0aCBkPSJNNzYxIDIwMCBRODM3IDE0NiA4OTAgMTU4IFE5MDkgMTg0IDg5MSAxOTUgUTgzNCAyMDUgNzY2IDIxNCBRNzU0IDIxMiA3NjEgMjAwWiIvPgo8L2c+CjwvZz48L3N2Zz4K') center / contain no-repeat;
++    content: '';
++    display: inline-block;
++    height: 26px;
++    margin-inline-end: 9px;
++    vertical-align: middle;
++    width: 26px;
++  }
++}
++
+ #start {
+   align-items: center;
+   display: flex;
+@@ -53,6 +69,8 @@
+ 
+ #center {
+   align-items: center;
++  isolation: isolate;
++  position: relative;
+   display: flex;
+ }
+ 
+@@ -71,6 +89,21 @@
+   width: 1px;
+ }
+ 
++/* Paint the capsule outside the controls without changing the measured
++ * widths, focus targets, or the compact toolbar breakpoints. */
++@media (min-width: 601px) {
++  #center::before {
++    background: var(--blanc-control);
++    border-radius: 999px;
++    box-shadow: inset 0 0 0 1px var(--viewer-border-color);
++    content: '';
++    inset: -4px -10px;
++    pointer-events: none;
++    position: absolute;
++    z-index: -1;
++  }
++}
++
+ #zoom-controls {
+   align-items: center;
+   display: flex;
+@@ -115,9 +148,12 @@ viewer-page-selector {
+ 
+ viewer-page-selector::part(input),
+ input {
+-  background: var(--viewer-field);
++  background: var(--viewer-pdf-toolbar-background-color);
++  box-shadow: inset 0 0 0 1px var(--viewer-border-color);
++  font-variant-numeric: tabular-nums;
++  font-weight: 600;
+   border: none;
+-  border-radius: 8px;
++  border-radius: 9px;
+   caret-color: currentColor;
+   color: inherit;
+   font-family: inherit;
+@@ -136,7 +172,7 @@ input {
+ 
+ viewer-page-selector::part(input):focus,
+ input:focus {
+-  outline: 1px solid var(--viewer-icon-focus-outline-color);
++  outline: 2px solid var(--viewer-icon-focus-outline-color);
+   outline-offset: 1px;
+ }
+ 
+@@ -229,6 +265,15 @@ viewer-download-controls::part(button),
+   margin-inline-start: 4px;
+ }
+ 
++#print {
++  background-color: var(--blanc-control);
++  border-radius: 50%;
++}
++
++#print:hover {
++  background-color: var(--viewer-border-color);
++}
++
+ .dropdown-item {
+   padding-inline-end: 16px;
+   padding-inline-start: 12px;
+diff --git a/chrome/browser/resources/print_preview/ui/button_strip.css b/chrome/browser/resources/print_preview/ui/button_strip.css
+index 28350db..1111c28 100644
+--- a/chrome/browser/resources/print_preview/ui/button_strip.css
++++ b/chrome/browser/resources/print_preview/ui/button_strip.css
+@@ -7,18 +7,31 @@
+  * #css_wrapper_metadata_end */
+ 
+ :host {
++  align-items: center;
++  background-color: var(--color-sys-surface);
++  border-block-start: var(--print-preview-settings-border);
+   display: flex;
++  flex-wrap: wrap;
+   flex-direction: row;
+   justify-content: flex-end;
+   padding-bottom: var(--print-preview-sidebar-margin);
+   padding-inline-end: var(--print-preview-sidebar-margin);
++  padding-inline-start: var(--print-preview-sidebar-margin);
+   padding-top: 16px;
++  row-gap: 8px;
+ }
+ 
+-@media (prefers-color-scheme: light) {
+-  :host {
+-    background-color: white;
+-  }
++cr-button {
++  --color-button-background-prominent: var(--color-sys-on-surface);
++  --color-button-foreground-prominent: var(--color-sys-surface);
++  --color-button-foreground: var(--color-sys-on-surface);
++  --color-button-border: var(--color-sys-divider);
++  border-radius: 999px;
++  font-family: inherit;
++  font-size: 14px;
++  font-weight: 600;
++  min-height: 38px;
++  padding-inline: 20px;
+ }
+ 
+ :host cr-button:not(:last-child) {
+diff --git a/chrome/browser/resources/print_preview/ui/header.css b/chrome/browser/resources/print_preview/ui/header.css
+index 18c7002..450237f 100644
+--- a/chrome/browser/resources/print_preview/ui/header.css
++++ b/chrome/browser/resources/print_preview/ui/header.css
+@@ -12,9 +12,11 @@
+   background-color: var(--color-sys-surface);  /* Blanc: the theme */
+   align-items: center;
+   display: flex;
++  border-block-end: var(--print-preview-settings-border);
++  gap: 12px;
+   justify-content: space-between;
+   padding: var(--print-preview-sidebar-margin)
+-      var(--print-preview-sidebar-margin) 12px;
++      var(--print-preview-sidebar-margin) 18px;
+ }
+ 
+ #headerContainer {
+@@ -30,12 +32,23 @@
+ }
+ 
+ .title {
+-  font-size: calc(16/13 * 1em);
+-  font-weight: 400;
++  font-size: calc(22/13 * 1em);
++  font-weight: 700;
++  line-height: 1.15;
++  overflow-wrap: anywhere;
+ }
+ 
+ .summary {
+-  font-weight: 500;
++  font-variant-numeric: tabular-nums;
++  font-weight: 600;
++  overflow-wrap: anywhere;
++  text-align: end;
++}
++
++.summary:not(:empty) {
++  background: var(--color-sys-base);
++  border-radius: 14px;
++  padding: 4px 10px;
+ }
+ 
+ cr-icon {
+@@ -45,3 +58,14 @@ cr-icon {
+   margin-inline-start: 8px;
+   width: 16px;
+ }
++
++@media (forced-colors: none) {
++  #headerContainer::before {
++    background: url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHhtbG5zOnhsaW5rPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5L3hsaW5rIiB2aWV3Qm94PSIwIDAgMTAwMCAxMDAwIiB3aWR0aD0iMTAwMCIgaGVpZ2h0PSIxMDAwIj4KPHRpdGxlPkJsYW5jIDIg4oCUIGZhdmljb248L3RpdGxlPgo8ZyBzdHJva2U9IiNGMDRBMEEiIHN0cm9rZS13aWR0aD0iMTIiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPgo8ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSg1MDggNTAwKSBzY2FsZSguOTY1KSByb3RhdGUoLTguMSkgdHJhbnNsYXRlKC01MDAgLTQ5MikiIGZpbGw9IiNGMDRBMEEiPgogIDxwYXRoIGQ9Ik0xODcgNDQwIEMxNzEgNDE3IDE4MiAzODkgMjEyIDM1NSBDMjkwIDI3MiA0NjMgMjAzIDYxNCAyMDkgQzcyNCAyMTggNzc1IDI3MCA3NTMgMzUzIEM3MjIgNDc1IDUzMCA1OTUgMzkwIDY1NyBDNTYwIDYyOSA3NDggNTk1IDg4NyA2MjAgQzkyMSA2MjYgOTM5IDY2MyA5MTQgNjcxIFE4NzYgNjc1IDc5NiA2OTAgQzYyOCA3MTggNDA5IDc2NCAxOTMgNzk3IEMxNTAgODAzIDEwNSA3NDkgMTA3IDcxMSBDMTA4IDcwMiAxMTUgNjkxIDEzMiA2ODEgQzI4MiA1OTMgNjA5IDQwNiA2MDggMzI2IEM1NDEgMzA4IDQwNyAzNzggMzE0IDQ1MiBRMjY4IDQ5MiAyNDMgNDgzIFEyMDUgNDcwIDE4NyA0NDBaIi8+CiAgPHBhdGggZD0iTTI1OSA4MjcgUTU1MSA3NjQgNzY3IDc0NCBRODA1IDc0OCA3NjYgNzYxIFE1NTEgODE0IDI5MiA4NjYgUTI2NSA4NjQgMjU5IDgyN1oiLz4KICA8cGF0aCBkPSJNMzE2IDg5MCBRNTQ3IDgzMSA2NTQgODI5IFE2NzcgODM5IDY1MyA4NDYgUTQ5NSA4ODIgMzYxIDkyMiBRMzM0IDkyOCAzMTYgODkwWiIvPgogIDxwYXRoIGQ9Ik00MTYgOTM5IFE0NjAgOTIwIDU2NCA4OTkgUTU4NSA5MTAgNTU5IDkyMyBRNTIwIDk0MiA0NDMgOTY4IFE0MjUgOTY1IDQxNiA5MzlaIi8+CiAgPHBhdGggZD0iTTIwOSAzMTkgUTEzNyAyOTkgNzkgMjY1IFE1NCAyNTAgODQgMjE3IFExMTQgMTk0IDIyMyAzMDAgUTIzNSAzMTMgMjA5IDMxOVoiLz4KICA8cGF0aCBkPSJNMjk0IDI2MyBRMjQwIDIyNCAxODUgMTM5IFExNzQgMTEwIDIyNSAxMDkgUTI0NiAxMTUgMzEwIDI0OSBRMzEwIDI2NyAyOTQgMjYzWiIvPgogIDxwYXRoIGQ9Ik0zOTYgMjA4IFEzMzQgOTUgMzQ1IDUyIFEzNTkgMjQgNDAxIDU0IEw0MTkgMTk0IFE0MTggMjExIDM5NiAyMDhaIi8+CiAgPHBhdGggZD0iTTUwNSAxNjkgUTUxMSA1OCA1NDIgMjUgUTU3MyA5IDU5NiAzOSBRNTYwIDEyMCA1MjUgMTc2IFE1MTMgMTg0IDUwNSAxNjlaIi8+CiAgPHBhdGggZD0iTTY0MiAxNjEgUTcwMyA3MCA3NjYgNjAgUTc5MiA3OSA3NjcgMTAzIFE3MDcgMTM5IDY1NCAxNzQgUTY0MCAxODEgNjQyIDE2MVoiLz4KICA8cGF0aCBkPSJNNzYxIDIwMCBRODM3IDE0NiA4OTAgMTU4IFE5MDkgMTg0IDg5MSAxOTUgUTgzNCAyMDUgNzY2IDIxNCBRNzU0IDIxMiA3NjEgMjAwWiIvPgo8L2c+CjwvZz48L3N2Zz4K') center / contain no-repeat;
++    content: '';
++    flex: none;
++    height: 32px;
++    margin-inline-end: 8px;
++    width: 32px;
++  }
++}
+diff --git a/chrome/browser/resources/print_preview/ui/link_container.css b/chrome/browser/resources/print_preview/ui/link_container.css
+index a736160..d1f5c1e 100644
+--- a/chrome/browser/resources/print_preview/ui/link_container.css
++++ b/chrome/browser/resources/print_preview/ui/link_container.css
+@@ -40,8 +40,16 @@
+ .link {
+   align-items: center;
+   display: flex;
+-  min-height: 46px;
+-  padding: 0 var(--print-preview-sidebar-margin);
++  border-radius: 12px;
++  color: var(--color-sys-on-surface);
++  font-weight: 550;
++  margin-inline: 10px;
++  min-height: 42px;
++  padding: 0 calc(var(--print-preview-sidebar-margin) - 10px);
++}
++
++.link[actionable]:hover {
++  background-color: var(--color-sys-base);
+ }
+ 
+ #systemDialogLink {
+diff --git a/chrome/browser/resources/print_preview/ui/sidebar.css b/chrome/browser/resources/print_preview/ui/sidebar.css
+index a6306c3..a32f22b 100644
+--- a/chrome/browser/resources/print_preview/ui/sidebar.css
++++ b/chrome/browser/resources/print_preview/ui/sidebar.css
+@@ -21,19 +21,22 @@
+ #container {
+   color: var(--cr-primary-text-color);
+   flex: 1;
++  min-height: 0;
+   overflow: overlay;
+ }
+ 
+ :host #destinationSettings {
+-  margin-bottom: 20px;
+-  margin-top: 12px;
++  background: var(--color-sys-base);
++  border-block-end: var(--print-preview-settings-border);
++  margin-block: 0 18px;
++  padding-block: 16px;
+ }
+ 
+ /* Print Preview uses lighter box-shadows compared to the default
+  * styling. */
+ .cr-scrollable-top-shadow,
+ .cr-scrollable-bottom-shadow {
+-  box-shadow: inset 0 5px 6px -3px rgba(0, 0, 0, .4);
++  box-shadow: inset 0 4px 6px -4px var(--color-sys-divider);
+ }
+ 
+ .settings-section {
+diff --git a/chrome/browser/resources/settings/about_page/about_page.css b/chrome/browser/resources/settings/about_page/about_page.css
+index ba756fb..be42e95 100644
+--- a/chrome/browser/resources/settings/about_page/about_page.css
++++ b/chrome/browser/resources/settings/about_page/about_page.css
+@@ -24,7 +24,7 @@
+ :host-context([settings-refresh-2026]) {
+   .heading {
+     color: var(--cr-primary-text-color);
+-    font-family: 'Google Sans', Roboto, sans-serif;
++    font-family: inherit;
+     font-size: 16px;
+     font-weight: 500;
+     line-height: 24px;
+@@ -68,13 +68,19 @@
+ 
+ #blancWordmark img {
+   display: block;
+-  height: 40px;
++  height: 52px;
+   width: auto;
+ }
+ 
+ .product-title.blanc-channel {
+   color: var(--cr-secondary-text-color);
++  background: var(--color-sys-base);
++  border: 1px solid var(--color-sys-divider);
++  border-radius: 999px;
++  font-size: 13px;
++  font-weight: 600;
+   margin-inline-start: 12px;
++  padding: 4px 10px;
+ }
+ 
+ .product-title {
+@@ -108,5 +114,67 @@ cr-icon[icon='cr:error-filled'] {
+ }
+ 
+ cr-button {
+-  white-space: nowrap;
++  border-radius: 999px;
++  font-family: inherit;
++  font-weight: 600;
++  height: auto;
++  min-height: 38px;
++  padding: 9px 18px;
++  white-space: normal;
++}
++
++/* Style the existing Sparkle rows and the Windows updater without changing
++ * channel visibility, live announcements or the relaunch confirmation. */
++.cr-row:has(#blancWordmark) {
++  gap: 4px;
++  justify-content: center;
++  padding-block: 16px 4px;
++}
++
++.cr-row:has(#blancBetaUpdate, #blancUpdate, #blancWindowsCheck, #relaunch) {
++  flex-wrap: wrap;
++  gap: 8px 14px;
++  padding-block: 12px;
++}
++
++.cr-row:has(#blancBetaUpdate, #blancUpdate) {
++  background: color-mix(in srgb, var(--cr-primary-text-color) 5%, transparent);
++  border: 1px solid var(--color-sys-divider);
++  border-radius: 16px;
++  margin: 16px;
++  padding: 14px 18px;
++}
++
++.cr-row:has(#blancBetaUpdate, #blancUpdate, #blancWindowsCheck, #relaunch)
++    .cr-padded-text {
++  flex: 1 1 230px;
++  min-width: 0;
++  overflow-wrap: anywhere;
++}
++
++.cr-row:has(#blancBetaUpdate, #blancUpdate) .cr-padded-text > :first-child,
++#updateStatusMessage {
++  font-size: 16px;
++  font-weight: 650;
++  line-height: 1.35;
++}
++
++.cr-row:has(#blancBetaUpdate, #blancUpdate) .secondary {
++  line-height: 1.45;
++  margin-top: 5px;
++}
++
++[role='status'] {
++  color: var(--cr-primary-text-color);
++  font-weight: 600;
++  line-height: 1.45;
++}
++
++#blancBetaUpdate,
++#blancUpdate,
++#blancWindowsCheck,
++#relaunch {
++  --color-button-background-prominent: var(--color-sys-on-surface);
++  --color-button-foreground-prominent: var(--color-sys-surface);
++  max-width: 100%;
+ }
+diff --git a/chrome/browser/resources/settings/about_page/about_page.html.ts b/chrome/browser/resources/settings/about_page/about_page.html.ts
+index cf6b8f9..0681374 100644
+--- a/chrome/browser/resources/settings/about_page/about_page.html.ts
++++ b/chrome/browser/resources/settings/about_page/about_page.html.ts
+@@ -15,6 +15,27 @@ import type {SettingsAboutPageElement} from './about_page.js';
+ export function getHtml(this: SettingsAboutPageElement) {
+   return html`<!--_html_template_start_-->
+ <settings-section page-title="$i18n{aboutPageTitle}">
++  ${!this.settingsRefresh2026Enabled_ ? html`
++    <div class="cr-row two-line first">
++      ${this.blancWordmark_ ? html`
++        <!-- Blanc 2.0: the horizontal mark heads the update controls. -->
++        <picture id="blancWordmark">
++          <source media="(prefers-color-scheme: dark)"
++              srcset="${this.blancWordmark_.dark}">
++          <img src="${this.blancWordmark_.light}" alt="$i18n{aboutProductTitle}">
++        </picture>
++        ${this.blancChannelName_() ? html`
++          <div class="product-title blanc-channel">${this.blancChannelName_()}</div>
++        ` : ''}
++      ` : html`
++        <img id="productLogo" @click="${this.onProductLogoClick_}"
++            srcset="chrome://theme/current-channel-logo@1x 1x,
++                  chrome://theme/current-channel-logo@2x 2x"
++            alt="$i18n{aboutProductLogoAlt}" role="presentation">
++        <div class="product-title">$i18n{aboutProductTitle}</div>
++      `}
++    </div>
++  ` : ''}
+   ${this.betaBuild_ ? html`
+     <div class="cr-row two-line first">
+       <div class="flex cr-padded-text">
+@@ -22,7 +43,7 @@ export function getHtml(this: SettingsAboutPageElement) {
+         <div class="secondary">Check for beta updates. The update window lets you download an update and choose when to install and restart.</div>
+         <div role="status">${this.betaUpdateState_?.inProgress ? 'An update check is in progress.' : ''}</div>
+       </div>
+-      <cr-button id="blancBetaUpdate" ?disabled="${!this.betaUpdateState_?.canCheck}"
++      <cr-button id="blancBetaUpdate" class="action-button" ?disabled="${!this.betaUpdateState_?.canCheck}"
+           @click="${this.onBlancCheckForUpdatesClick_}">Check for Updates…</cr-button>
+     </div>` : ''}
+   ${this.stableBuild_ ? html`
+@@ -35,30 +56,9 @@ export function getHtml(this: SettingsAboutPageElement) {
+           ${this.betaUpdateState_?.inProgress && !this.betaUpdateState_.withdrawn ? html`$i18n{blancUpdatesChecking}` : ''}
+         </div>
+       </div>
+-      <cr-button id="blancUpdate" ?disabled="${!this.betaUpdateState_?.canCheck}"
++      <cr-button id="blancUpdate" class="action-button" ?disabled="${!this.betaUpdateState_?.canCheck}"
+           @click="${this.onBlancCheckForUpdatesClick_}">$i18n{blancUpdatesCheck}</cr-button>
+     </div>` : ''}
+-  ${!this.settingsRefresh2026Enabled_ ? html`
+-    <div class="cr-row two-line first">
+-      ${this.blancWordmark_ ? html`
+-        <!-- Blanc 2.0: the horizontal wordmark (H3) names the product. -->
+-        <picture id="blancWordmark">
+-          <source media="(prefers-color-scheme: dark)"
+-              srcset="${this.blancWordmark_.dark}">
+-          <img src="${this.blancWordmark_.light}" alt="$i18n{aboutProductTitle}">
+-        </picture>
+-        ${this.blancChannelName_() ? html`
+-          <div class="product-title blanc-channel">${this.blancChannelName_()}</div>
+-        ` : ''}
+-      ` : html`
+-        <img id="productLogo" @click="${this.onProductLogoClick_}"
+-            srcset="chrome://theme/current-channel-logo@1x 1x,
+-                  chrome://theme/current-channel-logo@2x 2x"
+-            alt="$i18n{aboutProductLogoAlt}" role="presentation">
+-        <div class="product-title">$i18n{aboutProductTitle}</div>
+-      `}
+-    </div>
+-  ` : ''}
+   <div
+       class="cr-row two-line ${
+           this.settingsRefresh2026Enabled_ ? 'first' : ''}">
+@@ -117,14 +117,14 @@ export function getHtml(this: SettingsAboutPageElement) {
+ <if expr="not is_chromeos">
+     <div class="separator" ?hidden="${!this.showButtonContainer_}"></div>
+     <span id="buttonContainer" ?hidden="${!this.showButtonContainer_}">
+-      <cr-button id="relaunch" ?hidden="${!this.showRelaunch_}"
++      <cr-button id="relaunch" class="action-button" ?hidden="${!this.showRelaunch_}"
+           @click="${this.onRelaunchClick_}">
+         $i18n{aboutRelaunch}
+       </cr-button>
+     </span>
+     ${this.windowsUpdater_ && !this.showRelaunch_ ? html`
+       <div class="separator"></div>
+-      <cr-button id="blancWindowsCheck" ?disabled="${this.windowsCheckBusy_()}"
++      <cr-button id="blancWindowsCheck" class="action-button" ?disabled="${this.windowsCheckBusy_()}"
+           @click="${this.onBlancWindowsCheckClick_}">Check for Updates…</cr-button>
+     ` : ''}
+ </if>

@@ -4,7 +4,9 @@
 // tab-sleep.js). The clock is injected, never read.
 // See docs/superpowers/specs/2026-08-16-reopen-closed-tab-design.md.
 
+const { captureSplits } = require('./split-model');
 const { cloneEntryMarks } = require('./certificate-history');
+const { recordTitle } = require('./inert-local-file');
 const { normalizeTabName } = require('./tab-name');
 const { pinnedHomeFor } = require('./pinned-home');
 
@@ -85,12 +87,14 @@ function buildTabEntry(tab, snapshot, slot = {}, now = 0) {
   const pinnedHomeUrl = closedPinnedHome(tab);
   const entry = {
     kind: 'tab',
+    ...(tab.sharedTabId ? {sharedTabId:tab.sharedTabId} : {}),
+    ...(tab.sharedRemoteClose ? {sharedRemoteClose:true} : {}),
     id: nextEntryId(),
     closedAt: now,
     url: tab.url,
     localFile: tab.localFile === true,
-    openerSandboxFlags: tab.openerSandboxFlags ?? 0,
-    title: typeof tab.title === 'string' && tab.title ? tab.title : tab.url,
+    inheritsDocumentPolicy: tab.inheritsDocumentPolicy === true,
+    title: recordTitle(tab, typeof tab.title === 'string' && tab.title ? tab.title : tab.url),
     customTitle: normalizeTabName(tab.customTitle),
     ...(pinnedHomeUrl ? { pinnedHomeUrl } : {}),
     favicon: typeof tab.favicon === 'string' ? tab.favicon : null,
@@ -125,6 +129,50 @@ function buildTabEntry(tab, snapshot, slot = {}, now = 0) {
   return entry;
 }
 
+/** A closed group's or split's members as recorded: private members are
+ *  dropped (never recorded), the rest keep what a reopen restores. */
+function closedMembers(members) {
+  return members
+    .filter((m) => !m.private)
+    .map((m) => {
+      const pinnedHomeUrl = closedPinnedHome(m);
+      return {
+        ...(m.sharedTabId ? { sharedTabId: m.sharedTabId } : {}),
+        url: m.url,
+        localFile: m.localFile === true,
+        inheritsDocumentPolicy: m.inheritsDocumentPolicy === true,
+        title: typeof m.title === 'string' && m.title ? m.title : m.url,
+        customTitle: normalizeTabName(m.customTitle),
+        ...(pinnedHomeUrl ? { pinnedHomeUrl } : {}),
+        favicon: typeof m.favicon === 'string' ? m.favicon : null,
+        pinned: !!m.pinned,
+        muted: !!m.muted,
+        snapshot: m.snapshot ?? null,
+      };
+    });
+}
+
+/** One entry for Close Split (Split View, F53): reopened whole, in order,
+ *  with its layout, at its place, back in its group if that still exists. */
+function buildSplitEntry(split, members, now = 0) {
+  return {
+    kind: 'split',
+    id: nextEntryId(),
+    closedAt: now,
+    split: {
+      layout: split.layout ?? null,
+      focusedIndex: Number.isInteger(split.focusedIndex) ? split.focusedIndex : 0,
+      index: Number.isInteger(split.index) ? split.index : 0,
+      groupId: typeof split.groupId === 'string' ? split.groupId : null,
+    },
+    tabs: closedMembers(members),
+    view: null,
+    heldAt: null,
+    wcId: null,
+    expiryTimer: null,
+  };
+}
+
 /** One entry for a whole group close (§2.2). Private members are dropped
  *  from the record (never recorded) though the caller still closes them. */
 function buildGroupEntry(group, members, now = 0) {
@@ -140,24 +188,7 @@ function buildGroupEntry(group, members, now = 0) {
       index: Number.isInteger(group.index) ? group.index : 0,
     },
     activeMemberIndex: Number.isInteger(group.activeMemberIndex) ? group.activeMemberIndex : 0,
-    tabs: members
-      .filter((m) => !m.private)
-      .map((m) => {
-        const pinnedHomeUrl = closedPinnedHome(m);
-        const member = {
-          url: m.url,
-          localFile: m.localFile === true,
-          openerSandboxFlags: m.openerSandboxFlags ?? 0,
-          title: typeof m.title === 'string' && m.title ? m.title : m.url,
-          customTitle: normalizeTabName(m.customTitle),
-          ...(pinnedHomeUrl ? { pinnedHomeUrl } : {}),
-          favicon: typeof m.favicon === 'string' ? m.favicon : null,
-          pinned: !!m.pinned,
-          muted: !!m.muted,
-          snapshot: m.snapshot ?? null,
-        };
-        return member;
-      }),
+    tabs: closedMembers(members),
     view: null,
     heldAt: null,
     wcId: null,
@@ -169,9 +200,12 @@ function buildGroupEntry(group, members, now = 0) {
  *  one ⌘⇧T, no group created — each member rejoins its recorded group only if
  *  it still exists at restore time (resolved by the caller). Private members
  *  are dropped from the record, same as buildGroupEntry. */
-function buildBatchEntry(members, now = 0) {
+function buildBatchEntry(members, now = 0, splits = []) {
+  const kept = members.filter(member => !member.private);
+  const splitColumns = captureSplits(splits, kept.map(member => member.id));
   return {
     kind: 'batch',
+    ...(splitColumns.splits.length ? splitColumns : {}),
     id: nextEntryId(),
     closedAt: now,
     tabs: members
@@ -179,9 +213,10 @@ function buildBatchEntry(members, now = 0) {
       .map((m) => {
         const pinnedHomeUrl = closedPinnedHome(m);
         const member = {
+          ...(m.sharedTabId ? { sharedTabId: m.sharedTabId } : {}),
           url: m.url,
           localFile: m.localFile === true,
-          openerSandboxFlags: m.openerSandboxFlags ?? 0,
+          inheritsDocumentPolicy: m.inheritsDocumentPolicy === true,
           title: typeof m.title === 'string' && m.title ? m.title : m.url,
           customTitle: normalizeTabName(m.customTitle),
           ...(pinnedHomeUrl ? { pinnedHomeUrl } : {}),
@@ -226,13 +261,15 @@ function projectEntries(entries) {
     id: e.id,
     title: e.kind === 'group' ? e.group.name
       : e.kind === 'batch' ? `${e.tabs.length} tabs`
+      : e.kind === 'split' ? e.tabs.map((m) => m.customTitle || m.title).join(' + ')
       : (e.customTitle || e.title),
-    favicon: e.kind === 'group' || e.kind === 'batch' ? null : pngFavicon(e.favicon),
-    tabCount: e.kind === 'group' || e.kind === 'batch' ? e.tabs.length : 1,
+    favicon: ['group', 'batch', 'split'].includes(e.kind) ? null : pngFavicon(e.favicon),
+    tabCount: ['group', 'batch', 'split'].includes(e.kind) ? e.tabs.length : 1,
   }));
 }
 
 module.exports = {
+  buildSplitEntry,
   holdEligibility,
   mayParkTabView,
   sanitizeSnapshot,

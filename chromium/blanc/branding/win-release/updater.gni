@@ -1,0 +1,11 @@
+# Blanc for Windows (the release channel): the same updater as Blanc Beta's, so
+# a PC with both has one, and only the browser it installs differs. Selected in
+# chrome/updater/branding.gni for blanc_channel == "release" on Windows. The app
+# id was generated once (uuidgen) and must never be used by another channel.
+import("//blanc/branding/win-beta/updater.gni")
+
+browser_name = "Blanc"
+browser_product_name = "Blanc"
+mac_browser_bundle_identifier = "me.bnfy.bowser"
+updater_metainstaller_name = "Blanc Installer"
+browser_appid = "{95fdeaa7-2e3d-49d0-ad8b-a7d06b44fdb1}"

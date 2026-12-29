@@ -1,0 +1,97 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Blanc2Header from '../components/Blanc2Header.astro';
+import Blanc2Footer from '../components/Blanc2Footer.astro';
+import SunriseLake from '../components/SunriseLake.astro';
+import releases from '../data/releases.json';
+import '../styles/blanc-2/original.css';
+
+const latest = releases.find(release => release.version.startsWith('1.'));
+if (!latest) throw new Error('Missing Blanc 1 desktop release');
+---
+<BaseLayout
+  title="Blanc 1 — The original desktop browser | Blanc"
+  description="Download the original Blanc 1 browser for Mac, Windows and Linux. See the floating Island, explore Blanc Spaces or try Blanc 2 alongside it."
+  path="/blanc-1"
+  page="blanc-1"
+  social="rich"
+  ogImage="/blanc-family.png"
+  ogImageAlt="Blanc’s gold sunrise above the original Start Page."
+>
+  <script is:inline slot="head">
+    // Bookmarks from before the original tour moved, including its switching guides.
+    const tourSections = ['opening', 'browser', 'blanc-mail', 'device-desktop', 'device-iphone',
+      'device-ipad', 'device-duo', 'spaces', 'privacy', 'tools', 'compare', 'switch',
+      'switching', 'faq', 'foundations', 'patron', 'note-chrome', 'note-measurement'];
+    if (tourSections.includes(location.hash.slice(1))) {
+      location.replace('/blanc-1/tour' + location.search + location.hash);
+    }
+  </script>
+  <Blanc2Header slot="header" page="blanc-1" />
+  <Blanc2Footer slot="footer" legacy />
+  <main class="original" id="main-content">
+    <section class="original-hero" aria-labelledby="original-title">
+      <div class="original-intro">
+        <h1 id="original-title">Blanc 1</h1>
+        <p>The original desktop browser for Mac, Windows and Linux.</p>
+        <div class="original-actions" id="download">
+          <a class="original-button" href="/download#legacy" data-track="download_click" data-cta-position="blanc-1-hero">
+            Download Blanc 1
+            <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v17m-7-7 7 7 7-7" /></svg>
+          </a>
+          <a class="original-link" href="/download#betas" data-track="download_click" data-cta-position="blanc-1-beta">Try Blanc 2 <span aria-hidden="true">↗</span></a>
+        </div>
+      </div>
+      <SunriseLake />
+    </section>
+
+    <section class="original-island" id="island" aria-labelledby="original-island-title">
+      <div class="original-wrap">
+        <div class="original-copy">
+          <h2 id="original-island-title">The original<br /> Island<span>.</span></h2>
+          <p>Blanc 1 puts tabs, search and page controls in one floating bar. Open it to switch tabs. Close it to give the page room.</p>
+          <a class="original-link" href="/blanc-1/tour">Take the original tour <span aria-hidden="true">↗</span></a>
+        </div>
+        <div class="original-demo">
+          <input type="checkbox" id="original-toggle" class="sr-only" role="switch" aria-label="Expanded Island" aria-controls="original-window" />
+          <div id="original-window" aria-hidden="true">
+            {['resting', 'expanded'].map((state) => (
+              <img src={'/press/blanc-island-' + state + '-v1.35.0-1280.webp'}
+                srcset={'/press/blanc-island-' + state + '-v1.35.0-1280.webp 1280w, /press/blanc-island-' + state + '-v1.35.0.webp 2560w'}
+                sizes="(max-width: 520px) 146vw, (max-width: 800px) 94vw, 54vw" width="1280" height="800" fetchpriority="low"
+                alt="" />
+            ))}
+          </div>
+          <label for="original-toggle">
+            <svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><path d="m4 7 6 6 6-6" /></svg>
+            <span>Open the Island</span><span>Close the Island</span>
+          </label>
+        </div>
+      </div>
+    </section>
+
+    <section class="original-help original-wrap" aria-labelledby="original-help-title">
+      <div>
+        <h2 id="original-help-title">Using Blanc 1<span>?</span></h2>
+        <a class="original-link" href={'/changelog#' + latest.anchor}>Blanc {latest.version} release notes <span aria-hidden="true">↗</span></a>
+      </div>
+      <div class="original-answers">
+        <details>
+          <summary>Which download do I need?</summary>
+          <p>On a Mac, choose Apple silicon or Intel to match the chip listed in About This Mac. Windows uses a 64-bit installer. Linux uses a 64-bit AppImage.</p>
+          <a href="/download#legacy">Choose your Blanc 1 download</a>
+        </details>
+        <details>
+          <summary>What’s included for free?</summary>
+          <p>Use Blanc Spaces to keep work tabs separate from personal tabs. Built-in ad blocking, Quiet Tabs and private tabs are free, too. <a href="/patron">Blanc Patron</a> supports development and unlocks nothing.</p>
+          <a href="/features#blanc-1">Explore Blanc 1 features</a>
+        </details>
+        <details>
+          <summary>Can I keep Blanc 1 and try Blanc 2?</summary>
+          <p>Yes. The Blanc 2 beta installs alongside Blanc 1 and keeps its own profile. Open Blanc 1 whenever you want to switch back.</p>
+          <a href="/download#betas">Try the Blanc 2 beta</a>
+        </details>
+      </div>
+    </section>
+  </main>
+</BaseLayout>

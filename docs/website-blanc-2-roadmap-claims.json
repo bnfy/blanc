@@ -1,0 +1,162 @@
+{
+  "reviewed": "2026-12-28",
+  "source": "site/src/data/roadmap.json",
+  "page": "site/src/pages/roadmap.astro",
+  "scope": "Desktop source paths refer to the published tags below. Latest releases use the public changelog data, one per desktop beta platform and one per stable channel.",
+  "desktopBetaTags": [
+    "chromium-beta-2.0.0-beta.36",
+    "chromium-beta-windows-161.0.8219.995",
+    "chromium-beta-linux-161.0.8219.997"
+  ],
+  "claims": [
+    {
+      "id": "intro",
+      "exactWording": "Blanc 2 is in beta on Mac, Windows and Linux. Here’s what you can try today and what’s next.",
+      "verdict": "verified",
+      "qualification": "Desktop beta availability only.",
+      "evidence": [
+        "site/src/data/blanc-beta.json",
+        "site/src/data/blanc-beta-windows.json",
+        "site/src/data/blanc-beta-linux.json"
+      ]
+    },
+    {
+      "id": "chrome-web-store",
+      "stage": "now",
+      "title": "Chrome extensions",
+      "exactWording": "Add extensions from the Chrome Web Store. Click the puzzle piece in the Island to find and manage them.",
+      "verdict": "verified",
+      "qualification": "Chrome extensions in the three desktop betas.",
+      "evidence": [
+        "chromium/blanc/island/extensions.js",
+        "docs/website-blanc-2-preview-claims.json"
+      ]
+    },
+    {
+      "id": "protected-playback",
+      "stage": "now",
+      "title": "Protected playback",
+      "exactWording": "On Apple silicon Macs and Windows x64, Blanc 2 can open protected video in a separate app. Linux doesn’t support protected playback yet.",
+      "verdict": "qualified",
+      "qualification": "Blanc Player is separate and the handoff is enabled only for Mac and Windows.",
+      "evidence": [
+        "chromium/blanc/browser/ui/protected_media.inc",
+        "docs/website-blanc-player-1.0.1-claims.json",
+        "docs/release-incidents/2026-12-23-player-v1.0.1.md"
+      ]
+    },
+    {
+      "id": "blanc-mail",
+      "stage": "now",
+      "title": "Blancmail",
+      "exactWording": "Try the Mac beta or join the iPhone beta through TestFlight.",
+      "verdict": "qualified",
+      "qualification": "Blancmail beta channels only.",
+      "evidence": [
+        "docs/website-blanc-2-preview-claims.json",
+        "site/src/data/mail-mac-release.json",
+        "site/src/data/mail-iphone-beta.json"
+      ]
+    },
+    {
+      "id": "blanc-2",
+      "stage": "next",
+      "title": "Blanc 2 launch",
+      "exactWording": "We plan to release the first stable version of Blanc 2 for desktop in late January.",
+      "verdict": "aspirational",
+      "qualification": "Launch target from the owner’s December 23 launch brief.",
+      "evidence": [
+        "docs/website-blanc-2-preview-claims.json",
+        "docs/chromium-upgrade-schedule.md"
+      ]
+    },
+    {
+      "id": "sync",
+      "stage": "now",
+      "title": "Sync across devices",
+      "exactWording": "Sync Favorites, settings and open tabs between computers. Sync is still in testing. Use Blanc 1 for iPhone or iPad pairing for now.",
+      "verdict": "qualified",
+      "qualification": "Testing the included feature. No promise of phone pairing in the beta.",
+      "evidence": [
+        "chromium/blanc/browser/sync/desktop_sync_service.cc",
+        "docs/website-blanc-2-trust-claims.json",
+        "site/src/data/support-questions.json#beta-sync"
+      ]
+    },
+    {
+      "id": "sync-recovery",
+      "stage": "now",
+      "title": "Sync recovery codes",
+      "exactWording": "In Settings → Sync, copy a recovery code for a Sync account without a passphrase. Keep it private.",
+      "verdict": "qualified",
+      "qualification": "Mac beta 36, Windows 995 and Linux 997 include recovery code copying.",
+      "evidence": [
+        "chromium/patches/0160-blanc-sync-recovery-code.patch",
+        "chromium/tests/native-sync-page-faults.mjs"
+      ]
+    },
+    {
+      "id": "browser-import",
+      "stage": "now",
+      "title": "More browser imports",
+      "exactWording": "Bring your open tabs from Opera and more versions of Chrome, Edge and Brave.",
+      "verdict": "qualified",
+      "qualification": "Mac beta 33, Windows 992 and Linux 994 added these sources. Sources vary by platform. Opera GX side profiles are excluded.",
+      "evidence": [
+        "chromium/blanc/browser/ui/first_run.inc",
+        "chromium/blanc/services/sync_runner/shims/desktop-import.js",
+        "chromium/STATUS.md"
+      ]
+    },
+    {
+      "id": "crash-reports",
+      "stage": "next",
+      "title": "Opt-in crash reports",
+      "exactWording": "We plan to let you choose whether to send crash reports. Today, you can export diagnostics yourself.",
+      "verdict": "qualified",
+      "qualification": "Sending crash reports is a proposal from the original roadmap. Manual diagnostics export is available.",
+      "evidence": [
+        "f32b508ee:site/src/data/roadmap.json",
+        "chromium/blanc/browser/ui/trust_receipt.inc",
+        "docs/website-blanc-2-trust-claims.json"
+      ]
+    },
+    {
+      "id": "island-media-controls",
+      "stage": "later",
+      "title": "Island media controls",
+      "exactWording": "Pause a video or skip a track from the Island while you’re working in another tab.",
+      "verdict": "aspirational",
+      "qualification": "Community request only. No release commitment.",
+      "evidence": [
+        "https://github.com/bnfy/blanc/issues/1915"
+      ]
+    },
+    {
+      "id": "pin-folders",
+      "stage": "later",
+      "title": "Folders for pinned tabs",
+      "exactWording": "Group related pins in a folder so you can keep a project’s sites together without filling the Island.",
+      "verdict": "aspirational",
+      "qualification": "Community request only. No release commitment.",
+      "evidence": [
+        "https://github.com/bnfy/blanc/issues/1666"
+      ]
+    },
+    {
+      "id": "custom-shortcuts",
+      "stage": "later",
+      "title": "Custom keyboard shortcuts",
+      "exactWording": "Choose your own key combinations for the actions you use most.",
+      "verdict": "aspirational",
+      "qualification": "Community request only. No release commitment.",
+      "evidence": [
+        "https://github.com/bnfy/blanc/issues/1177"
+      ]
+    }
+  ],
+  "developmentReview": {
+    "branch": "chromium/next",
+    "sourceSha": "c6e428361362737847a4782ad0843780beb3c446"
+  }
+}

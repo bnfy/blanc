@@ -1,0 +1,34 @@
+{
+  "note": "Desktop warning and error pages in Chromium builds. Regenerate patch 0138 and blanc/interstitial_strings/ with tools/android-interstitial-strings.py --lane desktop at each desktop rebase. Scan all three files, including error_page_strings.grdp where the save button is Android-only. Only V2 of the certificate authority message names Chromium on desktop.",
+  "grd": "components/components_strings.grd",
+  "files": [
+    "components/security_interstitials_strings.grdp",
+    "components/ssl_errors_strings.grdp",
+    "components/error_page_strings.grdp"
+  ],
+  "messages": [
+    "IDS_ABH_PROMPT_SITE_ENGAGEMENT_PRIMARY_PARAGRAPH",
+    "IDS_ABH_PROMPT_TYPICALLY_SECURE_BROWSING_PRIMARY_PARAGRAPH",
+    "IDS_CERT_ERROR_AUTHORITY_INVALID_DETAILS_V2",
+    "IDS_CLOCK_ERROR_EXPLANATION",
+    "IDS_CONNECTION_HELP_CONNECTION_NOT_PRIVATE_DETAILS",
+    "IDS_CONNECTION_HELP_MITM_SOFTWARE_DETAILS",
+    "IDS_CONNECTION_HELP_MITM_SOFTWARE_TITLE",
+    "IDS_HARMFUL_V3_EXPLANATION_PARAGRAPH",
+    "IDS_HARMFUL_V3_PRIMARY_PARAGRAPH",
+    "IDS_HTTPS_ONLY_MODE_FOR_TYPICALLY_SECURE_BROWSING_PRIMARY_PARAGRAPH",
+    "IDS_HTTPS_ONLY_MODE_WITH_SITE_ENGAGEMENT_PRIMARY_PARAGRAPH",
+    "IDS_KNOWN_INTERCEPTION_BODY2",
+    "IDS_MALWARE_V3_EXPLANATION_PARAGRAPH",
+    "IDS_MALWARE_V3_PRIMARY_PARAGRAPH",
+    "IDS_MITM_SOFTWARE_HEADING",
+    "IDS_PHISHING_V4_EXPLANATION_PARAGRAPH",
+    "IDS_PHISHING_V4_PRIMARY_PARAGRAPH",
+    "IDS_SAFE_BROWSING_ENHANCED_PROTECTION_MESSAGE",
+    "IDS_SSL_NONOVERRIDABLE_INVALID",
+    "IDS_SSL_NONOVERRIDABLE_MORE"
+  ],
+  "notChanged": {
+    "IDS_SAFE_BROWSING_HATS_CUSTOM_INVITATION": "Blanc never shows this Google survey."
+  }
+}

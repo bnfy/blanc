@@ -1,0 +1,116 @@
+---
+import { pins } from '../data/blanc-2-pins';
+import '../styles/blanc-2/arc-switch.css';
+---
+<figure class="arc-switch" aria-label="Example of moving an Arc Space and its pinned tabs to Blanc 2">
+  <div class="move-scene" id="move-scene">
+    <svg class="move-orbit" viewBox="0 0 600 480" fill="currentColor" aria-hidden="true">
+      <path d="M482 72C327 32 18 235 26 350C34 470 390 378 527 215C632 91 502 26 295 104C204 138 98 210 62 273C107 219 205 153 303 121C490 58 600 107 506 205C361 358 68 422 52 349C34 265 303 66 482 72Z"/>
+      <path d="M336 78C237 98 141 166 111 196C179 146 268 99 336 78ZM549 214C510 282 351 362 279 377C358 354 503 270 549 214Z"/>
+    </svg>
+    <svg class="move-sparks" viewBox="0 0 100 84" fill="currentColor" aria-hidden="true">
+      <path d="M6 45C4 32 7 5 12 3c6-3 10 1 8 9L10 46Z M31 48C39 30 55 8 61 9c7 1 7 7 1 12L33 51Z M50 63C68 52 91 45 96 50c4 6-2 9-11 10L51 68Z"/>
+    </svg>
+
+    <div class="move-shell" aria-hidden="true"></div>
+    <div class="move-sidebar" aria-hidden="true">
+      <div class="move-window"><i></i><i></i><i></i><svg viewBox="0 0 18 16" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="1" y="1" width="16" height="14" rx="3"/><path d="M7 1v14"/></svg></div>
+      <div class="move-search"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="8" cy="8" r="6"/><path d="m12 12 6 6"/></svg>Search or Enter URL</div>
+      <div class="move-dots"><i></i><i></i></div>
+    </div>
+    <div class="move-spaces" aria-hidden="true"><b>Spaces</b></div>
+    <div class="move-space studio" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round">
+        <rect x="2" y="7" width="20" height="14" rx="3"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M2 12q10 4 20 0M12 12v4"/>
+      </svg>
+      Studio <span>8</span>
+    </div>
+    <div class="move-space personal" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round">
+        <path d="m3 10 9-8 9 8v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1Z"/>
+      </svg>
+      Personal <span>4</span>
+    </div>
+    <div class="move-address" aria-hidden="true"><mark>{pins[0][0]}</mark></div>
+    <div class="move-recent" aria-hidden="true"><img src="/blanc-2/chevron-right.svg" alt="" />Recently closed <span>3</span></div>
+    <div class="move-pins" inert role="group" aria-label="Example pinned tabs">
+      {pins.map(([domain, name], i) => (
+        <button type="button" style={'--i:' + i + ';--col:' + (i % 4) + ';--row:' + Math.floor(i / 4)} data-site={domain} aria-label={name} aria-pressed={i === 0}>
+          <img src={'/blanc-2/' + domain + '.png'} width="24" height="24" alt="" />
+          <span aria-hidden="true">{name}</span>
+        </button>
+      ))}
+    </div>
+  </div>
+  <figcaption>
+    <button type="button" aria-pressed="false" aria-controls="move-scene" data-side="arc">Arc sidebar</button>
+    <svg viewBox="0 0 36 16" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" aria-hidden="true"><path d="M1 8h33m-7-7 7 7-7 7"/></svg>
+    <button type="button" aria-pressed="true" aria-controls="move-scene" data-side="blanc">Blanc 2</button>
+  </figcaption>
+</figure>
+
+<script>
+  const demo = document.querySelector<HTMLElement>('.arc-switch');
+  if (demo) {
+    const scene = demo.querySelector<HTMLElement>('.move-scene')!;
+    const pins = demo.querySelector<HTMLElement>('.move-pins')!;
+    const address = demo.querySelector('mark')!;
+    const choices = demo.querySelectorAll<HTMLButtonElement>('[data-side]');
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+    let cancelIntro: (() => void) | undefined;
+
+    const show = (side: string) => {
+      cancelIntro?.();
+      demo.dataset.show = side;
+      pins.inert = side === 'arc';
+      for (const button of choices) {
+        button.setAttribute('aria-pressed', String(button.dataset.side === side));
+      }
+    };
+
+    for (const button of choices) button.addEventListener('click', () => show(button.dataset.side!));
+    for (const pin of pins.querySelectorAll('button')) {
+      pin.addEventListener('click', () => {
+        pins.querySelector('[aria-pressed="true"]')?.setAttribute('aria-pressed', 'false');
+        pin.setAttribute('aria-pressed', 'true');
+        address.textContent = pin.dataset.site!;
+      });
+    }
+
+    // A resize changes every container-relative coordinate at once.
+    // Settle the scene before paint so tiles never lag behind the Island.
+    new ResizeObserver(() => {
+      for (const animation of scene.getAnimations({ subtree: true })) animation.finish();
+    }).observe(scene);
+
+    // Play once on arrival. Choosing a view always takes priority.
+    if (reduced.matches) {
+      show('blanc');
+    } else {
+      demo.classList.add('at-rest');
+      show('arc');
+      requestAnimationFrame(() => requestAnimationFrame(() => demo.classList.remove('at-rest')));
+
+      let visible = false;
+      let timer: number;
+      const schedule = () => {
+        clearTimeout(timer);
+        if (visible && !document.hidden) timer = window.setTimeout(() => show('blanc'), 1900);
+      };
+      const observer = new IntersectionObserver(([entry]) => {
+        visible = entry.intersectionRatio >= .55;
+        schedule();
+      }, { threshold: .55 });
+      observer.observe(scene);
+      document.addEventListener('visibilitychange', schedule);
+      cancelIntro = () => {
+        visible = false;
+        clearTimeout(timer);
+        observer.disconnect();
+        document.removeEventListener('visibilitychange', schedule);
+        cancelIntro = undefined;
+      };
+    }
+    reduced.addEventListener('change', () => show('blanc'));
+  }
+</script>

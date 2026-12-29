@@ -1,0 +1,19 @@
+diff --git a/content/browser/host_zoom_map_impl.cc b/content/browser/host_zoom_map_impl.cc
+index 39273b7..1cad0c6 100644
+--- a/content/browser/host_zoom_map_impl.cc
++++ b/content/browser/host_zoom_map_impl.cc
+@@ -230,6 +230,14 @@ double HostZoomMapImpl::GetZoomLevelForHostAndScheme(const std::string& scheme,
+       return i->second.level;
+   }
+ 
++  // Blanc (F62): the default page zoom is for web content. Blanc's own pages,
++  // the Island and extension pages open at 100% until they are zoomed
++  // themselves, as shipping's usesDefaultZoom (src/main/page-zoom.js).
++  if (scheme != "http" && scheme != "https" && scheme != "file" &&
++      scheme != "blob" && scheme != "data") {
++    const auto it = host_zoom_levels_.find(host);
++    return it != host_zoom_levels_.end() ? it->second.level : 0.0;
++  }
+   return GetZoomLevelForHost(host);
+ }
+ 

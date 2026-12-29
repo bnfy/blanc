@@ -1,0 +1,310 @@
+{
+  "reviewed": "2026-12-24",
+  "releases": {
+    "mac": {
+      "publicRelease": "chromium-beta-2.0.0-beta.31",
+      "sourceSha": "1768d68f1c5842fdbca098450a7546fefdbe6cbb",
+      "releaseEvidence": "docs/website-blanc-beta-2.0.0-beta.31-claims.json"
+    },
+    "windows": {
+      "publicRelease": "chromium-beta-windows-161.0.8219.977",
+      "sourceSha": "00e16b9b68dfdc90d2a89e8a7af89a3d8d20c887",
+      "releaseEvidence": "docs/website-blanc-beta-windows-161.0.8219.977-claims.json"
+    },
+    "linux": {
+      "publicRelease": "chromium-beta-linux-161.0.8219.982",
+      "sourceSha": "f787ecbd504d7a4eed8cc33170eb8fb2275e4067",
+      "releaseEvidence": "docs/website-blanc-beta-linux-161.0.8219.982-claims.json"
+    }
+  },
+  "evidenceGroups": {
+    "shortcut": {
+      "evidence": [
+        "chromium/blanc/island/overlay.js",
+        "chromium/blanc/island/host.js",
+        "chromium/blanc/island/shortcuts-table.js",
+        "chromium/blanc/browser/ui/blanc_prototype_ui.cc"
+      ],
+      "qualification": "The shortcut and /reopen target the newest entry. The guide deliberately leaves the real browser shortcut to the browser."
+    },
+    "island": {
+      "evidence": [
+        "chromium/blanc/island/overlay.js",
+        "chromium/blanc/island/strings.js",
+        "chromium/blanc/island/host.js",
+        "chromium/tests/native-recheck-n1.mjs"
+      ],
+      "qualification": "Recently closed starts folded when the Island opens. When present it lists newest first, with a count, reopen rows, individual Forget controls and Clear all. An empty list has no band."
+    },
+    "multiple": {
+      "evidence": [
+        "chromium/blanc/browser/ui/blanc_prototype_ui.cc",
+        "chromium/blanc/island/overlay.js",
+        "chromium/blanc/island/strings.js",
+        "chromium/tests/native-closed-batches.mjs",
+        "chromium/patches/0065-blanc-closed-tab-batches.patch"
+      ],
+      "qualification": "ClosedEntries distinguishes tabs, groups, splits and windows. A selection closed in one operation occupies one logical slot. The count is only rendered for entries containing more than one tab."
+    },
+    "local": {
+      "evidence": [
+        "chromium/blanc/browser/ui/blanc_prototype_ui.cc",
+        "chromium/patches/0065-blanc-closed-tab-batches.patch",
+        "chromium/tests/native-closed-batches.mjs"
+      ],
+      "qualification": "The native restore service belongs to the profile. It loads previous-session entries and evicts the oldest local entry after 25 newer items. This is separate from holding a page live."
+    },
+    "held": {
+      "evidence": [
+        "chromium/blanc/browser/ui/blanc_prototype_ui.cc"
+      ],
+      "qualification": "ParkClosedTab excludes loading pages, groups, splits, private tabs and other ineligible states. SpaceHold::TakeClosed replaces the previous held page for this window and expires it after 30 seconds. No promise to recover form values."
+    },
+    "sync": {
+      "evidence": [
+        "chromium/blanc/island/host.js",
+        "chromium/blanc/browser/ui/blanc_prototype_ui.cc",
+        "chromium/blanc/services/sync_runner/shims/api.js",
+        "chromium/blanc/services/sync_runner/generated/sync-bundle.js"
+      ],
+      "qualification": "The desktop inbox needs Sync and shared Spaces. A remote-only entry opens by URL. Synced entries are distinct from the 25 local history slots."
+    },
+    "privacy": {
+      "evidence": [
+        "chromium/tests/native-recheck-n1.mjs",
+        "chromium/blanc/browser/ui/blanc_prototype_ui.cc"
+      ],
+      "qualification": "A private close does not add a row to the model or Island. The Forget and Clear all controls concern Recently closed only."
+    },
+    "demo": {
+      "evidence": [
+        "chromium/blanc/island/overlay.js",
+        "chromium/blanc/island/strings.js"
+      ],
+      "references": [
+        "site/src/components/RecentlyClosed.astro",
+        "site/src/pages/download.astro",
+        "site/src/components/guides/reopen-closed-tabs.astro"
+      ],
+      "qualification": "This is a sample list and illustrative posters. It does not use live browser history. Original Blanc 1 help remains in Support."
+    }
+  },
+  "retiredFrom": "site/src/pages/features/reopen-closed-tabs.astro",
+  "retiredWording": [
+    "Get the tab back, not just its address.",
+    "Closed the wrong tab? Blanc keeps a short, local undo history for each window, so you can pick the tab or group you meant to bring back.",
+    "Recently Closed lets you pick a tab or bring back a group in one action.",
+    "Pick the one you meant.",
+    "Use the shortcut or the panel",
+    "Press ⌘⇧T on macOS or Ctrl+Shift+T on Windows and Linux, type /reopen, or open the Island panel and choose an entry from Recently Closed.",
+    "Bring a group back together",
+    "Closing a named group records one undo entry. Reopen it to restore its ordinary tabs together, including its name, member order, and pins.",
+    "Keep each window’s history independent",
+    "Reopening in one window uses that window’s list. Use Forget for one entry or Clear all to remove the list.",
+    "a short second chance",
+    "Some pages can return without a reload.",
+    "At most one eligible closed page per window can retain the same page for about 30 seconds. Reopening it during that time can preserve things such as scroll position and text you were typing without fetching the page again.",
+    "After that, it may reload",
+    "A still-recent entry falls back to a safe navigation snapshot or its URL. Page state is not guaranteed, and Blanc never silently resubmits a form. Loading, recording, quiet, and other ineligible pages do not receive the same-page recovery window.",
+    "An undo buffer with limits",
+    "Recently Closed holds up to 25 entries per window, and entries expire after one hour. It lives only in memory and ends when the app quits.",
+    "Private tabs never enter Recently Closed.",
+    "Closed-tab recovery is not a permanent archive or a promise to recover every tab exactly. Private tabs are never recorded, and closed-tab snapshots never go to disk or sync.",
+    "Make room for the way you browse.",
+    "Reopen Closed Tabs and Groups | Blanc Browser",
+    "Reopen a recently closed tab or an entire group in Blanc. Eligible pages can return without reloading briefly; private tabs are always excluded.",
+    "Blanc’s command panel with a recently closed tab and a named group available to reopen.",
+    "Closed-tab recovery is not a permanent archive or a promise to recover every tab exactly. Private tabs are never recorded, and closed-tab snapshots never go to disk or sync. Since Blanc 1.45, a tab closed in a shared Space reaches your other computers’ Recently closed as its address and title only."
+  ],
+  "metadata": {
+    "title": "Reopen closed tabs and groups in Blanc 2",
+    "description": "Bring back the last tab you closed or pick a group, split or window from Recently closed in the Island. Try the Blanc 2 demo for Mac, Windows and Linux."
+  },
+  "claims": [
+    {
+      "id": "guide-1",
+      "source": "site/src/pages/features/reopen-closed-tabs.astro",
+      "exactWording": "Reopen closed tabs.",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "shortcut"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-2",
+      "source": "site/src/pages/features/reopen-closed-tabs.astro",
+      "exactWording": "Closed the wrong tab? Press ⌘ ⇧ T on Mac or Ctrl Shift T on Windows and Linux to bring it right back.",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "shortcut"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-3",
+      "source": "site/src/pages/features/reopen-closed-tabs.astro",
+      "exactWording": "Pick a tab.",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "island"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-4",
+      "source": "site/src/pages/features/reopen-closed-tabs.astro",
+      "exactWording": "Looking for something you closed a few tabs ago? Open the Island and expand Recently closed. The newest item comes first.",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "island"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-5",
+      "source": "site/src/pages/features/reopen-closed-tabs.astro",
+      "exactWording": "Try a sample tab or choose Weekend plans to bring back all three tabs in the group.",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "multiple",
+        "demo"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-6",
+      "source": "site/src/pages/features/reopen-closed-tabs.astro",
+      "exactWording": "What comes back?",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "multiple"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-7",
+      "source": "site/src/pages/features/reopen-closed-tabs.astro",
+      "exactWording": "In Blanc 2, the shortcut reopens the most recent item. You can also type /reopen in the Island and press Enter.",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "shortcut"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-8",
+      "source": "site/src/pages/features/reopen-closed-tabs.astro",
+      "exactWording": "Yes. Close a group, a split or a window and you can reopen it from one row. The number beside the title tells you how many tabs it contains.",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "multiple"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-9",
+      "source": "site/src/pages/features/reopen-closed-tabs.astro",
+      "exactWording": "If you select several tabs and close them together, they also share one entry. Reopening it brings the tabs back in order.",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "multiple"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-10",
+      "source": "site/src/pages/features/reopen-closed-tabs.astro",
+      "exactWording": "Blanc can keep one eligible page per window in memory for about 30 seconds. Reopen it then and you may find your scroll position and unfinished text right where you left them.",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "held"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-11",
+      "source": "site/src/pages/features/reopen-closed-tabs.astro",
+      "exactWording": "Pages that are still loading, in a group or in Split View skip this step. A page that reloads can lose unsaved changes.",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "held"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-12",
+      "source": "site/src/pages/features/reopen-closed-tabs.astro",
+      "exactWording": "Windows in the same profile share up to 25 local entries. A group counts as one. Older entries drop off as the list fills, and entries can survive a restart.",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "local"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-13",
+      "source": "site/src/pages/features/reopen-closed-tabs.astro",
+      "exactWording": "With Sync and shared Spaces on, you may also see tabs closed on another device. Reopening one loads its address.",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "sync"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-14",
+      "source": "site/src/pages/features/reopen-closed-tabs.astro",
+      "exactWording": "Choose the × beside an item to forget it, or choose Clear all to empty Recently closed. When the list is empty, the section disappears.",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "island",
+        "privacy"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-15",
+      "source": "site/src/pages/features/reopen-closed-tabs.astro",
+      "exactWording": "Private tabs never appear in Recently closed.",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "privacy"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-16",
+      "source": "site/src/pages/features/reopen-closed-tabs.astro",
+      "exactWording": "Try it in Blanc 2.",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "demo"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-17",
+      "source": "site/src/pages/features/reopen-closed-tabs.astro",
+      "exactWording": "Using Blanc 1? Read the original guide.",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "demo"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "description",
+      "source": "site/src/pages/features/reopen-closed-tabs.astro",
+      "exactWording": "Bring back the last tab you closed or pick a group, split or window from Recently closed in the Island. Try the Blanc 2 demo for Mac, Windows and Linux.",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "shortcut",
+        "island",
+        "multiple",
+        "demo"
+      ],
+      "verdict": "qualified"
+    }
+  ]
+}

@@ -2,7 +2,7 @@
 
 Consent-first newsletter enrollment for `blanc.day`. An address is not
 a subscriber until its owner follows a one-time confirmation link delivered by
-Resend. The same flow runs a separate Blanc Mail waitlist, and the Worker
+Resend. The Worker keeps removal links for two retired waitlists and
 also delivers short ambassador applications to Blanc's support inbox without
 adding applicants to the newsletter or retaining an application database.
 
@@ -16,8 +16,16 @@ adding applicants to the newsletter or retaining an application database.
 - Resend receives the address only to deliver the confirmation message.
 - `GET /confirm?token=...` creates `sub:<email>` only after possession of the
   mailbox is demonstrated.
-- Confirmed records contain the address, confirmation time, and an opaque
-  unsubscribe token. `GET /unsubscribe?token=...` deletes the record.
+- Confirmed records contain the address, confirmation time, an opaque
+  unsubscribe token, and the hash of the confirmation token that was used.
+  `GET /unsubscribe?token=...` deletes the record.
+- Confirming turns the pending record into a used-link marker (the address and
+  confirmation time) that expires 24 hours later. Opening the same
+  confirmation link again shows the confirmed page while the address is still
+  on the list, and changes nothing; a double click, a reload or a mail app
+  handing the link over twice used to show "invalid or expired". Leaving the
+  list, an admin removal, a Resend unsubscribe or a purge deletes the marker
+  with the record.
 - A valid address caught by the honeypot enters a separate `hp:` quarantine
   for at most 30 days. It is exported for manual review of autofill false
   positives, but never mailed or subscribed without a clean re-submission and
@@ -49,8 +57,7 @@ brands share, so the Worker never sets or clears it; it changes only segment
 membership. One consequence: an address already unsubscribed in Resend that
 confirms here is removed again by the next webhook, and needs the flag cleared
 in Resend to rejoin. Removing a contact from the segment by hand in Resend does
-not remove it here; unsubscribe or delete it instead. The Blanc Mail waitlist
-is not synced.
+not remove it here; unsubscribe or delete it instead. Neither retired list is synced.
 
 Contact calls need a full-access Resend key, so `RESEND_CONTACTS_API_KEY` is
 separate from the send-only `RESEND_API_KEY`, and the Worker runs without it
@@ -64,32 +71,30 @@ Webhook setup: in Resend, add a webhook to
 op run --env-file=../.env.1password -- npx wrangler secret put RESEND_WEBHOOK_SECRET
 ```
 
-## Blanc Mail waitlist
+## Retired Blancmail and Android beta lists
 
-- `POST /mail-waitlist` runs the newsletter's double opt-in against its own
-  KV prefixes (`mailwait:`, `mailwait-pending:`, `mailwait-sent:`,
-  `mailwait-hp:`, `mailwait-leave:`) and its own per-IP rate-limit scope. No
-  waitlist prefix begins with a newsletter prefix, so the newsletter export,
-  removal and confirmation paths never see a waitlist record.
-- `GET /mail-waitlist/confirm?token=...` creates `mailwait:<email>`; a
-  newsletter `/confirm` cannot redeem a waitlist token, or the reverse.
-  `GET /mail-waitlist/leave?token=...` deletes the record.
-- The confirmation email states that joining does not subscribe the address to
-  the newsletter and that the address is deleted after the launch
-  announcement. The privacy page's "Blanc Mail waitlist" section and
-  `site/src/components/MailWaitlistForm.astro` describe the same contract;
-  change all three together.
-- The waitlist may be used only for the Blanc Mail launch announcement and any
-  pre-release invitation. Every message must include the member's exact
-  `unsubscribeUrl` from the export. After the launch announcement is sent,
-  purge the whole list (below).
+- POSTs to `/mail-waitlist` and `/android-beta` from allowed origins return 410.
+  Old confirmation links show the product download options. They never enroll
+  an address or send mail. Pending requests expire on their original TTL.
+- Keep both original removal URLs working for existing records.
+  `/mail-waitlist/leave?token=...` removes only the matching Blancmail member
+  (`mailwait*`). `/android-beta/leave?token=...` does the same for Android
+  (`androidbeta*`). Invalid or previously used links offer a support contact.
+  Newsletter subscriptions and Blancmail address reservations are separate.
+- For Android, reconcile remaining members with the Play Console tester list
+  and remove departed testers there too (`docs/android/play-console.md`).
+  The Worker cannot update Play Console.
+- Do not reuse these addresses. Retirement does not run a bulk purge.
+  Follow the original deletion commitments for members and signup notices
+  after the Blancmail launch announcement and at the end of the Android beta.
+  The authenticated removal and purge commands are below.
 
 ## Signup alerts
 
-- When an address confirms a newsletter subscription or a place on the Blanc
-  Mail waitlist for the first time, the Worker emails `SIGNUP_ALERT_TO` (a
-  `[vars]` entry, `support@blanc.day`) with the address, the confirmation time
-  and that list's new total, in the branded layout.
+- When an address confirms a newsletter subscription for the first time, the
+  Worker emails `SIGNUP_ALERT_TO` (a `[vars]` entry, `support@blanc.day`)
+  with the address, the confirmation time and that list's new total, in the
+  branded layout.
 - Re-confirming an address already on the list and the Resend sync send no
   alert. Removing `SIGNUP_ALERT_TO` turns alerts off.
 - A failed alert is logged as `signup-alert-not-sent` and never affects the
@@ -210,7 +215,7 @@ The endpoint returns 204 whether or not the address existed and deletes the
 confirmed record, associated unsubscribe lookup, and quarantine record when
 present.
 
-## Blanc Mail waitlist export, removal and purge
+## Blancmail waitlist export, removal and purge
 
 ```sh
 ADMIN="Authorization: Bearer $(op read 'op://Dev/Blanc Newsletter Admin/password')"
@@ -228,3 +233,23 @@ The purge refuses to run without `confirm=delete-all`, deletes every
 `mailwait*` key (confirmed, removal lookup, quarantine, pending and cooldown),
 leaves newsletter records untouched, and returns `{"deleted": <confirmed
 count>}`.
+
+## Android beta list export, removal and purge
+
+The same three admin routes exist under `/android-beta`:
+
+```sh
+ADMIN="Authorization: Bearer $(op read 'op://Dev/Blanc Newsletter Admin/password')"
+# Export: compare remaining records with Play Console to identify removals.
+curl -H "$ADMIN" https://blanc-newsletter.bnfy-441.workers.dev/android-beta/members \
+  | jq -r '.subscribers[].email'
+# Remove one address.
+curl -X DELETE -H "$ADMIN" \
+  "https://blanc-newsletter.bnfy-441.workers.dev/android-beta/member?email=a@example.com"
+# When the beta ends: delete every beta-list record.
+curl -X DELETE -H "$ADMIN" \
+  "https://blanc-newsletter.bnfy-441.workers.dev/android-beta/members?confirm=delete-all"
+```
+
+The purge deletes only `androidbeta*` keys and leaves the newsletter and Mail
+waitlist untouched.

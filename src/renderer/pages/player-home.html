@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self'; font-src 'self'; img-src 'self' data:;" />
+  <script src="strings.js"></script>
+  <script src="i18n.js"></script>
+  <title data-i18n="player.island.brand">Blanc Player</title>
+  <link rel="stylesheet" href="pages.css" />
+  <link rel="stylesheet" href="player-home.css" />
+</head>
+<!-- Blanc Player's window when it is opened directly (spec
+     docs/superpowers/specs/2026-11-30-blanc-player-reduced-role-design.md):
+     the sites it has played, and a way back to Blanc. -->
+<body class="player-home">
+  <main class="player-home-card">
+    <header class="player-home-head">
+      <div class="player-art" aria-hidden="true">
+        <img src="player-popcorn.webp" width="1122" height="1402" alt="" />
+        <svg viewBox="980 400 175 157" focusable="false">
+          <path d="M987 477Q1000 436 1027 413C1041 402 1053 414 1045 428Q1021 463 994 484Q983 491 987 477Z"/>
+          <path d="M1017 498Q1077 451 1132 440C1155 436 1155 463 1134 470Q1072 493 1022 505Q1008 508 1017 498Z"/>
+          <path d="M1025 529Q1064 520 1103 530C1123 535 1115 556 1099 552L1027 536Q1011 532 1025 529Z"/>
+        </svg>
+      </div>
+      <h1 data-i18n="player.island.brand">Blanc Player</h1>
+      <p data-i18n="player.home.subtitle">Plays protected video for Blanc. Sites open here when Blanc sends them.</p>
+    </header>
+    <h2 class="player-home-label" data-i18n="player.home.list">Recent sites</h2>
+    <ul id="sites" class="player-home-sites" aria-label="Recent sites" data-i18n-aria-label="player.home.list" hidden></ul>
+    <p id="empty" class="player-home-empty" data-i18n="player.home.empty" hidden>Open a protected video in Blanc and it will play here.</p>
+    <footer class="player-home-foot">
+      <button id="openBlanc" class="player-home-blanc" type="button" hidden>
+        <span class="player-home-blanc-mark" aria-hidden="true"></span><span data-i18n="player.home.openBlanc">Open Blanc</span>
+      </button>
+    </footer>
+  </main>
+  <script src="player-home.js"></script>
+</body>
+</html>

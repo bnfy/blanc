@@ -1,0 +1,294 @@
+{
+  "reviewed": "2026-12-24",
+  "releases": {
+    "mac": {
+      "publicRelease": "chromium-beta-2.0.0-beta.32",
+      "sourceSha": "a13899d78b8fbfcb625ec3ed77cb5b1c18c215ae",
+      "releaseEvidence": "docs/website-blanc-beta-2.0.0-beta.32-claims.json"
+    },
+    "windows": {
+      "publicRelease": "chromium-beta-windows-161.0.8219.977",
+      "sourceSha": "00e16b9b68dfdc90d2a89e8a7af89a3d8d20c887",
+      "releaseEvidence": "docs/website-blanc-beta-windows-161.0.8219.977-claims.json"
+    },
+    "linux": {
+      "publicRelease": "chromium-beta-linux-161.0.8219.982",
+      "sourceSha": "f787ecbd504d7a4eed8cc33170eb8fb2275e4067",
+      "releaseEvidence": "docs/website-blanc-beta-linux-161.0.8219.982-claims.json"
+    }
+  },
+  "nextReview": {
+    "branch": "chromium/next",
+    "sourceSha": "9f31b091f5fffaa4ad3b242677f5360d0dfd8e6c",
+    "qualification": "Checked the shared off-the-record profile, navigation and recording exclusions, shortcuts, Island controls, provider suggestions and blocker preferences against the three tagged desktop builds."
+  },
+  "evidenceGroups": {
+    "session": {
+      "evidence": [
+        "chromium/blanc/private/private_tabs.h",
+        "chromium/patches/0011-in-window-private-tabs.patch",
+        "chromium/tests/fork-steps/private.mjs"
+      ],
+      "references": [
+        "site/src/pages/privacy.astro",
+        "site/src/pages/trust.astro"
+      ],
+      "qualification": "Private tabs in an ordinary window use the original profile’s primary off-the-record profile until quit. Child tabs inherit that context. The demo models a cookie-based login on a fictional site, separate from regular cookies. Actual sites can expire or revoke a sign-in."
+    },
+    "records": {
+      "evidence": [
+        "chromium/blanc/private/private_tabs.h",
+        "chromium/patches/0011-in-window-private-tabs.patch",
+        "chromium/tests/fork-steps/private.mjs"
+      ],
+      "references": [
+        "site/src/pages/trust.astro"
+      ],
+      "qualification": "Private tabs are excluded from history, restoration, Recently closed and Sync. There is no promise of anonymity on the network or deletion of downloaded files."
+    },
+    "controls": {
+      "evidence": [
+        "chromium/blanc/island/overlay.html",
+        "chromium/blanc/island/overlay.js",
+        "chromium/blanc/island/index.html",
+        "chromium/blanc/island/renderer.js",
+        "chromium/blanc/browser/ui/blanc_prototype_ui.cc"
+      ],
+      "references": [
+        "site/src/data/blanc-2-shortcuts.mjs"
+      ],
+      "qualification": "The Island offers Private and /private. The platform shortcut can reuse an unused private Start Page in the current window. The private label closes the active tab only."
+    },
+    "search": {
+      "evidence": [
+        "chromium/blanc/island/overlay.js"
+      ],
+      "references": [
+        "site/src/pages/privacy.astro"
+      ],
+      "qualification": "The active private tab suppresses remote provider suggestions during typing. This does not hide a submitted search from its provider."
+    },
+    "blocker": {
+      "evidence": [
+        "chromium/blanc/services/blocker/blocking_policy.inc"
+      ],
+      "references": [
+        "site/src/pages/features/ad-blocking.astro"
+      ],
+      "qualification": "Site exceptions are resolved from the original profile’s preferences, even in a private tab."
+    }
+  },
+  "retiredFrom": "site/src/pages/features/private-tabs.astro",
+  "retiredWording": [
+    "A Blanc private tab: the island has a dashed outline and hollow tab dots with a 'private' quick-exit chip, in a slim band above Blanc's dark private page.",
+    "Use a private tab, then leave no history behind.",
+    "Pages you visit in a private tab stay out of Blanc's browsing history, so they do not become part of the local record.",
+    "Not waiting after a restart.",
+    "Private tabs are excluded from session restore and reopen-closed. They do not quietly return the next time you open Blanc.",
+    "The private chip on the island is a quick way to close the active private tab when you are finished.",
+    "Private does not mean anonymous.",
+    "Private tabs share one separate in-memory browsing session with other private tabs opened during the same Blanc run; they do not share cookies or site storage with regular tabs, and the private session is discarded when Blanc quits. Websites, downloads, your network, or an employer may still observe activity, and files you explicitly save remain on disk.",
+    "Private browsing tabs that stay out of the record.",
+    "Open one in a keystroke. Leave nothing behind.",
+    "One shortcut.",
+    "Press ⌘⇧N on a Mac or Ctrl+Shift+N on Windows and Linux, or type /private in the island.",
+    "Links stay private.",
+    "A link you open in a new tab from a private tab opens as a private tab too.",
+    "Permissions are forgotten.",
+    "Site permissions you allow in a private tab are forgotten when Blanc quits.",
+    "Downloads keep the file, not the list.",
+    "A file you download in a private tab stays where you saved it. Blanc lists the download only until you quit.",
+    "Blocking stays on.",
+    "Private tabs use Blanc Blocker, even when you choose uBlock Origin for regular tabs."
+  ],
+  "metadata": {
+    "title": "Private tabs | Browse privately in the same window in Blanc 2",
+    "description": "Open a private tab beside your regular tabs in Blanc 2. Try a second sign-in, see what stays out of history and learn when the private session ends."
+  },
+  "claims": [
+    {
+      "id": "guide-1",
+      "source": "site/src/pages/features/private-tabs.astro",
+      "exactWording": "Private tabs.",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "session"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-2",
+      "source": "site/src/pages/features/private-tabs.astro",
+      "exactWording": "Open a private tab right beside your regular tabs. The pages you visit there stay out of Blanc’s history.",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "session",
+        "records"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-3",
+      "source": "site/src/pages/features/private-tabs.astro",
+      "exactWording": "One site. Two logins.",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "session"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-4",
+      "source": "site/src/pages/features/private-tabs.astro",
+      "exactWording": "Mina is signed in on the regular tab. Sign in as Jules on either private tab, then switch between all three.",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "session"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-5",
+      "source": "site/src/pages/features/private-tabs.astro",
+      "exactWording": "Both private tabs share cookies in this profile. Your regular sign-in stays separate.",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "session"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-6",
+      "source": "site/src/pages/features/private-tabs.astro",
+      "exactWording": "Go private.",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "controls"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-7",
+      "source": "site/src/pages/features/private-tabs.astro",
+      "exactWording": "Open the Island and choose Private next to New tab. You can also type /private and press Enter.",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "controls"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-8",
+      "source": "site/src/pages/features/private-tabs.astro",
+      "exactWording": "Or press ⌘ Shift N on Mac or Ctrl Shift N on Windows and Linux.",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "controls"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-9",
+      "source": "site/src/pages/features/private-tabs.astro",
+      "exactWording": "Click the private label in the Island to close that tab. Even after you close the last private tab, you may still be signed in. Quit Blanc to clear the private session.",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "controls",
+        "session"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-10",
+      "source": "site/src/pages/features/private-tabs.astro",
+      "exactWording": "Links that open a new tab from a private page stay in the same private session. That tab shares cookies and site data with your other private tabs in this profile.",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "session"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-11",
+      "source": "site/src/pages/features/private-tabs.astro",
+      "exactWording": "No. Private tabs stay out of history, Recently closed and Sync. Blanc skips them when it restores your tabs after a restart.",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "records"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-12",
+      "source": "site/src/pages/features/private-tabs.astro",
+      "exactWording": "Blanc skips search suggestions from your provider while you type in a private tab. When you submit a search, your provider receives it.",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "search"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-13",
+      "source": "site/src/pages/features/private-tabs.astro",
+      "exactWording": "Yes. Regular and private tabs in the same profile share ad blocking exceptions. If you allow ads on a site in one, you allow them in both.",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "blocker"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-14",
+      "source": "site/src/pages/features/private-tabs.astro",
+      "exactWording": "Sites you visit can still identify you when you sign in. Your network or employer may see which sites you visit. Files you download stay on your device after you quit Blanc.",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "records"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-15",
+      "source": "site/src/pages/features/private-tabs.astro",
+      "exactWording": "Read the privacy policy.",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "records"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-16",
+      "source": "site/src/pages/features/private-tabs.astro",
+      "exactWording": "Try it in Blanc 2.",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "controls"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-17",
+      "source": "site/src/pages/features/private-tabs.astro",
+      "exactWording": "More on privacy and security.",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "records"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "description",
+      "source": "site/src/pages/features/private-tabs.astro",
+      "exactWording": "Open a private tab beside your regular tabs in Blanc 2. Try a second sign-in, see what stays out of history and learn when the private session ends.",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "session",
+        "records",
+        "controls"
+      ],
+      "verdict": "qualified"
+    }
+  ]
+}

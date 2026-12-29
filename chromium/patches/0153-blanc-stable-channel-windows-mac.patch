@@ -1,0 +1,133 @@
+diff --git a/chrome/browser/chrome_content_browser_client.cc b/chrome/browser/chrome_content_browser_client.cc
+--- a/chrome/browser/chrome_content_browser_client.cc
++++ b/chrome/browser/chrome_content_browser_client.cc
+@@ -3,6 +3,7 @@
+ // found in the LICENSE file.
+ 
+ #include "chrome/browser/chrome_content_browser_client.h"
++#include "blanc/buildflags.h"
+ #include "blanc/content/public/common/blanc_research_build.h"
+ #include "blanc/services/blocker/blocker_proxy.h"
+ #include "blanc/content/public/browser/blanc_url_loader_gate.h"
+@@ -5760,7 +5761,13 @@ ChromeContentBrowserClient::GetLPACCapabilityNameForNetworkService() {
+     case version_info::Channel::DEV:
+       return std::wstring(L"lpacChromeDevNetworkSandbox");
+     case version_info::Channel::STABLE:
++#if BUILDFLAG(BLANC_RELEASE_CHANNEL)
++      // Blanc: a name of its own, or Chrome's network service could read
++      // Blanc's data, and Blanc's could read Chrome's.
++      return std::wstring(L"lpacBlancNetworkSandbox");
++#else
+       return std::wstring(L"lpacChromeStableNetworkSandbox");
++#endif
+     case version_info::Channel::UNKNOWN:
+       return std::wstring(L"lpacChromeNetworkSandbox");
+   }
+diff --git a/chrome/browser/web_applications/os_integration/mac/apps_folder_support.mm b/chrome/browser/web_applications/os_integration/mac/apps_folder_support.mm
+--- a/chrome/browser/web_applications/os_integration/mac/apps_folder_support.mm
++++ b/chrome/browser/web_applications/os_integration/mac/apps_folder_support.mm
+@@ -19,6 +19,7 @@
+ #include "base/strings/sys_string_conversions.h"
+ #include "base/threading/scoped_blocking_call.h"
+ #include "base/version_info/channel.h"
++#include "build/branding_buildflags.h"
+ #include "chrome/browser/shell_integration.h"
+ #include "chrome/browser/shortcuts/platform_util_mac.h"
+ #include "chrome/browser/web_applications/os_integration/mac/icon_utils.h"
+@@ -39,9 +40,16 @@ std::atomic<bool> g_have_localized_app_dir_name{false};
+ 
+ base::FilePath GetLocalizableAppShortcutsSubdirName() {
+   static const char kChromiumAppDirName[] = "Chromium Apps.localized";
+-  static const char kChromeAppDirName[] = "Chrome Apps.localized";
+-  static const char kChromeCanaryAppDirName[] = "Chrome Canary Apps.localized";
+-
++  [[maybe_unused]] static const char kChromeAppDirName[] =
++      "Chrome Apps.localized";
++  [[maybe_unused]] static const char kChromeCanaryAppDirName[] =
++      "Chrome Canary Apps.localized";
++
++#if !BUILDFLAG(GOOGLE_CHROME_BRANDING)
++  // Blanc: a release is on the stable channel, but its web apps don't belong in
++  // Chrome's folder.
++  return base::FilePath(kChromiumAppDirName);
++#else
+   switch (chrome::GetChannel()) {
+     case version_info::Channel::UNKNOWN:
+       return base::FilePath(kChromiumAppDirName);
+@@ -52,6 +60,7 @@ base::FilePath GetLocalizableAppShortcutsSubdirName() {
+     default:
+       return base::FilePath(kChromeAppDirName);
+   }
++#endif
+ }
+ 
+ // Returns `~/Applications`, or an empty path on failure. If `create_if_missing`
+diff --git a/chrome/common/BUILD.gn b/chrome/common/BUILD.gn
+--- a/chrome/common/BUILD.gn
++++ b/chrome/common/BUILD.gn
+@@ -86,7 +86,7 @@ source_set("channel_info") {
+     "channel_info.h",
+   ]
+   deps = [ "//build:branding_buildflags" ]
+-  if (is_linux) {
++  if (is_linux || is_mac) {
+     deps += [ "//blanc:buildflags" ]
+   }
+   public_deps = [
+diff --git a/chrome/common/channel_info_mac.mm b/chrome/common/channel_info_mac.mm
+--- a/chrome/common/channel_info_mac.mm
++++ b/chrome/common/channel_info_mac.mm
+@@ -12,6 +12,7 @@
+ #include "base/check.h"
+ #include "base/no_destructor.h"
+ #include "base/strings/sys_string_conversions.h"
++#include "blanc/buildflags.h"
+ #include "build/branding_buildflags.h"
+ #include "components/version_info/version_info.h"
+ 
+@@ -152,7 +153,13 @@ version_info::Channel GetChannelByName(const std::string& channel) {
+   if (channel == "canary")
+     return version_info::Channel::CANARY;
+ #endif
++#if BUILDFLAG(BLANC_RELEASE_CHANNEL)
++  // Blanc: a release is stable, as on Windows (install_util.cc) and Linux
++  // (channel_info_posix.cc).
++  return version_info::Channel::STABLE;
++#else
+   return version_info::Channel::UNKNOWN;
++#endif
+ }
+ 
+ bool IsSideBySideCapable() {
+diff --git a/chrome/install_static/BUILD.gn b/chrome/install_static/BUILD.gn
+--- a/chrome/install_static/BUILD.gn
++++ b/chrome/install_static/BUILD.gn
+@@ -81,6 +81,11 @@ if (is_win) {
+   # This file contains utility functions that only depend on kernel32.
+   # Please don't add dependencies on other system libraries.
+   static_library("install_static_util") {
++    # Blanc: the release is Chromium's stable channel (install_util.cc). A plain
++    # define, because this library is built in more than one toolchain.
++    if (blanc_channel == "release") {
++      defines = [ "BLANC_WIN_STABLE_CHANNEL" ]
++    }
+     deps = [ "//base/version_info:generate_version_info" ]
+ 
+     public_configs = [ ":blanc_product_path" ]
+diff --git a/chrome/install_static/install_util.cc b/chrome/install_static/install_util.cc
+--- a/chrome/install_static/install_util.cc
++++ b/chrome/install_static/install_util.cc
+@@ -665,7 +665,13 @@ version_info::Channel GetChromeChannel() {
+   }
+ #endif
+ 
++#if defined(BLANC_WIN_STABLE_CHANNEL)
++  // Blanc: a release is stable. Chromium keeps unfinished extension APIs and
++  // Google's staging push server for builds on no known channel.
++  return version_info::Channel::STABLE;
++#else
+   return version_info::Channel::UNKNOWN;
++#endif
+ }
+ 
+ std::wstring GetChromeChannelName(bool with_extended_stable) {

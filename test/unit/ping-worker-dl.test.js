@@ -24,7 +24,7 @@ test('ping-worker dl pure logic', async (t) => {
   ];
 
   await t.test('targets are exactly the four site cards (no ambiguous mac)', () => {
-    assert.deepEqual([...DL_TARGETS].sort(), ['linux', 'mac-arm64', 'mac-x64', 'win']);
+    assert.deepEqual([...DL_TARGETS].sort(), ['beta', 'beta-linux-arm64-deb', 'beta-linux-arm64-rpm', 'beta-linux-x64-deb', 'beta-linux-x64-rpm', 'beta-win', 'linux', 'mac-arm64', 'mac-x64', 'win']);
   });
 
   await t.test('pickAsset mirrors site.js per-platform selection', () => {
@@ -78,3 +78,12 @@ test('ping-worker dl pure logic', async (t) => {
     }), null);
   });
 });
+
+test('no download is pinned, and pin lookups never reach the prototype', async () => {
+  const { PINNED_DOWNLOADS, pinnedDownload, DL_TARGETS } = await import('../../cloudflare/ping-worker/src/dl.js');
+  assert.deepEqual(Object.keys(PINNED_DOWNLOADS), []);
+  for (const target of DL_TARGETS) assert.equal(pinnedDownload(target), null, target);
+  assert.equal(pinnedDownload('__proto__'), null);
+  assert.equal(pinnedDownload('constructor'), null);
+});
+

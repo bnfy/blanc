@@ -6,24 +6,27 @@
 // button (revamp.css). It stays put while scrolling, because the homepage's
 // sticky scenes sit just below it.
 import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
 import { after, before, test } from 'node:test';
 import { chromium, webkit } from 'playwright';
 
 const baseURL = process.env.BLANC_SITE_URL || 'http://127.0.0.1:4322';
-const links = ['Browser', 'Privacy & Security', 'Patron', 'About', 'Support', 'Mail'];
-const linksAt = width => width <= 920 ? [] : links;
+const links = ['Browser', 'Blancmail', 'Privacy & Security', 'Support'];
+const linksAt = (width = 1440) => width <= 920 ? [] : links;
 let browser;
 before(async () => { browser = await (process.env.BLANC_SITE_BROWSER === 'webkit' ? webkit : chromium).launch(); });
 after(async () => { await browser?.close(); });
 
-async function openPage(path = '/', width = 1440, options = {}) {
+async function openPage(path = '/blanc-1/tour', width = 1440, options = {}) {
   const context = await browser.newContext({ viewport: { width, height: 900 }, reducedMotion: 'reduce', ...options });
   const page = await context.newPage();
   // No analytics or other remote requests leave these tests.
   await page.route('**/*', route => new URL(route.request().url()).origin === new URL(baseURL).origin ? route.continue() : route.abort());
   await page.addInitScript(() => { try { localStorage.setItem('measurement-consent-v2', 'denied'); } catch {} });
-  await page.goto(`${baseURL}${path}`);
-  await page.evaluate(() => document.fonts.ready);
+  if (path) {
+    await page.goto(`${baseURL}${path}`);
+    await page.evaluate(() => document.fonts.ready);
+  }
   return { page, context };
 }
 
@@ -36,7 +39,7 @@ const header = page => page.evaluate(() => {
     top: style.top,
     shown: [...bar.querySelectorAll('.revamp-nav-link')].filter(a => a.getClientRects().length).map(a => a.textContent.trim()),
     current: [...bar.querySelectorAll('[aria-current="page"]')].map(a => a.textContent.trim()),
-    cta: cta.getAttribute('href'),
+    cta: cta?.getAttribute('href') ?? null,
     home: bar.querySelector('.site-brand').getAttribute('href'),
     inBounds: [...bar.querySelectorAll('a, button')].filter(el => el.getClientRects().length)
       .every(el => { const r = el.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth; }),
@@ -44,45 +47,107 @@ const header = page => page.evaluate(() => {
   };
 });
 
-test('the header stays at the top, marks the current section and points Download at the right place', async () => {
+test('the header pronunciation plays under the deployed media policies', async () => {
+  // Astro preview does not apply Cloudflare Pages' _headers rules.
+  const headers = await readFile(new URL('../../site/dist/_headers', import.meta.url), 'utf8');
+  const blocks = headers.split(/\n(?=\S)/);
+  // Mail pages have no site header (December 9, 2026), so only the site-wide policy applies.
+  for (const [path, rule] of [['/blanc-1/tour', '/*']]) {
+    const block = blocks.find(block => block.startsWith(rule + '\n'));
+    const policy = block?.match(/^  Content-Security-Policy: (.+)$/m)?.[1];
+    assert.ok(policy, `Cloudflare policy for ${path}`);
+    const { page, context } = await openPage(path);
+    try {
+      await page.route(baseURL + path, async route => {
+        const response = await route.fetch();
+        await route.fulfill({ response, headers: { ...response.headers(), 'content-security-policy': policy } });
+      });
+      await page.reload();
+      await page.getByRole('button', { name: 'Hear how to pronounce Blanc' }).press('Enter');
+      await page.waitForFunction(() => {
+        const audio = document.querySelector('#blanc-pronunciation');
+        return audio?.ended || audio?.error;
+      });
+      const error = await page.locator('#blanc-pronunciation').evaluate(audio => audio.error?.message ?? null);
+      assert.equal(error, null, path);
+    } finally { await context.close(); }
+  }
+});
+
+test('the Blanc 1 header stays at the top and leaves download actions on the page', async () => {
   const { page, context } = await openPage();
   try {
-    for (const [path, current, cta] of [
-      ['/', [], '/download'], ['/features', ['Browser'], '/download'], ['/features/island', ['Browser'], '/download'],
-      ['/trust', ['Privacy & Security'], '/download'], ['/patron', ['Patron'], '/download'], ['/support', ['Support'], '/download'], ['/mail', ['Mail'], '/download'],
-      ['/download', [], '#download-options'],
-    ]) {
-      await page.goto(`${baseURL}${path}`);
-      const bar = await header(page);
-      assert.equal(bar.position, 'sticky', path);
-      assert.equal(bar.top, '0px', path);
-      assert.deepEqual(bar.shown, links, `${path}: all six links on desktop`);
-      assert.deepEqual(bar.current, current, `${path}: current section`);
-      assert.equal(bar.cta, cta, `${path}: Download target`);
-      assert.equal(bar.home, '/', path);
-    }
+    const bar = await header(page);
+    assert.equal(bar.position, 'sticky');
+    assert.equal(bar.top, '0px');
+    assert.deepEqual(bar.shown, links);
+    assert.deepEqual(bar.current, []);
+    assert.equal(bar.cta, null);
+    assert.equal(bar.home, '/');
   } finally { await context.close(); }
 });
 
 test('narrow windows fold the links behind Menu, and nothing overflows at any width', async () => {
   for (const width of [320, 390, 760, 768, 800, 920, 921, 1024, 1440]) {
-    const { page, context } = await openPage('/', width);
+    const { page, context } = await openPage('/blanc-1/tour', width);
     try {
-      for (const path of ['/', '/features', '/mail', '/download']) {
-        await page.goto(`${baseURL}${path}`);
-        const bar = await header(page);
-        assert.deepEqual(bar.shown, linksAt(width), `${width}px ${path}: visible links`);
-        assert.equal(await page.locator('.site-menu-toggle').isVisible(), width <= 920, `${width}px ${path}: Menu button`);
-        assert.equal(await page.locator('.site-nav-cta').isVisible(), true, `${width}px ${path}: Download stays in the bar`);
-        assert.equal(bar.inBounds, true, `${width}px ${path}: every control inside the viewport`);
-        assert.equal(bar.overflow, false, `${width}px ${path}: no horizontal overflow`);
-      }
+      const bar = await header(page);
+      assert.deepEqual(bar.shown, linksAt(width));
+      assert.equal(await page.locator('.site-menu-toggle').isVisible(), width <= 920);
+      assert.equal(await page.locator('.site-nav-cta').isVisible(), false);
+      assert.equal(bar.inBounds, true, width + 'px: controls inside viewport');
+      assert.equal(bar.overflow, false, width + 'px: no horizontal overflow');
     } finally { await context.close(); }
   }
 });
 
+test('the shared Blanc 2 header and footer logos match Home at each responsive size', async () => {
+  const { page, context } = await openPage('/');
+  try {
+    const logo = page.locator('header [aria-label="Blanc 2 home"] img');
+    const footerLogo = page.locator('#site-footer .word img');
+    const left = mark => mark.evaluate(img => Math.round(img.getBoundingClientRect().left));
+    const top = mark => mark.evaluate(img => Math.round(img.getBoundingClientRect().top + scrollY));
+    const sizes = async () => {
+      const result = [];
+      for (const width of [320, 390, 580, 581, 700, 760, 761, 1024, 1440, 1920, 2200]) {
+        await page.setViewportSize({ width, height: 900 });
+        const size = await logo.evaluate(img => [img.offsetWidth, img.offsetHeight]);
+        result.push([width, ...size, await left(logo), await top(logo), await left(footerLogo)]);
+      }
+      return result;
+    };
+    const home = await sizes();
+    await page.goto(baseURL + '/changelog');
+    assert.deepEqual(await sizes(), home);
+  } finally { await context.close(); }
+});
+
+test('Download keeps one compact header with Blancmail, search and an unobstructed primary installer', async () => {
+  const { page, context } = await openPage('/download#beta');
+  try {
+    const header = page.locator('.dl-header');
+    assert.equal(await header.locator('.dl-brand').getAttribute('href'), '/');
+    assert.equal(await header.locator('a[href="/mail"]').innerText(), 'Blancmail');
+    assert.equal(await header.locator('a[href*="download"]').count(), 0);
+    for (const width of [320, 390, 760, 768, 800, 920, 921, 1024, 1440]) {
+      await page.setViewportSize({ width, height: 900 });
+      for (const path of ['/features', '/support', '/mail']) {
+        assert.ok(await header.locator('a[href="' + path + '"]').isVisible(), path + ' at ' + width);
+      }
+      assert.ok(await header.locator('[data-site-search]').isVisible());
+      assert.ok(await header.evaluate(el => [...el.querySelectorAll('a, button')].every(control => {
+        const rect = control.getBoundingClientRect();
+        return rect.left >= 0 && rect.right <= innerWidth;
+      })));
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
+      assert.ok(await page.locator('#beta a[data-download-link]').isVisible());
+    }
+  } finally { await context.close(); }
+});
+
 test('Menu opens every link, reports its state, and closes with Escape', async () => {
-  const { page, context } = await openPage('/features', 390);
+  const { page, context } = await openPage('/blanc-1/tour', 390);
   try {
     const toggle = page.locator('.site-menu-toggle');
     assert.equal(await toggle.getAttribute('aria-expanded'), 'false');
@@ -100,7 +165,7 @@ test('Menu opens every link, reports its state, and closes with Escape', async (
 });
 
 test('without scripting, narrow windows keep every link in the bar', async () => {
-  const { page, context } = await openPage('/features', 390, { javaScriptEnabled: false });
+  const { page, context } = await openPage('/blanc-1/tour', 390, { javaScriptEnabled: false });
   try {
     const bar = await header(page);
     assert.deepEqual(bar.shown, links);
@@ -124,7 +189,7 @@ const browserPanel = page => page.evaluate(() => {
 
 test('the Browser menu opens on click with Download and Features, and closes with Escape or a click outside', async () => {
   for (const width of [921, 1024, 1440]) {
-    const { page, context } = await openPage('/trust', width);
+    const { page, context } = await openPage('/blanc-1/tour', width);
     try {
       const trigger = page.locator('[data-browser-trigger]');
       assert.equal(await trigger.getAttribute('role'), 'button');
@@ -136,8 +201,16 @@ test('the Browser menu opens on click with Download and Features, and closes wit
       assert.equal(open.open, true, `${width}px: click opens it`);
       assert.equal(open.expanded, 'true');
       assert.equal(open.inBounds, true, `${width}px: panel inside the viewport`);
-      assert.equal(new URL(page.url()).pathname, '/trust', 'the trigger does not navigate');
-      assert.deepEqual(open.links.map(([label]) => label), ['macOS', 'Windows', 'Linux', 'The Island', 'Blanc Spaces', 'Tab groups', 'Ad and tracker blocking', 'Private tabs', 'Glance', 'Start Page', 'All features', 'Blanc vs. Chrome']);
+      assert.equal(new URL(page.url()).pathname, '/blanc-1/tour', 'the trigger does not navigate');
+      assert.deepEqual(open.links.map(([label]) => label), ['macOS', 'Windows', 'Linux', 'iPhone and iPad', 'The Island', 'Blanc Spaces', 'Tab groups', 'Ad and tracker blocking', 'Private tabs', 'Glance', 'Start Page', 'All features', 'Blanc vs. Chrome', 'Compare browsers', 'Switching from Arc']);
+      // All features is the panel's one primary button, and the download links are bold.
+      const styled = await page.evaluate(() => ({
+        primary: [...document.querySelectorAll('#site-browser-panel .site-browser-cta')].map(a => [a.textContent.trim(), new URL(a.href).pathname, getComputedStyle(a).borderRadius]),
+        downloadWeights: [...document.querySelectorAll('#site-browser-panel .site-browser-downloads a')].map(a => getComputedStyle(a).fontWeight),
+      }));
+      assert.deepEqual(styled.primary.map(([label, path]) => [label, path]), [['All features', '/features']], `${width}px: one primary button`);
+      assert.notEqual(styled.primary[0][2], '0px', `${width}px: drawn as a pill`);
+      assert.deepEqual(styled.downloadWeights, ['600', '600', '600', '600'], `${width}px: bold download links`);
       await page.keyboard.press('Escape');
       assert.equal((await browserPanel(page)).open, false, 'Escape closes it');
       assert.equal(await page.evaluate(() => document.activeElement?.hasAttribute('data-browser-trigger')), true, 'focus returns to Browser');
@@ -150,7 +223,7 @@ test('the Browser menu opens on click with Download and Features, and closes wit
 });
 
 test('every Browser menu link reaches a page', async () => {
-  const { page, context } = await openPage('/trust');
+  const { page, context } = await openPage('/blanc-1/tour');
   try {
     for (const [label, href] of (await browserPanel(page)).links) {
       const response = await page.request.get(`${baseURL}${href.replace(/#.*/, '') || '/'}`);
@@ -160,7 +233,7 @@ test('every Browser menu link reaches a page', async () => {
 });
 
 test('in the phone menu, Browser opens its links in place without closing Menu', async () => {
-  const { page, context } = await openPage('/trust', 390);
+  const { page, context } = await openPage('/blanc-1/tour', 390);
   try {
     await page.locator('.site-menu-toggle').click();
     await page.locator('[data-browser-trigger]').click();
@@ -175,7 +248,7 @@ test('in the phone menu, Browser opens its links in place without closing Menu',
 });
 
 test('without scripting, Browser is a link to the Features page', async () => {
-  const { page, context } = await openPage('/trust', 1440, { javaScriptEnabled: false });
+  const { page, context } = await openPage('/blanc-1/tour', 1440, { javaScriptEnabled: false });
   try {
     assert.equal(await page.locator('[data-browser-trigger]').getAttribute('href'), '/features');
     assert.equal((await browserPanel(page)).open, false);
@@ -183,9 +256,9 @@ test('without scripting, Browser is a link to the Features page', async () => {
 });
 
 test('no page offers a dark mode toggle', async () => {
-  const { page, context } = await openPage('/');
+  const { page, context } = await openPage(null);
   try {
-    for (const path of ['/', '/features', '/download', '/trust']) {
+    for (const path of ['/', '/blanc-1/tour', '/features', '/download', '/trust']) {
       await page.goto(`${baseURL}${path}`);
       assert.equal(await page.locator('#home-appearance').count(), 0, `${path}: no toggle`);
     }
@@ -193,7 +266,7 @@ test('no page offers a dark mode toggle', async () => {
 });
 
 test('the header stays in view while the page scrolls', async () => {
-  const { page, context } = await openPage('/', 1440, { reducedMotion: 'no-preference' });
+  const { page, context } = await openPage('/blanc-1/tour', 1440, { reducedMotion: 'no-preference' });
   try {
     const top = () => page.evaluate(() => document.querySelector('.site-header').getBoundingClientRect().top);
     for (let i = 0; i < 8; i++) { await page.mouse.wheel(0, 400); await page.waitForTimeout(60); }

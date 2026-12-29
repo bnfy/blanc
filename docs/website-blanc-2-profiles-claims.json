@@ -1,0 +1,307 @@
+{
+  "reviewed": "2026-12-24",
+  "releases": {
+    "mac": {
+      "publicRelease": "chromium-beta-2.0.0-beta.32",
+      "sourceSha": "a13899d78b8fbfcb625ec3ed77cb5b1c18c215ae",
+      "releaseEvidence": "docs/website-blanc-beta-2.0.0-beta.32-claims.json"
+    },
+    "windows": {
+      "publicRelease": "chromium-beta-windows-161.0.8219.977",
+      "sourceSha": "00e16b9b68dfdc90d2a89e8a7af89a3d8d20c887",
+      "releaseEvidence": "docs/website-blanc-beta-windows-161.0.8219.977-claims.json"
+    },
+    "linux": {
+      "publicRelease": "chromium-beta-linux-161.0.8219.982",
+      "sourceSha": "f787ecbd504d7a4eed8cc33170eb8fb2275e4067",
+      "releaseEvidence": "docs/website-blanc-beta-linux-161.0.8219.982-claims.json"
+    }
+  },
+  "evidenceGroups": {
+    "desktop": {
+      "evidence": [
+        "chromium/tests/fork-steps/profiles.mjs",
+        "chromium/patches/0027-blanc-profiles.patch",
+        "chromium/blanc/browser/ui/chromium_settings_handler.inc"
+      ],
+      "qualification": "This guide covers the desktop beta. Personal and Studio are example profile names. The interactive sample never opens an account or changes user data."
+    },
+    "setup": {
+      "evidence": [
+        "chromium/blanc/island/overlay.js",
+        "chromium/patches/0027-blanc-profiles.patch",
+        "chromium/blanc/browser/ui/chromium_settings_handler.inc",
+        "chromium/tests/fork-steps/profiles.mjs"
+      ],
+      "qualification": "The Profiles row in Settings opens the native picker, with Add followed by profile customization. The labels in this guide are English."
+    },
+    "separate": {
+      "evidence": [
+        "chromium/tests/fork-steps/profiles.mjs"
+      ],
+      "qualification": "Two profiles can use the same site with different cookies and local storage. The demo illustrates these sessions and each profile’s own Favorites. No isolation from a person who can use the same OS account is promised."
+    },
+    "spaces": {
+      "evidence": [
+        "chromium/blanc/island/workspace-ui.js",
+        "chromium/blanc/island/host.js",
+        "chromium/blanc/browser/ui/spaces_across_profiles.inc",
+        "chromium/tests/native-spaces-across-profiles.mjs"
+      ],
+      "qualification": "In regular windows the menu can list Spaces owned by other local profiles. Opening one uses a window of the owning profile."
+    },
+    "sync": {
+      "evidence": [
+        "chromium/blanc/browser/sync/desktop_sync_service.cc",
+        "chromium/patches/0042-blanc-sync-settings.patch"
+      ],
+      "qualification": "The desktop sync service requires the initial regular profile. Independent profiles are local."
+    },
+    "removal": {
+      "evidence": [
+        "chromium/tests/fork-steps/profiles.mjs",
+        "chromium/patches/0027-blanc-profiles.patch",
+        "chromium/blanc/browser/ui/spaces_across_profiles.inc"
+      ],
+      "qualification": "The native picker has a confirmation dialog. Removing a named profile closes its windows and removes the local profile. No typed-name requirement or guarantee of file erasure is made."
+    }
+  },
+  "retiredFrom": "site/src/pages/features/profiles.astro",
+  "retiredWording": [
+    "Separate browsing identities. Keep every window independent.",
+    "Keep a work login separate from your personal browsing, and give each window its own tabs. Local profiles create distinct browsing identities without requiring an account.",
+    "Create and manage local profile windows in Settings.",
+    "Sign into the same site in different profiles.",
+    "Personal is permanent and keeps your existing Blanc data. In Settings, name another profile and choose Create profile window.",
+    "Keep browsing data separate",
+    "Named profiles isolate cookies, site data, Favorites, history, download metadata, and remembered permissions. Their ordinary and private sessions are separate from other profiles.",
+    "Open more than one window",
+    "Each native window owns its tabs, groups, Island panel, and Recently Closed list. Saved windows return to their associated profile after relaunch.",
+    "The Studio profile opens its own window without Personal’s tabs or Favorites. Device-level preferences and blocking totals remain shared.",
+    "A profile is a browsing identity on this device.",
+    "Device preferences stay consistent",
+    "Appearance, network and privacy preferences, usage-measurement choices, and Patron status remain shared across the device.",
+    "Sync belongs to Personal",
+    "Sync is available only to Personal. Creating a named profile does not create another synced identity.",
+    "Deleting a named profile requires its exact name. It closes that profile’s windows and removes its browsing data and saved workspaces. Files you downloaded remain on disk; Personal cannot be deleted.",
+    "Separate site data, not separate operating-system users.",
+    "Profiles separate browsing identities inside Blanc. They are not password-protected vaults or a security boundary against someone who can use your device account. Named profile data stays on this device.",
+    "Make room for the way you browse.",
+    "Local Profiles and Multiple Windows | Blanc Browser",
+    "Separate cookies, site data, Favorites, history, and permissions with Blanc’s local profiles. Use independent windows, with no account required.",
+    "Blanc Settings showing Personal and a separate named local profile.",
+    "A separate Studio profile window with an empty tab set and no Personal Favorites.",
+    "Deleting a named profile requires its exact name. It closes that profile’s windows and removes its browsing data and saved spaces. Files you downloaded remain on disk; Personal cannot be deleted.",
+    "Keep work logins apart from your personal browsing, with no account needed."
+  ],
+  "metadata": {
+    "title": "Profiles | Separate work and personal accounts in Blanc 2",
+    "description": "Use two accounts on the same site in Blanc 2. Create a local profile, open its window and see how sign-ins, Favorites and Spaces work across profiles."
+  },
+  "claims": [
+    {
+      "id": "guide-1",
+      "source": "site/src/pages/features/profiles.astro",
+      "exactWording": "Profiles.",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "desktop"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-2",
+      "source": "site/src/pages/features/profiles.astro",
+      "exactWording": "Stay signed in to two accounts on the same site. Give work its own window and keep your personal tabs and Favorites close by.",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "separate"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-3",
+      "source": "site/src/pages/features/profiles.astro",
+      "exactWording": "One site. Two inboxes.",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "desktop"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-4",
+      "source": "site/src/pages/features/profiles.astro",
+      "exactWording": "Each profile keeps its own cookies, site data and Favorites. Sign in to your work account in Studio and your personal inbox stays open in Personal.",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "separate"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-5",
+      "source": "site/src/pages/features/profiles.astro",
+      "exactWording": "Switch between the two sample windows to see what changes.",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "desktop"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-6",
+      "source": "site/src/pages/features/profiles.astro",
+      "exactWording": "Make a profile.",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "setup"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-7",
+      "source": "site/src/pages/features/profiles.astro",
+      "exactWording": "What stays separate?",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "separate"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-8",
+      "source": "site/src/pages/features/profiles.astro",
+      "exactWording": "Use a profile for a different sign-in. Use Spaces for different sets of tabs that share a sign-in. You can keep several Spaces in each profile.",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "separate",
+        "spaces"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-9",
+      "source": "site/src/pages/features/profiles.astro",
+      "exactWording": "Choose a profile in the picker to open its window. If you already have both windows open, switch between them as usual.",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "setup"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-10",
+      "source": "site/src/pages/features/profiles.astro",
+      "exactWording": "The Island’s Spaces menu also lists Spaces by profile. Choose one from another profile and Blanc opens it in that profile’s window.",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "spaces"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-11",
+      "source": "site/src/pages/features/profiles.astro",
+      "exactWording": "A second window in the same profile gives you another set of tabs with the same site sign-ins. For a second account, open a different profile.",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "separate"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-12",
+      "source": "site/src/pages/features/profiles.astro",
+      "exactWording": "Blanc Sync is available in a regular window of your default profile. Additional profiles stay on this computer.",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "sync"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-13",
+      "source": "site/src/pages/features/profiles.astro",
+      "exactWording": "Anyone using your computer account can choose a profile in the picker. If you share a computer, use separate computer accounts to keep your browsing private.",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "setup",
+        "separate"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-14",
+      "source": "site/src/pages/features/profiles.astro",
+      "exactWording": "Open the menu on its card in the picker and choose the delete option. Check the profile name before you confirm. Removing a profile closes its windows and deletes its local browsing data.",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "removal"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-15",
+      "source": "site/src/pages/features/profiles.astro",
+      "exactWording": "Try it in Blanc 2.",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "desktop"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-16",
+      "source": "site/src/pages/features/profiles.astro",
+      "exactWording": "Using Blanc 1? Read the original guide.",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "desktop"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "description",
+      "source": "site/src/pages/features/profiles.astro",
+      "exactWording": "Use two accounts on the same site in Blanc 2. Create a local profile, open its window and see how sign-ins, Favorites and Spaces work across profiles.",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "desktop",
+        "separate",
+        "spaces"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "key-step-1",
+      "source": "site/src/pages/features/profiles.astro",
+      "exactWording": "Open Settings Type /settings in the Island and press Enter.",
+      "subject": "Profile setup",
+      "evidenceGroups": [
+        "setup"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "key-step-2",
+      "source": "site/src/pages/features/profiles.astro",
+      "exactWording": "Find the profile picker Choose Profiles in the sidebar, then click the Profiles row.",
+      "subject": "Profile setup",
+      "evidenceGroups": [
+        "setup"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "key-step-3",
+      "source": "site/src/pages/features/profiles.astro",
+      "exactWording": "Choose Add Give the profile a name like Studio and click Done. Sign in to your sites in the new window.",
+      "subject": "Profile setup",
+      "evidenceGroups": [
+        "setup"
+      ],
+      "verdict": "qualified"
+    }
+  ]
+}

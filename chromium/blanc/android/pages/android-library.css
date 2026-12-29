@@ -1,0 +1,193 @@
+/* Blanc for Android. Both documents use the shared phone layout. The
+   native Island floats over them and can move to either edge. */
+:root {
+  --fav-island-above: 0px;
+  --fav-island-below: 68px;
+}
+:root[data-island="top"] {
+  --fav-island-above: 68px;
+  --fav-island-below: 0px;
+}
+:root[data-platform="ios"] body.sheet .page:is(.fav-page, :has(#clearAll)) {
+  max-width: 760px;
+  margin-inline: auto;
+  padding-bottom: calc(28px + var(--fav-island-below) + env(safe-area-inset-bottom));
+}
+:root[data-platform="ios"] body.sheet .page:has(#clearAll) > h1,
+#favBack[hidden] + #favTitle {
+  margin: 0;
+  color: var(--ink);
+  font: 900 clamp(25px, 8vw, 38px)/1.2 var(--font-text);
+  font-variation-settings: "ROND" 10 !important;
+  letter-spacing: -0.025em;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+.page > h1::after,
+#favBack[hidden] + #favTitle::after {
+  content: "";
+  display: inline-block;
+  width: .86em;
+  height: .86em;
+  margin-left: .14em;
+  vertical-align: .14em;
+  background: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 20 20%22 fill='%23f04a0a'%3E%3Cpath d='M2 13C1 12 3 1 5 1Q8 1 7 4L3 13ZM7 14C6 13 14 3 16 4Q19 6 16 8L8 14ZM10 17Q19 12 19 16Q20 18 16 18L10 18Z'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+#favBack[hidden] + #favTitle::after {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 20 20%22 fill='%23ff8a38'%3E%3Cpath d='M10 17Q1 11 1.8 6Q3 .4 9 5Q15 .5 18 5Q20 10 10 17Z'/%3E%3Cpath d='M3 7L6 4M3 10L9 5M5 12L14 4M6 14L17 5M8 16L18 8M10 17L16 12' stroke='%23f04a0a' stroke-width='1.85' stroke-linecap='round'/%3E%3C/svg%3E");
+  vertical-align: .02em;
+}
+
+/* History is the pinned page. Place Clear all next to the title, leaving
+   one full-width search field and the original day groups below. */
+:root[data-platform="ios"] body.sheet .page:has(#clearAll) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) fit-content(42%);
+  align-items: center;
+  padding-top: calc(16px + var(--fav-island-above));
+  row-gap: 12px;
+}
+:root[data-platform="ios"] body.sheet .toolbar-row { display: contents; }
+#clearAll {
+  grid-area: 1 / 2;
+  min-height: 48px;
+  padding-inline: 12px;
+  background: transparent;
+  color: var(--text-dim);
+  font-weight: 600;
+  white-space: normal;
+}
+#clearAll:active { background: var(--selected); }
+#search {
+  grid-area: 2 / 1 / auto / -1;
+  width: 100%;
+  min-width: 0;
+  height: 52px;
+  padding: 0 18px 0 50px;
+  border-radius: 28px;
+  border: none;
+  color: var(--ink);
+  background: var(--surface);
+  font: 450 16px/1.3 var(--font-text);
+}
+#search::placeholder { color: var(--secondary); opacity: 1; }
+#search:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+/* Hairline icons, MIT, Copyright 2026 Hairline UI. */
+.page:has(#clearAll)::before {
+  content: "";
+  grid-area: 2 / 1;
+  width: 22px;
+  height: 22px;
+  margin-inline-start: 16px;
+  pointer-events: none;
+  z-index: 1;
+  background: var(--glyph);
+  mask: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 20 20%22 fill='none' stroke='black' stroke-width='1.5' stroke-linejoin='round' stroke-linecap='round'%3E%3Ccircle cx='8.59' cy='8.59' r='7.01'/%3E%3Cpath d='M13.93 13.93 L17.57 17.57'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+#list {
+  grid-column: 1 / -1;
+  min-width: 0;
+  display: block;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+#list .day-heading {
+  margin: 24px 6px 10px;
+  color: var(--text);
+  font: 700 17px/1.3 var(--font-text);
+}
+#list .day-heading:first-child { margin-top: 10px; }
+#list .row {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  border-radius: 0;
+  min-height: 72px;
+  padding: 6px 4px 6px 14px;
+  background: var(--surface-raised);
+}
+#list .day-heading + .row {
+  border-top-left-radius: 24px;
+  border-top-right-radius: 24px;
+}
+#list .row:last-child, #list .row:has(+ .day-heading) {
+  border-bottom-left-radius: 24px;
+  border-bottom-right-radius: 24px;
+}
+#list .row + .row::before {
+  content: "";
+  position: absolute;
+  inset: 0 16px auto 66px;
+  height: 1px;
+  background: var(--card-border);
+}
+#list .row-icon {
+  flex-basis: 40px;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  font: 720 17px/1 var(--font-text);
+  background: var(--subtle-fill);
+  color: var(--glyph);
+}
+#list .row-icon img { width: 22px; height: 22px; }
+#list .main { padding: 0; }
+#list .title { font: 600 16px/1.3 var(--font-text); }
+#list .title::after {
+  content: "";
+  position: absolute;
+  inset: 0 52px 0 0;
+}
+#list .row:has(.title:active) { background: var(--selected); }
+#list .url, #list .meta { font: 430 13px/1.35 var(--font-text); }
+#list .meta { visibility: visible; white-space: nowrap; font-variant-numeric: tabular-nums; }
+#list .row .actions {
+  position: static;
+  transform: none;
+  padding: 0;
+  background: none;
+  opacity: 1;
+}
+#list .actions .danger {
+  display: grid;
+  place-content: center;
+  height: 48px;
+  width: 48px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  color: var(--secondary);
+  background: transparent;
+  font-size: 0;
+}
+#list .actions .danger::before {
+  content: "";
+  width: 20px;
+  height: 20px;
+  background: currentColor;
+  mask: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 20 20%22 fill='none' stroke='black' stroke-width='1.5' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath d='M4.8 4.8 L15.2 15.2 M15.2 4.8 L4.8 15.2'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+#list .actions .danger:active { background: var(--selected); }
+#list .empty, .fav-page .fav-empty {
+  margin: 0;
+  padding: 56px 20px;
+  border: none;
+  background: transparent;
+  color: var(--secondary);
+  font: 500 16px/1.45 var(--font-text);
+  text-align: center;
+}
+#list .empty::before, .fav-empty::before {
+  content: "";
+  display: block;
+  width: 42px;
+  height: 42px;
+  margin: 0 auto 12px;
+  background: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 20 20%22 fill='%23f04a0a'%3E%3Cpath d='M2 13C1 12 3 1 5 1Q8 1 7 4L3 13ZM7 14C6 13 14 3 16 4Q19 6 16 8L8 14ZM10 17Q19 12 19 16Q20 18 16 18L10 18Z'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+.fav-empty::before { background-image: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 20 20%22 fill='%23ff8a38'%3E%3Cpath d='M10 17Q1 11 1.8 6Q3 .4 9 5Q15 .5 18 5Q20 10 10 17Z'/%3E%3Cpath d='M3 7L6 4M3 10L9 5M5 12L14 4M6 14L17 5M8 16L18 8M10 17L16 12' stroke='%23f04a0a' stroke-width='1.85' stroke-linecap='round'/%3E%3C/svg%3E"); }
+@media (max-width: 360px) {
+  #list .row { gap: 6px; padding-left: 8px; }
+  #list .row-icon { flex-basis: 32px; width: 32px; height: 32px; }
+}

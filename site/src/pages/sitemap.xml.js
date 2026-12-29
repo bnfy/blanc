@@ -8,12 +8,12 @@ import whatsNew from '../data/whats-new.json';
 import releases from '../data/releases.json';
 import { publishedPages } from '../lib/whats-new.mjs';
 
-const MANIFEST = ['/', '/download', '/mail', '/mail/pricing', '/mail/download', '/mail/support', '/mail/privacy', '/mail/terms', '/support', '/trust', '/changelog', '/roadmap', '/about', '/privacy', '/terms', '/media', '/ambassadors', '/patron', '/arc-alternative', '/ublock-origin-after-chrome', '/features', '/bangs', ...topics.map(topic => `/features/${topic.id}`)];
+const MANIFEST = ['/', '/blanc-1', '/download', '/mail', '/mail/address', '/mail/compare', '/mail/reserve', '/mail/privacy', '/mail/terms', '/support', '/trust', '/changelog', '/roadmap', '/about', '/privacy', '/terms', '/media', '/ambassadors', '/patron', '/arc-alternative', '/compare', '/ublock-origin-after-chrome', '/features', '/bangs', ...topics.filter(topic => !topic.supportOnly).map(topic => `/features/${topic.slug ?? topic.id}`)];
 
 // /whats-new only forwards to the newest page; each release's page is listed
 // from the data, since the route itself is one dynamic file.
-const UNLISTED = new Set(['/404', '/import-tabs', '/[...legacy]', '/whats-new/', '/whats-new/[release]']);
-const WHATS_NEW = publishedPages(whatsNew, releases).map((page) => `/whats-new/${page.release}`);
+const UNLISTED = new Set(['/blanc-1/tour', '/404', '/import-tabs', '/pair', '/mail/survey', '/mail/reserve/release', '/mail/keep', '/mail/keep/done', '/[player]', '/[...legacy]', '/whats-new/', '/whats-new/[release]']);
+const WHATS_NEW = publishedPages(whatsNew, releases).filter((page) => !page.upcoming).map((page) => `/whats-new/${page.release}`);
 
 const SITE = SITE_ORIGIN;
 

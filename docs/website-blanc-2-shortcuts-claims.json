@@ -1,0 +1,783 @@
+{
+  "reviewed": "2026-12-24",
+  "scope": "Blanc 2 desktop shortcut guide. The website tests compare keys and command names directly with the tagged sources. Directory subject, source and verdict apply to each action and its optional note.",
+  "releases": {
+    "mac": {
+      "publicRelease": "chromium-beta-2.0.0-beta.31",
+      "sourceSha": "1768d68f1c5842fdbca098450a7546fefdbe6cbb",
+      "releaseEvidence": "docs/website-blanc-beta-2.0.0-beta.31-claims.json"
+    },
+    "windows": {
+      "publicRelease": "chromium-beta-windows-161.0.8219.977",
+      "sourceSha": "00e16b9b68dfdc90d2a89e8a7af89a3d8d20c887",
+      "releaseEvidence": "docs/website-blanc-beta-windows-161.0.8219.977-claims.json"
+    },
+    "linux": {
+      "publicRelease": "chromium-beta-linux-161.0.8219.976",
+      "sourceSha": "02ddec76a364ff1825d15632b8969dc188ef1d96",
+      "releaseEvidence": "docs/website-blanc-beta-linux-161.0.8219.976-claims.json"
+    }
+  },
+  "evidenceGroups": {
+    "keyboard": {
+      "evidence": [
+        "chromium/blanc/shortcuts.json",
+        "chromium/blanc/island/shortcuts-table.js",
+        "chromium/blanc/browser/ui/blanc_shortcuts_table.h",
+        "chromium/blanc/browser/ui/blanc_shortcuts_mac.mm",
+        "chromium/blanc/browser/ui/blanc_shortcuts_aura.cc",
+        "chromium/blanc/island/host.js",
+        "chromium/PLATFORMS.md"
+      ],
+      "qualification": "Default shortcuts in the desktop Island window. The shortcut sheet groups number keys as 1–9 and the binding registry also accepts equals to zoom in. Windows and Linux have matching tables."
+    },
+    "navigation": {
+      "evidence": [
+        "chromium/blanc/island/overlay.js",
+        "chromium/blanc/island/host.js",
+        "chromium/blanc/browser/ui/blanc_prototype_ui.cc",
+        "chromium/patches/0031-blanc-glance.patch"
+      ],
+      "qualification": "Tab selection and movement use focused rows. SelectIslandSlot uses groups if present. Glance has a toggle shortcut and a separate picker command.",
+      "references": [
+        "site/src/pages/download.astro",
+        "site/src/data/support-products.json",
+        "site/src/components/guides/command-palette.astro"
+      ]
+    },
+    "commands": {
+      "evidence": [
+        "chromium/blanc/island/overlay.js",
+        "chromium/blanc/island/host.js",
+        "chromium/blanc/browser/ui/blanc_prototype_ui.cc",
+        "chromium/blanc/island/workspace-ui.js",
+        "chromium/blanc/island/clean-link.js",
+        "chromium/blanc/browser/ui/browser_api/appearance.cc",
+        "chromium/blanc/browser/ui/browser_api/theme_choice.h"
+      ],
+      "qualification": "Island slash commands in regular desktop browsing. Availability depends on active tab, profile, sync and site. The overlay offers /workspace as an alias for /space. Private tabs hide /send. /clear expires local visits in a regular window."
+    },
+    "bangs": {
+      "evidence": [
+        "chromium/blanc/island/pages/bangs-catalog.js",
+        "chromium/blanc/island/overlay.js",
+        "chromium/blanc/island/host.js"
+      ],
+      "qualification": "With Bangs enabled and the built-in !w mapping, the query goes to Wikipedia. This is a site search, not a slash command."
+    }
+  },
+  "exclusions": {
+    "/1password": "The host omits fillLoginFromOnePassword. The shortcut registry also excludes the native fill chord.",
+    "/dark-site": "The host omits toggleDarkSiteOnActiveSite. The Island filters it out even though the sheet includes a label.",
+    "/patron": "Listed in the overlay, but its Settings request passes patron to SettingsSheetURL, which rejects that section. The separate Patron invitation uses help."
+  },
+  "retiredFrom": "site/src/pages/features/command-palette.astro",
+  "retiredWording": [
+    "Reach the tab you just closed or the set you saved.",
+    "Use Recently Closed to pick a tab or group, or Blanc Spaces to switch saved sets.",
+    "Live provider suggestions appear alongside local matches when enabled. For search text, Enter opens the highlighted result. A strong match from your tabs, Favorites, history or groups can come first. Choose the search result showing your exact text to search the web. Provider suggestions can be turned off before first use or later in Settings.",
+    "The same input gets you to the next thing.",
+    "Find a tab with a few letters.",
+    "The Quick Switcher matches across open tabs, favorites, browsing history, and named groups. Choose a result to focus it without sorting through a tab strip.",
+    "Search with the engine you chose.",
+    "Run a browser action with /.",
+    "Type / to see commands for everyday browser work, including /private, /find, /group work, and /allow-ads.",
+    "Keep the page where it is.",
+    "The command palette floats over the page instead of moving content to make room. Dismiss it with Escape when you are done.",
+    "Switch the session. Change the browser. Stay in context.",
+    "The command palette brings search, tab switching, and browser actions into one repeatable gesture. It is designed to shorten the trip between what you are reading and what you need to do next."
+  ],
+  "metadata": {
+    "title": "Keyboard shortcuts & commands — Blanc 2",
+    "description": "Find Blanc 2 keyboard shortcuts for Mac, Windows and Linux. Search by action, key or slash command and see what to type in the Island."
+  },
+  "claims": [
+    {
+      "id": "guide-1",
+      "source": "site/src/pages/features/command-palette.astro",
+      "exactWording": "Keyboard shortcuts & commands.",
+      "subject": "Blanc 2 Chromium desktop",
+      "evidenceGroups": [
+        "keyboard"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-2",
+      "source": "site/src/pages/features/command-palette.astro",
+      "exactWording": "Press ⌘ / in Blanc 2 to see your shortcuts. To run a command, press ⌘ L and type / in the Island.",
+      "subject": "Blanc 2 Chromium desktop",
+      "evidenceGroups": [
+        "keyboard"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-3",
+      "source": "site/src/pages/features/command-palette.astro",
+      "exactWording": "Press Ctrl / in Blanc 2 to see your shortcuts. To run a command, press Ctrl L and type / in the Island.",
+      "subject": "Blanc 2 Chromium desktop",
+      "evidenceGroups": [
+        "keyboard"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-4",
+      "source": "site/src/pages/features/command-palette.astro",
+      "exactWording": "Find a shortcut or command",
+      "subject": "Blanc 2 Chromium desktop",
+      "evidenceGroups": [
+        "keyboard"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-5",
+      "source": "site/src/pages/features/command-palette.astro",
+      "exactWording": "Type it in the Island.",
+      "subject": "Blanc 2 Chromium desktop",
+      "evidenceGroups": [
+        "commands"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-6",
+      "source": "site/src/pages/features/command-palette.astro",
+      "exactWording": "Type the command, then press Enter or Return to run the first match. Replace the words in brackets with your own text. Square brackets mean the text is optional.",
+      "subject": "Blanc 2 Chromium desktop",
+      "evidenceGroups": [
+        "commands"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-7",
+      "source": "site/src/pages/features/command-palette.astro",
+      "exactWording": "Move this tab into Research. Blanc creates the group if you don’t have it yet.",
+      "subject": "Blanc 2 Chromium desktop",
+      "evidenceGroups": [
+        "commands"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-8",
+      "source": "site/src/pages/features/command-palette.astro",
+      "exactWording": "Copy the current link without known tracking parameters.",
+      "subject": "Blanc 2 Chromium desktop",
+      "evidenceGroups": [
+        "commands"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-9",
+      "source": "site/src/pages/features/command-palette.astro",
+      "exactWording": "With Bangs enabled, search Wikipedia directly. Type ! to browse site shortcuts.",
+      "subject": "Blanc 2 Chromium desktop",
+      "evidenceGroups": [
+        "bangs"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-10",
+      "source": "site/src/pages/features/command-palette.astro",
+      "exactWording": "Try it in Blanc 2.",
+      "subject": "Blanc 2 Chromium desktop",
+      "evidenceGroups": [
+        "navigation"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-11",
+      "source": "site/src/pages/features/command-palette.astro",
+      "exactWording": "Using Blanc 1? Read the original shortcuts guide.",
+      "subject": "Blanc 2 Chromium desktop",
+      "evidenceGroups": [
+        "navigation"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "description",
+      "source": "site/src/pages/features/command-palette.astro",
+      "exactWording": "Find Blanc 2 keyboard shortcuts for Mac, Windows and Linux. Search by action, key or slash command and see what to type in the Island.",
+      "subject": "Blanc 2 Chromium desktop",
+      "evidenceGroups": [
+        "keyboard",
+        "commands"
+      ],
+      "verdict": "qualified"
+    }
+  ],
+  "directory": {
+    "source": "site/src/data/blanc-2-shortcuts.mjs",
+    "subject": "Blanc 2 Chromium desktop",
+    "verdict": "qualified",
+    "entries": [
+      {
+        "id": "address",
+        "exactWording": "Focus the address and search",
+        "note": "Search open tabs, groups, Favorites and history, or type a web address.",
+        "evidenceGroups": [
+          "keyboard",
+          "navigation"
+        ]
+      },
+      {
+        "id": "show-shortcuts",
+        "exactWording": "Show keyboard shortcuts",
+        "evidenceGroups": [
+          "keyboard",
+          "navigation"
+        ]
+      },
+      {
+        "id": "submit",
+        "exactWording": "Open an address or run a command",
+        "evidenceGroups": [
+          "keyboard",
+          "navigation"
+        ]
+      },
+      {
+        "id": "dismiss",
+        "exactWording": "Dismiss the Island or Find bar",
+        "evidenceGroups": [
+          "keyboard",
+          "navigation"
+        ]
+      },
+      {
+        "id": "toggle-island-autohide",
+        "exactWording": "Turn Island auto-hide on or off",
+        "evidenceGroups": [
+          "keyboard",
+          "navigation"
+        ]
+      },
+      {
+        "id": "toggle-vertical-tabs",
+        "exactWording": "Switch between horizontal and vertical tabs",
+        "evidenceGroups": [
+          "keyboard",
+          "navigation"
+        ]
+      },
+      {
+        "id": "new-tab",
+        "exactWording": "Open a new tab",
+        "command": "/new",
+        "evidenceGroups": [
+          "keyboard",
+          "navigation",
+          "commands"
+        ]
+      },
+      {
+        "id": "new-private-tab",
+        "exactWording": "Open a private tab",
+        "command": "/private",
+        "evidenceGroups": [
+          "keyboard",
+          "navigation",
+          "commands"
+        ]
+      },
+      {
+        "id": "new-window",
+        "exactWording": "Open a new window",
+        "evidenceGroups": [
+          "keyboard",
+          "navigation"
+        ]
+      },
+      {
+        "id": "close-window",
+        "exactWording": "Close the window",
+        "evidenceGroups": [
+          "keyboard",
+          "navigation"
+        ]
+      },
+      {
+        "id": "close-tab",
+        "exactWording": "Close this tab",
+        "command": "/close",
+        "evidenceGroups": [
+          "keyboard",
+          "navigation",
+          "commands"
+        ]
+      },
+      {
+        "id": "reopen-tab",
+        "exactWording": "Reopen the last closed tab",
+        "command": "/reopen",
+        "evidenceGroups": [
+          "keyboard",
+          "navigation",
+          "commands"
+        ]
+      },
+      {
+        "id": "background-link",
+        "exactWording": "Open a link in a background tab",
+        "evidenceGroups": [
+          "keyboard",
+          "navigation"
+        ]
+      },
+      {
+        "id": "/pin",
+        "exactWording": "Pin or unpin this tab",
+        "command": "/pin",
+        "evidenceGroups": [
+          "commands"
+        ]
+      },
+      {
+        "id": "/mute",
+        "exactWording": "Mute or unmute this tab",
+        "command": "/mute",
+        "evidenceGroups": [
+          "commands"
+        ]
+      },
+      {
+        "id": "/rename",
+        "exactWording": "Rename this tab",
+        "note": "Type /rename on its own to restore the page title.",
+        "command": "/rename [name]",
+        "evidenceGroups": [
+          "commands"
+        ]
+      },
+      {
+        "id": "/sleep",
+        "exactWording": "Put eligible background tabs to sleep",
+        "command": "/sleep",
+        "evidenceGroups": [
+          "commands"
+        ]
+      },
+      {
+        "id": "/bring-tabs",
+        "exactWording": "Bring open tabs over from another browser",
+        "command": "/bring-tabs",
+        "evidenceGroups": [
+          "commands"
+        ]
+      },
+      {
+        "id": "/send",
+        "exactWording": "Send this page to a synced device",
+        "note": "Use the device name. This command is hidden in private tabs.",
+        "command": "/send <device>",
+        "evidenceGroups": [
+          "commands"
+        ]
+      },
+      {
+        "id": "next-tab",
+        "exactWording": "Next tab",
+        "note": "Blanc cycles through recently used tabs by default.",
+        "evidenceGroups": [
+          "keyboard",
+          "navigation"
+        ]
+      },
+      {
+        "id": "previous-tab",
+        "exactWording": "Previous tab",
+        "evidenceGroups": [
+          "keyboard",
+          "navigation"
+        ]
+      },
+      {
+        "id": "next-tab-in-order",
+        "exactWording": "Next tab in list order",
+        "evidenceGroups": [
+          "keyboard",
+          "navigation"
+        ]
+      },
+      {
+        "id": "previous-tab-in-order",
+        "exactWording": "Previous tab in list order",
+        "evidenceGroups": [
+          "keyboard",
+          "navigation"
+        ]
+      },
+      {
+        "id": "switch-last-active-tab",
+        "exactWording": "Switch to the last active tab",
+        "evidenceGroups": [
+          "keyboard",
+          "navigation"
+        ]
+      },
+      {
+        "id": "tab-1",
+        "exactWording": "Jump to a tab or group",
+        "note": "With groups, ungrouped pins share the first slot if present. Each group and each run of loose tabs gets a slot. Without groups, 9 selects the last tab.",
+        "evidenceGroups": [
+          "keyboard",
+          "navigation"
+        ]
+      },
+      {
+        "id": "/group",
+        "exactWording": "Move this tab into a group",
+        "note": "For example, /group Research creates Research if it doesn’t exist yet.",
+        "command": "/group <name>",
+        "evidenceGroups": [
+          "commands"
+        ]
+      },
+      {
+        "id": "/ungroup",
+        "exactWording": "Remove this tab from its group",
+        "command": "/ungroup",
+        "evidenceGroups": [
+          "commands"
+        ]
+      },
+      {
+        "id": "/close-group",
+        "exactWording": "Close every tab in the current group",
+        "command": "/close-group",
+        "evidenceGroups": [
+          "commands"
+        ]
+      },
+      {
+        "id": "/space",
+        "exactWording": "Open the Spaces switcher",
+        "note": "Add a name to switch to a saved Space or start creating one. /workspace also works.",
+        "command": "/space [name]",
+        "evidenceGroups": [
+          "commands"
+        ]
+      },
+      {
+        "id": "next-tab-in-group",
+        "exactWording": "Next tab in the group",
+        "evidenceGroups": [
+          "keyboard",
+          "navigation"
+        ]
+      },
+      {
+        "id": "previous-tab-in-group",
+        "exactWording": "Previous tab in the group",
+        "evidenceGroups": [
+          "keyboard",
+          "navigation"
+        ]
+      },
+      {
+        "id": "next-group",
+        "exactWording": "Next group",
+        "evidenceGroups": [
+          "keyboard",
+          "navigation"
+        ]
+      },
+      {
+        "id": "previous-group",
+        "exactWording": "Previous group",
+        "evidenceGroups": [
+          "keyboard",
+          "navigation"
+        ]
+      },
+      {
+        "id": "select",
+        "exactWording": "Select or deselect a tab in the Island",
+        "evidenceGroups": [
+          "keyboard",
+          "navigation"
+        ]
+      },
+      {
+        "id": "range",
+        "exactWording": "Select a range of tabs",
+        "evidenceGroups": [
+          "keyboard",
+          "navigation"
+        ]
+      },
+      {
+        "id": "extend",
+        "exactWording": "Extend the selection from a focused tab",
+        "evidenceGroups": [
+          "keyboard",
+          "navigation"
+        ]
+      },
+      {
+        "id": "move",
+        "exactWording": "Move a focused tab or group in the Island",
+        "evidenceGroups": [
+          "keyboard",
+          "navigation"
+        ]
+      },
+      {
+        "id": "copy-link",
+        "exactWording": "Copy this page’s link",
+        "command": "/copy",
+        "evidenceGroups": [
+          "keyboard",
+          "navigation",
+          "commands"
+        ]
+      },
+      {
+        "id": "copy-clean-link",
+        "exactWording": "Copy a clean link",
+        "note": "Removes known tracking parameters from the copied link.",
+        "command": "/copy clean",
+        "evidenceGroups": [
+          "keyboard",
+          "navigation",
+          "commands"
+        ]
+      },
+      {
+        "id": "find",
+        "exactWording": "Find on this page",
+        "command": "/find",
+        "evidenceGroups": [
+          "keyboard",
+          "navigation",
+          "commands"
+        ]
+      },
+      {
+        "id": "back",
+        "exactWording": "Go back",
+        "evidenceGroups": [
+          "keyboard",
+          "navigation"
+        ]
+      },
+      {
+        "id": "forward",
+        "exactWording": "Go forward",
+        "evidenceGroups": [
+          "keyboard",
+          "navigation"
+        ]
+      },
+      {
+        "id": "reload",
+        "exactWording": "Reload",
+        "evidenceGroups": [
+          "keyboard",
+          "navigation"
+        ]
+      },
+      {
+        "id": "hard-reload",
+        "exactWording": "Reload without using the cache",
+        "evidenceGroups": [
+          "keyboard",
+          "navigation"
+        ]
+      },
+      {
+        "id": "print",
+        "exactWording": "Print this page",
+        "evidenceGroups": [
+          "keyboard",
+          "navigation"
+        ]
+      },
+      {
+        "id": "zoom-in",
+        "exactWording": "Zoom in",
+        "evidenceGroups": [
+          "keyboard",
+          "navigation"
+        ]
+      },
+      {
+        "id": "zoom-out",
+        "exactWording": "Zoom out",
+        "evidenceGroups": [
+          "keyboard",
+          "navigation"
+        ]
+      },
+      {
+        "id": "zoom-reset",
+        "exactWording": "Reset zoom",
+        "evidenceGroups": [
+          "keyboard",
+          "navigation"
+        ]
+      },
+      {
+        "id": "toggle-glance",
+        "exactWording": "Open or close Glance",
+        "evidenceGroups": [
+          "keyboard",
+          "navigation"
+        ]
+      },
+      {
+        "id": "/glance",
+        "exactWording": "Open the Glance picker",
+        "note": "Add text to filter the choices.",
+        "command": "/glance [text]",
+        "evidenceGroups": [
+          "commands"
+        ]
+      },
+      {
+        "id": "/reader",
+        "exactWording": "Toggle Chromium’s Reading Mode",
+        "command": "/reader",
+        "evidenceGroups": [
+          "commands"
+        ]
+      },
+      {
+        "id": "/route",
+        "exactWording": "Route links from other apps to this profile or Space",
+        "note": "Use /route on a regular site to set the rule for its domain. Use /route off to remove it.",
+        "command": "/route [off]",
+        "evidenceGroups": [
+          "commands"
+        ]
+      },
+      {
+        "id": "favorites-add",
+        "exactWording": "Add this page to Favorites",
+        "note": "In a regular tab, try /save Work > Clients to save inside a nested folder.",
+        "command": "/save [folder]",
+        "evidenceGroups": [
+          "keyboard",
+          "navigation",
+          "commands"
+        ]
+      },
+      {
+        "id": "favorites-show",
+        "exactWording": "Show Favorites",
+        "command": "/favorites",
+        "evidenceGroups": [
+          "keyboard",
+          "navigation",
+          "commands"
+        ]
+      },
+      {
+        "id": "history",
+        "exactWording": "Open browsing history",
+        "command": "/history",
+        "evidenceGroups": [
+          "keyboard",
+          "navigation",
+          "commands"
+        ]
+      },
+      {
+        "id": "/archive",
+        "exactWording": "View archived tabs",
+        "command": "/archive",
+        "evidenceGroups": [
+          "commands"
+        ]
+      },
+      {
+        "id": "downloads",
+        "exactWording": "Show downloads",
+        "command": "/downloads",
+        "evidenceGroups": [
+          "keyboard",
+          "navigation",
+          "commands"
+        ]
+      },
+      {
+        "id": "/clear",
+        "exactWording": "Clear local browsing history",
+        "note": "In a regular window, this immediately removes all local visits for that profile. It does not clear cookies or the cache.",
+        "command": "/clear",
+        "evidenceGroups": [
+          "commands"
+        ]
+      },
+      {
+        "id": "settings",
+        "exactWording": "Open Settings",
+        "command": "/settings",
+        "evidenceGroups": [
+          "keyboard",
+          "navigation",
+          "commands"
+        ]
+      },
+      {
+        "id": "/sync",
+        "exactWording": "Open Sync settings",
+        "command": "/sync",
+        "evidenceGroups": [
+          "commands"
+        ]
+      },
+      {
+        "id": "/theme",
+        "exactWording": "Change the appearance",
+        "note": "Use system, light or dark. Leave the mode out to cycle through them.",
+        "command": "/theme [mode]",
+        "evidenceGroups": [
+          "commands"
+        ]
+      },
+      {
+        "id": "/allow-ads",
+        "exactWording": "Allow ads on this site",
+        "command": "/allow-ads",
+        "evidenceGroups": [
+          "commands"
+        ]
+      },
+      {
+        "id": "/block-ads",
+        "exactWording": "Change ad blocking",
+        "note": "On an allowed site, this removes the exception and enables blocking. Otherwise it toggles blocking everywhere.",
+        "command": "/block-ads",
+        "evidenceGroups": [
+          "commands"
+        ]
+      },
+      {
+        "id": "/canvas",
+        "exactWording": "Open Blanc Canvas",
+        "command": "/canvas",
+        "evidenceGroups": [
+          "commands"
+        ]
+      },
+      {
+        "id": "/invite",
+        "exactWording": "Invite a friend to Blanc",
+        "note": "Opens a draft in your email app or copies the invitation if no app is available.",
+        "command": "/invite",
+        "evidenceGroups": [
+          "commands"
+        ]
+      }
+    ]
+  }
+}

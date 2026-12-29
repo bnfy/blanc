@@ -2,6 +2,8 @@
 // outside main.js makes the 640px minimum-window edge case testable without
 // Electron and gives the renderer one authoritative rail-width constant.
 
+const { dragBandHeight } = require('./island-autohide');
+
 const VERTICAL_TABS_DEFAULT_WIDTH = 248;
 const VERTICAL_TABS_MIN_WIDTH = 200;
 const VERTICAL_TABS_MAX_WIDTH = 360;
@@ -23,6 +25,14 @@ const SHIELD_POPOVER_WIDTH = 404;
 // The card itself keeps its natural content height inside this transparent view.
 const SHIELD_POPOVER_HEIGHT = 580;
 const SHIELD_POPOVER_MARGIN = 12;
+
+// The ⌘L panel is centered in its view and keeps this margin from each side.
+const PANEL_SIDE_MARGIN = 12;
+// macOS draws its window buttons over the window's top-left corner, above
+// every view. They end 80pt in at the standard 18pt inset; with a 12pt gap
+// that is the 92px a side the resting Island already keeps (styles.css
+// #islandPill max-width), so the panel that grows out of it keeps the same.
+const MAC_WINDOW_BUTTONS_CLEARANCE = 92;
 
 const TAB_LAYOUTS = new Set(['island', 'vertical']);
 
@@ -47,20 +57,27 @@ function normalizeVerticalTabsWidth(value) {
  *   width: number,
  *   height: number,
  *   chromeHeight: number,
+ *   islandHeight?: number,
  *   tabLayout?: string,
  *   verticalTabsWidth?: number,
+ *   platform?: string,
  * }} input
  */
 function calculateChromeLayout({
   width,
   height,
   chromeHeight,
+  // Where the Island sits, when that differs from where the page starts: a
+  // floating Island is shown while the page keeps the top of the window.
+  islandHeight = chromeHeight,
   tabLayout = 'island',
   verticalTabsWidth = VERTICAL_TABS_DEFAULT_WIDTH,
+  platform,
 }) {
   const windowWidth = dimension(width);
   const windowHeight = dimension(height);
   const stripHeight = Math.min(dimension(chromeHeight), windowHeight);
+  const islandTop = Math.min(dimension(islandHeight), windowHeight);
   const layout = normalizeTabLayout(tabLayout);
   const preferredRailWidth = normalizeVerticalTabsWidth(verticalTabsWidth);
   // BrowserWindow enforces a 640px minimum width, so production can honor the
@@ -96,7 +113,7 @@ function calculateChromeLayout({
   const findWidth = Math.min(FIND_OVERLAY_MAX_WIDTH, pageWidth);
   const findBounds = {
     x: railWidth + Math.round((pageWidth - findWidth) / 2),
-    y: stripHeight,
+    y: islandTop,
     width: findWidth,
     height: Math.min(FIND_OVERLAY_HEIGHT, pageHeight),
   };
@@ -123,6 +140,13 @@ function calculateChromeLayout({
     utilityBounds: { ...pageBounds },
     // Panel and palette both retain y=0 so the Island expands in place.
     panelBounds,
+    // How far the centered panel stays from each side of its view. On macOS
+    // a view that starts under the window buttons leaves them their corner;
+    // the vertical rail holds them otherwise.
+    panelSideClearance: Math.max(
+      PANEL_SIDE_MARGIN,
+      platform === 'darwin' ? MAC_WINDOW_BUTTONS_CLEARANCE - panelBounds.x : 0,
+    ),
     paletteBounds: { ...panelBounds },
     findBounds,
     // The root chrome renderer mirrors these bounds so the resting Island
@@ -131,7 +155,15 @@ function calculateChromeLayout({
       x: railWidth,
       y: 0,
       width: pageWidth,
-      height: stripHeight,
+      height: islandTop,
+    },
+    // The invisible window-drag band across the top of the page pane, drawn
+    // by the strip document while the page covers the strip.
+    dragBand: {
+      x: railWidth,
+      y: 0,
+      width: pageWidth,
+      height: Math.min(dragBandHeight(platform), windowHeight),
     },
     findCapsuleMaxWidth: Math.max(
       0,
@@ -208,17 +240,19 @@ const SPACES_MENU_MAX_HEIGHT = 640;
 /**
  * Bounds for the 'spaces' overlay mode: the menu's left edge under the mark,
  * just below it. The menu is kept inside the window; its shadow room may run
- * past the window's edge, so a mark near either edge still lines up.
- * @param {{windowWidth: number, windowHeight: number, stripHeight: number, anchorLeft?: number|null, anchorBottom?: number|null}} input
+ * past the window's edge, so a mark near either edge still lines up. It never
+ * hangs lower than `anchorLimit` (the strip, unless given: with vertical tabs
+ * the mark sits in the rail's header, which on macOS runs below the strip).
+ * @param {{windowWidth: number, windowHeight: number, stripHeight: number, anchorLimit?: number, anchorLeft?: number|null, anchorBottom?: number|null}} input
  */
-function calculateSpacesBounds({ windowWidth, windowHeight, stripHeight, anchorLeft, anchorBottom }) {
+function calculateSpacesBounds({ windowWidth, windowHeight, stripHeight, anchorLimit = stripHeight, anchorLeft, anchorBottom }) {
   const winWidth = dimension(windowWidth);
   const winHeight = dimension(windowHeight);
   if (!winWidth) return { x: 0, y: 0, width: 0, height: 0 };
   const width = SPACES_MENU_WIDTH + SPACES_MENU_SIDE * 2;
   const wanted = Number.isFinite(anchorLeft) ? anchorLeft : (winWidth - SPACES_MENU_WIDTH) / 2;
   const x = Math.round(Math.max(0, Math.min(wanted, winWidth - SPACES_MENU_WIDTH))) - SPACES_MENU_SIDE;
-  const below = Number.isFinite(anchorBottom) ? Math.min(anchorBottom, dimension(stripHeight)) : dimension(stripHeight);
+  const below = Number.isFinite(anchorBottom) ? Math.min(anchorBottom, dimension(anchorLimit)) : dimension(stripHeight);
   const y = Math.max(0, Math.round(below + SPACES_MENU_GAP - SPACES_MENU_PAD));
   const height = Math.max(0, Math.min(SPACES_MENU_MAX_HEIGHT, winHeight - y));
   return { x, y, width, height };

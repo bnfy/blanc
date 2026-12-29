@@ -1,0 +1,339 @@
+{
+  "reviewed": "2026-12-24",
+  "releases": {
+    "mac": {
+      "publicRelease": "chromium-beta-2.0.0-beta.32",
+      "sourceSha": "a13899d78b8fbfcb625ec3ed77cb5b1c18c215ae",
+      "releaseEvidence": "docs/website-blanc-beta-2.0.0-beta.32-claims.json"
+    },
+    "windows": {
+      "publicRelease": "chromium-beta-windows-161.0.8219.977",
+      "sourceSha": "00e16b9b68dfdc90d2a89e8a7af89a3d8d20c887",
+      "releaseEvidence": "docs/website-blanc-beta-windows-161.0.8219.977-claims.json"
+    },
+    "linux": {
+      "publicRelease": "chromium-beta-linux-161.0.8219.982",
+      "sourceSha": "f787ecbd504d7a4eed8cc33170eb8fb2275e4067",
+      "releaseEvidence": "docs/website-blanc-beta-linux-161.0.8219.982-claims.json"
+    }
+  },
+  "evidenceGroups": {
+    "desktop": {
+      "evidence": [
+        "chromium/blanc/browser/ui/blanc_prototype_ui.cc",
+        "chromium/blanc/island/host.js"
+      ],
+      "references": [
+        "site/src/pages/download.astro",
+        "site/src/components/guides/quiet-tabs.astro"
+      ],
+      "qualification": "The guide covers all three desktop Chromium betas. Support keeps the original Blanc 1 guide."
+    },
+    "behavior": {
+      "evidence": [
+        "chromium/blanc/browser/ui/blanc_prototype_ui.cc",
+        "chromium/blanc/island/styles.css",
+        "chromium/patches/0052-blanc-quiet-private-and-page-state.patch",
+        "chromium/tests/quiet-lifecycle.mjs"
+      ],
+      "qualification": "Blanc can unload a page while retaining the tab and its history. Quiet rows dim. Reloading can change live content or lose transient state."
+    },
+    "sleep": {
+      "evidence": [
+        "chromium/blanc/island/overlay.js",
+        "chromium/blanc/island/host.js",
+        "chromium/blanc/browser/ui/blanc_prototype_ui.cc"
+      ],
+      "references": [
+        "site/src/components/QuietTabsDemo.astro"
+      ],
+      "qualification": "The Island command checks background tabs in the current window via quietCandidate. The simulated list shows eligible, active and audible pages. It does not operate on the visitor’s tabs."
+    },
+    "selection": {
+      "evidence": [
+        "chromium/blanc/island/overlay.js",
+        "chromium/blanc/island/adapter.js",
+        "chromium/blanc/island/host.js",
+        "chromium/blanc/browser/ui/blanc_prototype_ui.cc"
+      ],
+      "qualification": "The context menu offers Quiet Tabs for a multi-selection. Each tab is checked separately."
+    },
+    "safety": {
+      "evidence": [
+        "chromium/blanc/browser/ui/blanc_prototype_ui.cc",
+        "chromium/blanc/browser/ui/blanc_quiet_media.h",
+        "chromium/blanc/browser/ui/blanc_quiet_probe.h",
+        "chromium/tests/adapters/quiet-protections.mjs"
+      ],
+      "qualification": "Visibility, pins, media activity, permission prompts, form changes and deep scrolling can block unloading. Failed probes block the operation. The checks cannot protect all script state."
+    },
+    "timing": {
+      "evidence": [
+        "chromium/blanc/browser/ui/blanc_prototype_ui.cc",
+        "chromium/blanc/browser/ui/blanc_quiet_schedule.h",
+        "chromium/patches/0159-blanc-performance-modes.patch"
+      ],
+      "qualification": "The default is one hour. Periodic checks, connectivity, Memory Saver and per-tab eligibility can defer or prevent automatic unloading."
+    },
+    "mac": {
+      "evidence": [
+        "chromium/patches/0159-blanc-performance-modes.patch",
+        "chromium/blanc/common/settings_strings.h",
+        "chromium/tests/native-performance-modes.mjs",
+        "chromium/upstream/chrome/browser/resources/settings/performance_page/performance_page_index.html.ts"
+      ],
+      "references": [
+        "site/src/components/QuietTabsModes.astro"
+      ],
+      "qualification": "Only Mac replaces the standard Chromium Performance view with Blanc presets and Advanced controls. Quiet Tabs is a local state setting. Presets show 30 min, 30 min, 1 hour and 6 hours in order. The preview only demonstrates the delay."
+    },
+    "restore": {
+      "evidence": [
+        "chromium/patches/0051-blanc-quiet-session-restore.patch",
+        "chromium/blanc/browser/ui/blanc_prototype_ui.cc"
+      ],
+      "qualification": "Startup can defer loading background tabs including pins, independently of normal idle checks."
+    }
+  },
+  "retiredFrom": "site/src/pages/features/quiet-tabs.astro",
+  "retiredWording": [
+    "You choose the delay. Blanc does the rest.",
+    "Settings, General, Quiet inactive tabs: off, 30 minutes, 1 hour, or 6 hours. It starts at an hour, and the choice stays on this device rather than following you to another one.",
+    "Type /sleep in the island and every eligible background tab goes quiet immediately. It skips the waiting and nothing else, and it works even with the delay switched off.",
+    "Come back and it is there.",
+    "Opening a quiet tab reloads the page and brings back its address, its title, and its back button. Nothing disappears from your session while it is quiet.",
+    "The tabs that would cost you something stay awake.",
+    "Anything you are part way through.",
+    "A half-filled form, a ticked checkbox, a page that asks before you leave, or the result of something you submitted. Blanc checks every frame on the page, not just the top one.",
+    "Anything playing, pinned, or connected.",
+    "Sound, video you have paused, muted tabs, pinned tabs, a window a page opened for a sign-in, and any tab waiting on a permission prompt.",
+    "Anything you have read deep into.",
+    "A page you have scrolled a long way down is left as it is, because a reloaded feed cannot honestly put you back where you were.",
+    "A quiet tab reloads. It does not resume.",
+    "Coming back fetches the page again. Site session storage survives, but anything held only in the page's running script is gone — and on an endlessly scrolling feed you land near where you were rather than exactly there. Private tabs come back where they were, not how they were: Blanc keeps no copy of a private page. Turning the setting off stops Blanc quieting anything new and leaves tabs that are already quiet exactly as they are.",
+    "A big session opens without loading every page.",
+    "Restored tabs start quiet.",
+    "When Blanc restores your tabs at launch, only the tab you were on in each window loads. The others wait, quiet, until you open them.",
+    "Turn it off any time.",
+    "Choose Off under Settings, General, Quiet inactive tabs. Tabs that are already quiet stay quiet until you open them.",
+    "Threads and Netflix are quiet: Blanc has freed their memory, so their rows in the expanded island are dimmed. They keep their place in the list and reload when you open one.",
+    "Blanc's expanded island open over a page, listing five tabs with Notion as the current tab. The Threads and Netflix rows are dimmed to half strength because those tabs are quiet: Blanc has freed their memory, and they reload when opened.",
+    "Blanc's expanded island listing five open tabs, two of them dimmed because they are quiet.",
+    "The tab keeps its place in your session and reloads when you return to it."
+  ],
+  "metadata": {
+    "title": "Quiet Tabs in Blanc 2 | Free up memory without closing tabs",
+    "description": "See how Blanc 2 frees up memory while keeping your tabs in place. Try /sleep, learn which tabs stay awake and preview the timing options on Mac."
+  },
+  "claims": [
+    {
+      "id": "guide-1",
+      "source": "site/src/pages/features/quiet-tabs.astro",
+      "exactWording": "Quiet Tabs.",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "desktop"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-2",
+      "source": "site/src/pages/features/quiet-tabs.astro",
+      "exactWording": "Blanc frees up memory by unloading pages you haven’t used in a while. Each tab keeps its place and reloads when you return.",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "behavior"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-3",
+      "source": "site/src/pages/features/quiet-tabs.astro",
+      "exactWording": "Try /sleep.",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "sleep"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-4",
+      "source": "site/src/pages/features/quiet-tabs.astro",
+      "exactWording": "Type /sleep in the Island and press Enter. Blanc checks the background tabs in this window and unloads the ones it can safely reload, even with the timer off.",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "sleep",
+        "safety"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-5",
+      "source": "site/src/pages/features/quiet-tabs.astro",
+      "exactWording": "Run the command in this demo. Watch which tabs dim, then pick one to wake it up.",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "sleep",
+        "behavior"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-6",
+      "source": "site/src/pages/features/quiet-tabs.astro",
+      "exactWording": "Set the delay on Mac.",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "mac"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-7",
+      "source": "site/src/pages/features/quiet-tabs.astro",
+      "exactWording": "Open Settings → Performance and choose Advanced. Under Quiet Tabs, choose 30 minutes, 1 hour, 6 hours or Off. The delay applies to all profiles on this Mac.",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "mac"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-8",
+      "source": "site/src/pages/features/quiet-tabs.astro",
+      "exactWording": "Move the slider to preview each preset’s delay. In Blanc, a preset can also change Energy Saver, scrolling and page preloading.",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "mac"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-9",
+      "source": "site/src/pages/features/quiet-tabs.astro",
+      "exactWording": "What stays awake?",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "safety"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-10",
+      "source": "site/src/pages/features/quiet-tabs.astro",
+      "exactWording": "Blanc skips your current tab, visible split panes and the page open in Glance. Pinned tabs and tabs playing audio also stay loaded when you run /sleep.",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "safety",
+        "sleep"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-11",
+      "source": "site/src/pages/features/quiet-tabs.astro",
+      "exactWording": "Blanc checks for changes such as text you’ve typed or a checkbox you’ve ticked. If it finds an edit or can’t finish checking the page, it leaves the tab loaded.",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "safety"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-12",
+      "source": "site/src/pages/features/quiet-tabs.astro",
+      "exactWording": "Blanc also skips pages with a permission prompt, tabs using your camera or microphone and pages you’ve scrolled more than three screen heights down.",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "safety"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-13",
+      "source": "site/src/pages/features/quiet-tabs.astro",
+      "exactWording": "Yes. In the open Island, hold ⌘ on Mac or Ctrl on Windows and Linux while clicking two or more tabs. Right-click the selection and choose Quiet Tabs. The same checks apply to each tab.",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "selection",
+        "safety"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-14",
+      "source": "site/src/pages/features/quiet-tabs.astro",
+      "exactWording": "On Mac, Windows and Linux, the default delay is one hour of inactivity. It can take longer if you’re offline or a page still needs to stay loaded.",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "timing"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-15",
+      "source": "site/src/pages/features/quiet-tabs.astro",
+      "exactWording": "Windows and Linux use Chromium’s standard Performance settings. Only Mac has Blanc’s four presets and the Quiet Tabs delay menu.",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "mac"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-16",
+      "source": "site/src/pages/features/quiet-tabs.astro",
+      "exactWording": "Quiet tabs look dimmer in the Island and in vertical tabs. Select one to reload the page. A live feed can change, and a site may lose work it kept only in memory.",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "behavior"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-17",
+      "source": "site/src/pages/features/quiet-tabs.astro",
+      "exactWording": "When Blanc restores a window, background tabs can wait to load until you select them. That includes pins. Turning off the timer won’t wake tabs that are already quiet.",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "restore",
+        "timing"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-18",
+      "source": "site/src/pages/features/quiet-tabs.astro",
+      "exactWording": "Try it in Blanc 2.",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "desktop"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-19",
+      "source": "site/src/pages/features/quiet-tabs.astro",
+      "exactWording": "Using Blanc 1? Read the original guide.",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "desktop"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "description",
+      "source": "site/src/pages/features/quiet-tabs.astro",
+      "exactWording": "See how Blanc 2 frees up memory while keeping your tabs in place. Try /sleep, learn which tabs stay awake and preview the timing options on Mac.",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "desktop",
+        "behavior",
+        "sleep",
+        "timing",
+        "mac"
+      ],
+      "verdict": "qualified"
+    }
+  ]
+}

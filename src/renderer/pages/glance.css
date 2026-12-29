@@ -1,0 +1,136 @@
+@font-face {
+  font-family: Allo;
+  src: url("allo-variable-latin.woff2") format("woff2");
+  font-weight: 400 900;
+  font-display: swap;
+}
+
+:root {
+  --edge: clamp(18px, 6vw, 36px);
+  background: var(--canvas);
+  color: var(--ink);
+  font: 17px/1.38 Allo, -apple-system, system-ui, sans-serif;
+}
+
+body, h1, h2, h3, p { margin: 0; }
+main { max-width: 680px; margin: auto; }
+header {
+  position: relative;
+  isolation: isolate;
+  box-sizing: border-box;
+  aspect-ratio: 16 / 9;
+  padding: var(--edge) var(--edge) 14%;
+  background: #ffe6c2 url("start-page-kickturn.png") right bottom / cover;
+  color: #28140a;
+}
+/* Load both bundled scenes together so the first switch never clears the ramp. */
+header::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: url("start-page-kickturn-night.png") right bottom / cover;
+  opacity: 0;
+}
+header:has(#night:checked) { color: #fff3dc; }
+header:has(#night:checked)::before { opacity: 1; }
+header p {
+  font-weight: 650;
+  font-size: 12px;
+  letter-spacing: .15em;
+  text-transform: uppercase;
+}
+h1 {
+  font-size: min(13vw, 82px);
+  font-weight: 680;
+  letter-spacing: -.025em;
+  word-spacing: .045em;
+  line-height: 1.1;
+}
+
+h1:is(:lang(de), :lang(es), :lang(fr), :lang(pt)) { font-size: min(9.4vw, 64px); }
+
+.scenes {
+  display: inline-flex;
+  margin-top: clamp(12px, 4vw, 26px);
+  background: color-mix(in srgb, currentColor 12%, transparent);
+  border-radius: 99px;
+  padding: 3px;
+}
+label {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-width: 68px;
+  min-height: 40px;
+  font-size: 15px;
+  font-weight: 600;
+  border-radius: inherit;
+}
+input { position: absolute; inset: -2px 0; width: 100%; height: 44px; appearance: none; background: transparent; margin: 0; }
+label:has(:focus-visible) { outline: 2px solid currentColor; outline-offset: 3px; }
+label:has(:checked) { background: #fffaf1; color: #28140a; box-shadow: 0 1px 4px #28140a20; }
+label span { padding: 0 10px; }
+
+article { padding: var(--edge) var(--edge) 40px; }
+.tab h2 { font-size: 1.55rem; letter-spacing: -.02em; }
+section h2 { font-size: 1.05rem; letter-spacing: -.015em; }
+article p { color: var(--secondary); margin-top: 4px; }
+.swipe-start { margin-top: 14px; color: var(--ink); }
+section {
+  margin-top: 14px;
+  border-top: 1px solid var(--hairline);
+  padding: 14px 0 0 26px;
+  position: relative;
+}
+/* Opposite gestures on the same handle. Wide windows use header buttons. */
+section:before {
+  content: "";
+  position: absolute;
+  left: 4px;
+  top: 24px;
+  width: 10px;
+  height: 10px;
+  border: solid var(--accent);
+  border-width: 2px 2px 0 0;
+  transform: rotate(-45deg);
+}
+section + section:before { transform: translateY(-5px) rotate(135deg); }
+aside {
+  margin-top: 24px;
+  padding: 16px 18px;
+  font-size: .94rem;
+  background: var(--muted-surface);
+  border: 1px solid var(--hairline);
+  border-radius: 16px;
+}
+:root:not([data-presentation="wide"]) .wide,
+[data-presentation="wide"] .compact,
+[data-presentation="wide"] section:before,
+:root:not([data-presentation="tab"]) .tab,
+[data-presentation="tab"] .card { display: none; }
+[data-presentation="wide"] section { padding-left: 0; }
+
+/* The event keeps the same artwork and title when the lesson opens. */
+:root:not([data-teaser]) .teaser,
+[data-teaser] .scenes,
+[data-teaser] .intro { display: none; }
+[data-teaser] header {
+  aspect-ratio: 6 / 5;
+  padding-top: clamp(28px, 9vw, 56px);
+}
+@media (prefers-color-scheme: dark) {
+  [data-teaser] header { color: #fff3dc; }
+  [data-teaser] header::before { opacity: 1; }
+}
+.teaser h2 {
+  font-size: clamp(24px, 7vw, 40px);
+  line-height: 1.14;
+  letter-spacing: -.025em;
+  text-wrap: balance;
+}
+.teaser p {
+  max-width: 42ch;
+  margin-top: 10px;
+  text-wrap: pretty;
+}

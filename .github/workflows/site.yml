@@ -5,36 +5,55 @@ name: Site
 # drift. Root package.json is a build input (JSON-LD softwareVersion) and
 # provides Playwright; the changelog generator is part of the releases.json
 # contract; the wordmark outlines and the Sunrise artwork are the sources of
-# the site's lockup assets.
+# the site's lockup assets; the apt mirror script runs before Playwright.
 on:
   push:
     branches: [main]
     paths:
       - 'site/**'
       - 'test/site/**'
+      - 'test/unit/ci-website-only-gate.test.js'
       - 'package.json'
+      - 'package-lock.json'
       - 'scripts/generate-site-changelog.mjs'
+      - 'scripts/ci-apt-mirror.sh'
       - 'assets/wordmark/**'
       - 'assets/sunrise-mark.svg'
       - '.github/workflows/site.yml'
-  pull_request:
-    paths:
-      - 'site/**'
-      - 'test/site/**'
-      - 'package.json'
-      - 'scripts/generate-site-changelog.mjs'
-      - 'assets/wordmark/**'
-      - 'assets/sunrise-mark.svg'
-      - '.github/workflows/site.yml'
+      - '.github/workflows/unit-tests.yml'
+      - '.github/workflows/parity-guards.yml'
+      - 'scripts/ci-website-paths.sh'
+  workflow_call:
+
+# A new push to a pull request cancels that PR's older run. Pushes to main,
+# schedules and manual dispatches each get their own group (run_id), so
+# none is ever cancelled or queued behind another.
+concurrency:
+  group: site-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
   contents: read
+  actions: read
 
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /package*.json
+            /.npmrc
+            /site/
+            /assets/
+            /cloudflare/ping-worker/
+            /src/renderer/
+            /copy/
+            /docs/design-system/wordmark/
+            /docs/website-*.json
+            /test/site/build-transfer.mjs
       - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
         with:
           node-version: 22
@@ -42,39 +61,81 @@ jobs:
           cache-dependency-path: |
             package-lock.json
             site/package-lock.json
-      # Root packages provide Playwright for the browser suites; they never
-      # launch Electron, so skip its binary download.
-      - run: npm ci
-        env:
-          ELECTRON_SKIP_BINARY_DOWNLOAD: '1'
-      - run: npx playwright install --with-deps chromium
+      - run: npm ci --ignore-scripts
       - run: npm ci
         working-directory: site
-      # The condensed Newsreader headings are derived from the pinned fontsource
-      # files. Rebuild them with the hash-locked tools and fail if the committed
-      # fonts differ, so a fontsource bump can't ship without its rebuild.
-      - name: Check the condensed Newsreader fonts are current
-        run: |
-          python3 -m venv "$RUNNER_TEMP/fontenv"
-          "$RUNNER_TEMP/fontenv/bin/pip" install --disable-pip-version-check --require-hashes \
-            -r site/scripts/build-condensed-newsreader.requirements.txt
-          "$RUNNER_TEMP/fontenv/bin/python" site/scripts/build-condensed-newsreader.py
-          if [ -n "$(git status --porcelain -- site/src/fonts)" ]; then
-            git status --short -- site/src/fonts
-            echo "::error::site/src/fonts is stale. Run site/scripts/build-condensed-newsreader.py and commit the result."
-            exit 1
-          fi
       # The header and footer lockups are generated from the committed wordmark
       # outlines and the app's Sunrise artwork (sharp comes from the root).
       - name: Check the lockup assets are current
         run: node site/scripts/build-lockup-assets.mjs --check
-      # Blubird's licence keeps its font files out of this public repository,
-      # so CI builds and tests the site with the Inter fallback.
+      # The site's Allo faces are committed (SIL OFL 1.1), so CI builds and
+      # tests with the same type as production.
       - run: npm run build
         working-directory: site
+      - run: node test/site/build-transfer.mjs pack site-bundle
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: site-dist
+          path: site-bundle/
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 1
+          compression-level: 1
+          overwrite: true
+
+  browsers:
+    # Prepare runners while Astro builds. Synchronize only at artifact download.
+    runs-on: ubuntu-latest
+    container:
+      # Playwright v1.66.0-noble OCI index, matching package-lock.json.
+      image: mcr.microsoft.com/playwright@sha256:34fd38488e4367bb217f88795119f8f07eb2822ee8684d7f24d3430945319bbe
+      options: --shm-size=2g
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /package*.json
+            /.npmrc
+            /site/
+            /test/site/
+            /scripts/ci-apt-mirror.sh
+            /cloudflare/ping-worker/
+            /docs/website-*.json
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            site/package-lock.json
+      # Browser workers need Playwright and sharp, but no app lifecycle scripts.
+      - run: npm ci --ignore-scripts
+      - run: npm ci
+        working-directory: site
+      # Use the image's headless shell. Keep the mirror fallback for a
+      # Playwright upgrade that changes the browser revision.
+      - name: Check the preinstalled browser
+        run: |
+          if ! node -e "require('playwright').chromium.launch().then(b => b.close())"; then
+            bash scripts/ci-apt-mirror.sh && npx playwright install --with-deps chromium
+          fi
+      - name: Wait for this run's site build
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node test/site/wait-for-build.mjs
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: site-dist
+          path: site-bundle
+      - run: node test/site/build-transfer.mjs restore site-bundle
       - name: Run the site browser suites
         working-directory: site
         run: |
           npm run preview -- --background --host 127.0.0.1 --port 4322
           trap 'npm run preview -- stop' EXIT
-          BLANC_SITE_URL=http://127.0.0.1:4322 node --test ../test/site/*.test.mjs
+          BLANC_SITE_URL=http://127.0.0.1:4322 node ../test/site/browser-shards.mjs ${{ matrix.shard }} ${{ strategy.job-total }}

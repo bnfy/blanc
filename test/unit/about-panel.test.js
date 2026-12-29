@@ -70,7 +70,9 @@ test('every platform opens About through showAboutPanel so the engine line is al
   const main = fs.readFileSync(path.join(__dirname, '../../src/main/main.js'), 'utf8');
   // A bare `role: 'about'` on macOS would open the panel without these options.
   assert.doesNotMatch(main, /role: 'about'/);
-  assert.equal((main.match(/label: t\('menu\.app\.about', \{ app: app\.name \}\), click: bound\(\(\) => showAboutPanel\(\{ app, t \}\)\)/g) ?? []).length, 2);
+  // Blanc's app menu (macOS) and Help menu (Windows, Linux), and Blanc Player's
+  // one About item, shared by its app and Help menus.
+  assert.equal((main.match(/label: t\('menu\.app\.about', \{ app: app\.name \}\), click: bound\(\(\) => showAboutPanel\(\{ app, t \}\)\)/g) ?? []).length, 3);
 });
 
 test('the macOS bundle build number is distinct from the user-facing version', () => {

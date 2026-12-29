@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict';
 import { after, before, test } from 'node:test';
 import { chromium, webkit } from 'playwright';
+import { createRequire } from 'node:module';
+const { unzipSync } = createRequire(new URL('../../site/package.json', import.meta.url))('three/addons/libs/fflate.module.js');
 
 const baseURL = process.env.BLANC_SITE_URL || 'http://127.0.0.1:4322';
-const routes = ['start-page', 'glance', 'workspaces', 'profiles', 'reopen-closed-tabs'];
 const linkTab = process.env.BLANC_SITE_BROWSER === 'webkit' && process.platform === 'darwin' ? 'Alt+Tab' : 'Tab';
 let browser;
 before(async () => { browser = await (process.env.BLANC_SITE_BROWSER === 'webkit' ? webkit : chromium).launch(); });
@@ -16,19 +17,28 @@ async function contextFor(options = {}) {
   return context;
 }
 
-test('new feature breadcrumbs stay lowercase and native corners have no black backing', async () => {
-  const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
-  await context.route('**/*', route => new URL(route.request().url()).origin === new URL(baseURL).origin ? route.continue() : route.abort());
+test('uBlock Origin links back to Ad blocking and the Blanc 1 Profiles capture remains usable', async () => {
+  const context = await contextFor({viewport: {width: 1440, height: 900}});
   const page = await context.newPage();
   try {
-    for (const route of routes) {
-      await page.goto(`${baseURL}/features/${route}`);
-      const crumbs = await page.locator('.breadcrumb').innerText();
-      assert.equal(crumbs, crumbs.toLowerCase(), `${route}: lowercase breadcrumbs`);
-      const backgrounds = await page.locator('.released-capture img').evaluateAll(images => images.map(image => getComputedStyle(image).backgroundColor));
-      assert.ok(backgrounds.length, `${route}: native product capture`);
-      assert.ok(backgrounds.every(color => color === 'rgba(0, 0, 0, 0)'), `${route}: transparent corners blend into the frame`);
-    }
+    await page.goto(baseURL + '/ublock-origin-after-chrome');
+    const back = page.locator('.guide-back');
+    assert.equal(await back.innerText(), '← Ad blocking');
+    assert.equal(await back.getAttribute('href'), '/features/ad-blocking');
+    await page.goto(baseURL + '/support#profiles');
+    const topic = page.locator('#profiles');
+    const capture = topic.locator('.released-capture > a');
+    await capture.waitFor({state: 'visible'});
+    await topic.locator('summary').focus();
+    await page.keyboard.press(linkTab);
+    assert.ok(await capture.evaluate(link => document.activeElement === link));
+    assert.notEqual(await capture.evaluate(link => getComputedStyle(link).outlineStyle), 'none');
+    const image = capture.locator('img');
+    await image.scrollIntoViewIfNeeded();
+    await image.evaluate(img => img.decode());
+    assert.equal(await image.evaluate(img => getComputedStyle(img).backgroundColor), 'rgba(0, 0, 0, 0)');
+    assert.equal(await image.evaluate(img => img.naturalWidth), 1440);
+    assert.equal(await topic.locator('a[href="/features/profiles"]').count(), 1);
   } finally { await context.close(); }
 });
 
@@ -40,7 +50,7 @@ test('expanded pages load their images and fit 360, 768, and 1440 pixel viewport
   try {
     for (const width of [360, 768, 1440]) {
       await page.setViewportSize({ width, height: 900 });
-      for (const route of ['/', '/features', '/download', '/faq', '/media', ...routes.map(route => `/features/${route}`)]) {
+      for (const route of ['/', '/features', '/download', '/faq', '/media', '/features/glance', '/features/reopen-closed-tabs', '/features/tab-groups', '/features/vertical-tabs', '/features/quiet-tabs', '/features/start-page', '/features/spaces', '/features/profiles']) {
         assert.equal((await page.goto(`${baseURL}${route}`)).status(), 200, route);
         // Captures inside closed Features popovers stay hidden until opened.
         for (const img of await page.locator('main img[src^="/feature-captures/"]').filter({ visible: true }).all()) {
@@ -63,44 +73,103 @@ test('expanded pages load their images and fit 360, 768, and 1440 pixel viewport
   } finally { await context.close(); }
 });
 
-test('new guides have unique metadata, keyboard-reachable captures, and the existing CTA event', async () => {
-  const context = await contextFor({ viewport: { width: 1440, height: 900 } });
+test('Profiles and Spaces have distinct metadata, keyboard access and the original CTA events', async () => {
+  const context = await contextFor({viewport: {width: 1440, height: 900}});
   const page = await context.newPage();
   const titles = new Set();
   const descriptions = new Set();
   try {
-    for (const route of routes) {
+    for (const [route, feature] of [['profiles', 'profiles'], ['spaces', 'named-workspaces']]) {
       await page.goto(`${baseURL}/features/${route}`);
       titles.add(await page.title());
       descriptions.add(await page.locator('meta[name="description"]').getAttribute('content'));
       assert.equal(await page.locator('link[rel="canonical"]').getAttribute('href'), `https://blanc.day/features/${route}`);
-      const feature = route === 'workspaces' ? 'named-workspaces' : route;
-      assert.equal(await page.locator('.feature-close [data-track="feature_cta_click"]').getAttribute('data-feature'), feature);
-      await page.locator('.breadcrumb a').last().focus();
+      const cta = page.locator('.guide-end [data-track="feature_cta_click"]');
+      assert.equal(await cta.getAttribute('data-feature'), feature);
+      assert.equal(await cta.getAttribute('href'), '/download#betas');
+      await page.locator('.guide-back').focus();
       await page.keyboard.press(linkTab);
-      assert.ok(await page.locator('.released-capture > a').first().evaluate(link => document.activeElement === link), `${route}: image link follows breadcrumb in keyboard order`);
-      assert.notEqual(await page.locator('.released-capture > a').first().evaluate(link => getComputedStyle(link).outlineStyle), 'none');
+      const action = page.locator('.guide-actions a').first();
+      assert.ok(await action.evaluate(link => document.activeElement === link));
+      assert.notEqual(await action.evaluate(link => getComputedStyle(link).outlineStyle), 'none');
     }
-    assert.equal(titles.size, 5);
-    assert.equal(descriptions.size, 5);
+    assert.equal(titles.size, 2);
+    assert.equal(descriptions.size, 2);
   } finally { await context.close(); }
 });
 
-test('feature hub reaches all sixteen guides and Media kit downloads are real PNGs', async () => {
+test('feature hub reaches all sixteen guides and media kit downloads serve their PNGs and SVGs', async () => {
   const context = await contextFor();
   const page = await context.newPage();
   try {
     await page.goto(`${baseURL}/features`);
-    const hrefs = new Set(await page.locator('a[href^="/features/"]').evaluateAll(links => links.map(link => link.getAttribute('href'))));
-    for (const route of ['island', 'start-page', 'glance', 'ad-blocking', 'private-tabs', 'command-palette', 'mouse-gestures', 'reopen-closed-tabs', 'tab-groups', 'workspaces', 'vertical-tabs', 'quiet-tabs', 'profiles', 'sync', 'security', '1password']) assert.ok(hrefs.has(`/features/${route}`), route);
+    const hrefs = new Set(await page.locator('.guide-groups a:visible').evaluateAll(links => links.map(link => link.getAttribute('href'))));
+    for (const route of ['island', 'start-page', 'glance', 'ad-blocking', 'private-tabs', 'command-palette', 'mouse-gestures', 'reopen-closed-tabs', 'tab-groups', 'spaces', 'vertical-tabs', 'quiet-tabs', 'profiles', 'sync', 'security']) assert.ok(hrefs.has(`/features/${route}`), route);
+    assert.ok(hrefs.has('/bangs'), 'Bangs is linked from the current feature guides');
+    assert.equal(hrefs.size, 16);
+    assert.equal(await page.locator('a[href="/features/1password"]').count(), 0);
+    await page.locator('#blanc-1 > summary').click();
     assert.equal(await page.locator('#small-details-title').innerText(), 'Smaller details that matter.');
     await page.goto(`${baseURL}/media`);
-    // The media kit downloads are native 2x captures of one release, the Blanc
-    // logo in ink and white (each as SVG and a 3000 x 888 PNG), the Sunrise
-    // mark in full color and in black, and the 1024px Blanc Mail app icon in
-    // its light and dark appearances.
-    const downloads = page.locator('.media-kit figcaption a[download]');
-    assert.equal(await downloads.count(), 10);
+    // The browser ZIP includes the same originals as the individual links.
+    // Mail and the Blanc 1 archive must stay out of the Blanc 2 kit.
+    const zip = page.locator('main a[href$=".zip"][download]');
+    const archive = unzipSync(await (await context.request.get(new URL(await zip.getAttribute('href'), baseURL).href)).body());
+    assert.equal(Object.keys(archive).length, 24);
+    assert.ok(archive['sunrise-2-light.png'] && archive['sunrise-2-dark.png']);
+    assert.ok(!archive['ink-dock.png'] && !archive['blanc-2-cream-dock.png']);
+    const sunrise = await (await context.request.get(baseURL + '/blanc-2/sunrise-2.svg')).text();
+    const artwork = sunrise.slice(sunrise.indexOf('<g '), sunrise.indexOf('</svg>'));
+    for (const mode of ['light', 'dark']) {
+      const panel = Buffer.from(archive[`blanc-2-island-open-${mode}.svg`]).toString();
+      for (const label of ['Recently closed', 'Projects', 'Inspiration', 'New tab', 'Private', 'Other devices']) {
+        assert.ok(panel.includes(`aria-label="${label}"`), label);
+      }
+      assert.ok(panel.includes(artwork), 'the open Island embeds the approved artwork');
+      assert.equal(panel.match(/xlink:href="#icon-sunrise-2"/g)?.length, 2, 'pinned site and project tab');
+      assert.doesNotMatch(panel, /<script|(?:href|src)="https?:/);
+    }
+    assert.ok(await page.locator('#assets-island').isVisible(), 'Island art leads the downloads');
+    assert.ok(await page.locator('input[name="asset"][value="island"]').isChecked());
+    const copy = Buffer.from(archive['Blanc 2.txt']).toString();
+    assert.match(copy, /Sunrise 2 is the default browser icon/);
+    for (const button of await page.locator('.media-describe-card [data-copy]').all()) {
+      assert.ok(copy.includes(await button.getAttribute('data-copy')));
+    }
+    const groups = [
+      ['island', 8, ['3656x336', '3656x336', '3720x3696', '3720x3696']],
+      ['posters', 5, ['1080x1350', '1080x1350', '1080x1350', '2160x2700', '1200x630']],
+      ['logos', 4, '3000x1200'], ['icons', 4, '1024x1024'],
+      ['screens', 2, '2740x1716'], ['mail', 4, '3000x759'],
+    ];
+    for (const [group, count, dimensions] of groups) {
+      await page.locator('.media-heading label:has(input[value="' + group + '"])').click();
+      const files = page.locator('#assets-' + group + ' figcaption a[download]:visible');
+      assert.equal(await files.count(), count, group);
+      let png = 0;
+      for (const link of await files.all()) {
+        const href = await link.getAttribute('href');
+        const response = await context.request.get(new URL(href, baseURL).href);
+        assert.equal(response.status(), 200, href);
+        const bytes = await response.body();
+        const entry = archive[href.split('/').pop()];
+        if (group !== 'mail') assert.ok(entry && bytes.equals(entry), href);
+        else assert.equal(entry, undefined);
+        if (href.endsWith('.svg')) {
+          assert.match(bytes.toString('utf8', 0, 200), /^<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg"/, href);
+          if (group === 'mail') assert.match(bytes.toString('utf8', 0, 380), /Ping beside the Blancmail lettering/);
+        } else {
+          assert.equal(bytes.subarray(1, 4).toString(), 'PNG', href);
+          const size = Array.isArray(dimensions) ? dimensions[png++] : dimensions;
+          assert.equal([bytes.readUInt32BE(16), bytes.readUInt32BE(20)].join('x'), size, href);
+          if (group === 'island') assert.equal(bytes[25], 6, 'transparent RGBA export');
+        }
+      }
+    }
+    await page.locator('.media-archive summary').click();
+    const downloads = page.locator('.media-archive a[download]');
+    assert.equal(await downloads.count(), 9);
+    assert.equal(await page.getByRole('link', { name: 'Transparent SVG' }).getAttribute('href'), '/press/blanc-sunrise-mark.svg');
     for (const link of await downloads.all()) {
       const href = await link.getAttribute('href');
       const response = await context.request.get(new URL(href, baseURL).href);
@@ -112,9 +181,9 @@ test('feature hub reaches all sixteen guides and Media kit downloads are real PN
       }
       assert.equal(bytes.subarray(1, 4).toString(), 'PNG', href);
       const size = [bytes.readUInt32BE(16), bytes.readUInt32BE(20)].join('x');
-      assert.ok(['2560x1600', '3000x888', '4096x4096', '1024x1024'].includes(size), `${href}: ${size}`);
+      assert.ok(['2560x1600', '3000x889', '4096x4096'].includes(size), href);
     }
-    // After the checksums, the kit links the current fact sheet ahead of the
+    // After the checksums, the archive links the Blanc 1 fact sheet ahead of the
     // dated 1.0 announcement.
     const kitLinks = await page.locator('.media-kit-links a').evaluateAll(links => links.map(link => [link.textContent, link.getAttribute('href')]));
     assert.deepEqual(kitLinks.slice(1), [
@@ -125,5 +194,23 @@ test('feature hub reaches all sixteen guides and Media kit downloads are real PN
     const firstHref = await downloads.first().getAttribute('href');
     await downloads.first().click();
     assert.equal((await downloaded).suggestedFilename(), firstHref.split('/').pop(), 'the download keeps the capture\'s own (versioned) file name');
+  } finally { await context.close(); }
+});
+
+test('an unknown URL shows the mobile 404 with working recovery links even without scripts', async () => {
+  const context = await contextFor({ viewport: {width: 320, height: 680}, javaScriptEnabled: false });
+  const page = await context.newPage();
+  try {
+    const response = await page.goto(baseURL + '/features/__blanc_missing__');
+    assert.equal(response.status(), 404);
+    await page.locator('.lost-zero img').evaluate(img => img.decode());
+    assert.equal(await page.getByRole('img', {name:'404'}).count(), 1);
+    assert.equal(await page.locator('main h1').innerText(), 'This page isn’t here.');
+    assert.equal(await page.locator('.lost-art').evaluate(el => el.getAnimations({subtree:true}).length), 0);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
+    assert.equal(await page.locator('main a.guide-button').getAttribute('href'), '/');
+    await page.locator('main a[href="/features"]').click();
+    await page.waitForURL(baseURL + '/features');
+    assert.equal(await page.locator('#guides').count(), 1);
   } finally { await context.close(); }
 });

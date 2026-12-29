@@ -228,7 +228,9 @@ for (const [variant, modelFile, factory] of [
 
 test('provider copy resolves to the verified public release with bronze display artwork and native monochrome Island icon', async () => {
   const ledger = JSON.parse(read('docs/website-blocking-launch.json'));
-  const home = read(ledger.source).replace(/<br\s*\/?>/g, ' ').replace(/\s+/g, ' ');
+  // The verified Blanc 1 page moved. Keep the original source key for retired claims.
+  const familyPage = 'site/src/pages/blanc-1/tour.astro';
+  const home = read(familyPage).replace(/<br\s*\/?>/g, ' ').replace(/\s+/g, ' ');
   assert.equal(ledger.status, 'release-verified');
   assert.equal(ledger.publicRelease, 'v1.27.0');
   assert.equal(execFileSync('git', ['rev-parse', ledger.publicRelease], { cwd: root, encoding: 'utf8' }).trim(), ledger.publicSourceSha);
@@ -242,9 +244,17 @@ test('provider copy resolves to the verified public release with bronze display 
   // lead and the blocker grid, started by home.js.
   assert.match(privacy, /class="lead privacy-lead"[\s\S]*<HorizonShield variant="blocker" \/>[\s\S]*class="privacy-grid/);
   assert.match(read('site/src/scripts/home.js'), /initHorizonShield\(document\.querySelector\("\.horizon-study"\)/);
+  // The first-launch heading left the homepage. Still verify the release
+  // hashes for it below, and check its replacement in the family introduction.
+  const family = JSON.parse(read('docs/website-family-homepage-claims.json'));
+  const security = JSON.parse(read('docs/website-blanc-2-security-claims.json'));
+  assert.match(home, /Ad and tracker blocking is built in\./);
   for (const claim of ledger.claims) {
-    const source = read(claim.source || ledger.source).replace(/<br\s*\/?>/g, ' ').replace(/\s+/g, ' ');
-    assert.ok(source.includes(claim.exactWording), claim.exactWording);
+    if (family.retired.some(item => item.source === (claim.source || ledger.source)
+      && item.exactWording === claim.exactWording)) continue;
+    const source = read(claim.source || familyPage).replace(/<br\s*\/?>/g, ' ').replace(/\s+/g, ' ');
+    const retired = claim.source === security.retiredFrom && security.retiredWording.includes(claim.exactWording);
+    assert.equal(source.includes(claim.exactWording), !retired, claim.exactWording);
   }
   const publicLedger = JSON.parse(read('docs/website-revamp-claims-v1.27.json'));
   for (const claim of ledger.claims) {

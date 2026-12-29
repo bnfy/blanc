@@ -60,6 +60,10 @@
       "state": "guarded",
       "allow": []
     },
+    "src/renderer/split-tab.html": {
+      "state": "guarded",
+      "allow": []
+    },
     "src/renderer/fill-status.js": {
       "state": "guarded",
       "allow": []
@@ -141,6 +145,14 @@
       "state": "guarded",
       "allow": []
     },
+    "src/renderer/pages/favorites-manager.js": {
+      "state": "guarded",
+      "allow": []
+    },
+    "src/renderer/pages/favorites-manager-model.js": {
+      "state": "guarded",
+      "allow": []
+    },
     "src/renderer/pages/history.html": {
       "state": "guarded",
       "allow": []
@@ -158,6 +170,10 @@
       "allow": []
     },
     "src/renderer/pages/downloads.js": {
+      "state": "guarded",
+      "allow": []
+    },
+    "src/renderer/pages/glance.html": {
       "state": "guarded",
       "allow": []
     },
@@ -337,11 +353,35 @@
       "state": "guarded",
       "allow": []
     },
+    "src/renderer/pages/mahjong-fx.js": {
+      "state": "guarded",
+      "allow": []
+    },
     "src/renderer/pages/mahjong-engine.js": {
       "state": "guarded",
       "allow": []
     },
     "src/renderer/pages/settings-sync-pairing-model.js": {
+      "state": "guarded",
+      "allow": []
+    },
+    "src/renderer/pages/settings-shared-spaces.js": {
+      "state": "guarded",
+      "allow": []
+    },
+    "src/renderer/pages/newtab-shared-spaces.js": {
+      "state": "guarded",
+      "allow": []
+    },
+    "src/renderer/pages/reader.html": {
+      "state": "guarded",
+      "allow": []
+    },
+    "src/renderer/pages/reader.js": {
+      "state": "guarded",
+      "allow": []
+    },
+    "src/renderer/pages/reader-content.js": {
       "state": "guarded",
       "allow": []
     }

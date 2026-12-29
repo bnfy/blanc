@@ -1,6 +1,8 @@
 const path = require('node:path');
 
-const ABOUT_APPLICATION_NAME = 'Blanc';
+const { isPlayer } = require('./flavor');
+
+const ABOUT_APPLICATION_NAME = isPlayer() ? 'Blanc Player' : 'Blanc';
 const ABOUT_WEBSITE = 'https://blanc.day';
 const ABOUT_COPYRIGHT = '© 2026 Bananify';
 

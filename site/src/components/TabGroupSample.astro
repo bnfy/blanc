@@ -1,0 +1,135 @@
+---
+interface Props {
+  groups: { name: string; color: string; tabs: string[][] }[];
+  palette: Map<string, string>;
+}
+const { groups, palette } = Astro.props;
+---
+<div class="group-sample" role="group" aria-label="Sample tab groups">
+  <div class="group-stage">
+    <div class="group-island">
+      {groups.map(({name, color, tabs}, index) =>
+        <div class="group-band-demo" style={{'--swatch': palette.get(color)}}>
+          <div class="group-heading">
+            <button type="button" class="group-toggle" aria-controls={'tab-list-' + index} aria-expanded={index === 0} disabled>
+              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"/></svg>
+              <i></i><b>{name}</b><span>{tabs.length}</span>
+              <small aria-hidden="true"><span class="group-mod">⌘</span>{index + 1}</small>
+            </button>
+            <button type="button" class="group-more" aria-label={'Group options for ' + name} aria-expanded={index === 0} aria-controls={'group-form-' + index} disabled>
+              <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+                {[3, 8, 13].map(cy => <circle cx="8" cy={cy} r="1.25" />)}
+              </svg>
+            </button>
+          </div>
+          <form id={'group-form-' + index} hidden={index !== 0} autocomplete="off">
+            <input aria-label="Group name" value={name} maxlength="40" required disabled />
+            <button type="submit" disabled>Done</button>
+            <div role="radiogroup" aria-label="Group color">
+              {Array.from(palette, ([label, hex]) =>
+                <label title={label}>
+                  <input type="radio" name="color" aria-label={label} value={hex} checked={label === color} style={{'--choice': hex}} disabled />
+                </label>
+              )}
+            </div>
+          </form>
+          <ul id={'tab-list-' + index} hidden={index !== 0}>
+            {tabs.map(([site, title]) => <li><img src={'/favicons/' + site + '.ico'} width="18" height="18" alt="" />{title}</li>)}
+          </ul>
+          <span class="group-tucked">{tabs.length} tabs tucked away</span>
+        </div>
+      )}
+    </div>
+  </div>
+  <button type="button" class="group-reset" disabled>Reset demo</button>
+  <span class="sr-only" role="status"></span>
+</div>
+
+<script>
+  const sample = document.querySelector<HTMLElement>('.group-sample')!;
+  const status = sample.querySelector<HTMLElement>('[role=status]')!;
+  const bands = [...sample.querySelectorAll<HTMLElement>('.group-band-demo')];
+  const reset = sample.querySelector<HTMLButtonElement>('.group-reset')!;
+  sample.querySelectorAll<HTMLButtonElement | HTMLInputElement>('button, input').forEach(control => control.disabled = false);
+
+  const editors = bands.map((band, index) => {
+    const toggle = band.querySelector('button')!;
+    const options = band.querySelector<HTMLButtonElement>('.group-more')!;
+    const title = band.querySelector('b')!;
+    const tabs = band.querySelector('ul')!;
+    const form = band.querySelector('form')!;
+    const name = form.querySelector('input')!;
+    const colors = form.querySelectorAll<HTMLInputElement>('[type=radio]');
+
+    function expand(button: HTMLButtonElement, target: HTMLElement, open: boolean) {
+      button.setAttribute('aria-expanded', String(open));
+      target.hidden = !open;
+    }
+
+    function rename(value: string) {
+      title.textContent = value;
+      options.setAttribute('aria-label', 'Group options for ' + value);
+    }
+
+    function tint() {
+      const selected = form.querySelector<HTMLInputElement>(':checked')!;
+      band.style.setProperty('--swatch', selected.value);
+      band.classList.toggle('no-color', selected.value === 'transparent');
+      status.textContent = title.textContent + ' · ' + selected.getAttribute('aria-label');
+    }
+
+    function close() {
+      name.value = title.textContent!;
+      name.setCustomValidity('');
+      expand(options, form, false);
+    }
+
+    function edit() {
+      editors.forEach(editor => editor.close());
+      expand(options, form, true);
+      name.focus({preventScroll: true});
+      name.select();
+    }
+
+    toggle.onclick = () => {
+      close();
+      expand(toggle, tabs, tabs.hidden);
+    };
+    options.onclick = () => form.hidden ? edit() : close();
+    toggle.oncontextmenu = event => { event.preventDefault(); edit(); };
+    colors.forEach(color => color.onchange = tint);
+    name.oninput = () => {
+      const value = name.value.trim().toLowerCase();
+      const duplicate = bands.some(other => other !== band && other.querySelector('b')!.textContent!.toLowerCase() === value);
+      name.setCustomValidity(!value ? 'Enter a group name.' : duplicate ? 'Choose a different group name.' : '');
+    };
+    form.onkeydown = event => {
+      if (event.key === 'Escape') {
+        close();
+        options.focus();
+      }
+    };
+    form.onsubmit = event => {
+      event.preventDefault();
+      rename(name.value.trim());
+      close();
+      options.focus();
+      status.textContent = title.textContent + ' saved.';
+    };
+    return {
+      close,
+      reset() {
+        form.reset();
+        name.setCustomValidity('');
+        rename(name.defaultValue);
+        tint();
+        expand(toggle, tabs, index === 0);
+        expand(options, form, index === 0);
+      },
+    };
+  });
+  reset.onclick = () => {
+    editors.forEach(editor => editor.reset());
+    status.textContent = 'Sample groups reset.';
+  };
+</script>

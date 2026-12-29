@@ -1,0 +1,342 @@
+diff --git a/chrome/browser/resources/signin/profile_picker/profile_card.css b/chrome/browser/resources/signin/profile_picker/profile_card.css
+index c8cfc59..bb44af7 100644
+--- a/chrome/browser/resources/signin/profile_picker/profile_card.css
++++ b/chrome/browser/resources/signin/profile_picker/profile_card.css
+@@ -82,6 +82,24 @@ div.profile-card-info {
+   font-weight: normal;
+ }
+ 
++/* Leave the same space on both sides of the name so it stays centered
++ * over the avatar without sharing the menu's hit target. */
++#profileNameInputWrapper:has(+ profile-card-menu:not([hidden])) {
++  --name-inset: 32px;
++
++  #nameInput {
++    --cr-input-padding-end: 4px;
++    --cr-input-padding-start: 4px;
++    inset-inline: var(--name-inset);
++    padding-inline: 0;
++    width: auto;
++  }
++
++  #hoverUnderline {
++    max-width: calc(100% - 2 * var(--name-inset));
++  }
++}
++
+ cr-input {
+   --cr-input-background-color: none;
+   --cr-input-hover-background-color: transparent;
+diff --git a/chrome/browser/resources/signin/profile_picker/profile_card_menu.css b/chrome/browser/resources/signin/profile_picker/profile_card_menu.css
+index 616b929..f866a39 100644
+--- a/chrome/browser/resources/signin/profile_picker/profile_card_menu.css
++++ b/chrome/browser/resources/signin/profile_picker/profile_card_menu.css
+@@ -17,14 +17,10 @@
+   --cr-icon-button-margin-end: 0;
+   --cr-icon-button-margin-start: 0;
+   --cr-icon-button-size: 24px;
++  /* Center the 24px button on the editable name's text line. */
++  inset-inline-end: 8px;
+   position: absolute;
+-  right: 4px;
+-  top: 4px;
+-}
+-
+-:host-context([dir='rtl']) #moreActionsButton {
+-  left: 4px;
+-  right: initial;
++  top: 12px;
+ }
+ 
+ cr-action-menu {
+diff --git a/chrome/browser/resources/signin/profile_picker/profile_picker_app.css b/chrome/browser/resources/signin/profile_picker/profile_picker_app.css
+index 71c1edf..c6c1802 100644
+--- a/chrome/browser/resources/signin/profile_picker/profile_picker_app.css
++++ b/chrome/browser/resources/signin/profile_picker/profile_picker_app.css
+@@ -48,51 +48,24 @@
+   }
+ }
+ 
+-:host([app-mode_='regular']) {
+-
+-  #banner-right,
+-  #banner-left {
+-    max-width: 320px;
+-    position: absolute;
+-    top: 0;
+-    width: 17vw;
+-  }
+-
+-  #banner-right {
+-    content: url(right_banner.svg);
+-    right: 0;
+-
+-    @media (prefers-color-scheme: dark) {
+-      content: url(right_banner_dark.svg);
+-    }
+-  }
+-
+-  #banner-left {
+-    content: url(left_banner.svg);
+-    left: 0;
+-
+-    @media (prefers-color-scheme: dark) {
+-      content: url(left_banner_dark.svg);
+-    }
+-  }
+-}
+-
++:host([app-mode_='regular']),
+ :host([app-mode_='regular-refreshed']) {
++  --blanc-ink: light-dark(#231c11, #f8f3e8);
++  --blanc-secondary: light-dark(#645740, #c1b49c);
++  --blanc-card: light-dark(#fff, #231c12);
++  --blanc-edge: light-dark(#e5dcc9, #443823);
++  --blanc-focus: light-dark(#825e16, #ffc159);
++  --blanc-radius: 24px;
++  background: light-dark(#f5efe1, #120e08);
++  color: var(--blanc-ink);
++  font-family: ui-rounded, 'SF Pro Rounded', system-ui, sans-serif;
++
+   #banner-right,
+   #banner-left {
+     display: none;
+   }
+-
+-  background-image: url(shared_gradient_light_background.svg);
+-  background-repeat: no-repeat;
+-  background-size: 100% 100%;
+-
+-  @media (prefers-color-scheme: dark) {
+-    background-image: url(shared_gradient_dark_background.svg);
+-  }
+ }
+ 
+-
+ cr-view-manager {
+   display: flex;
+   font-size: 100%;
+diff --git a/chrome/browser/resources/signin/profile_picker/profile_picker_main_view.css b/chrome/browser/resources/signin/profile_picker/profile_picker_main_view.css
+index 81effe1849..c430a13ba0 100644
+--- a/chrome/browser/resources/signin/profile_picker/profile_picker_main_view.css
++++ b/chrome/browser/resources/signin/profile_picker/profile_picker_main_view.css
+@@ -186,3 +186,94 @@
+     --iron-icon-stroke-color: rgb(48, 48, 50);
+   }
+ }
++
++/* Keep Chromium's card dimensions and grid spacing for drag and keyboard moves. */
++:host(:not([is-glic_])) {
++  --cr-primary-text-color: var(--blanc-ink);
++  --cr-secondary-text-color: var(--blanc-secondary);
++  --cr-checked-color: var(--blanc-focus);
++  --footer-spacing: clamp(16px, 4vh, 36px);
++  --scrollbar-background: var(--blanc-edge);
++  --profile-item-background: var(--blanc-card);
++  --profile-card-hover-color: var(--blanc-card);
++
++  .flex-container {
++    justify-content: safe center;
++    overflow-y: auto;
++    row-gap: clamp(12px, 4vh, 32px);
++  }
++
++  .title-container {
++    margin-block-start: clamp(8px, 3vh, 24px);
++    max-width: 540px;
++    padding-inline: 24px;
++  }
++
++  #pickerLogo {
++    height: clamp(40px, 9vh, 66px);
++    margin-inline: auto;
++    width: clamp(40px, 9vh, 66px);
++  }
++
++  .title {
++    font-size: clamp(28px, 4vw, 40px);
++    font-weight: 800;
++    letter-spacing: normal;
++    line-height: 1.1;
++    margin-block: 12px 0;
++    text-wrap: balance;
++  }
++
++  .subtitle {
++    line-height: 1.45;
++    margin-block: 10px 0;
++    text-wrap: pretty;
++  }
++
++  #profilesWrapper {
++    margin-inline: clamp(12px, 6vw, 100px);
++
++    /* Give the scrollable grid one full row in short windows. */
++    @media (max-height: 520px) {
++      max-height: calc(var(--profile-item-height) + 2 * var(--profile-item-margin)
++          + 2 * var(--profile-item-border-width));
++    }
++  }
++
++  .profile-item {
++    border-radius: var(--blanc-radius);
++    box-shadow: inset 0 0 0 1px var(--blanc-edge), 0 2px 4px #231c110a;
++  }
++
++  #addProfile.profile-item {
++    background: #ffc159;
++    border: none;
++  }
++
++  #addProfileButtonLabel {
++    color: #231c11;
++    font-weight: 700;
++  }
++
++  cr-icon[icon='profiles:add-custom'] {
++    --iron-icon-fill-color: #ffda9a;
++    --iron-icon-stroke-color: #231c11;
++  }
++
++  .profile-item:is(:focus-within, :hover) {
++    outline: 2px solid var(--blanc-focus);
++    outline-offset: 1px;
++  }
++
++  #browseAsGuestButton {
++    background: var(--blanc-card);
++    border: 1px solid var(--blanc-edge);
++    border-radius: 100px;
++    color: var(--blanc-ink);
++    font-weight: 650;
++  }
++
++  .footer.division-line {
++    border-color: var(--blanc-edge);
++  }
++}
+diff --git a/chrome/browser/resources/signin/profile_picker/profile_picker_main_view.html.ts b/chrome/browser/resources/signin/profile_picker/profile_picker_main_view.html.ts
+index b3d1d1d..0a8ace1 100644
+--- a/chrome/browser/resources/signin/profile_picker/profile_picker_main_view.html.ts
++++ b/chrome/browser/resources/signin/profile_picker/profile_picker_main_view.html.ts
+@@ -14,8 +14,29 @@ ${isGlicVersion() ? html`
+ ` : ''}
+ <div class="flex-container">
+   <div class="title-container">
+-    <img id="pickerLogo" @click="${this.onProductLogoClick_}"
+-        src="picker_logo.svg" role="presentation">
++    <div id="pickerLogo" @click="${this.onProductLogoClick_}"
++        role="presentation">
++      ${isGlicVersion() ? html`
++        <img src="picker_logo.svg" height="100%" role="presentation">
++      ` : html`
++        <svg viewBox="0 0 1000 1000" width="100%" height="100%" aria-hidden="true">
++          <g stroke="#F04A0A" stroke-width="12" stroke-linejoin="round">
++          <g transform="translate(508 500) scale(.965) rotate(-8.1) translate(-500 -492)" fill="#F04A0A">
++            <path d="M187 440 C171 417 182 389 212 355 C290 272 463 203 614 209 C724 218 775 270 753 353 C722 475 530 595 390 657 C560 629 748 595 887 620 C921 626 939 663 914 671 Q876 675 796 690 C628 718 409 764 193 797 C150 803 105 749 107 711 C108 702 115 691 132 681 C282 593 609 406 608 326 C541 308 407 378 314 452 Q268 492 243 483 Q205 470 187 440Z"/>
++            <path d="M259 827 Q551 764 767 744 Q805 748 766 761 Q551 814 292 866 Q265 864 259 827Z"/>
++            <path d="M316 890 Q547 831 654 829 Q677 839 653 846 Q495 882 361 922 Q334 928 316 890Z"/>
++            <path d="M416 939 Q460 920 564 899 Q585 910 559 923 Q520 942 443 968 Q425 965 416 939Z"/>
++            <path d="M209 319 Q137 299 79 265 Q54 250 84 217 Q114 194 223 300 Q235 313 209 319Z"/>
++            <path d="M294 263 Q240 224 185 139 Q174 110 225 109 Q246 115 310 249 Q310 267 294 263Z"/>
++            <path d="M396 208 Q334 95 345 52 Q359 24 401 54 L419 194 Q418 211 396 208Z"/>
++            <path d="M505 169 Q511 58 542 25 Q573 9 596 39 Q560 120 525 176 Q513 184 505 169Z"/>
++            <path d="M642 161 Q703 70 766 60 Q792 79 767 103 Q707 139 654 174 Q640 181 642 161Z"/>
++            <path d="M761 200 Q837 146 890 158 Q909 184 891 195 Q834 205 766 214 Q754 212 761 200Z"/>
++          </g>
++          </g>
++        </svg>
++      `}
++    </div>
+     <h1 class="title" .innerHTML="${this.getTitle_()}"></h1>
+     <div class="subtitle" .innerHTML="${this.getSubtitle_()}"></div>
+   </div>
+diff --git a/chrome/browser/resources/signin/profile_picker/profile_switch.css b/chrome/browser/resources/signin/profile_picker/profile_switch.css
+index 6ebe81a..72cb88a 100644
+--- a/chrome/browser/resources/signin/profile_picker/profile_switch.css
++++ b/chrome/browser/resources/signin/profile_picker/profile_switch.css
+@@ -9,22 +9,30 @@
+  * #include=profile-picker-shared
+  * #css_wrapper_metadata_end */
+ 
++:host {
++  --cr-primary-text-color: var(--blanc-ink);
++  --cr-secondary-text-color: var(--blanc-secondary);
++}
++
+ #outerContainer {
+   display: flex;
+   flex-flow: column;
+   height: 100%;
++  overflow: auto;
+ }
+ 
+ #profileCardContainer {
+   align-items: center;
+   align-self: center;
+-  border: 1px solid var(--google-grey-300);
+-  border-radius: 8px;
++  background: var(--blanc-card);
++  border: 1px solid var(--blanc-edge);
++  border-radius: var(--blanc-radius);
+   display: flex;
+   flex-direction: column;
++  flex-shrink: 0;
+   height: var(--profile-item-height);
+   justify-content: center;
+-  margin: 200px 0 37px;
++  margin: clamp(24px, 15vh, 160px) auto 24px;
+   position: relative;
+   width: var(--profile-item-width);
+ }
+@@ -68,19 +76,32 @@ cr-icon {
+ }
+ 
+ #titleContainer {
++  padding-inline: 24px;
+   text-align: center;
++  text-wrap: balance;
+ }
+ 
+ .title {
+-  margin-block-start: 0;
++  font-size: clamp(24px, 4vw, 34px);
++  font-weight: 800;
++  letter-spacing: normal;
++  margin-block: 0 10px;
+ }
+ 
+ #actionContainer {
+-  margin: auto 40px 40px auto;
++  display: flex;
++  flex-wrap: wrap;
++  gap: 8px;
++  justify-content: end;
++  margin: auto 24px 24px;
++  padding-block-start: 12px;
+ }
+ 
+ cr-button {
+-  margin-inline-start: 8px;
++  border-radius: 100px;
++  font-weight: 650;
++  margin-inline-start: 0;
++  min-height: 38px;
+   min-width: 111px;
+ }
+ 
+@@ -93,3 +114,14 @@ cr-button {
+     --iron-icon-fill-color: var(--google-grey-500);
+   }
+ }
++
++#switchButton:not([disabled]) {
++  background: var(--blanc-ink);
++  color: var(--blanc-card);
++}
++
++#cancelButton {
++  background: var(--blanc-card);
++  border: 1px solid var(--blanc-edge);
++  color: var(--blanc-ink);
++}

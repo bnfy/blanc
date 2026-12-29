@@ -1,0 +1,106 @@
+diff --git a/chrome/browser/ui/startup/startup_browser_creator_impl.cc b/chrome/browser/ui/startup/startup_browser_creator_impl.cc
+index 294be26..545587d 100644
+--- a/chrome/browser/ui/startup/startup_browser_creator_impl.cc
++++ b/chrome/browser/ui/startup/startup_browser_creator_impl.cc
+@@ -77,6 +77,8 @@
+ #include "url/gurl.h"
+ #include "url/origin.h"
+ #include "blanc/common/island_mode.h"
++#include "blanc/browser/ui/blanc_prototype_ui.h"
++#include "base/strings/utf_string_conversions.h"
+ 
+ #if BUILDFLAG(IS_LINUX)
+ #include "base/nix/xdg_util.h"
+@@ -513,6 +515,47 @@ BrowserWindowInterface* StartupBrowserCreatorImpl::OpenTabsInBrowser(
+   return browser;
+ }
+ 
++#if !BUILDFLAG(IS_MAC)
++namespace {
++// Local HTML files (N15) on Windows and Linux: a file the system asks Blanc to
++// open (Open With, a file manager, a second launch) goes through Blanc's own
++// grant path, as the Mac's app controller hands it over (patch 0066). Left as
++// a Chromium startup tab, Blanc's local file gate refuses it and the tab stays
++// blank. Returns whether every given tab was such a file.
++bool HandOffLocalFiles(StartupTabs& tabs) {
++  const size_t given = tabs.size();
++  std::erase_if(tabs, [](const StartupTab& tab) {
++    return tab.url.SchemeIsFile() && blanc_prototype::OpenExternalLink(tab.url);
++  });
++  return given > 0 && tabs.empty();
++}
++
++// Tab handoff (N20) on Windows and Linux: the Bring Your Tabs extension's
++// blanc-import: link reaches Blanc as a launch argument, from the system's
++// handler for that link type. It is never a page to load, and Chromium's own
++// command-line tabs drop it, so Blanc takes it here, as the Mac's app
++// controller does (patch 0121). `startup_complete` is whether Blanc was
++// already running: a link that starts Blanc waits for its first window.
++// Returns whether the launch named such a link.
++bool HandOffTabLinks(const base::CommandLine& command_line,
++                     bool startup_complete) {
++  bool handed = false;
++  for (const auto& arg : command_line.GetArgs()) {
++#if BUILDFLAG(IS_WIN)
++    const GURL url(base::WideToUTF8(arg));
++#else
++    const GURL url(arg);
++#endif
++    if (url.is_valid() && url.SchemeIs("blanc-import") &&
++        blanc_prototype::OpenExternalLink(url, startup_complete)) {
++      handed = true;
++    }
++  }
++  return handed;
++}
++}  // namespace
++#endif
++
+ void StartupBrowserCreatorImpl::DetermineURLsAndLaunch(
+     chrome::startup::IsProcessStartup process_startup,
+     bool restore_tabbed_browser) {
+@@ -561,6 +604,32 @@ void StartupBrowserCreatorImpl::DetermineURLsAndLaunch(
+ 
+   const bool whats_new_enabled =
+       whats_new::ShouldShowForState(local_state, promotions_enabled);
++#if !BUILDFLAG(IS_MAC)
++  // A launch that names a tab handoff link shows Blanc's handoff sheet. When
++  // Blanc is already running and the launch names nothing else, no other
++  // window opens.
++  const bool already_running =
++      process_startup == chrome::startup::IsProcessStartup::kNo;
++  if (HandOffTabLinks(*command_line_, already_running) && already_running &&
++      StartupTabProviderImpl()
++          .GetCommandLineTabs(*command_line_, cur_dir_, profile_)
++          .empty()) {
++    return;
++  }
++  // Blanc is already running: when the launch only names local HTML files,
++  // they open as tabs in a Blanc window and no other window opens.
++  if (already_running) {
++    StartupTabs given = StartupTabProviderImpl().GetCommandLineTabs(
++        *command_line_, cur_dir_, profile_);
++    if (!given.empty() &&
++        std::ranges::all_of(given, [](const StartupTab& tab) {
++          return tab.url.SchemeIsFile();
++        }) &&
++        HandOffLocalFiles(given)) {
++      return;
++    }
++  }
++#endif
+ 
+   auto result = DetermineStartupTabs(
+       StartupTabProviderImpl(), process_startup, is_incognito_or_guest,
+@@ -688,6 +757,11 @@ StartupBrowserCreatorImpl::DetermineStartupTabs(
+     bool whats_new_enabled) {
+   StartupTabs tabs =
+       provider.GetCommandLineTabs(*command_line_, cur_dir_, profile_);
++#if !BUILDFLAG(IS_MAC)
++  // A local HTML file opens through Blanc's grant path (N15), whatever else
++  // the launch names; the rest start as usual.
++  HandOffLocalFiles(tabs);
++#endif
+   LaunchResult launch_result =
+       tabs.empty() ? LaunchResult::kNormally : LaunchResult::kWithGivenUrls;
+ 

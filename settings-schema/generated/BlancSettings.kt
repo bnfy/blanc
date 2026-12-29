@@ -45,7 +45,10 @@ enum class BlancTabSleepDelay(val id: String) { OFF("off"), M30("30m"), H1("1h")
 
 enum class BlancAppIcon(val id: String, val label: String, val isSupporterOnly: Boolean) {
     SUNRISE("sunrise", "Sunrise", false),
-    SUNRISE_DARK("sunrise-dark", "Sunrise Dark", false);
+    SUNRISE_DARK("sunrise-dark", "Sunrise Dark", false),
+    SUNRISE_GOLD("sunrise-gold", "Sunrise Gold", false),
+    SUNRISE_SPECTRUM("sunrise-spectrum", "Sunrise Spectrum", false),
+    SUNRISE_AMBER("sunrise-amber", "Sunrise Amber", false);
 }
 
 object BlancSettingsDefaults {
@@ -56,6 +59,7 @@ object BlancSettingsDefaults {
     const val bangsEnabled = true
     const val homePage = ""
     val theme = BlancThemePreference.SYSTEM
+    const val visualTheme = "golden"
     const val newtabDynamicWallpaper = false
     val newtabLayout = BlancNewtabLayout.BILLBOARD
     val webrtcPolicy = BlancWebrtcPolicy.STANDARD

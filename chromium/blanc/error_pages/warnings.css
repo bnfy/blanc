@@ -1,0 +1,41 @@
+/* Desktop security interstitials. Chromium still supplies the warning type,
+   text, actions, layout and disclosure behavior in both large templates. */
+:is(.ssl, .safe-browsing, .safe-browsing-billing, .lookalike-url,
+    .insecure-form, .https-only, .bad-clock, .captive-portal) #icon {
+  background-color: var(--danger);
+  mask: var(--hl-alert) center / contain no-repeat;
+}
+
+.safe-browsing #icon {
+  mask-image: var(--hl-shield-ban);
+}
+
+.safe-browsing .error-code {
+  display: none;
+}
+
+.https-only #icon,
+.insecure-form #icon {
+  mask-image: var(--hl-unlock);
+}
+
+.https-only ul {
+  padding-inline-start: 1.4rem;
+}
+
+.bad-clock #icon {
+  background-color: var(--glyph);
+  mask-image: var(--hl-clock);
+}
+
+.captive-portal #icon {
+  background-color: var(--glyph);
+  mask-image: var(--hl-router);
+}
+
+/* Blanc never promotes Google's enhanced Safe Browsing (owner, December 11,
+   2026). Chromium offers it whenever enhanced protection is off, and its
+   script only clears `hidden`, so hide the box outright. */
+#enhanced-protection-message {
+  display: none !important;
+}

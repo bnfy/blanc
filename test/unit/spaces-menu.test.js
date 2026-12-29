@@ -28,6 +28,20 @@ test('rows show a painted symbol tile, the name, the count and the current space
   assert.equal(h.byKey('recently-deleted'), undefined, 'Recently deleted only appears when non-empty');
 });
 
+test('a shared Space shows its sync status on a line under its name, so the name keeps the row', () => {
+  const shared = { id: 'a', name: 'iPhone Air', active: false, openElsewhere: true, tabCount: 2, color: '#426c4c', symbol: 'briefcase',
+    sharedSync: { state: 'waiting', unsyncedTabIds: [], reason: null } };
+  const h = harness({}, { items: [shared, TWO.items[1]] }); h.ui.open();
+  const [row, local] = h.list.children.filter((n) => n.className.includes('ws-row'));
+  const main = row.children[0];
+  const text = main.children[1];
+  assert.equal(text.className, 'ws-row-text');
+  assert.deepEqual(text.children.map((n) => [n.className, n.textContent]), [['ws-row-name', 'iPhone Air'], ['ws-sync-mark', 'Waiting to upload']]);
+  assert.equal(text.children[1].attrs.role, 'status');
+  assert.deepEqual([main.children.length, main.children[2].className, main.children[2].textContent], [3, 'ws-row-count', 'Show window'], 'the count, or Show window, stays on the right');
+  assert.equal(local.children[0].children[1].className, 'ws-row-name', 'a local Space keeps its one line');
+});
+
 test('with no spaces the menu explains itself and offers the Arc import', () => {
   const h = harness({}, { items: [] }); h.ui.open();
   assert.match(h.text(), /Save a set of tabs and switch back to it any time\./);
@@ -369,6 +383,25 @@ test('the footer button never shows a space name: it lives in the tooltip and ac
   assert.equal(h.trigger.classList.contains('bound'), true, 'the fill still shows the window is in a space');
 });
 
+test('in a space the footer button shows that space\'s tile, repainted for the theme; in none, its planet', () => {
+  const Identity = require('../../src/renderer/space-identity.js');
+  let theme = 'light';
+  const h = harness({}, {}, { theme: () => theme });
+  const [tile] = h.trigger.children;
+  assert.equal(h.trigger.children.length, 1);
+  assert.equal(tile.className, 'ws-tile ws-trigger-tile');
+  assert.equal(tile.props['--space-fill'], Identity.paint('#426c4c', 'light').fill);
+  assert.equal(tile.children.length, 1, 'the space\'s symbol');
+  assert.equal(h.trigger.textContent, '', 'the name stays in the tooltip');
+  // A private tab draws the tile for the private surface.
+  theme = 'private'; h.ui.repaintTrigger();
+  assert.equal(h.trigger.children[0].dataset.edge, String(Identity.paint('#426c4c', 'private').edge));
+  // Out of a space the button goes back to its own glyph.
+  h.ui.apply({ items: [{ id: 'a', name: 'First', active: false, tabCount: 1, color: '#426c4c', symbol: 'briefcase' }], deleted: [], status: 'saved', windowTabCount: 3 });
+  assert.equal(h.trigger.querySelector('.ws-trigger-tile'), null);
+  assert.equal(h.trigger.classList.contains('bound'), false);
+});
+
 test('inside the Island the menu hangs from the Island\'s bottom edge, not over its last row', () => {
   const h = harness();
   // The footer button sits above the panel's hint row; the panel ends at 172.
@@ -474,7 +507,8 @@ test('dragging in the colour square writes as it goes, so the Island mark follow
 
 test('closing while the menu is still reshaping ends the reshape, so the close can fade it out', () => {
   const h = harness({}, TWO);
-  h.popup.scrollHeight = 480; // the editor is taller than the list
+  // The editor's box is taller than the (empty) list's.
+  Object.defineProperty(h.popup, 'offsetHeight', { get: () => (h.list.children.length ? 480 : 320) });
   h.ui.begin('edit', TWO.items[0]);
   assert.equal(h.popup.classList.contains('morphing'), true, 'opening the editor reshapes the menu');
   assert.equal(h.ui.close(), true);

@@ -5,11 +5,16 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const {
-  REVEAL_EDGE_PX, HIDE_SLACK_PX, REACH_ABOVE_PX, pointHoldsIsland, islandPinned, stripHidden, reachAboveWindow,
+  REVEAL_EDGE_PX, HIDE_SLACK_PX, HIDE_CHECK_MS, FLOAT_HIDE_CHECK_MS, hideCheckDelay, REACH_ABOVE_PX, pointHoldsIsland, islandPinned, stripHidden, reachAboveWindow,
   easeOutCubic, slidingBounds, SLIDE_IN_MS, SLIDE_OUT_MS,
   REVEAL_DWELL_BAND_PX, REVEAL_DWELL_MS, REVEAL_DWELL_DRIFT_PX, revealDwellStep,
+  AUTO_HIDE_STYLES, normalizeAutoHideStyle,
+  DRAG_BAND_PX, WINDOWS_DRAG_BAND_PX, dragBandHeight, FLOAT_SIDE_PX, FLOAT_BOTTOM_PX, FLOAT_CHROME_PAD_PX,
+  floatingLayout, floatViewsWanted, floatViewsShown, floatViewBounds,
+  COVERED_STRIP_ROW_PX, coveredStripHeight,
 } = require('../../src/main/island-autohide');
 const { calculateChromeLayout } = require('../../src/main/chrome-layout');
+const { inputMatchesAccelerator, menuAccelerator } = require('../../src/main/menu-accelerators');
 
 const ROOT = path.join(__dirname, '..', '..');
 const main = fs.readFileSync(path.join(ROOT, 'src/main/main.js'), 'utf8');
@@ -42,7 +47,8 @@ test('a pointer outside the window never holds the Island', () => {
 test('Island surfaces pin it and the strip is hidden only when nothing holds it', () => {
   assert.equal(islandPinned({}), false);
   assert.equal(islandPinned({ overlayMode: 'find' }), true);
-  assert.equal(islandPinned({ glanceOpen: true }), true);
+  // A floating Glance card draws nothing in the strip, so it pins nothing.
+  assert.equal(islandPinned({ glanceOpen: true }), false);
   assert.equal(islandPinned({ popupOpen: true }), true);
   assert.equal(islandPinned({ introducing: true }), true);
   assert.equal(stripHidden({ autoHide: false, revealed: false, pinned: false }), false);
@@ -61,7 +67,13 @@ test('a hidden strip gives the page the whole window height in both layouts', ()
 });
 
 test('main lays out every child view through the auto-hide strip height', () => {
-  assert.match(main, /chromeHeight: islandStripHidden\(\) \? 0 : rt\(\)\.chromeHeight,/);
+  // The page leaves the strip out while it is hidden, or while the Island
+  // floats over the page; overlays still anchor under a shown Island.
+  assert.match(main, /chromeHeight: stripCovered\(\) \? islandAutoHideModule\.coveredStripHeight\(process\.platform\) : rt\(\)\.chromeHeight,/);
+  assert.match(main, /islandHeight: islandStripHidden\(\) \? 0 : rt\(\)\.chromeHeight,/);
+  assert.match(main, /function stripCovered\(runtime = rt\(\)\) \{\s+return islandStripHidden\(runtime\) \|\| islandFloating\(runtime\);/);
+  assert.match(main, /function islandFloating\(\) \{\s+return islandAutoHideModule\.floatingLayout\(\{\s+autoHide: islandAutoHide,\s+style: islandAutoHideStyle,\s+\}\);/);
+  assert.doesNotMatch(main, /glanceOpen: !!runtime\.glanceTabId/);
   const show = main.slice(main.indexOf('function showOverlay('), main.indexOf('function hideOverlay('));
   assert.ok(show.indexOf('revealIsland();') < show.indexOf('overlayView.setBounds'),
     'the strip is revealed before overlay bounds are computed');
@@ -82,6 +94,7 @@ test('the hide check is bound to its window, re-samples the cursor and stops on 
 
 test('hover-open never fires on a hidden pill and macOS hides its traffic lights with it', () => {
   assert.match(main, /islandHoverCapable === true && !islandStripHidden\(runtime\)/);
+  // Floating or pushed, the traffic lights come and go with the Island.
   assert.match(main, /const visible = tabLayout === 'vertical' \|\| !islandStripHidden\(runtime\);/);
   assert.match(main, /setWindowButtonVisibility\(visible\)/);
   // macOS standard placement (18pt), set on first layout and after each show.
@@ -90,7 +103,11 @@ test('hover-open never fires on a hidden pill and macOS hides its traffic lights
 });
 
 test('View menu toggle and shortcut', () => {
-  assert.match(main, /label: t\('menu\.autoHideIsland'\),\s+type: 'checkbox',\s+checked: islandAutoHide,\s+accelerator: 'CmdOrCtrl\+Alt\+B'/);
+  assert.match(main, /label: t\('menu\.autoHideIsland'\),\s+type: 'checkbox',\s+checked: islandAutoHide,\s+accelerator: menuAccelerator\('toggle-island-autohide'\)/);
+  // ⌥⌘B is Favorites on the Mac, so Auto-hide is ⇧⌘B there.
+  assert.equal(menuAccelerator('toggle-island-autohide', 'darwin'), 'Cmd+Shift+B');
+  assert.equal(menuAccelerator('toggle-island-autohide', 'win32'), 'Ctrl+Alt+B');
+  assert.equal(menuAccelerator('toggle-island-autohide', 'linux'), 'Ctrl+Alt+B');
   assert.match(main, /installIslandAutoHideShortcut\(webContents, owner\);/);
 });
 
@@ -216,6 +233,32 @@ test('the dwell band sits below the instant edge and inside the window', () => {
   assert.ok(REVEAL_DWELL_MS >= 200 && REVEAL_DWELL_MS <= 400);
 });
 
+test('a floating Island reveals only from the top edge: resting on a site header never does', () => {
+  // YouTube's 56px header holds its search box inside the dwell band.
+  const win = { width: 1200, height: 800, floating: true };
+  let step = revealDwellStep(null, { x: 400, y: 30 }, 0, win);
+  assert.deepEqual(step, { dwell: null, reveal: false });
+  step = revealDwellStep({ anchor: { x: 400, y: 30 }, since: 0 }, { x: 400, y: 30 }, 10000, win);
+  assert.deepEqual(step, { dwell: null, reveal: false });
+  assert.equal(pointHoldsIsland({ x: 600, y: REVEAL_EDGE_PX }, { ...window, ...win, revealed: false }), true);
+});
+
+test('a floating Island hides once the pointer leaves the strip, with no slack below it', () => {
+  const floating = { ...window, revealed: true, floating: true };
+  assert.equal(pointHoldsIsland({ x: 600, y: 67 }, floating), true);
+  assert.equal(pointHoldsIsland({ x: 600, y: 68 }, floating), false);
+  assert.equal(hideCheckDelay(true), FLOAT_HIDE_CHECK_MS);
+  assert.equal(hideCheckDelay(false), HIDE_CHECK_MS);
+  assert.ok(FLOAT_HIDE_CHECK_MS <= 150);
+});
+
+test('main tells the reveal and hide policy whether the Island floats', () => {
+  const geometry = main.slice(main.indexOf('function revealGeometry('), main.indexOf('function sampledWindowCursor('));
+  assert.match(geometry, /floating: islandFloating\(runtime\),/);
+  assert.match(main, /floating: geometry\.floating,/);
+  assert.match(main, /\}\), islandAutoHideModule\.hideCheckDelay\(islandFloating\(runtime\)\)\);/);
+});
+
 test('main feeds the sampled cursor to the dwell and resets it on reveal', () => {
   assert.match(main, /const dwell = islandAutoHideModule\.revealDwellStep\(runtime\.islandRevealDwell, point, Date\.now\(\), geometry\);/);
   assert.match(main, /if \(islandHeldAt\(runtime, point, geometry\) \|\| dwell\.reveal\) \{/);
@@ -267,6 +310,162 @@ test('a closed window forgets what its strip was told (macOS Dock reopen gets a 
 
 test('the auto-hide shortcut matches the physical key only on macOS, where Option changes the key value', () => {
   const shortcut = main.slice(main.indexOf('function installIslandAutoHideShortcut('), main.indexOf('// Windows/Linux only: macOS keeps its native menu key equivalent.'));
-  assert.match(shortcut, /String\(input\.key\)\.toLowerCase\(\) === 'b'\s*\|\| \(process\.platform === 'darwin' && input\.code === 'KeyB'\)/);
-  assert.doesNotMatch(shortcut, /input\.code !== 'KeyB'/);
+  assert.match(shortcut, /inputMatchesAccelerator\(input, menuAccelerator\('toggle-island-autohide'\)\)/);
+  const key = (platform, input) => inputMatchesAccelerator({ type: 'keyDown', ...input }, menuAccelerator('toggle-island-autohide', platform), platform);
+  assert.equal(key('darwin', { key: 'B', code: 'KeyB', meta: true, shift: true }), true);
+  assert.equal(key('darwin', { key: '∫', code: 'KeyB', meta: true, alt: true }), false, '⌥⌘B is Favorites');
+  assert.equal(key('win32', { key: 'b', code: 'KeyB', control: true, alt: true }), true);
+  // AltGr+B types { on a Hungarian layout: only the letter counts off the Mac.
+  assert.equal(key('linux', { key: '{', code: 'KeyB', control: true, alt: true }), false);
+  assert.equal(key('darwin', { key: 'B', code: 'KeyB', meta: true, shift: true, type: 'keyUp' }), false);
+});
+
+test('normalizeAutoHideStyle keeps push and turns anything else into float', () => {
+  assert.deepEqual(AUTO_HIDE_STYLES, ['float', 'push']);
+  assert.equal(normalizeAutoHideStyle('push'), 'push');
+  for (const value of ['float', undefined, null, 'PUSH', 1]) assert.equal(normalizeAutoHideStyle(value), 'float');
+});
+
+test('floating Island constants', () => {
+  assert.equal(DRAG_BAND_PX, 6);
+  assert.equal(WINDOWS_DRAG_BAND_PX, 10);
+  assert.equal(FLOAT_SIDE_PX, 20);
+  assert.equal(FLOAT_BOTTOM_PX, 24);
+  assert.equal(FLOAT_CHROME_PAD_PX, 8);
+});
+
+test('dragBandHeight: taller on Windows only (#1369)', () => {
+  assert.equal(dragBandHeight('win32'), WINDOWS_DRAG_BAND_PX);
+  for (const platform of ['darwin', 'linux', undefined]) assert.equal(dragBandHeight(platform), DRAG_BAND_PX);
+});
+
+test('reaching for the drag band still reveals the Island on every platform', () => {
+  for (const platform of ['darwin', 'linux', 'win32']) {
+    assert.ok(dragBandHeight(platform) <= REVEAL_EDGE_PX, `${platform} band within the reveal edge`);
+  }
+});
+
+test('floatingLayout: only auto-hide with float, Glance or not', () => {
+  assert.equal(floatingLayout({ autoHide: true, style: 'float', glanceOpen: false }), true);
+  // The floating Glance card floats over the page in either style.
+  assert.equal(floatingLayout({ autoHide: true, style: 'float', glanceOpen: true }), true);
+  assert.equal(floatingLayout({ autoHide: true, style: 'push', glanceOpen: false }), false);
+  assert.equal(floatingLayout({ autoHide: false, style: 'float', glanceOpen: false }), false);
+});
+
+test('floatViewsWanted: the pill everywhere, controls and menu off macOS', () => {
+  assert.deepEqual(floatViewsWanted({ autoHide: true, style: 'float', platform: 'darwin' }), { pill: true, controls: false, menu: false });
+  assert.deepEqual(floatViewsWanted({ autoHide: true, style: 'float', platform: 'win32' }), { pill: true, controls: true, menu: true });
+  assert.deepEqual(floatViewsWanted({ autoHide: true, style: 'push', platform: 'linux' }), { pill: false, controls: false, menu: false });
+  assert.deepEqual(floatViewsWanted({ autoHide: false, style: 'float', platform: 'linux' }), { pill: false, controls: false, menu: false });
+});
+
+test('macOS traffic lights hide with a floating Island, as with push; the rail keeps them', () => {
+  const sync = main.slice(main.indexOf('function syncWindowButtons('), main.indexOf('function syncStripHidden('));
+  assert.match(sync, /const visible = tabLayout === 'vertical' \|\| !islandStripHidden\(runtime\);/);
+  assert.doesNotMatch(sync, /islandFloating/);
+});
+
+test('floatViewsShown: the pill, window controls and menu button all follow the Island', () => {
+  // Always-on controls sat over the corner where sites put their own buttons.
+  assert.deepEqual(floatViewsShown({ floating: true, islandVisible: false, platform: 'linux' }), { pill: false, controls: false, menu: false });
+  assert.deepEqual(floatViewsShown({ floating: true, islandVisible: true, platform: 'linux' }), { pill: true, controls: true, menu: true });
+  assert.deepEqual(floatViewsShown({ floating: true, islandVisible: true, platform: 'darwin' }), { pill: true, controls: false, menu: false });
+  assert.deepEqual(floatViewsShown({ floating: false, islandVisible: true, platform: 'linux' }), { pill: false, controls: false, menu: false });
+});
+
+test('floatViewBounds wraps the rect with shadow room, from the window top, clamped', () => {
+  const win = { windowWidth: 1200, windowHeight: 800 };
+  assert.deepEqual(floatViewBounds({ x: 400, y: 12, width: 360, height: 44 }, { ...win, side: 20, bottom: 24 }),
+    { x: 380, y: 0, width: 400, height: 80 });
+  assert.deepEqual(floatViewBounds({ x: 5, y: 8, width: 34, height: 30 }, { ...win, side: 8, bottom: 8 }),
+    { x: 0, y: 0, width: 47, height: 46 });
+  assert.deepEqual(floatViewBounds({ x: 1150, y: 8, width: 40, height: 30 }, { ...win, side: 20, bottom: 8 }),
+    { x: 1130, y: 0, width: 70, height: 46 });
+  assert.equal(floatViewBounds(null, { ...win, side: 20, bottom: 24 }), null);
+  assert.equal(floatViewBounds({ x: 0, y: 0, width: 0, height: 44 }, { ...win, side: 20, bottom: 24 }), null);
+  assert.equal(floatViewBounds({ x: NaN, y: 0, width: 10, height: 44 }, { ...win, side: 20, bottom: 24 }), null);
+});
+
+test('on Linux and Windows a covered strip keeps one row uncovered so Chromium keeps laying it out', () => {
+  // Chromium on Linux and Windows treats the window document as occluded once
+  // a page view covers it whole: it reports visibilityState 'hidden' and stops
+  // syncing its size, so the island-rect and window-controls reports the float
+  // views are placed from go stale after a resize (2026-10-20 Linux VM check)
+  // or as the pill grows (2026-10-22 Windows VM check: the floating pill's
+  // ends were cut off). One row of the strip left showing keeps it visible.
+  // macOS keeps a fully covered document visible, so it gives the page all.
+  assert.equal(COVERED_STRIP_ROW_PX, 1);
+  assert.equal(coveredStripHeight('linux'), 1);
+  assert.equal(coveredStripHeight('darwin'), 0);
+  assert.equal(coveredStripHeight('win32'), 1);
+  assert.equal(coveredStripHeight(undefined), 0);
+  const layout = calculateChromeLayout({ width: 1280, height: 800, chromeHeight: coveredStripHeight('linux'), islandHeight: 0 });
+  assert.equal(layout.pageBounds.y, 1);
+  assert.equal(layout.pageBounds.height, 799);
+  // The test hook tells the acceptance steps where a covered page starts.
+  assert.match(main, /coveredStripPx: islandAutoHideModule\.coveredStripHeight\(process\.platform\),/);
+});
+
+test('the strip learns it is covered whenever the page covers it, hidden or floating', () => {
+  const sync = main.slice(main.indexOf('function syncStripHidden('), main.indexOf('function endIslandAutoHideIntro('));
+  assert.match(sync, /const hidden = stripCovered\(runtime\);/);
+  assert.match(main, /function applyIslandAutoHideStyle\(next\) \{[\s\S]*?scheduleMenuRebuild\(\);/);
+});
+
+test('the strip document draws the drag band while the page covers it', () => {
+  const html = fs.readFileSync(path.join(ROOT, 'src/renderer/index.html'), 'utf8');
+  const css = fs.readFileSync(path.join(ROOT, 'src/renderer/styles.css'), 'utf8');
+  const renderer = fs.readFileSync(path.join(ROOT, 'src/renderer/renderer.js'), 'utf8');
+  assert.match(html, /<div id="strip">\s*<div id="dragBand" aria-hidden="true"><\/div>/);
+  assert.match(css, /#dragBand \{[^}]*display: none;[^}]*height: var\(--drag-band-h\);[^}]*-webkit-app-region: drag;/);
+  assert.match(css, new RegExp(`:root:not\\(\\[data-platform="win32"\\]\\) \\{ --drag-band-h: ${dragBandHeight('darwin')}px; \\}`));
+  assert.match(css, new RegExp(`:root\\[data-platform="win32"\\] \\{ --drag-band-h: ${dragBandHeight('win32')}px; \\}`));
+  assert.match(css, /#strip\.strip-hidden #dragBand \{ display: block; \}/);
+  assert.match(css, /#strip\.drag-suspended #dragBand \{ -webkit-app-region: no-drag; \}/);
+  assert.match(css, /:root\[data-tab-layout="vertical"\] #dragBand \{ left: var\(--vertical-tabs-w\); \}/);
+  assert.match(renderer, /dragBand\.addEventListener\('dblclick', \(\) => window\.browserAPI\.maximizeWindow\(\)\)/);
+});
+
+test('a covered strip under a split paints nothing into the gaps between its panes', () => {
+  // The panes are inset cards, so a page covering the strip still leaves the
+  // strip showing around them: its tint and its own copy of the pill (the
+  // floating views draw the revealed one).
+  const css = fs.readFileSync(path.join(ROOT, 'src/renderer/styles.css'), 'utf8');
+  assert.match(css, /#strip\.strip-hidden\.split-open \{ background: transparent; \}/);
+  assert.match(css, /#strip\.strip-hidden\.split-open :is\(#islandPill, #windowControls, #mainMenuButton\) \{ visibility: hidden; \}/);
+});
+
+test('every strip broadcast also reaches the floating Island views', () => {
+  const helper = main.slice(main.indexOf('function stripSurfaces(runtime) {'), main.indexOf('function restackAboveIslandFloat('));
+  assert.match(helper, /window\.webContents\.send\(channel, \.\.\.args\);/);
+  assert.match(helper, /liveFloatRecord\(runtime, role\)\?\.view\.webContents\.send\(channel, \.\.\.args\)/);
+  const outside = main.replace(helper, '');
+  // Only the strip's own drag-region signal stays strip-only.
+  assert.deepEqual([...outside.matchAll(/window\??\.webContents\??\.send\('([^']+)'/g)].map((m) => m[1]), ['chrome:strip-hidden']);
+});
+
+test('the floating Island views stay above pages and the sheet, and die with their window', () => {
+  // One helper raises them after any tab view attaches: switching tabs,
+  // opening Glance, and showing a split (F53-22).
+  assert.equal(main.match(/if \(sheet\) rt\(\)\.window\.contentView\.addChildView\(sheet\.view\);\s+restackIslandFloatViews\(\); \/\/ above the pages and the sheet/g)?.length, 1);
+  // The floating Glance card and page come first: tabs < card < Glance page < sheet.
+  assert.match(main, /function restackAboveTabViews\(\) \{\s+restackGlanceCard\(\);\s+const sheet = rt\(\)\.utilitySheetUrl/);
+  assert.equal(main.match(/^\s+restackAboveTabViews\(\);$/gm)?.length, 3);
+  assert.match(main, /showOverlayView\(runtime\.window, sheet\.view\);\s+\/\/ The floating Island stays above the sheet, as the strip's Island does\.\s+restackIslandFloatViews\(runtime\);/);
+  assert.match(main, /syncStripHidden\(\);\s+syncIslandFloat\(\);\s+\}/);
+  assert.match(main, /runtime\.lastPointer = null;\s+destroyIslandFloatViews\(runtime\);/);
+  // Never removed and re-added while alive: hidden by visibility only.
+  const shown = main.slice(main.indexOf('function setIslandFloatShown('), main.indexOf('function syncIslandFloat('));
+  assert.doesNotMatch(shown, /removeChildView|addChildView/);
+  assert.match(shown, /record\.view\.setVisible\(false\)/);
+});
+
+test('float views are trusted chrome surfaces that never report geometry', () => {
+  assert.match(main, /\.map\(\(record\) => \(\{ webContents: record\.view\.webContents, url: CHROME_FLOAT_URL \}\)\)/);
+  assert.match(main, /chromeOn\('chrome:island-rect', \(event, rect\) => \{\s+\/\/ [^\n]*\n\s+if \(floatRoleOf\(rt\(\), event\.sender\)\) return;/);
+  assert.match(main, /chromeOn\('chrome:layout', \(event, \{ height \}\) => \{\s+if \(floatRoleOf\(rt\(\), event\.sender\)\) return;/);
+  assert.match(main, /const role = floatRoleOf\(rt\(\), event\.sender\);\s+if \(event\.sender !== rt\(\)\.window\?\.webContents && role !== 'menu'\) return false;/);
+  // The faked platform (acceptance only) records the menu instead of showing it.
+  assert.match(main, /const testPlatform = acceptanceTestMode && \['win32', 'linux'\]\.includes\(process\.env\.BLANC_TEST_PLATFORM\)/);
 });
