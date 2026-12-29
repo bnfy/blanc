@@ -22,6 +22,8 @@ public final class SettingsStore {
     public static final String THEME_KEY = "ui_theme_setting";
     public static final String SEARCH_ENGINE_KEY = "blanc.search_engine";
     public static final String POSITION_KEY = "blanc.island_position";
+    /** Text wrap (blanc/android/browser/text_wrap.h): this phone's own choice, off until it's turned on. */
+    public static final String TEXT_WRAP_KEY = "blanc.text_wrap";
     /** The launch ping's consent (desktop's usagePing, F21): absent until the person saves a choice. */
     public static final String USAGE_PING_KEY = "blanc.usage_ping";
     /** The walkthrough version this phone has finished (WalkthroughFlow.VERSION). */
@@ -97,6 +99,14 @@ public final class SettingsStore {
     @SuppressLint("ApplySharedPref")
     public void setWalkthroughCompletedVersion(int version) {
         mPrefs.edit().putInt(WALKTHROUGH_KEY, version).commit();
+    }
+
+    public boolean textWrap() {
+        return mPrefs.getBoolean(TEXT_WRAP_KEY, false);
+    }
+
+    public void setTextWrap(boolean on) {
+        mPrefs.edit().putBoolean(TEXT_WRAP_KEY, on).apply();
     }
 
     /** top or bottom, as on the iPhone. */

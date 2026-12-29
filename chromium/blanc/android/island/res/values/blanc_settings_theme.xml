@@ -12,6 +12,8 @@
         <item name="colorControlActivated">@color/blanc_golden_toggleon</item>
         <item name="colorOutlineVariant">@color/blanc_golden_separator</item>
         <item name="android:colorControlActivated">@color/blanc_golden_toggleon</item>
+        <item name="colorSurfaceContainerHighest">@color/blanc_golden_separator</item>
+        <item name="colorOutline">@color/blanc_golden_secondary</item>
     </style>
     <style name="ThemeOverlay.Blanc.Settings.champagne" parent="">
         <item name="colorSurface">@color/blanc_champagne_canvas</item>
@@ -24,6 +26,8 @@
         <item name="colorControlActivated">@color/blanc_champagne_toggleon</item>
         <item name="colorOutlineVariant">@color/blanc_champagne_separator</item>
         <item name="android:colorControlActivated">@color/blanc_champagne_toggleon</item>
+        <item name="colorSurfaceContainerHighest">@color/blanc_champagne_separator</item>
+        <item name="colorOutline">@color/blanc_champagne_secondary</item>
     </style>
     <style name="ThemeOverlay.Blanc.Settings.monochrome" parent="">
         <item name="colorSurface">@color/blanc_monochrome_canvas</item>
@@ -36,6 +40,8 @@
         <item name="colorControlActivated">@color/blanc_monochrome_toggleon</item>
         <item name="colorOutlineVariant">@color/blanc_monochrome_separator</item>
         <item name="android:colorControlActivated">@color/blanc_monochrome_toggleon</item>
+        <item name="colorSurfaceContainerHighest">@color/blanc_monochrome_separator</item>
+        <item name="colorOutline">@color/blanc_monochrome_secondary</item>
     </style>
     <style name="ThemeOverlay.Blanc.Settings.midnight" parent="">
         <item name="colorSurface">@color/blanc_midnight_canvas</item>
@@ -48,6 +54,8 @@
         <item name="colorControlActivated">@color/blanc_midnight_toggleon</item>
         <item name="colorOutlineVariant">@color/blanc_midnight_separator</item>
         <item name="android:colorControlActivated">@color/blanc_midnight_toggleon</item>
+        <item name="colorSurfaceContainerHighest">@color/blanc_midnight_separator</item>
+        <item name="colorOutline">@color/blanc_midnight_secondary</item>
     </style>
     <style name="ThemeOverlay.Blanc.Settings.sage" parent="">
         <item name="colorSurface">@color/blanc_sage_canvas</item>
@@ -60,6 +68,8 @@
         <item name="colorControlActivated">@color/blanc_sage_toggleon</item>
         <item name="colorOutlineVariant">@color/blanc_sage_separator</item>
         <item name="android:colorControlActivated">@color/blanc_sage_toggleon</item>
+        <item name="colorSurfaceContainerHighest">@color/blanc_sage_separator</item>
+        <item name="colorOutline">@color/blanc_sage_secondary</item>
     </style>
     <style name="ThemeOverlay.Blanc.Settings.terracotta" parent="">
         <item name="colorSurface">@color/blanc_terracotta_canvas</item>
@@ -72,6 +82,8 @@
         <item name="colorControlActivated">@color/blanc_terracotta_toggleon</item>
         <item name="colorOutlineVariant">@color/blanc_terracotta_separator</item>
         <item name="android:colorControlActivated">@color/blanc_terracotta_toggleon</item>
+        <item name="colorSurfaceContainerHighest">@color/blanc_terracotta_separator</item>
+        <item name="colorOutline">@color/blanc_terracotta_secondary</item>
     </style>
     <style name="ThemeOverlay.Blanc.Settings.obsidian" parent="">
         <item name="colorSurface">@color/blanc_obsidian_canvas</item>
@@ -84,6 +96,8 @@
         <item name="colorControlActivated">@color/blanc_obsidian_toggleon</item>
         <item name="colorOutlineVariant">@color/blanc_obsidian_separator</item>
         <item name="android:colorControlActivated">@color/blanc_obsidian_toggleon</item>
+        <item name="colorSurfaceContainerHighest">@color/blanc_obsidian_separator</item>
+        <item name="colorOutline">@color/blanc_obsidian_secondary</item>
     </style>
     <style name="ThemeOverlay.Blanc.Settings.muted_blues" parent="">
         <item name="colorSurface">@color/blanc_muted_blues_canvas</item>
@@ -96,5 +110,7 @@
         <item name="colorControlActivated">@color/blanc_muted_blues_toggleon</item>
         <item name="colorOutlineVariant">@color/blanc_muted_blues_separator</item>
         <item name="android:colorControlActivated">@color/blanc_muted_blues_toggleon</item>
+        <item name="colorSurfaceContainerHighest">@color/blanc_muted_blues_separator</item>
+        <item name="colorOutline">@color/blanc_muted_blues_secondary</item>
     </style>
 </resources>

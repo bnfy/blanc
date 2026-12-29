@@ -70,12 +70,16 @@ ${body}
     colorOnSurface: 'ink', colorOnSurfaceVariant: 'secondary', colorPrimary: 'accent',
     colorOnPrimary: 'onAccent', colorControlActivated: 'toggleOn', colorOutlineVariant: 'separator',
   };
+  // Roles used twice: a switch that's off (its track, then its knob and outline), or Material draws
+  // it in the colors of the phone's wallpaper.
+  const shared = {
+    'android:colorControlActivated': 'toggleOn', colorSurfaceContainerHighest: 'separator', colorOutline: 'secondary',
+  };
   const key = id => id.replaceAll('-', '_');
   const name = (id, role) => 'blanc_' + key(id) + '_' + role.toLowerCase();
   const styles = xml(schemes.map(([id]) => [
     `    <style name="ThemeOverlay.Blanc.Settings.${key(id)}" parent="">`,
-    ...Object.entries(attrs).map(([attr, role]) => `        <item name="${attr}">@color/${name(id, role)}</item>`),
-    `        <item name="android:colorControlActivated">@color/${name(id, 'toggleOn')}</item>`,
+    ...Object.entries({...attrs, ...shared}).map(([attr, role]) => `        <item name="${attr}">@color/${name(id, role)}</item>`),
     '    </style>',
   ].join('\n')).join('\n'));
   const colors = mode => xml([

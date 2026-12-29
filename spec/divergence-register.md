@@ -1124,3 +1124,23 @@ every sync, and no client rewrites a path it didn't edit.
 **Status:** desktop merged, unreleased; Android's folder manager built on its
 own branch (December 2026), unreleased. The iPhone adopts the tree in its own
 follow-up.
+
+---
+
+## D41 — Text wrap after zooming, on Android only
+
+**Decision (owner, December 29, 2026):** Blanc for Android offers **Text wrap**
+(Settings → Appearance, off by default, kept on the phone). After someone zooms
+into a page, its text wraps to the width of the screen. A tester asked for it;
+Chromium has nothing like it.
+
+- **Android:** the setting, and `chromium/blanc/android/pages/text-wrap.js`.
+- **iPhone and iPad:** not offered for now. The script uses nothing of
+  Android's, so they can adopt the same file.
+- **Desktop:** not offered. Page zoom (F62) already lays the page out again at
+  the new size.
+
+**Parity contract that still holds:** with the setting off, zooming a page works
+the same everywhere, and Blanc runs nothing in the page.
+
+**Status:** built on its own branch, unreleased.

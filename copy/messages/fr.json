@@ -10190,6 +10190,16 @@
     "note": "Android Settings → Island position: the Island sits at the bottom of the screen.",
     "source": "sha256:206e35c0a394e6a73d39040dd0cab63b48af03b1d6d0ed533d44b3af8f709528"
   },
+  "android.settings.textWrap": {
+    "message": "Ajustement du texte",
+    "note": "Android Settings → Appearance: switch. After someone zooms into a web page, its text wraps to the width of the screen.",
+    "source": "sha256:01cf8ba5de0e47f711a0b685939a3c9c149be61f32d8de7c6c870292d97ec92f"
+  },
+  "android.settings.textWrapHelp": {
+    "message": "Quand vous zoomez sur une page, son texte s’adapte à la largeur de l’écran, sans défilement latéral pour lire. Certains sites peuvent s’afficher différemment pendant le zoom.",
+    "note": "Android Settings: the explanation under the Text wrap switch.",
+    "source": "sha256:e93a0eba887ed846024cd688a99b1e86bc9b4e72aaac09f667fdc91885338b3b"
+  },
   "android.settings.autofill.title": {
     "message": "Remplir les mots de passe",
     "source": "sha256:de81fec134e9003c5f6758bbe9d1bc03eeeb2610a8ca0f960a732333a07669a6"
