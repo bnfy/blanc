@@ -21,6 +21,18 @@ hardware stays pending.
 
 ## Current work
 
+- **2026-12-29 — Android: a swipe down closes the open Island from anywhere, and Chrome's own bars never
+  show; unreleased.** The owner reported both on a Pixel. The panel closed only from a drag that began on
+  its address or button row; one from the list now closes it too, once the list is scrolled all the way
+  (`PanelDrag.fromList`; upward when the Island is at the top). Chrome's address bar, and on Android 2.0.0
+  its new bottom bar (Home, sparkle, tabs, menu), showed for about two seconds while the first page loaded
+  and stayed on a page that crashed: the HIDDEN delegate moves them away only once a page has drawn. The
+  bottom bar is off in Chromium's source, but builds compile in its field trial testing config, which
+  turns it on (`AndroidBottomBar` joins 0102's list). 0104 hides the toolbar's view and Chrome's loading
+  bar from the start, and the new 0137 gives the strip under the Island the page area's color, which was
+  black until a page reported one. Checked on an emulator with a Chromium 160 test build: a cold start
+  with a page, a killed renderer, and each way of closing the panel at the bottom and the top with twelve
+  tabs. Android lane: 36 patches, 80 files, 221 hunks.
 - **2026-12-28 — The blocker starts again after a slow start, on desktop too; unreleased.** On a busy
   Windows 11 on Arm VM, Blanc 2's first start left every page on "is blocked" (ERR_BLOCKED_BY_CLIENT)
   until it was reopened. The engine had 30 seconds to start, and desktop builds gave up for good
