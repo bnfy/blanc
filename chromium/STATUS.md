@@ -33,8 +33,8 @@ hardware stays pending.
   black until a page reported one. Checked on an emulator with a Chromium 160 test build: a cold start
   with a page, a killed renderer, and each way of closing the panel at the bottom and the top with twelve
   tabs. 0138 stops the page's layers from drawing their own copy of that toolbar,
-  which came into view when the "No internet connection" strip slid in. Android lane: 37 patches,
-  81 files, 222 hunks.
+  which came into view when the "No internet connection" strip slid in. Android lane: 38 patches,
+  81 files, 224 hunks.
 - **2026-12-28 — The blocker starts again after a slow start, on desktop too; unreleased.** On a busy
   Windows 11 on Arm VM, Blanc 2's first start left every page on "is blocked" (ERR_BLOCKED_BY_CLIENT)
   until it was reopened. The engine had 30 seconds to start, and desktop builds gave up for good

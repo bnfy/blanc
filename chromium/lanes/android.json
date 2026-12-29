@@ -43,6 +43,7 @@
     "patches/android/0133-android-no-distiller-fonts.patch",
     "patches/android/0134-android-reader.patch",
     "patches/android/0135-android-page-preview.patch",
+    "patches/android/0136-android-split-view.patch",
     "patches/android/0137-android-navigation-bar-color.patch",
     "patches/android/0138-android-no-toolbar-layer.patch"
   ]
