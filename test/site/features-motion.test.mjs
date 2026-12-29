@@ -166,6 +166,25 @@ test('an open popover warms its neighbours, so arrow navigation lands on loaded 
   } finally { await context.close(); }
 });
 
+// The browser jumps to the link's target when the page finishes parsing. With
+// a slow script that came after the popover opened, and cleared its focus.
+test('a slowly loading deep link keeps focus in its popover, so arrow keys still work', async () => {
+  const context = await contextFor();
+  const page = await context.newPage();
+  try {
+    await context.route(/\.js(\?|$)/, async route => {
+      await new Promise(resolve => setTimeout(resolve, 500));
+      await route.fallback();
+    });
+    await page.goto(`${baseURL}/features#passkeys`);
+    await page.waitForFunction(() => document.getElementById('feature-pop').open);
+    await page.waitForTimeout(300);
+    assert.ok(await page.evaluate(() => document.getElementById('feature-pop').contains(document.activeElement)), 'focus stays in the popover');
+    await page.keyboard.press('ArrowRight');
+    await page.waitForFunction(() => !document.getElementById('pop-drag-to-reorder').hidden, null, { timeout: 5000 });
+  } finally { await context.close(); }
+});
+
 test('narrow tiles fold their visual and centre the label; the Island stays framed', async () => {
   for (const [width, folded] of [[1280, false], [1000, true]]) {
     const context = await contextFor({ viewport: { width, height: 900 } });

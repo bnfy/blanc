@@ -31,9 +31,10 @@ final class TabUIDelegate: NSObject, WKUIDelegate {
             guard let url else { return UIMenu(children: suggested) }
             let glance = UIAction(title: SyncCopy.text("contextMenu.openLinkInGlance"),
                                   image: UIImage.icon("rectangle.on.rectangle")) { _ in self?.onGlance?(url) }
-            var children = suggested
-            children.insert(glance, at: min(1, children.count))
-            return UIMenu(children: children)
+            // Leave WebKit's actions and previews intact. Keep the two ways to open
+            // a link together, separated from the system's share and copy actions.
+            let opening = UIMenu(options: .displayInline, children: Array(suggested.prefix(1)) + [glance])
+            return UIMenu(children: [opening] + suggested.dropFirst())
         })
     }
 
@@ -55,25 +56,28 @@ final class TabUIDelegate: NSObject, WKUIDelegate {
                 let run = { (call: String) in
                     webView?.evaluateJavaScript(PagesBridge.guardedScript("window.blancIosShortcut?.\(call)(\(href));", host: "newtab"))
                 }
-                var actions: [UIMenuElement] = []
-                if state["canPin"] as? Bool == true {
-                    let pinned = state["pinned"] as? Bool == true
-                    actions.append(UIAction(title: SyncCopy.text(pinned ? "tabMenu.unpinStartPage" : "tabMenu.pinStartPage"),
-                                            image: UIImage.icon(pinned ? "pin.slash" : "pin")) { _ in run("pin") })
-                }
-                actions.append(UIAction(title: SyncCopy.text("contextMenu.openLinkInNewTab"),
+                var opening: [UIMenuElement] = []
+                opening.append(UIAction(title: SyncCopy.text("contextMenu.openLinkInNewTab"),
                                         image: UIImage.icon("plus.square.on.square")) { _ in self.onOpenInNewTab?(link) })
                 if self.canGlance?() == true {
-                    actions.append(UIAction(title: SyncCopy.text("contextMenu.openLinkInGlance"),
+                    opening.append(UIAction(title: SyncCopy.text("contextMenu.openLinkInGlance"),
                                             image: UIImage.icon("rectangle.on.rectangle")) { _ in self.onGlance?(link) })
+                }
+                var children: [UIMenuElement] = [UIMenu(options: .displayInline, children: opening)]
+                if state["canPin"] as? Bool == true {
+                    let pinned = state["pinned"] as? Bool == true
+                    children.append(UIAction(title: SyncCopy.text(pinned ? "tabMenu.unpinStartPage" : "tabMenu.pinStartPage"),
+                                            image: UIImage.icon(pinned ? "pin.slash" : "pin")) { _ in run("pin") })
+                }
+                if !suggested.isEmpty {
+                    children.append(UIMenu(options: .displayInline, children: suggested))
                 }
                 if state["canHide"] as? Bool == true {
                     let title = state["title"] as? String ?? ""
-                    actions.append(UIAction(title: SyncCopy.text("newtab.billboard.hideTitle", ["title": title]),
+                    children.append(UIAction(title: SyncCopy.text("newtab.billboard.hideTitle", ["title": title]),
                                             image: UIImage.icon("eye.slash"), attributes: .destructive) { _ in run("hide") })
                 }
-                return UIMenu(children: [UIMenu(options: .displayInline, children: actions),
-                                         UIMenu(options: .displayInline, children: suggested)])
+                return UIMenu(children: children)
             })
         }
     }

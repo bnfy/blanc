@@ -17,6 +17,10 @@ final class SunriseMenuUITests: XCTestCase {
     app.openIslandMenu()
     let find = app.buttons["Find in Page"]
     XCTAssertTrue(find.waitForExistence(timeout: 5))
+    for name in ["Copy Link", "Page Zoom", "Settings"] {
+      XCTAssertTrue(app.buttons[name].isHittable, name)
+    }
+    capture("Page Actions")
     find.tap()
     let field = app.searchFields.firstMatch
     XCTAssertTrue(field.waitForExistence(timeout: 5))

@@ -9,6 +9,23 @@ import XCTest
             sessionDirectory: FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString))
     }
 
+    func testPageToolsAreNearestTheMarkAndBrowserActionsStayTogether() {
+        let m = manager()
+        let tab = m.activeTab!
+        tab.currentURL = URL(string: "https://example.com/story")!
+        tab.readerAvailable = true
+        let items = IslandMenu.items(for: tab, manager: m, onPad: false)
+        let grouped = Dictionary(grouping: items, by: \.section)
+        let sections = IslandMenuItem.Section.allCases.filter { grouped[$0] != nil }
+        XCTAssertEqual(sections, [.page, .reading, .library, .protection, .site, .browser])
+        XCTAssertEqual(grouped[.page], [.reload, .share, .copyLink])
+        XCTAssertEqual(grouped[.reading], [.find, .reader(on: false), .pageZoom])
+        XCTAssertEqual(grouped[.browser], [.allTabs, .newPrivateTab, .settings])
+        XCTAssertEqual(IslandMenuItem.reader(on: true).section, .reading)
+        XCTAssertEqual(IslandMenuItem.requestSite(mobile: true).section, .site)
+        XCTAssertEqual(IslandMenuItem.blockingSettings.section, .protection)
+    }
+
     func testWebPageOffersEverything() {
         let m = manager()
         m.activeTab!.currentURL = URL(string: "https://nintendo.com/")!
