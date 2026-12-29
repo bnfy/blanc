@@ -176,7 +176,8 @@ struct TabGridView: View {
     }
 
     private func card(_ tab: TabModel) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
+        let paired = manager.split(for: tab.id) != nil
+        return VStack(alignment: .leading, spacing: 8) {
             // A tap rather than a Button: a Button also fires when a sideways
             // swipe that closes the card lifts inside it.
             Group {
@@ -217,6 +218,18 @@ struct TabGridView: View {
             .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { onCardFrame(tab.id, $0) }
             .accessibilityLabel(SyncCopy.text("ios.tabs.switchTo", ["title": title(tab)]))
             .accessibilityAddTraits(manager.activeTabId == tab.id ? .isSelected : [])
+            .accessibilityValue(paired ? SyncCopy.text("split.cornerLabel", ["site": tab.currentURL.host ?? title(tab)]) : "")
+            .overlay(alignment: .bottomLeading) {
+                // A saved pair still exists when the window only fits one pane.
+                if paired {
+                    Image(icon: "rectangle.split.2x1").font(.system(size: 16))
+                        .frame(width: 36, height: 28)
+                        .islandSurface(style, in: Capsule(), shadow: false)
+                        .padding(8)
+                        .accessibilityHidden(true)
+                        .allowsHitTesting(false)
+                }
+            }
             .overlay(alignment: .topLeading) {
                 if manager.isUnsynced(tab) {
                     Circle().fill(style.secondary).frame(width: 8, height: 8)

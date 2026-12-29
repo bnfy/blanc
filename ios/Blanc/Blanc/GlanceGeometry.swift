@@ -10,7 +10,7 @@ enum GlanceGeometry {
     static let minWidth: CGFloat = 360
     static let minHeight: CGFloat = 280
     static let headerHeight: CGFloat = 44
-    static let radius: CGFloat = 14
+    static let radius: CGFloat = 24
     /// The page's inset inside the card, below the header and at the sides.
     static let pageInset: CGFloat = 6
     /// A page area smaller than the minimum card: the card fills it less this.
