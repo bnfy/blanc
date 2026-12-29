@@ -94,7 +94,12 @@ const onFavorites=async(w,expression)=>{
  return page.evalExpression(`(async()=>{const location=document.location;return await (${expression});})()`);
 };
 const noState=(hook,what)=>()=>{throw new UndefinedNativeAdapterError(`${hook}: the fork stores no ${what}`);};
-const toggleIn=(list,cls,attr)=>key=>`(()=>{const item=[...document.querySelectorAll(${jsLiteral(list)})].find(c=>${attr}===${jsLiteral(String(key))});
+// The Start Page is hidden until its first layout (onboarding.css), and a
+// hidden button takes no focus, so a press before then is one nobody could
+// make. Helpers that focus a button on it, or read what it shows, wait here
+// first.
+const whenLaidOut=`for(let i=0;i<100&&!document.body.classList.contains('layout-ready');i++)await new Promise(r=>setTimeout(r,50));`;
+const toggleIn=(list,cls,attr)=>key=>`(async()=>{${whenLaidOut}const item=[...document.querySelectorAll(${jsLiteral(list)})].find(c=>${attr}===${jsLiteral(String(key))});
  const button=item?.querySelector(${jsLiteral(cls)});if(!button)return false;button.focus();button.click();return true;})()`;
 // V24 (owner, 2026-11-13): Billboard is the one layout, and the Favorites
 // widget is Ledger's list (six favorites, pins first), whatever layout a
@@ -193,9 +198,7 @@ export const pages={
    if(isSet())continue;button.click();
    for(let i=0;i<100&&(button.hasAttribute('aria-disabled')||!isSet());i++)await new Promise(r=>setTimeout(r,50));}
    return true;})();})()`),
- // The page is hidden until its first layout (onboarding.css), and a hidden
- // button takes no focus, so a press before then is one nobody could make.
- openStartCustomize:onStart(false,`(async()=>{for(let i=0;i<100&&!document.body.classList.contains('layout-ready');i++)await new Promise(r=>setTimeout(r,50));
+ openStartCustomize:onStart(false,`(async()=>{${whenLaidOut}
   const popover=document.getElementById('customizePopover');const opener=document.getElementById('customizeButton');
   if(!popover||!opener)return false;if(!popover.matches(':popover-open')){opener.focus();opener.click();}return popover.matches(':popover-open');})()`),
  readStartCustomize:onStart(null,`(()=>({open:document.getElementById('customizePopover')?.matches(':popover-open')??false,
@@ -217,7 +220,7 @@ export const pages={
    pinShown:(()=>{const pin=item.querySelector('.fav-pin');return !!pin&&getComputedStyle(pin).opacity==='1';})()})),
    status:document.getElementById('favoritesPinStatus')?.textContent??'',
    focusedPinOf:document.activeElement?.classList.contains('fav-pin')?document.activeElement.closest('[data-favorite-url]')?.dataset.favoriteUrl??null:null};})()`),
- toggleFavoritePin:onStart(false,title=>`(()=>{const list=${favoriteList};
+ toggleFavoritePin:onStart(false,title=>`(async()=>{${whenLaidOut}const list=${favoriteList};
   const item=list&&[...document.getElementById(list).querySelectorAll('[data-favorite-url]')].find(c=>c.querySelector('.name')?.textContent===${jsLiteral(String(title))});
   const button=item?.querySelector('.fav-pin');if(!button)return false;button.focus();button.click();return true;})()`),
  readBillboardSites:onStart(null,`(()=>({sites:[...document.querySelectorAll('#bbFavorites .bb-site')].map(item=>({key:item.dataset.siteKey,
@@ -233,7 +236,7 @@ export const pages={
  hideBillboardSite:onStart(false,toggleIn('#bbFavorites .bb-site','.bb-site-dismiss','c.dataset.siteKey')),
  setBillboardHidden:onStart(false,keys=>`(()=>{localStorage.setItem('blanc.billboard.hidden-top-sites.v1',${jsLiteral(JSON.stringify(Array.isArray(keys)?keys.slice(0,200).map(String):[]))});return true;})()`),
  // ---- Start Page geometry reads (the copied shipping DOM) ----
- readStartFrameGeometry:onStart(null,`(()=>{const rect=e=>{if(!e)return null;const s=getComputedStyle(e);if(s.display==='none'||s.visibility==='hidden')return null;
+ readStartFrameGeometry:onStart(null,`(async()=>{${whenLaidOut}const rect=e=>{if(!e)return null;const s=getComputedStyle(e);if(s.display==='none'||s.visibility==='hidden')return null;
   const r=e.getBoundingClientRect();if(!r.width||!r.height)return null;return {top:r.top,right:r.right,bottom:r.bottom,left:r.left,width:r.width,height:r.height};};
   const layout=${PAGE_LAYOUT};const rootEl=document.getElementById('layoutBillboard');
   const shellEl=document.getElementById('migrationChecklistShell');const shell=shellEl&&!shellEl.hidden?rect(shellEl)??rect(document.getElementById('startExtras')):null;
@@ -266,7 +269,7 @@ export const pages={
  // V26: the week's count is Billboard's line under the clock (Shelf's blocked
  // card and the Blocked this week widget are gone); a private page's line
  // says it counts nothing instead.
- readStartBlockedCard:onStart(null,`(()=>{const e=document.getElementById('bbBlocked');if(!e||e.hidden||getComputedStyle(e).display==='none'||(typeof isPrivate==='boolean'&&isPrivate))return false;
+ readStartBlockedCard:onStart(null,`(async()=>{${whenLaidOut}const e=document.getElementById('bbBlocked');if(!e||e.hidden||getComputedStyle(e).display==='none'||(typeof isPrivate==='boolean'&&isPrivate))return false;
   const r=e.getBoundingClientRect();return r.width>0&&r.height>0&&getComputedStyle(e).visibility!=='hidden';})()`),
  readShelfGeometry:onStart(null,`(()=>{const rect=e=>{if(!e||e.hidden||getComputedStyle(e).display==='none')return null;const r=e.getBoundingClientRect();
   return {left:Math.round(r.left),right:Math.round(r.right),top:Math.round(r.top),bottom:Math.round(r.bottom)};};

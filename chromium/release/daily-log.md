@@ -36,3 +36,6 @@ runbook and `ledger.json`.
 - 2026-12-26 2.0.0-beta.33 (build 33) from `edede574e`, candidate `macos-b7b74f5376b7166e`, DMG `61d9c2ccf57f…`; checks run again: desktop-sync.
   - For beta 33 only, the owner approved combining 636 passes from the run at `e2aa40a65` with all 20 Vertical Tabs checks at `edede574e` on the identical app. The test-only change resolved the two failures. That gives 638 distinct passes and 29 platform exclusions. Both runs are documented in the qualification evidence.
   - A scratch copy of public beta 32 updated to 33 through the live Sparkle feed. The updated app passed strict signature verification and its code hash matched the released disk image.
+- 2026-12-28 2.0.0-beta.34 (build 34) from `4d9653079`, candidate `macos-ac9391022e0e82df`, DMG `8bec09e8f9c9…`; checks run again: sparkle-N-to-N+1, desktop-sync, no-drm-handoff.
+- 2026-12-28 2.0.0-beta.35 (build 35) from `02d60a642`, candidate `macos-b58b1c49f856c0e6`, DMG `991f9d6902fc…`; checks run again: desktop-sync.
+- 2026-12-28 2.0.0-beta.36 (build 36) from `dc96898d3`, candidate `macos-b2871ab61834e734`, DMG `72562f828e77…`; checks run again: none.

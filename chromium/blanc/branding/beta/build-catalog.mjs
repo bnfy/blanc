@@ -11,6 +11,7 @@ import crypto from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import icons from '../../../../scripts/after-pack-app-icons.js';
+import sunrise from '../../../../scripts/sunrise-2.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const out = path.join(here, '../release');
@@ -33,13 +34,10 @@ try {
   await fs.mkdir(path.join(ink, 'Assets'), { recursive: true });
   // Icon Composer supplies the tile and rim. Keep the paint on its own
   // glass layer so the system can light it and render Clear and Tinted.
-  const svg = await fs.readFile(path.join(here, '../ink.svg'), 'utf8');
-  const mark = svg.replace(/<g id="tile">.*<\/g>/, '');
-  await sharp(Buffer.from(mark)).png().toFile(path.join(ink, 'Assets', 'ink.png'));
-  const document = icons.createIconDocument({
-    background: white, darkBackground: '#1D1814',
-    imageName: 'ink.png', layerName: 'Sunrise 2', glass: true, specular: true,
-  });
+  const { doc: document, images } = await sunrise.sunrisePackage();
+  for (const [name, image] of Object.entries(images)) {
+    await fs.writeFile(path.join(ink, 'Assets', name), image);
+  }
   await fs.writeFile(path.join(ink, 'icon.json'), JSON.stringify(document, null, 2));
   packages.push(ink);
 
@@ -86,10 +84,12 @@ try {
   execFileSync(process.execPath, [path.join(here, 'render-dock-icons.mjs'), work], { stdio: 'inherit' });
   // Unpackaged builds use the embedded PNG instead of the bundle's Dock images.
   // Sunrise's original page icon is also the Android Start Page favicon.
-  const fallback = {ink: 'ink-light', 'blanc-2': 'blanc-2', 'blanc-2-cream': 'blanc-2-cream',
-    sunrise: 'sunrise-white'};
-  for (const [id, name] of Object.entries(fallback)) {
-    await sharp(path.join(here, 'dock', (id === 'ink' ? 'Ink' : STACKS[id]) + '-light.png')).resize(256, 256)
+  const fallback = {
+    'ink-light': 'Ink-light', ink: 'Ink-dark', 'blanc-2': 'Blanc2-light',
+    'blanc-2-cream': 'Blanc2Cream-light', 'sunrise-white': 'Icon-light',
+  };
+  for (const [name, render] of Object.entries(fallback)) {
+    await sharp(path.join(here, 'dock', render + '.png')).resize(256, 256)
       .png().toFile(path.join(here, '../../island/pages', 'icon-' + name + '.png'));
   }
 } finally {

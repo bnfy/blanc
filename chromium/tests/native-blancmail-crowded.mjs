@@ -51,7 +51,7 @@ try{
  result.pill={pill:pill.pill,inFooterLeft:pill.pillInFooterLeft,marks:pill.pillMarks,before:pill.pillBefore};
  assert.equal(pill.pillExpanded,'false');
  assert.equal(pill.pillInFooterLeft,true,'the capsule is one of the footer\'s left items');
- assert.deepEqual(pill.pillMarks,['blancmail-wordmark-light.svg#ping','blancmail-lettering-light.svg']);
+ assert.deepEqual(pill.pillMarks,['blancmail-ping-light.png','blancmail-lettering-light.svg']);
  assert.ok(pill.pillBefore&&Math.abs(middle(pill.pill)-middle(pill.pillBefore))<=1.5,
   `the capsule is level with the item before it (${JSON.stringify(pill.pill)} vs ${JSON.stringify(pill.pillBefore)})`);
  result.checks.push('minimized, the card is a capsule in the footer\'s left group, Ping first, level with the item before it');

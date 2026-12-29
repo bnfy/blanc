@@ -11,12 +11,17 @@ import android.graphics.Typeface;
 import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.GradientDrawable;
 import android.graphics.drawable.InsetDrawable;
+import android.graphics.drawable.RippleDrawable;
+import android.text.Editable;
+import android.text.TextUtils;
+import android.text.TextWatcher;
 import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.Window;
 import android.view.WindowManager;
+import android.view.inputmethod.EditorInfo;
 import android.widget.EditText;
 import android.widget.FrameLayout;
 import android.widget.GridLayout;
@@ -30,6 +35,7 @@ import android.widget.Toast;
 import org.chromium.blanc.island.IslandStyle;
 import org.chromium.blanc.island.IslandTheme;
 import org.chromium.blanc.island.R;
+import org.chromium.blanc.island.TabAppearance;
 import org.chromium.blanc.spaces.BlancSpaces.Deleted;
 import org.chromium.blanc.spaces.BlancSpaces.Result;
 import org.chromium.blanc.spaces.BlancSpaces.Space;
@@ -41,7 +47,7 @@ import java.util.List;
 
 /**
  * The Spaces menu, as Blanc for iPhone's SpacesCard: a card rising from the Island, which stays
- * visible below it. This Phone, then the phone's Spaces, then New Space and Edit, with moving,
+ * visible below it. This Phone, then the phone's Spaces, then New Space, with moving,
  * renaming and Recently deleted in Edit. The same card holds the editor. A tap outside closes it.
  */
 @NullMarked
@@ -52,7 +58,7 @@ public final class SpacesCard {
     private static final int ABOVE_ISLAND_DP = 84;
     private static final int LIST_HEIGHT_DP = 420;
     private static final int EDITOR_HEIGHT_DP = 560;
-    private static final int FOOTER_HEIGHT_DP = 60;
+    private static final int CARD_WIDTH_DP = 536;
 
     /** In {@link BlancSpaces#COLORS} order. */
     private static final int[] COLOR_NAMES = {
@@ -76,6 +82,7 @@ public final class SpacesCard {
     private final IslandStyle mStyle;
     private final Dialog mDialog;
     private final LinearLayout mList;
+    private final ScrollView mScroll;
     private final LinearLayout mFooter;
     private int mHeightDp = LIST_HEIGHT_DP;
     private boolean mEditing;
@@ -104,26 +111,31 @@ public final class SpacesCard {
         mDialog.setCanceledOnTouchOutside(true);
         mList = new LinearLayout(activity);
         mList.setOrientation(LinearLayout.VERTICAL);
-        mList.setPadding(dp(16), dp(6), dp(16), dp(6));
-        ScrollView scroll = new ScrollView(activity) {
+        mList.setPadding(dp(12), dp(8), dp(12), dp(4));
+        mScroll = new ScrollView(activity) {
             @Override
             protected void onMeasure(int width, int height) {
-                int room = MeasureSpec.getSize(height) - dp(FOOTER_HEIGHT_DP);
-                super.onMeasure(width, MeasureSpec.makeMeasureSpec(Math.min(room, dp(mHeightDp)), MeasureSpec.AT_MOST));
+                int limit = dp(mHeightDp);
+                if (MeasureSpec.getMode(height) != MeasureSpec.UNSPECIFIED) {
+                    limit = Math.min(limit, MeasureSpec.getSize(height));
+                }
+                super.onMeasure(width, MeasureSpec.makeMeasureSpec(limit, MeasureSpec.AT_MOST));
             }
         };
-        scroll.addView(mList);
+        mScroll.addView(mList);
         mFooter = new LinearLayout(activity);
         mFooter.setGravity(Gravity.CENTER_VERTICAL);
-        mFooter.setPadding(dp(16), 0, dp(16), dp(4));
+        mFooter.setPadding(dp(12), dp(8), dp(12), dp(12));
         LinearLayout card = new LinearLayout(activity);
         card.setOrientation(LinearLayout.VERTICAL);
         GradientDrawable fill = new GradientDrawable();
         fill.setColor(mStyle.raised);
-        fill.setCornerRadius(dp(22));
+        fill.setCornerRadius(dp(28));
         fill.setStroke(Math.max(1, dp(1) / 2), mStyle.border);
         card.setBackground(fill);
-        card.addView(scroll);
+        // Give the actions their measured height first, even above the keyboard.
+        card.addView(mScroll, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
         card.addView(mFooter);
         FrameLayout frame = new FrameLayout(activity);
         frame.setPadding(dp(12), 0, dp(12), 0);
@@ -132,7 +144,9 @@ public final class SpacesCard {
         Window window = mDialog.getWindow();
         if (window != null) {
             window.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
-            window.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            // A floating dialog's default width leaves too little room for the three Edit actions.
+            int available = activity.getResources().getConfiguration().screenWidthDp;
+            window.setLayout(dp(Math.min(available, CARD_WIDTH_DP + 24)), ViewGroup.LayoutParams.WRAP_CONTENT);
             window.setGravity(Gravity.BOTTOM);
             WindowManager.LayoutParams place = window.getAttributes();
             place.y = dp(ABOVE_ISLAND_DP);
@@ -167,28 +181,16 @@ public final class SpacesCard {
         LinearLayout banner = new LinearLayout(activity);
         banner.setTag(UNDO_TAG);
         banner.setGravity(Gravity.CENTER_VERTICAL);
-        banner.setPadding(Math.round(16 * density), Math.round(6 * density), Math.round(6 * density), Math.round(6 * density));
-        GradientDrawable fill = new GradientDrawable();
-        fill.setColor(style.text);
-        fill.setCornerRadius(22 * density);
-        banner.setBackground(fill);
         TextView label = new TextView(activity);
         List<Deleted> deleted = spaces.library().deleted;
         boolean everywhere = !deleted.isEmpty() && "active".equals(deleted.get(0).space.sharedLink);
         label.setText(everywhere ? activity.getString(R.string.blanc_shared_spaces_deleted_everywhere_android)
                 : activity.getString(R.string.blanc_ws_undo_deleted, name));
-        label.setTextColor(style.raised);
-        label.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
-        label.setMaxLines(1);
-        banner.addView(label);
+        banner.addView(label, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
         TextView undo = new TextView(activity);
         undo.setText(R.string.blanc_menu_undo);
-        undo.setTextColor(style.raised);
-        undo.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
-        undo.setTypeface(Typeface.DEFAULT_BOLD);
-        undo.setGravity(Gravity.CENTER);
-        undo.setPadding(Math.round(14 * density), 0, Math.round(14 * density), 0);
-        undo.setMinHeight(Math.round(44 * density));
+        TabAppearance.styleUndo(banner, label, undo, style, R.drawable.blanc_spaces_glyph);
         undo.setOnClickListener(v -> {
             content.removeView(banner);
             spaces.undoDelete();
@@ -234,11 +236,27 @@ public final class SpacesCard {
     private TextView action(String label, View.OnClickListener click) {
         TextView view = text(label, 15);
         view.setTypeface(Typeface.DEFAULT_BOLD);
-        view.setGravity(Gravity.CENTER_VERTICAL);
-        view.setMinHeight(dp(44));
-        view.setMinWidth(dp(44));
+        view.setGravity(Gravity.CENTER);
+        view.setPadding(dp(14), dp(6), dp(14), dp(6));
+        view.setMinHeight(dp(48));
+        view.setMinWidth(dp(48));
+        view.setBackground(TabAppearance.ripple(mStyle.text, Color.TRANSPARENT, dp(24)));
         view.setOnClickListener(click);
         return view;
+    }
+
+    private TextView primary(int title, View.OnClickListener click) {
+        TextView button = action(mActivity.getString(title), click);
+        button.setTextColor(mStyle.raised);
+        button.setBackground(TabAppearance.ripple(mStyle.raised, mStyle.text, dp(24)));
+        return button;
+    }
+
+    private TextView heading(int title, int size) {
+        TextView label = text(mActivity.getString(title), size);
+        label.setTypeface(Typeface.create("sans-serif-black", Typeface.NORMAL));
+        label.setAccessibilityHeading(true);
+        return label;
     }
 
     /** Fills the footer: `start` at the left, `end` at the right, either left out when null. */
@@ -315,15 +333,16 @@ public final class SpacesCard {
     private LinearLayout rowLayout() {
         LinearLayout row = new LinearLayout(mActivity);
         row.setGravity(Gravity.CENTER_VERTICAL);
-        row.setMinimumHeight(dp(52));
+        row.setMinimumHeight(dp(60));
+        row.setPaddingRelative(dp(10), dp(6), dp(mEditing ? 0 : 12), dp(6));
         return row;
     }
 
     private View phoneTile() {
         ImageView view = new ImageView(mActivity);
         GradientDrawable fill = new GradientDrawable();
-        fill.setColor(mStyle.canvas);
-        fill.setCornerRadius(dp(9));
+        fill.setColor(TabAppearance.tint(mStyle.text, 0x15));
+        fill.setCornerRadius(dp(12));
         view.setBackground(fill);
         view.setImageResource(R.drawable.blanc_spaces_phone);
         view.setImageTintList(ColorStateList.valueOf(mStyle.text));
@@ -333,17 +352,18 @@ public final class SpacesCard {
 
     private void row(@Nullable Space space, String name) {
         LinearLayout row = rowLayout();
-        View icon = space == null ? phoneTile() : tile(mActivity, space.color, space.symbol, dp(30));
-        row.addView(icon, new LinearLayout.LayoutParams(dp(30), dp(30)));
+        View icon = space == null ? phoneTile() : tile(mActivity, space.color, space.symbol, dp(38));
+        row.addView(icon, new LinearLayout.LayoutParams(dp(38), dp(38)));
         String id = space == null ? null : space.id;
         int count = mSpaces.tabCount(id);
         String tabs = mActivity.getResources().getQuantityString(R.plurals.blanc_newtab_groups_count, count, count);
         LinearLayout labels = new LinearLayout(mActivity);
         labels.setOrientation(LinearLayout.VERTICAL);
-        labels.setPadding(dp(12), 0, dp(12), 0);
+        labels.setPaddingRelative(dp(12), 0, dp(mEditing ? 4 : 12), 0);
         TextView label = text(name, 16);
         label.setTypeface(Typeface.DEFAULT_BOLD);
         label.setMaxLines(1);
+        label.setEllipsize(TextUtils.TruncateAt.END);
         label.setPadding(0, 0, 0, 0);
         labels.addView(label);
         String mark = sMarks == null || space == null ? null : sMarks.mark(space);
@@ -353,12 +373,19 @@ public final class SpacesCard {
         labels.addView(detail);
         row.addView(labels, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
         String shown = mSpaces.library().shownId;
-        if (!mEditing && (id == null ? shown == null : id.equals(shown))) {
+        boolean current = id == null ? shown == null : id.equals(shown);
+        int fill = current ? TabAppearance.tint(mStyle.text, 0x18) : Color.TRANSPARENT;
+        row.setBackground(mEditing ? TabAppearance.surface(fill, dp(18))
+                                   : TabAppearance.ripple(mStyle.text, fill, dp(18)));
+        row.setSelected(current);
+        if (!mEditing && current) {
             ImageView check = new ImageView(mActivity);
             check.setImageResource(R.drawable.blanc_spaces_check);
-            check.setImageTintList(ColorStateList.valueOf(mStyle.text));
+            check.setImageTintList(ColorStateList.valueOf(mStyle.raised));
+            check.setBackground(TabAppearance.surface(mStyle.text, dp(12)));
+            check.setPadding(dp(4), dp(4), dp(4), dp(4));
             check.setContentDescription(mActivity.getString(R.string.blanc_ws_row_current));
-            row.addView(check, new LinearLayout.LayoutParams(dp(20), dp(20)));
+            row.addView(check, new LinearLayout.LayoutParams(dp(24), dp(24)));
         }
         if (mEditing && space != null) {
             List<Space> spaces = mSpaces.library().spaces;
@@ -383,10 +410,10 @@ public final class SpacesCard {
         ImageButton view = new ImageButton(mActivity);
         view.setImageResource(drawable);
         view.setImageTintList(ColorStateList.valueOf(mStyle.text));
-        view.setBackground(null);
+        view.setBackground(TabAppearance.ripple(mStyle.text, Color.TRANSPARENT, dp(24)));
         view.setContentDescription(description);
         view.setOnClickListener(click);
-        view.setLayoutParams(new LinearLayout.LayoutParams(dp(40), dp(44)));
+        view.setLayoutParams(new LinearLayout.LayoutParams(dp(48), dp(48)));
         return view;
     }
 
@@ -408,6 +435,7 @@ public final class SpacesCard {
         TextView label = text(entry.space.name, 16);
         label.setPadding(dp(12), 0, dp(12), 0);
         label.setMaxLines(1);
+        label.setEllipsize(TextUtils.TruncateAt.END);
         row.addView(label, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
         TextView restore = action(mActivity.getString(R.string.blanc_ws_recovery_restore), v -> {
             Result result = mSpaces.restore(entry.space.id);
@@ -425,15 +453,32 @@ public final class SpacesCard {
     private void render() {
         mHeightDp = LIST_HEIGHT_DP;
         mList.removeAllViews();
-        row(null, mActivity.getString(R.string.blanc_spaces_this_phone));
         List<Space> spaces = new ArrayList<>(mSpaces.library().spaces);
-        if (spaces.isEmpty()) mEditing = false;
+        List<Deleted> deleted = new ArrayList<>(mSpaces.library().deleted);
+        boolean canEdit = !spaces.isEmpty() || !deleted.isEmpty();
+        if (!canEdit) mEditing = false;
+        LinearLayout header = new LinearLayout(mActivity);
+        header.setGravity(Gravity.CENTER_VERTICAL);
+        header.setPaddingRelative(dp(10), 0, 0, dp(6));
+        header.addView(heading(R.string.blanc_spaces_menu_label, 23),
+                new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
+        if (canEdit) {
+            TextView edit = action(mActivity.getString(mEditing ? R.string.blanc_ws_editor_done
+                    : R.string.blanc_spaces_menu_edit), v -> {
+                mEditing = !mEditing;
+                render();
+            });
+            edit.setBackground(new InsetDrawable(TabAppearance.ripple(mStyle.text,
+                    TabAppearance.tint(mStyle.text, 0x15), dp(18)), 0, dp(6), 0, dp(6)));
+            header.addView(edit);
+        }
+        mList.addView(header);
+        row(null, mActivity.getString(R.string.blanc_spaces_this_phone));
         for (Space space : spaces) {
             row(space, space.name);
             if (space.recoveredFrom != null) mList.addView(text(mActivity.getString(R.string.blanc_shared_spaces_recovery_note), 13));
         }
         if (sMarks != null) sMarks.addRemote(mActivity, mList, mDialog::dismiss);
-        List<Deleted> deleted = new ArrayList<>(mSpaces.library().deleted);
         if (mEditing && !deleted.isEmpty()) {
             TextView heading = text(mActivity.getResources().getQuantityString(R.plurals.blanc_ws_list_recently_deleted,
                     deleted.size(), deleted.size()), 13);
@@ -442,12 +487,9 @@ public final class SpacesCard {
             mList.addView(heading);
             for (Deleted entry : deleted) deletedRow(entry);
         }
-        footer(action(mActivity.getString(R.string.blanc_ws_new), v -> editor(null, "", null)),
-                spaces.isEmpty() ? null
-                        : action(mActivity.getString(mEditing ? R.string.blanc_ws_editor_done : R.string.blanc_spaces_menu_edit), v -> {
-                            mEditing = !mEditing;
-                            render();
-                        }));
+        mFooter.removeAllViews();
+        mFooter.addView(primary(R.string.blanc_ws_new, v -> editor(null, "", null)),
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
     }
 
     private String errorText(Result result) {
@@ -461,70 +503,122 @@ public final class SpacesCard {
         }
     }
 
+    private GridLayout.LayoutParams optionLayout() {
+        GridLayout.LayoutParams params = new GridLayout.LayoutParams();
+        params.width = dp(48);
+        params.height = dp(48);
+        params.columnSpec = GridLayout.spec(GridLayout.UNDEFINED, GridLayout.CENTER, 1f);
+        return params;
+    }
+
+    /** Keep each touch target at least 48dp, including on narrow and split screens. */
+    private GridLayout options(int[] labels) {
+        GridLayout grid = new GridLayout(mActivity) {
+            @Override
+            protected void onMeasure(int width, int height) {
+                int columns = MeasureSpec.getSize(width) >= 8 * dp(48) ? 8 : 4;
+                int previous = getColumnCount();
+                if (previous > columns) {
+                    // GridLayout writes absolute cells into each child's layout params.
+                    // Clear them before shrinking or it rejects the old rightmost cells.
+                    for (int i = 0; i < getChildCount(); i++) {
+                        getChildAt(i).setLayoutParams(optionLayout());
+                    }
+                }
+                if (previous != columns) setColumnCount(columns);
+                super.onMeasure(width, height);
+            }
+        };
+        for (int i = 0; i < labels.length; ++i) {
+            ImageButton button = new ImageButton(mActivity);
+            button.setContentDescription(mActivity.getString(labels[i]));
+            grid.addView(button, optionLayout());
+        }
+        mList.addView(grid);
+        return grid;
+    }
+
     private void editor(@Nullable Space space, String startName, @Nullable String tabId) {
         BlancSpaces library = mSpaces.library();
         String[] color = {space != null ? space.color : library.nextColor()};
         String[] symbol = {space != null ? space.symbol : library.nextSymbol()};
         mHeightDp = EDITOR_HEIGHT_DP;
         mList.removeAllViews();
-        TextView title = text(mActivity.getString(space == null ? R.string.blanc_ws_editor_new_title : R.string.blanc_ws_editor_edit_title), 20);
-        title.setTypeface(Typeface.DEFAULT_BOLD);
-        mList.addView(title);
+        mScroll.scrollTo(0, 0);
+        mList.addView(heading(space == null ? R.string.blanc_ws_editor_new_title
+                : R.string.blanc_ws_editor_edit_title, 23));
+
+        LinearLayout identity = new LinearLayout(mActivity);
+        identity.setGravity(Gravity.CENTER_VERTICAL);
+        identity.setPadding(dp(6), dp(6), dp(6), dp(6));
+        identity.setBackground(TabAppearance.surface(TabAppearance.tint(mStyle.text, 0x0f), dp(20)));
+        ImageView preview = tile(mActivity, color[0], symbol[0], dp(48));
+        identity.addView(preview, new LinearLayout.LayoutParams(dp(48), dp(48)));
         EditText name = new EditText(mActivity);
         name.setHint(R.string.blanc_ws_editor_name);
-        name.setText(startName);
         name.setTextColor(mStyle.text);
         name.setHintTextColor(secondary());
+        name.setTextSize(18);
         name.setSingleLine(true);
-        mList.addView(name);
+        name.setImeOptions(EditorInfo.IME_ACTION_DONE);
+        name.setBackgroundTintList(ColorStateList.valueOf(secondary()));
+        name.setMinHeight(dp(48));
+        LinearLayout.LayoutParams input = new LinearLayout.LayoutParams(
+                0, ViewGroup.LayoutParams.WRAP_CONTENT, 1);
+        input.setMarginStart(dp(10));
+        identity.addView(name, input);
+        mList.addView(identity);
         TextView error = text("", 14);
-        mList.addView(text(mActivity.getString(R.string.blanc_ws_editor_color), 14));
-        GridLayout colors = new GridLayout(mActivity);
-        colors.setColumnCount(8);
-        for (int i = 0; i < BlancSpaces.COLORS.length; i++) {
-            String hex = BlancSpaces.COLORS[i];
-            View swatch = new View(mActivity);
-            GradientDrawable fill = new GradientDrawable();
-            fill.setColor(BlancSpaces.paint(hex, mStyle.dark).fill);
-            fill.setShape(GradientDrawable.OVAL);
-            swatch.setBackground(fill);
-            swatch.setOnClickListener(v -> {
-                color[0] = hex;
-                for (int c = 0; c < colors.getChildCount(); c++) colors.getChildAt(c).setAlpha(0.4f);
-                v.setAlpha(1f);
-            });
-            swatch.setAlpha(hex.equalsIgnoreCase(color[0]) ? 1f : 0.4f);
-            swatch.setContentDescription(mActivity.getString(COLOR_NAMES[i]));
-            GridLayout.LayoutParams params = new GridLayout.LayoutParams();
-            params.width = dp(32);
-            params.height = dp(32);
-            params.setMargins(dp(3), dp(3), dp(3), dp(3));
-            colors.addView(swatch, params);
-        }
-        mList.addView(colors);
-        mList.addView(text(mActivity.getString(R.string.blanc_ws_editor_symbol), 14));
-        GridLayout symbols = new GridLayout(mActivity);
-        symbols.setColumnCount(8);
-        for (int i = 0; i < BlancSpaces.SYMBOLS.length; i++) {
-            String id = BlancSpaces.SYMBOLS[i];
-            ImageButton choice = new ImageButton(mActivity);
-            choice.setImageResource(symbolDrawable(id));
-            choice.setBackground(null);
-            choice.setImageTintList(ColorStateList.valueOf(mStyle.text));
-            choice.setAlpha(id.equals(symbol[0]) ? 1f : 0.4f);
-            choice.setContentDescription(mActivity.getString(SYMBOL_NAMES[i]));
-            choice.setOnClickListener(v -> {
-                symbol[0] = id;
-                for (int c = 0; c < symbols.getChildCount(); c++) symbols.getChildAt(c).setAlpha(0.4f);
-                v.setAlpha(1f);
-            });
-            GridLayout.LayoutParams params = new GridLayout.LayoutParams();
-            params.width = dp(38);
-            params.height = dp(38);
-            symbols.addView(choice, params);
-        }
-        mList.addView(symbols);
+        error.setVisibility(View.GONE);
+        error.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
         mList.addView(error);
+
+        mList.addView(heading(R.string.blanc_ws_editor_color, 15));
+        // Build both grids first so choosing a color can refresh every symbol in place.
+        GridLayout colors = options(COLOR_NAMES);
+        mList.addView(heading(R.string.blanc_ws_editor_symbol, 15));
+        GridLayout symbols = options(SYMBOL_NAMES);
+        Runnable refresh = () -> {
+            paintTile(mActivity, preview, color[0], symbol[0], dp(48), 0);
+            for (int i = 0; i < colors.getChildCount(); ++i) {
+                ImageButton swatch = (ImageButton) colors.getChildAt(i);
+                String hex = BlancSpaces.COLORS[i];
+                BlancSpaces.Paint paint = BlancSpaces.paint(hex, mStyle.dark);
+                boolean selected = hex.equalsIgnoreCase(color[0]);
+                swatch.setSelected(selected);
+                swatch.setBackground(new InsetDrawable(
+                        TabAppearance.ripple(paint.on, paint.fill, dp(18)), dp(6)));
+                swatch.setImageResource(selected ? R.drawable.blanc_spaces_check : 0);
+                swatch.setImageTintList(ColorStateList.valueOf(paint.on));
+                swatch.setPadding(dp(13), dp(13), dp(13), dp(13));
+            }
+            for (int i = 0; i < symbols.getChildCount(); ++i) {
+                ImageButton choice = (ImageButton) symbols.getChildAt(i);
+                String id = BlancSpaces.SYMBOLS[i];
+                choice.setSelected(id.equals(symbol[0]));
+                paintTile(mActivity, choice, color[0], id, dp(36), dp(6));
+                GradientDrawable ring = TabAppearance.surface(Color.TRANSPARENT, dp(15));
+                if (choice.isSelected()) ring.setStroke(dp(2), mStyle.text);
+                choice.setForeground(new RippleDrawable(
+                        ColorStateList.valueOf(TabAppearance.tint(mStyle.text, 0x24)), ring,
+                        TabAppearance.surface(Color.WHITE, dp(15))));
+            }
+        };
+        for (int i = 0; i < colors.getChildCount(); ++i) {
+            String hex = BlancSpaces.COLORS[i];
+            colors.getChildAt(i).setOnClickListener(v -> {
+                color[0] = hex;
+                refresh.run();
+            });
+        }
+        for (int i = 0; i < symbols.getChildCount(); ++i) {
+            String id = BlancSpaces.SYMBOLS[i];
+            symbols.getChildAt(i).setOnClickListener(v -> {
+                symbol[0] = id;
+                refresh.run();
+            });
+        }
+        refresh.run();
         if (space != null) {
             mList.addView(action(mActivity.getString(R.string.blanc_ws_delete_button), v -> {
                 mDialog.dismiss();
@@ -532,21 +626,47 @@ public final class SpacesCard {
                 undoBanner(mActivity, mSpaces, space.name);
             }));
         }
-        footer(action(mActivity.getString(R.string.blanc_fill_setup_enable_cancel_label), v -> {
-            if (space != null) render();
-            else mDialog.dismiss();
-        }), action(mActivity.getString(space == null ? R.string.blanc_ws_editor_create_button : R.string.blanc_ws_editor_done), v -> {
+        TextView save = primary(space == null ? R.string.blanc_ws_editor_create_button
+                : R.string.blanc_ws_editor_done, v -> {
             String typed = name.getText().toString();
             Result result = space != null ? mSpaces.update(space.id, typed, color[0], symbol[0])
                     : tabId != null ? mSpaces.createWithTab(tabId, typed, color[0], symbol[0])
                     : mSpaces.createAndShow(typed, color[0], symbol[0]);
             if (result != Result.OK) {
+                error.setVisibility(View.VISIBLE);
                 error.setText(errorText(result));
+                mScroll.smoothScrollTo(0, 0);
+                name.requestFocus();
             } else if (space != null) {
                 render();
             } else {
                 mDialog.dismiss();
             }
-        }));
+        });
+        footer(action(mActivity.getString(R.string.blanc_fill_setup_enable_cancel_label), v -> {
+            if (space != null) render();
+            else mDialog.dismiss();
+        }), save);
+        name.addTextChangedListener(new TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {
+                error.setVisibility(View.GONE);
+                save.setEnabled(BlancSpaces.cleanName(s.toString()) != null);
+                save.setAlpha(save.isEnabled() ? 1f : 0.4f);
+            }
+
+            @Override
+            public void afterTextChanged(Editable s) {}
+        });
+        name.setText(startName);
+        name.setSelection(name.length());
+        name.setOnEditorActionListener((v, action, event) -> {
+            if (action != EditorInfo.IME_ACTION_DONE) return false;
+            if (save.isEnabled()) save.performClick();
+            return true;
+        });
     }
 }

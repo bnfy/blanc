@@ -35,6 +35,10 @@ since then are below as they're recorded.
   could read `2026-12-25T21:14:34.173Z`. It now reads December 25, 2026, in
   your own format.
 
+- **Two unused scripts that antivirus apps flagged are gone.** The uBlock
+  Origin source files that come with Blanc included two scripts from other
+  projects that Avast, AVG and Kaspersky warned about. Blanc never ran them.
+
 ## Still open
 
 - **Moving to Blanc 2** end to end. This release must not be public before the
@@ -45,6 +49,9 @@ since then are below as they're recorded.
   On release day it must add that Blanc 1 also asks blanc.day whether Blanc 2
   is ready, and that blanc.day sees ordinary request details such as the IP
   address.
+- **A scan of the finished installers** with Avast, AVG and Kaspersky. The
+  two changed source archives scanned clean in October 2026; no signed
+  installer has been scanned with them.
 - **Importing the exported file into Chrome, Safari and Firefox** by hand,
   and the real save dialog on macOS, Windows and Linux. Tests read the file
   back with Blanc's own importer.

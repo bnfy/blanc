@@ -60,6 +60,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
 /**
  * The tab overview: "Open tabs" and the count with Done; the tabs as
@@ -217,16 +218,12 @@ public final class TabGrid extends Dialog {
 
         mBanner = new LinearLayout(activity);
         mBanner.setGravity(Gravity.CENTER_VERTICAL);
-        mBanner.setPadding(dp(16), dp(6), dp(6), dp(6));
-        mBanner.setBackground(rounded(mStyle.text, 22, 0, 0));
-        mBannerText = text("", 13, mStyle.raised);
+        mBannerText = new TextView(activity);
         mBanner.addView(mBannerText, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
-        mUndo = text(activity.getString(R.string.blanc_menu_undo), 13, mStyle.raised);
-        mUndo.setTypeface(Typeface.DEFAULT_BOLD);
-        mUndo.setGravity(Gravity.CENTER);
-        mUndo.setPadding(dp(14), 0, dp(14), 0);
-        mUndo.setMinHeight(dp(48));
+        mUndo = new TextView(activity);
+        mUndo.setText(R.string.blanc_menu_undo);
+        TabAppearance.styleUndo(mBanner, mBannerText, mUndo, mStyle, R.drawable.blanc_palette_history);
         mUndo.setOnClickListener(v -> {
             mHandler.removeCallbacks(mExpire);
             mTabs.undoClose();
@@ -248,9 +245,7 @@ public final class TabGrid extends Dialog {
             frame.setBackgroundColor(mStyle.canvas);
             mTitle.setTextColor(mStyle.text);
             applyControlColors();
-            mBanner.setBackground(rounded(mStyle.text, 22, 0, 0));
-            mBannerText.setTextColor(mStyle.raised);
-            mUndo.setTextColor(mStyle.raised);
+            TabAppearance.styleUndo(mBanner, mBannerText, mUndo, mStyle, R.drawable.blanc_palette_history);
             render();
         });
         Window window = getWindow();
@@ -493,20 +488,26 @@ public final class TabGrid extends Dialog {
         PopupMenu popup = new PopupMenu(mActivity, anchor);
         Menu menu = popup.getMenu();
         menu.add(R.string.blanc_group_menu_rename).setOnMenuItemClickListener(item -> {
-            GroupNameDialog.show(mActivity, group.name, name -> renameGroup(group.id, name));
+            GroupNameDialog.show(mActivity, mStyle, group.name,
+                    group.color == null ? secondary() : Color.parseColor(group.color),
+                    name -> renameGroup(group.id, name));
             return true;
         });
         Menu colors = menu.addSubMenu(R.string.blanc_group_menu_color_label);
-        colors.add(R.string.blanc_group_menu_color_none).setOnMenuItemClickListener(item -> {
-            setGroupColor(group.id, null);
-            return true;
-        });
+        colors.add(R.string.blanc_group_menu_color_none).setCheckable(true).setChecked(group.color == null)
+                .setOnMenuItemClickListener(item -> {
+                    setGroupColor(group.id, null);
+                    return true;
+                });
         for (String preset : GroupColors.PRESETS.keySet()) {
-            colors.add(presetName(preset)).setOnMenuItemClickListener(item -> {
-                setGroupColor(group.id, preset);
-                return true;
-            });
+            colors.add(presetName(preset)).setCheckable(true)
+                    .setChecked(Objects.equals(GroupColors.PRESETS.get(preset), group.color))
+                    .setOnMenuItemClickListener(item -> {
+                        setGroupColor(group.id, preset);
+                        return true;
+                    });
         }
+        colors.setGroupCheckable(Menu.NONE, true, true);
         menu.add(R.string.blanc_group_menu_new_tab).setOnMenuItemClickListener(item -> {
             mTabs.newTabInGroup(group.id);
             dismiss();
@@ -678,7 +679,7 @@ public final class TabGrid extends Dialog {
             addMoveToSpace(menu, tab);
             Menu groups = menu.addSubMenu(R.string.blanc_tab_menu_move_to_group);
             groups.add(R.string.blanc_tab_menu_new_group).setOnMenuItemClickListener(item -> {
-                GroupNameDialog.show(mActivity, "", name -> {
+                GroupNameDialog.show(mActivity, mStyle, "", secondary(), name -> {
                     try {
                         mTabs.createGroup(name, tab.id);
                     } catch (BlancTabs.GroupNameException e) {

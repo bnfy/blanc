@@ -12,6 +12,7 @@ import android.content.res.ColorStateList;
 import android.content.res.Configuration;
 import android.content.res.Resources;
 import android.graphics.Color;
+import android.graphics.Rect;
 import android.graphics.Typeface;
 import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.GradientDrawable;
@@ -43,13 +44,14 @@ import android.widget.PopupMenu;
 import android.widget.ScrollView;
 import android.widget.TextView;
 
-import androidx.core.widget.TextViewCompat;
+import androidx.core.view.OneShotPreDrawListener;
 
 import org.json.JSONObject;
 
 import org.chromium.base.ContextUtils;
 import org.chromium.blanc.address.AddressInput;
 import org.chromium.blanc.island.IslandPosition;
+import org.chromium.blanc.island.IslandNotice;
 import org.chromium.blanc.island.IslandStyle;
 import org.chromium.blanc.island.IslandTheme;
 import org.chromium.blanc.island.R;
@@ -95,8 +97,9 @@ public final class PaletteSheet extends Dialog {
     /** What the palette asks of the browser. */
     private final Set<String> mOpenDevices = new HashSet<>();
     private boolean mClosedOpen;
+    private boolean mRevealClosed;
 
-    public interface Callbacks {
+    public interface Callbacks extends IslandNotice.Listener {
         /** Opens an address or search in the current tab. */
         void load(String url);
 
@@ -124,9 +127,6 @@ public final class PaletteSheet extends Dialog {
 
         /** /settings, the footer's Settings button and blanc://settings: Settings, at `destination`. */
         void settings(SettingsDestination destination);
-
-        /** What a send said, shown briefly. */
-        void notice(String text);
 
         void blockAds();
 
@@ -201,6 +201,9 @@ public final class PaletteSheet extends Dialog {
     /** The Island is at the top: the sheet hangs from there, its search and actions on top. */
     private final boolean mAtTop;
     private final LinearLayout mRoot;
+    /** The row along the Island's edge; left out of a sheet too short for it (SheetPlacement). */
+    private final LinearLayout mActions;
+    private final LinearLayout mAddressRow;
     private final PanelDrag.Tracker mDrag;
 
     private PaletteSheet(Activity activity, BlancTabs tabs, Callbacks callbacks) {
@@ -227,6 +230,14 @@ public final class PaletteSheet extends Dialog {
                 int limit = MeasureSpec.getMode(heightMeasureSpec) == MeasureSpec.UNSPECIFIED ? cap : Math.min(size, cap);
                 // Size against the window, including in split screen.
                 int width = Math.min(dp(620), MeasureSpec.getSize(widthMeasureSpec));
+                boolean fits = SheetPlacement.fitsActions((limit - getPaddingTop() - getPaddingBottom()) / mDensity);
+                mActions.setVisibility(fits ? View.VISIBLE : View.GONE);
+                // The list has room where it meets the sheet's rounded edge, less beside the search
+                // row. What little height a short sheet has goes to the results instead.
+                int around = dp(fits ? 6 : 4);
+                mAddressRow.setPadding(dp(12), around, dp(8), around);
+                int edge = dp(fits ? 12 : 4);
+                mList.setPadding(0, mAtTop ? dp(4) : edge, 0, mAtTop ? edge : dp(4));
                 super.onMeasure(MeasureSpec.makeMeasureSpec(width, MeasureSpec.EXACTLY),
                         MeasureSpec.makeMeasureSpec(limit, MeasureSpec.AT_MOST));
             }
@@ -254,7 +265,7 @@ public final class PaletteSheet extends Dialog {
 
         LinearLayout addressRow = new LinearLayout(activity);
         addressRow.setGravity(Gravity.CENTER_VERTICAL);
-        addressRow.setPadding(dp(12), dp(6), dp(8), dp(6));
+        mAddressRow = addressRow;
         mPlaceholder = activity.getString(R.string.blanc_ios_palette_placeholder);
         mUrlPill = buildUrlPill();
         mField = new EditText(activity);
@@ -301,13 +312,12 @@ public final class PaletteSheet extends Dialog {
         ScrollView scroll = new ScrollView(activity);
         mList = new LinearLayout(activity);
         mList.setOrientation(LinearLayout.VERTICAL);
-        // Room where the list meets the sheet's rounded edge; none beside the search row.
-        mList.setPadding(0, mAtTop ? dp(4) : dp(12), 0, mAtTop ? dp(12) : dp(4));
         scroll.addView(mList);
 
         // The actions along the Island's edge (#1682): Back and New tab, then the Space's mark,
         // Favorites, History and Settings.
         LinearLayout actions = new LinearLayout(activity);
+        mActions = actions;
         actions.setGravity(Gravity.CENTER_VERTICAL);
         actions.setPaddingRelative(dp(6), dp(6), dp(10), dp(6));
         // Size the action targets together when Space and Reader are both visible.
@@ -525,6 +535,10 @@ public final class PaletteSheet extends Dialog {
         return mCollapse;
     }
 
+    public View root() {
+        return mRoot;
+    }
+
     public View newTabButton() {
         return mNewTab;
     }
@@ -562,10 +576,11 @@ public final class PaletteSheet extends Dialog {
         return mSpace;
     }
 
-    /** Once a Space exists and never on a private tab, as the iPhone's mark. Tapping it opens the Spaces menu. */
+    /** Keep recovery reachable after deleting the last Space, except in private tabs. Tapping it opens the Spaces menu. */
     private void bindSpaceMark() {
         SpacesController spaces = SpacesController.current();
-        if (spaces == null || spaces.library().spaces.isEmpty() || mTabs.privateSelected()) {
+        if (spaces == null || mTabs.privateSelected()
+                || (spaces.library().spaces.isEmpty() && spaces.library().deleted.isEmpty())) {
             mSpace.setVisibility(View.GONE);
             return;
         }
@@ -646,42 +661,60 @@ public final class PaletteSheet extends Dialog {
 
     /** Folded each time the palette opens, as the iPhone's and desktop's bands are. */
     private void renderClosed() {
+        boolean reveal = mRevealClosed;
+        mRevealClosed = false;
         List<RecentlyClosed.Row> rows = SyncedClosed.band();
         if (rows.isEmpty()) return;
         LinearLayout head = new LinearLayout(mActivity);
         head.setGravity(Gravity.CENTER_VERTICAL);
-        TextView title = text(mActivity.getString(R.string.blanc_closed_header) + "  " + rows.size(), 14, mStyle.text);
+        head.setBackground(TabAppearance.surface(TabAppearance.tint(mStyle.text, 0x0F), dp(16)));
+        LinearLayout toggle = new LinearLayout(mActivity);
+        toggle.setGravity(Gravity.CENTER_VERTICAL);
+        toggle.setPaddingRelative(dp(12), dp(5), dp(12), dp(5));
+        toggle.setMinimumHeight(dp(48));
+        toggle.setBackground(TabAppearance.ripple(mStyle.text, Color.TRANSPARENT, dp(16)));
+        toggle.addView(icon(R.drawable.blanc_palette_history, mStyle.text),
+                new LinearLayout.LayoutParams(dp(18), dp(18)));
+        String heading = mActivity.getString(R.string.blanc_closed_header);
+        TextView title = text(heading, 14, mStyle.text);
         title.setTypeface(Typeface.DEFAULT_BOLD);
-        title.setPadding(dp(22), dp(8), dp(22), dp(8));
-        title.setMinHeight(dp(48));
-        title.setGravity(Gravity.CENTER_VERTICAL);
-        title.setCompoundDrawablesRelativeWithIntrinsicBounds(
-                mClosedOpen ? R.drawable.blanc_palette_chevron_down : R.drawable.blanc_palette_chevron_right, 0, 0, 0);
-        TextViewCompat.setCompoundDrawableTintList(title, ColorStateList.valueOf(secondary()));
-        title.setCompoundDrawablePadding(dp(10));
-        title.setBackground(TabAppearance.ripple(mStyle.text, Color.TRANSPARENT, dp(14)));
-        title.setContentDescription(mActivity.getString(R.string.blanc_closed_header) + ", " + rows.size() + ", "
+        title.setSingleLine(false);
+        title.setPaddingRelative(dp(9), 0, dp(6), 0);
+        toggle.addView(title, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
+        toggle.addView(TabAppearance.count(mActivity, rows.size(), mStyle.text));
+        int arrow = mClosedOpen ? R.drawable.blanc_palette_chevron_down : R.drawable.blanc_palette_chevron_right;
+        LinearLayout.LayoutParams arrowParams = new LinearLayout.LayoutParams(dp(16), dp(16));
+        arrowParams.setMarginStart(dp(8));
+        toggle.addView(icon(arrow, secondary()), arrowParams);
+        toggle.setContentDescription(heading + ", " + rows.size() + ", "
                 + mActivity.getString(mClosedOpen ? R.string.blanc_closed_fold : R.string.blanc_closed_unfold));
-        title.setOnClickListener(v -> {
+        toggle.setOnClickListener(v -> {
             mClosedOpen = !mClosedOpen;
+            mRevealClosed = mClosedOpen;
             render();
         });
-        head.addView(title, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
+        head.addView(toggle, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
         if (mClosedOpen) {
-            TextView clear = text(mActivity.getString(R.string.blanc_closed_clear), 11, secondary());
+            TextView clear = text(mActivity.getString(R.string.blanc_closed_clear), 12, mStyle.text);
             clear.setTypeface(Typeface.DEFAULT_BOLD);
             clear.setMinHeight(dp(48));
+            clear.setMinWidth(dp(48));
             clear.setGravity(Gravity.CENTER);
-            clear.setPadding(dp(12), dp(8), dp(22), dp(8));
+            clear.setBackground(new InsetDrawable(TabAppearance.ripple(mStyle.text, mStyle.raised, dp(18)),
+                    0, dp(8), 0, dp(8)));
+            clear.setPadding(dp(12), dp(9), dp(12), dp(9));
             clear.setContentDescription(mActivity.getString(R.string.blanc_closed_clear_all));
             clear.setOnClickListener(v -> {
                 SyncedClosed.clear();
                 render();
             });
+            head.setPaddingRelative(0, 0, dp(7), 0);
             head.addView(clear);
         }
         mList.addView(head);
+        inset(head, 12, 4);
         if (!mClosedOpen) return;
+        int visibleRows = Math.min(rows.size(), 3);
         for (RecentlyClosed.Row item : rows) {
             String label = item.title.isEmpty() ? item.url : item.title;
             String subtitle = item.fromId != null
@@ -690,7 +723,8 @@ public final class PaletteSheet extends Dialog {
                     : host(item.url);
             LinearLayout line = new LinearLayout(mActivity);
             line.setGravity(Gravity.CENTER_VERTICAL);
-            View main = row(R.drawable.blanc_palette_history, label, subtitle, false, v -> {
+            int icon = item.fromId == null ? R.drawable.blanc_palette_globe : R.drawable.blanc_palette_cloud;
+            View main = row(icon, label, subtitle, false, v -> {
                 SyncedClosed.forget(item);
                 mTabs.reopen(item.url);
                 dismiss();
@@ -701,11 +735,17 @@ public final class PaletteSheet extends Dialog {
                 SyncedClosed.forget(item);
                 render();
             });
-            line.addView(forget, new LinearLayout.LayoutParams(dp(44), dp(48)));
+            line.addView(forget, new LinearLayout.LayoutParams(dp(48), dp(48)));
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
                     ViewGroup.LayoutParams.WRAP_CONTENT);
             lp.setMargins(dp(12), 0, dp(12), 0);
             mList.addView(line, lp);
+            // Only scroll on expansion, never on a sync refresh or after forgetting a row.
+            // The keyboard can leave only the heading visible above the address field.
+            if (reveal && --visibleRows == 0) {
+                OneShotPreDrawListener.add(line, () -> mList.requestRectangleOnScreen(
+                        new Rect(0, head.getTop(), mList.getWidth(), line.getBottom())));
+            }
         }
     }
 
@@ -732,25 +772,34 @@ public final class PaletteSheet extends Dialog {
     private void renderDevices() {
         List<OtherDevices.Device> devices = OtherDevices.devices();
         if (devices.isEmpty()) return;
-        TextView heading = new TextView(mActivity);
-        heading.setText(R.string.blanc_footer_devices);
-        heading.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
-        heading.setTypeface(Typeface.DEFAULT_BOLD);
-        heading.setTextColor(mStyle.text);
-        heading.setAccessibilityHeading(true);
-        heading.setPadding(dp(22), dp(8), dp(22), dp(6));
-        mList.addView(heading);
+        heading(mActivity.getString(R.string.blanc_footer_devices), devices.size());
         for (OtherDevices.Device device : devices) {
-            boolean open = mOpenDevices.contains(device.name);
-            // A cloud marks a device's tabs as synced, not open here (#1470); the arrow sits under
-            // the caret and Copy Link.
-            View head = row(R.drawable.blanc_palette_cloud, device.name + " (" + device.tabs.size() + ")", "", false, v -> {
-                if (!mOpenDevices.remove(device.name)) mOpenDevices.add(device.name);
+            // Two devices can have the same display name. Expand just the one that was tapped.
+            boolean open = mOpenDevices.contains(device.id);
+            LinearLayout head = row(R.drawable.blanc_palette_cloud, device.name, "", false, v -> {
+                if (!mOpenDevices.remove(device.id)) mOpenDevices.add(device.id);
                 render();
             });
-            ((LinearLayout) head).addView(icon(open ? R.drawable.blanc_palette_chevron_down : R.drawable.blanc_palette_chevron_right,
-                    secondary()), new LinearLayout.LayoutParams(dp(24), dp(24)));
-            inset(head, 12, 0);
+            head.addView(TabAppearance.count(mActivity, device.tabs.size(), mStyle.text));
+            head.addView(icon(open ? R.drawable.blanc_palette_chevron_down : R.drawable.blanc_palette_chevron_right,
+                    secondary()), new LinearLayout.LayoutParams(dp(32), dp(24)));
+            head.setContentDescription(String.format(Locale.getDefault(), "%s (%d)", device.name, device.tabs.size()));
+            head.setAccessibilityDelegate(new View.AccessibilityDelegate() {
+                @Override
+                public void onInitializeAccessibilityNodeInfo(View host, AccessibilityNodeInfo info) {
+                    super.onInitializeAccessibilityNodeInfo(host, info);
+                    info.addAction(open ? AccessibilityNodeInfo.AccessibilityAction.ACTION_COLLAPSE
+                            : AccessibilityNodeInfo.AccessibilityAction.ACTION_EXPAND);
+                }
+
+                @Override
+                public boolean performAccessibilityAction(View host, int action, @Nullable Bundle args) {
+                    if (action == (open ? AccessibilityNodeInfo.ACTION_COLLAPSE : AccessibilityNodeInfo.ACTION_EXPAND)) {
+                        return host.performClick();
+                    }
+                    return super.performAccessibilityAction(host, action, args);
+                }
+            });
             if (!open) continue;
             // As tight as the open tabs above (#1467), one step in under the device.
             for (OtherDevices.Page tab : device.tabs) {
@@ -810,38 +859,71 @@ public final class PaletteSheet extends Dialog {
         List<QuickSwitcher.Result> results = search(query);
         boolean goesToMatch = QuickSwitcher.goTarget(query, results) != null;
         boolean isSearch = !query.isEmpty() && AddressInput.interpret(query).kind == AddressInput.Kind.SEARCH;
-        if (goesToMatch) resultRows(results);
-        if (isSearch) searchRow(query);
-        if (!goesToMatch) resultRows(results);
+        if (goesToMatch) resultRows(results, true);
+        if (isSearch) searchRow(query, !goesToMatch);
+        if (!goesToMatch) resultRows(results, false);
         if (mRows.isEmpty()) empty(R.string.blanc_ios_palette_no_matches);
     }
 
-    private void resultRows(List<QuickSwitcher.Result> results) {
+    private void resultRows(List<QuickSwitcher.Result> results, boolean highlightFirst) {
         for (QuickSwitcher.Result result : results) {
-            boolean remote = result.id.startsWith("remoteSpace:");
-            boolean group = remote || result.id.startsWith("group:") || result.id.startsWith("set:");
-            String subtitle = remote
-                    ? mActivity.getString(R.string.blanc_spaces_on_device, result.subtitle)
-                    : group ? mActivity.getResources().getQuantityString(R.plurals.blanc_newtab_groups_count, result.count, result.count)
-                    : result.subtitle;
-            View view = row(group ? R.drawable.blanc_palette_chevron_right : R.drawable.blanc_palette_globe,
-                    result.title, subtitle, false, v -> {
-                        open(result);
-                        dismiss();
-                    });
-            mRows.add(new Row(RowKind.RESULT, result.title, subtitle, false, view, null));
+            int icon = switch (result.source) {
+                case TAB -> R.drawable.blanc_palette_globe;
+                case PRIVATE_TAB -> R.drawable.blanc_grid_private;
+                case FAVORITE -> R.drawable.blanc_palette_bookmark;
+                case HISTORY -> R.drawable.blanc_palette_history;
+                case REMOTE -> R.drawable.blanc_palette_cloud;
+                case GROUP -> R.drawable.blanc_palette_chevron_right;
+                case SPACE, REMOTE_SPACE -> R.drawable.blanc_spaces_glyph;
+            };
+            String subtitle = switch (result.source) {
+                case GROUP, SPACE -> mActivity.getResources().getQuantityString(
+                        R.plurals.blanc_newtab_groups_count, result.count, result.count);
+                case REMOTE_SPACE -> mActivity.getString(R.string.blanc_spaces_on_device, result.subtitle);
+                case REMOTE -> result.subtitle;
+                case PRIVATE_TAB -> mActivity.getString(R.string.blanc_tab_private_label) + " · " + result.subtitle;
+                case TAB -> mActivity.getString(R.string.blanc_ios_tabs_open_tabs) + " · " + result.subtitle;
+                case FAVORITE -> mActivity.getString(R.string.blanc_pages_nav_bookmarks) + " · " + result.subtitle;
+                case HISTORY -> mActivity.getString(R.string.blanc_pages_nav_history) + " · " + result.subtitle;
+            };
+            if (result.source == QuickSwitcher.Source.SPACE) {
+                subtitle = mActivity.getString(R.string.blanc_spaces_menu_label) + " · " + subtitle;
+            }
+            switcherRow(RowKind.RESULT, icon, result.title, subtitle, highlightFirst, v -> {
+                open(result);
+                dismiss();
+            });
+            highlightFirst = false;
         }
     }
 
-    private void searchRow(String query) {
+    private void searchRow(String query, boolean highlighted) {
         SettingsStore settings = new SettingsStore(ContextUtils.getAppSharedPreferences());
         String title = mActivity.getString(R.string.blanc_context_menu_search_for, query);
         String engine = SearchEngines.label(settings.searchEngine());
-        View view = row(R.drawable.blanc_palette_search, title, engine, false, v -> {
+        switcherRow(RowKind.SEARCH, R.drawable.blanc_palette_search, title, engine, highlighted, v -> {
             mCallbacks.load(AddressInput.searchUrl(query, settings.searchTemplate()));
             dismiss();
         });
-        mRows.add(new Row(RowKind.SEARCH, title, engine, false, view, null));
+    }
+
+    /** The Return cue belongs only to the action Go will perform, never to a typed URL's suggestions. */
+    private void switcherRow(RowKind kind, int icon, String title, String subtitle, boolean highlighted,
+            View.OnClickListener click) {
+        LinearLayout view = row(icon, title, subtitle, highlighted, click);
+        view.setMinimumHeight(dp(50));
+        inset(view, 12, 2);
+        if (highlighted) {
+            TextView enter = text("\u21b5", 19, mStyle.text);
+            enter.setIncludeFontPadding(false);
+            enter.setGravity(Gravity.CENTER);
+            enter.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+            enter.setBackground(TabAppearance.surface(TabAppearance.tint(mStyle.text, 0x11), dp(7)));
+            LinearLayout.LayoutParams key = new LinearLayout.LayoutParams(dp(26), dp(22));
+            key.setMarginStart(dp(8));
+            view.addView(enter, key);
+        }
+        mRows.add(new Row(kind, title, subtitle, highlighted, view, null));
     }
 
     /** /space: bare, the menu; a name, that set, This Phone too; a new name, the editor. */
@@ -866,16 +948,21 @@ public final class PaletteSheet extends Dialog {
         TabStore.Entry current = null;
         for (TabStore.Entry tab : mTabs.entries(false)) if (tab.id.equals(active)) current = tab;
         if (OtherDevices.targets().isEmpty()) {
-            mCallbacks.notice(mActivity.getString(R.string.blanc_sends_none));
+            mCallbacks.notice(mActivity.getString(R.string.blanc_sends_none), IslandNotice.Kind.SEND_ISSUE);
             return;
         }
         if (target == null) {
-            mCallbacks.notice(mActivity.getString(R.string.blanc_sends_no_match, name));
+            mCallbacks.notice(mActivity.getString(R.string.blanc_sends_no_match, name), IslandNotice.Kind.SEND_ISSUE);
             return;
         }
         if (current == null || mTabs.privateSelected()) return;
         OtherDevices.send(current.url, current.title, target,
-                status -> mCallbacks.notice(sendResult(mActivity, status, target.name)));
+                status -> reportSend(mActivity, status, target.name, mCallbacks));
+    }
+
+    static void reportSend(Activity activity, String status, String device, IslandNotice.Listener listener) {
+        listener.notice(sendResult(activity, status, device),
+                "sent".equals(status) ? IslandNotice.Kind.SENT : IslandNotice.Kind.SEND_ISSUE);
     }
 
     /** "Sent", never "delivered". */
@@ -888,7 +975,7 @@ public final class PaletteSheet extends Dialog {
         List<QuickSwitcher.Tab> candidates = new ArrayList<>();
         for (boolean privateTabs : new boolean[] {false, true}) {
             for (TabStore.Entry tab : mTabs.entries(privateTabs)) {
-                candidates.add(new QuickSwitcher.Tab(tab.id, tab.title, tab.url, tab.groupId));
+                candidates.add(new QuickSwitcher.Tab(tab.id, tab.title, tab.url, tab.groupId, privateTabs));
             }
         }
         List<QuickSwitcher.Group> groups = new ArrayList<>();
@@ -896,7 +983,9 @@ public final class PaletteSheet extends Dialog {
         // History joins the switcher with Android's history search (after A2).
         List<QuickSwitcher.Page> pages = new ArrayList<>(mCallbacks.favorites());
         for (OtherDevices.Device device : OtherDevices.devices()) {
-            for (OtherDevices.Page tab : device.tabs) pages.add(new QuickSwitcher.Page(tab.url, tab.title, tab.url));
+            for (OtherDevices.Page tab : device.tabs) {
+                pages.add(new QuickSwitcher.Page(tab.url, tab.title, tab.url, device.name));
+            }
         }
         List<QuickSwitcher.RemoteSpace> remote = new ArrayList<>();
         for (JSONObject row : SyncedSpaces.remoteSpaces()) {
@@ -1071,8 +1160,10 @@ public final class PaletteSheet extends Dialog {
         String address = currentAddress();
         if (address == null) return;
         ClipboardManager clipboard = mActivity.getSystemService(ClipboardManager.class);
-        if (clipboard != null) clipboard.setPrimaryClip(ClipData.newPlainText(address, address));
-        mCallbacks.notice(mActivity.getString(R.string.blanc_pill_notice_link_copied));
+        if (clipboard != null) {
+            clipboard.setPrimaryClip(ClipData.newPlainText(address, address));
+            IslandNotice.copied(mActivity, mCallbacks);
+        }
         dismiss();
     }
 
@@ -1149,24 +1240,40 @@ public final class PaletteSheet extends Dialog {
     }
 
     /** An icon, a title and a subtitle, at least 48 tall; added to the list. */
-    private View row(int icon, String title, String subtitle, boolean selected, View.OnClickListener click) {
+    private LinearLayout row(int icon, String title, String subtitle, boolean selected, View.OnClickListener click) {
         LinearLayout view = new LinearLayout(mActivity);
         view.setGravity(Gravity.CENTER_VERTICAL);
         view.setMinimumHeight(dp(48));
         view.setPadding(dp(10), 0, dp(10), 0);
-        ImageView symbol = icon(icon, selected ? mStyle.text : secondary());
-        symbol.setBackground(TabAppearance.surface(TabAppearance.tint(mStyle.text, 0x0E), dp(10)));
+        boolean received = icon == R.drawable.blanc_palette_sent;
+        boolean device = icon == R.drawable.blanc_palette_cloud && subtitle.isEmpty();
+        boolean inverse = received || (selected && mode() == Mode.SWITCHER);
+        ImageView symbol = icon(icon, inverse ? mStyle.raised : (selected || device ? mStyle.text : secondary()));
+        symbol.setBackground(TabAppearance.surface(
+                inverse ? mStyle.text : TabAppearance.tint(mStyle.text, device ? 0x15 : 0x0E), dp(10)));
         symbol.setPadding(dp(5), dp(5), dp(5), dp(5));
         view.addView(symbol, new LinearLayout.LayoutParams(dp(32), dp(32)));
         LinearLayout words = new LinearLayout(mActivity);
         words.setOrientation(LinearLayout.VERTICAL);
         words.setPaddingRelative(dp(10), dp(6), 0, dp(6));
         TextView label = text(title, 15, mStyle.text);
-        if (selected) label.setTypeface(Typeface.DEFAULT_BOLD);
+        if (selected || received || device) label.setTypeface(Typeface.DEFAULT_BOLD);
         words.addView(label);
-        if (!subtitle.isEmpty() && !subtitle.equals(title)) words.addView(text(subtitle, 12, secondary()));
+        if (!subtitle.isEmpty() && !subtitle.equals(title)) {
+            TextView detail = text(subtitle, 12, secondary());
+            if (received) {
+                detail.setSingleLine(false);
+                detail.setMaxLines(2);
+            }
+            words.addView(detail);
+        }
         view.addView(words, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
-        if (selected) {
+        if (received) {
+            view.setMinimumHeight(dp(54));
+            view.setBackground(TabAppearance.surface(TabAppearance.tint(mStyle.text, 0x0F), dp(17)));
+            view.addView(icon(R.drawable.blanc_settings_open_elsewhere, secondary()),
+                    new LinearLayout.LayoutParams(dp(22), dp(18)));
+        } else if (selected) {
             GradientDrawable selection = TabAppearance.surface(mStyle.raised, dp(14));
             selection.setStroke(Math.max(1, dp(0.75f)), mStyle.border);
             view.setBackground(selection);

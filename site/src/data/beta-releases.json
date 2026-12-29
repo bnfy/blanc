@@ -1,5 +1,616 @@
 [
   {
+    "tag": "chromium-beta-linux-161.0.8219.997",
+    "product": "beta",
+    "platform": "linux",
+    "version": "161.0.8219.997",
+    "name": "Blanc Beta 161.0.8219.997 for Linux",
+    "publishedAt": "2026-12-29T14:00:02.000Z",
+    "humanDate": "December 29, 2026",
+    "machineDate": "2026-12-29",
+    "url": "https://github.com/bnfy/blanc/releases/tag/chromium-beta-linux-161.0.8219.997",
+    "anchor": "beta-linux-161-0-8219-997",
+    "compareUrl": null,
+    "sections": [
+      {
+        "heading": "What's new",
+        "blocks": [
+          {
+            "type": "list",
+            "items": [
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "A new app icon."
+                  },
+                  {
+                    "type": "text",
+                    "value": " A bolder orange Sunrise on a white tile replaces the dark one."
+                  }
+                ],
+                "url": null
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "heading": "Fixed",
+        "blocks": [
+          {
+            "type": "list",
+            "items": [
+              {
+                "spans": [
+                  {
+                    "type": "text",
+                    "value": "The small Blancmail button on the Start Page now shows Ping, its orange envelope, which was missing."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "text",
+                    "value": "If the ad blocker is slow to start, Blanc now tries again by itself instead of leaving every page blocked."
+                  }
+                ],
+                "url": null
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "heading": "Not in this beta yet",
+        "blocks": [
+          {
+            "type": "list",
+            "items": [
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Protected video"
+                  },
+                  {
+                    "type": "text",
+                    "value": " (such as Netflix or Spotify) doesn't play."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Sync"
+                  },
+                  {
+                    "type": "text",
+                    "value": " is included but still being checked against the live service, so don't rely on it yet."
+                  }
+                ],
+                "url": null
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "tag": "chromium-beta-windows-161.0.8219.995",
+    "product": "beta",
+    "platform": "windows",
+    "version": "161.0.8219.995",
+    "name": "Blanc Beta 161.0.8219.995 for Windows",
+    "publishedAt": "2026-12-29T05:03:25.000Z",
+    "humanDate": "December 29, 2026",
+    "machineDate": "2026-12-29",
+    "url": "https://github.com/bnfy/blanc/releases/tag/chromium-beta-windows-161.0.8219.995",
+    "anchor": "beta-windows-161-0-8219-995",
+    "compareUrl": null,
+    "sections": [
+      {
+        "heading": "New.",
+        "blocks": [
+          {
+            "type": "list",
+            "items": [
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "A new app icon."
+                  },
+                  {
+                    "type": "text",
+                    "value": " A bolder orange Sunrise on a white tile replaces the dark one."
+                  }
+                ],
+                "url": null
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "heading": "Fixed.",
+        "blocks": [
+          {
+            "type": "list",
+            "items": [
+              {
+                "spans": [
+                  {
+                    "type": "text",
+                    "value": "The small Blancmail button on the Start Page now shows Ping, its orange envelope, which was missing."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "text",
+                    "value": "If the ad blocker is slow to start, Blanc now tries again by itself instead of leaving every page blocked."
+                  }
+                ],
+                "url": null
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "type": "strong",
+                "value": "Updating."
+              },
+              {
+                "type": "text",
+                "value": " If you have 161.0.8219.992, Blanc Beta updates itself through Blanc's updater; About Blanc Beta checks right away. To install fresh, download "
+              },
+              {
+                "type": "code",
+                "value": "Blanc-Beta-Setup-161.0.8219.995.exe"
+              },
+              {
+                "type": "text",
+                "value": " and run it. Made for x64 Windows PCs and tested on Windows 11."
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "type": "strong",
+                "value": "Not yet."
+              },
+              {
+                "type": "text",
+                "value": " Protected video (Netflix, Spotify and similar) doesn't play in Blanc Beta itself; it offers to open the page in Blanc Player. Sync is still being checked against the live service, so don't rely on it yet. Some Blanc features still behave differently on Windows."
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "tag": "chromium-beta-2.0.0-beta.36",
+    "product": "beta",
+    "platform": "mac",
+    "version": "2.0.0-beta.36",
+    "name": "Blanc Beta 2.0.0-beta.36",
+    "publishedAt": "2026-12-28T20:29:48.000Z",
+    "humanDate": "December 28, 2026",
+    "machineDate": "2026-12-28",
+    "url": "https://github.com/bnfy/blanc/releases/tag/chromium-beta-2.0.0-beta.36",
+    "anchor": "beta-mac-2-0-0-beta-36",
+    "compareUrl": null,
+    "sections": [
+      {
+        "heading": "Fixed in this beta",
+        "blocks": [
+          {
+            "type": "list",
+            "items": [
+              {
+                "spans": [
+                  {
+                    "type": "text",
+                    "value": "Ping shows again in the small Blancmail button on the Start Page."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "text",
+                    "value": "If the ad blocker is slow to start, Blanc now tries again by itself instead of leaving every page blocked."
+                  }
+                ],
+                "url": null
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "heading": "Not in this beta yet",
+        "blocks": [
+          {
+            "type": "list",
+            "items": [
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Protected video"
+                  },
+                  {
+                    "type": "text",
+                    "value": " (such as Netflix or Spotify) doesn't play in Blanc Beta. A notice offers to install Blanc Player, a small companion app, and opens the page there."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Sync"
+                  },
+                  {
+                    "type": "text",
+                    "value": " is included but still being checked against the live service, so don't rely on it yet."
+                  }
+                ],
+                "url": null
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "tag": "chromium-beta-2.0.0-beta.35",
+    "product": "beta",
+    "platform": "mac",
+    "version": "2.0.0-beta.35",
+    "name": "Blanc Beta 2.0.0-beta.35",
+    "publishedAt": "2026-12-28T18:37:32.000Z",
+    "humanDate": "December 28, 2026",
+    "machineDate": "2026-12-28",
+    "url": "https://github.com/bnfy/blanc/releases/tag/chromium-beta-2.0.0-beta.35",
+    "anchor": "beta-mac-2-0-0-beta-35",
+    "compareUrl": null,
+    "sections": [
+      {
+        "heading": "New in this beta",
+        "blocks": [
+          {
+            "type": "list",
+            "items": [
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "A bolder app icon."
+                  },
+                  {
+                    "type": "text",
+                    "value": " The default icon has a thicker sunrise in one orange, and a brighter orange in dark mode. If you picked another icon, it stays."
+                  }
+                ],
+                "url": null
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "heading": "Fixed in this beta",
+        "blocks": [
+          {
+            "type": "list",
+            "items": [
+              {
+                "spans": [
+                  {
+                    "type": "text",
+                    "value": "The app icon's colors in the Dock now match the original artwork."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "text",
+                    "value": "When a page can't load, Blanc no longer contacts Google to find out why."
+                  }
+                ],
+                "url": null
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "heading": "Not in this beta yet",
+        "blocks": [
+          {
+            "type": "list",
+            "items": [
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Protected video"
+                  },
+                  {
+                    "type": "text",
+                    "value": " (such as Netflix or Spotify) doesn't play in Blanc Beta. A notice offers to install Blanc Player, a small companion app, and opens the page there."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Sync"
+                  },
+                  {
+                    "type": "text",
+                    "value": " is included but still being checked against the live service, so don't rely on it yet."
+                  }
+                ],
+                "url": null
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "tag": "chromium-beta-linux-161.0.8219.994",
+    "product": "beta",
+    "platform": "linux",
+    "version": "161.0.8219.994",
+    "name": "Blanc Beta 161.0.8219.994 for Linux",
+    "publishedAt": "2026-12-28T16:00:22.000Z",
+    "humanDate": "December 28, 2026",
+    "machineDate": "2026-12-28",
+    "url": "https://github.com/bnfy/blanc/releases/tag/chromium-beta-linux-161.0.8219.994",
+    "anchor": "beta-linux-161-0-8219-994",
+    "compareUrl": null,
+    "sections": [
+      {
+        "heading": "What's new",
+        "blocks": [
+          {
+            "type": "list",
+            "items": [
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "A new look."
+                  },
+                  {
+                    "type": "text",
+                    "value": " The Island, Vertical Tabs, Settings, Spaces, Favorites, History, Downloads and the setup screens are redesigned. Type "
+                  },
+                  {
+                    "type": "code",
+                    "value": "/"
+                  },
+                  {
+                    "type": "text",
+                    "value": " in the Island and use the arrow keys and Enter to run a command."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "A new default theme, Blanc."
+                  },
+                  {
+                    "type": "text",
+                    "value": " It's white with orange. If you use Champagne, this update moves you to Blanc once; you can switch back in Settings → Appearance."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "A quieter private Start Page,"
+                  },
+                  {
+                    "type": "text",
+                    "value": " with a dark background, the new clock and a short explanation of private browsing."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Find a shortcut faster."
+                  },
+                  {
+                    "type": "text",
+                    "value": " Keyboard Shortcuts has a search field for shortcuts and commands."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Your own profile photo."
+                  },
+                  {
+                    "type": "text",
+                    "value": " Add one in Settings → Profiles. It stays on this computer."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Bring your tabs and Favorites from Opera."
+                  },
+                  {
+                    "type": "text",
+                    "value": " Bring Your Tabs and the Favorites import now read Opera and more versions of Chrome, Edge, Brave and Vivaldi, including ones installed from Flatpak or Snap. If a browser has more than 500 tabs open, you can bring over the first 500."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Easier Sync setup."
+                  },
+                  {
+                    "type": "text",
+                    "value": " Paste a pairing code, or type it without the hyphen. You can also use a code to move this computer to another sync, without turning Sync off first."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Favorites folders sync."
+                  },
+                  {
+                    "type": "text",
+                    "value": " Empty folders and the order inside each folder now reach your other devices on a version of Blanc that supports it."
+                  }
+                ],
+                "url": null
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "heading": "Fixed",
+        "blocks": [
+          {
+            "type": "list",
+            "items": [
+              {
+                "spans": [
+                  {
+                    "type": "text",
+                    "value": "Turning Sync on keeps this computer's settings, large sets of Favorites sync much faster, and a long sync is no longer stopped after four minutes."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "text",
+                    "value": "A Favorites folder you deleted, renamed or moved no longer comes back if Blanc closes unexpectedly."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "text",
+                    "value": "In dark mode, the menu button is easy to see on the Start Page's daytime wallpaper."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "text",
+                    "value": "The notice about protected video no longer shows over videos and music that play, or on pages that only check what your browser supports. When only sound is blocked, it says song instead of video."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "text",
+                    "value": "When a page can't load, Blanc no longer contacts Google to find out why."
+                  }
+                ],
+                "url": null
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "heading": "Not in this beta yet",
+        "blocks": [
+          {
+            "type": "list",
+            "items": [
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Protected video"
+                  },
+                  {
+                    "type": "text",
+                    "value": " (such as Netflix or Spotify) doesn't play."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Sync"
+                  },
+                  {
+                    "type": "text",
+                    "value": " is included but still being checked against the live service, so don't rely on it yet."
+                  }
+                ],
+                "url": null
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
     "tag": "chromium-beta-windows-161.0.8219.992",
     "product": "beta",
     "platform": "windows",

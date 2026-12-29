@@ -32,6 +32,7 @@ struct PaletteSheet: View {
     @State private var newSpaceTab: UUID?
     /// The tab row whose trash button a swipe has left showing.
     @State private var swipedTab: UUID?
+    @State private var expandedDevices: Set<String> = []
     @Environment(\.dynamicTypeSize) private var typeSize
 
     /// The row the arrow keys are on, by its place in the list.
@@ -141,6 +142,14 @@ struct PaletteSheet: View {
                 .onChange(of: keyRow) { _, row in
                     guard let row, let id = keyRowId(row) else { return }
                     withAnimation(.snappy(duration: 0.15)) { proxy.scrollTo(id) }
+                }
+                // The device can sit right against the address field above
+                // the keyboard. Reveal the first tab if it opened offscreen.
+                .onChange(of: expandedDevices) { previous, current in
+                    guard let id = current.subtracting(previous).first else { return }
+                    withAnimation(reduceMotion ? nil : .snappy(duration: 0.2)) {
+                        proxy.scrollTo("remote.\(id).0")
+                    }
                 }
                 // The rows moved under it: a stale place would open another tab.
                 .onChange(of: tabRows.map(\.id)) { keyRow = nil }
@@ -397,10 +406,7 @@ struct PaletteSheet: View {
             .padding(.leading, 10)
             .background {
                 if tab.id == manager.activeTabId {
-                    RoundedRectangle(cornerRadius: 14, style: .continuous)
-                        .fill(style.raised)
-                        .overlay(RoundedRectangle(cornerRadius: 14).strokeBorder(style.border, lineWidth: 0.5))
-                        .shadow(color: .black.opacity(0.09), radius: 3, y: 1)
+                    selectedRowBackground
                 }
             }
             .overlay { keyHighlight(keyIndex).allowsHitTesting(false) }
@@ -450,6 +456,13 @@ struct PaletteSheet: View {
         // Its own room above the first row, which otherwise sat right under it.
         .padding(.bottom, 6)
         .listRowInsets(EdgeInsets(top: 0, leading: 22, bottom: 0, trailing: 22))
+    }
+
+    private var selectedRowBackground: some View {
+        RoundedRectangle(cornerRadius: 14, style: .continuous)
+            .fill(style.raised)
+            .overlay(RoundedRectangle(cornerRadius: 14).strokeBorder(style.border, lineWidth: 0.5))
+            .shadow(color: .black.opacity(0.09), radius: 3, y: 1)
     }
 
     /// The row under the arrow keys, drawn apart from the current tab's.
@@ -519,6 +532,78 @@ struct PaletteSheet: View {
         return formatter
     }
 
+    private func receivedPage(_ item: InboxItem) -> some View {
+        let time = Date(timeIntervalSince1970: Double(item.sentAt) / 1000)
+        return HStack(spacing: 10) {
+            Image(icon: "paperplane")
+                .font(.system(size: 17, weight: .medium))
+                .foregroundStyle(style.raised)
+                .frame(width: 32, height: 32)
+                .background(style.text, in: RoundedRectangle(cornerRadius: 11))
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 3) {
+                Text(item.title.isEmpty ? item.url : item.title)
+                    .blancFont(15, semibold: true).lineLimit(typeSize.isAccessibilitySize ? 3 : 1)
+                Text(SyncCopy.text("sends.from", [
+                    "device": item.fromName, "time": sentAgo.localizedString(for: time, relativeTo: Date()),
+                ]))
+                .blancFont(12, relativeTo: .caption)
+                .foregroundStyle(style.secondary)
+                .lineLimit(2)
+            }
+            Spacer(minLength: 0)
+            Image(icon: "arrow.up.right").font(.system(size: 14))
+                .foregroundStyle(style.secondary).accessibilityHidden(true)
+        }
+        .foregroundStyle(style.text)
+        .padding(.horizontal, 10).padding(.vertical, 9)
+        .frame(minHeight: 54)
+        .background(style.text.opacity(0.06), in: RoundedRectangle(cornerRadius: 17))
+        .contentShape(Rectangle())
+        .pointerHighlight(cornerRadius: 17)
+    }
+
+    @ViewBuilder private func remoteDevice(_ device: RemoteDevice) -> some View {
+        let open = expandedDevices.contains(device.id)
+        Button {
+            if open { expandedDevices.remove(device.id) } else { expandedDevices.insert(device.id) }
+        } label: {
+            HStack(spacing: 10) {
+                Image(icon: "cloud").font(.system(size: 18))
+                    .frame(width: 32, height: 32)
+                    .background(style.text.opacity(0.08), in: RoundedRectangle(cornerRadius: 11))
+                Text(device.name).blancFont(15, semibold: true).lineLimit(2)
+                Spacer(minLength: 0)
+                TabCountBadge(count: device.tabs.count, style: style)
+                Image(icon: open ? "chevron.down" : "chevron.right")
+                    .font(.system(size: 12, weight: .semibold)).foregroundStyle(style.secondary)
+            }
+            .frame(minHeight: 48)
+            .contentShape(Rectangle())
+            .pointerHighlight()
+        }
+        .accessibilityLabel("\(device.name) (\(device.tabs.count))")
+        .accessibilityIdentifier("otherDevice.\(device.id)")
+        .accessibilityHint(SyncCopy.text(open ? "device.fold" : "device.unfold"))
+        .listRowSeparator(.hidden)
+        .listRowBackground(Color.clear)
+        .listRowInsets(EdgeInsets(top: 2, leading: 22, bottom: 2, trailing: 24))
+        if open {
+            ForEach(Array(device.tabs.enumerated()), id: \.offset) { index, tab in
+                Button {
+                    if let url = URL(string: tab.url) { manager.createTab(url: url); close() }
+                } label: {
+                    row(icon: "globe", favicon: URL(string: tab.url).flatMap(siteIcon),
+                        title: tab.title.isEmpty ? tab.url : tab.title, subtitle: tab.url)
+                }
+                .listRowSeparator(.hidden)
+                .listRowBackground(Color.clear)
+                .listRowInsets(EdgeInsets(top: 2, leading: 46, bottom: 2, trailing: 22))
+                .id("remote.\(device.id).\(index)")
+            }
+        }
+    }
+
     private var tabList: some View {
         let keyIndex = Dictionary(uniqueKeysWithValues: tabRows.enumerated().map { ($1.id, $0) })
         return List {
@@ -574,16 +659,12 @@ struct PaletteSheet: View {
                                 close()
                             }
                         } label: {
-                            row(icon: "arrow.up.right", title: item.title.isEmpty ? item.url : item.title,
-                                subtitle: SyncCopy.text("sends.from", [
-                                    "device": item.fromName,
-                                    "time": sentAgo.localizedString(for: Date(timeIntervalSince1970: Double(item.sentAt) / 1000), relativeTo: Date()),
-                                ]))
+                            receivedPage(item)
                         }
                         .accessibilityIdentifier("sent.\(item.id)")
                         .listRowSeparator(.hidden)
                         .listRowBackground(Color.clear)
-                        .listRowInsets(EdgeInsets(top: 2, leading: 22, bottom: 2, trailing: 22))
+                        .listRowInsets(EdgeInsets(top: 2, leading: 12, bottom: 2, trailing: 12))
                         .swipeActions(edge: .trailing) {
                             Button(SyncCopy.text("sends.dismiss"), role: .destructive) { manager.syncEngine.dismiss(item.id) }
                                 .buttonStyle(.automatic)
@@ -594,35 +675,7 @@ struct PaletteSheet: View {
             if !manager.syncEngine.remoteDevices.isEmpty {
                 Section {
                     ForEach(manager.syncEngine.remoteDevices) { device in
-                        DisclosureGroup {
-                            ForEach(Array(device.tabs.enumerated()), id: \.offset) { _, tab in
-                                Button {
-                                    if let url = URL(string: tab.url) { manager.createTab(url: url); close() }
-                                } label: {
-                                    row(icon: "globe", favicon: URL(string: tab.url).flatMap(siteIcon), title: tab.title.isEmpty ? tab.url : tab.title, subtitle: tab.url)
-                                }
-                                // A disclosure group's rows take the list's
-                                // roomy defaults unless set here, row by row;
-                                // these match the open tabs above.
-                                .listRowSeparator(.hidden)
-                                .listRowBackground(Color.clear)
-                                .listRowInsets(EdgeInsets(top: 2, leading: 22, bottom: 2, trailing: 22))
-                            }
-                        } label: {
-                            // A cloud marks a device's tabs as synced, not open here.
-                            HStack(spacing: 10) {
-                                Image(icon: "cloud").font(.system(size: 16, weight: .regular))
-                                    .foregroundStyle(style.secondary).frame(width: 24)
-                                    .accessibilityHidden(true)
-                                Text("\(device.name) (\(device.tabs.count))")
-                            }
-                        }
-                        .blancFont(13)
-                        .listRowSeparator(.hidden)
-                        .listRowBackground(Color.clear)
-                        // The cloud in the rows' icon column, the disclosure
-                        // arrow under the caret and Copy Link.
-                        .listRowInsets(EdgeInsets(top: 2, leading: 22, bottom: 2, trailing: 30))
+                        remoteDevice(device)
                     }
                 } header: { groupHeading(SyncCopy.text("footer.devices")) }
             }
@@ -777,7 +830,7 @@ struct PaletteSheet: View {
                         return
                     }
                     manager.openInBackground(url)
-                case .search(_, let query, _):
+                case .search(let query, _):
                     manager.openInBackground(typed: query)
                 }
             } else {
@@ -793,19 +846,19 @@ struct PaletteSheet: View {
     /// engine (the typed text, or a suggestion).
     private enum SwitcherRow: Identifiable {
         case result(SyncedSwitcherResult)
-        case search(title: String, query: String, identifier: String)
+        case search(query: String, suggestion: Bool)
 
         var id: String {
             switch self {
             case .result(let result): "result:" + result.id
-            case .search(_, let query, let identifier): identifier + ":" + query
+            case .search(let query, let suggestion): (suggestion ? "suggestion:" : "search:") + query
             }
         }
     }
 
     /// The typed-text list in the order it's drawn, which is also the order
-    /// the arrow keys walk. The first row is always what Go does: a strong
-    /// match, or the search.
+    /// the arrow keys walk. For a search the first row is what Go does. A
+    /// typed address goes straight to the web unless a row is chosen.
     private var switcherRowItems: [SwitcherRow] {
         let query = input.trimmingCharacters(in: .whitespacesAndNewlines)
         let results = switcherResults
@@ -814,9 +867,8 @@ struct PaletteSheet: View {
         var rows: [SwitcherRow] = []
         if goesToMatch { rows += results.map(SwitcherRow.result) }
         if isSearch {
-            rows.append(.search(title: SyncCopy.text("contextMenu.searchFor", ["query": query]), query: query,
-                                identifier: "palette.search"))
-            rows += suggestions.map { .search(title: $0, query: $0, identifier: "palette.suggestion") }
+            rows.append(.search(query: query, suggestion: false))
+            rows += suggestions.map { .search(query: $0, suggestion: true) }
         }
         if !goesToMatch { rows += results.map(SwitcherRow.result) }
         return rows
@@ -824,33 +876,78 @@ struct PaletteSheet: View {
 
     private var switcherList: some View {
         let rows = switcherRowItems
+        // A typed address goes straight to the web. Even a matching tab is
+        // only a suggestion until the user selects it with the arrow keys.
+        let query = input.trimmingCharacters(in: .whitespacesAndNewlines)
+        let defaultRow = query.isEmpty || AddressNormalizer.looksLikeAddress(query) ? nil : 0
         return List {
             ForEach(Array(rows.enumerated()), id: \.element.id) { index, item in
-                switcherRow(item)
+                switcherRow(item, highlighted: index == (keyRow ?? defaultRow))
                     .overlay { keyHighlight(index).allowsHitTesting(false) }
+                    .listRowInsets(EdgeInsets(top: 2, leading: 12, bottom: 2, trailing: 12))
+                    .listRowSeparator(.hidden)
+                    .listRowBackground(Color.clear)
             }
         }
     }
 
-    @ViewBuilder private func switcherRow(_ item: SwitcherRow) -> some View {
+    private func switcherRow(_ item: SwitcherRow, highlighted: Bool) -> some View {
+        let icon: String, title: String, detail: String?, identifier: String
         switch item {
         case .result(let result):
-            Button { choose(item) } label: {
-                row(icon: result.groupId != nil ? "rectangle.stack" : result.setId != nil ? "square.on.square" : result.localTabID == nil ? "magnifyingglass" : "globe",
-                    title: result.title, subtitle: result.subtitle)
-            }
-        case .search(let title, _, let identifier):
-            Button { choose(item) } label: {
-                row(icon: "magnifyingglass", title: title, subtitle: manager.settingsStore.searchEngine.label)
-            }
-            .accessibilityIdentifier(identifier)
+            let source = result.source
+            icon = source.icon
+            title = result.title.isEmpty ? result.url?.absoluteString ?? result.subtitle : result.title
+            detail = source.label.map { "\($0) · \(result.subtitle)" } ?? result.subtitle
+            identifier = "palette.result.\(source.rawValue)"
+        case .search(let query, let suggestion):
+            icon = "magnifyingglass"
+            title = suggestion ? query : SyncCopy.text("contextMenu.searchFor", ["query": query])
+            detail = suggestion ? nil : manager.settingsStore.searchEngine.label
+            identifier = suggestion ? "palette.suggestion" : "palette.search"
         }
+        return Button { choose(item) } label: {
+            HStack(spacing: 10) {
+                Image(icon: icon).font(.system(size: detail == nil ? 15 : 17))
+                    .foregroundStyle(highlighted ? style.raised : (detail == nil ? style.secondary : style.text))
+                    .frame(width: 32, height: 32)
+                    .background(highlighted ? style.text : style.text.opacity(detail == nil ? 0 : 0.07),
+                                in: RoundedRectangle(cornerRadius: 11))
+                    .accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(title).blancFont(15, semibold: highlighted)
+                        .lineLimit(typeSize.isAccessibilitySize ? 2 : 1)
+                    if let detail {
+                        Text(detail).blancFont(12, relativeTo: .caption)
+                            .foregroundStyle(style.secondary)
+                            .lineLimit(typeSize.isAccessibilitySize ? 2 : 1)
+                    }
+                }
+                Spacer(minLength: 0)
+                if highlighted {
+                    Text(verbatim: "↵").font(.system(size: 16, weight: .semibold))
+                        .frame(width: 26, height: 22)
+                        .background(style.text.opacity(0.07), in: RoundedRectangle(cornerRadius: 7))
+                        .accessibilityHidden(true)
+                }
+            }
+            .foregroundStyle(style.text)
+            .padding(.horizontal, 10).padding(.vertical, 6)
+            .frame(maxWidth: .infinity, minHeight: detail == nil ? 44 : 50)
+            .background {
+                if highlighted { selectedRowBackground }
+            }
+            .contentShape(Rectangle())
+            .pointerHighlight()
+        }
+        .accessibilityIdentifier(identifier)
+        .accessibilityAddTraits(highlighted ? .isSelected : [])
     }
 
     private func choose(_ item: SwitcherRow) {
         switch item {
         case .result(let result): open(result)
-        case .search(_, let query, _): manager.search(for: query)
+        case .search(let query, _): manager.search(for: query)
         }
         close()
     }
@@ -964,5 +1061,31 @@ private struct FadingAddress: View {
                     }
                 }
             }
+    }
+}
+
+private extension SyncedSwitcherResult.Source {
+    var icon: String {
+        switch self {
+        case .tab: "macwindow"
+        case .privateTab: "eye.slash"
+        case .favorite: "bookmark"
+        case .history: "clock.arrow.circlepath"
+        case .group: "rectangle.stack"
+        case .space: "square.on.square"
+        case .remote, .remoteSpace: "cloud"
+        }
+    }
+
+    var label: String? {
+        switch self {
+        case .remote: nil  // The subtitle already begins with the device name.
+        case .privateTab: SyncCopy.text("tab.privateLabel")
+        case .space, .remoteSpace: SyncCopy.text("result.tag.space")
+        case .tab: SyncCopy.text("result.tag.tab")
+        case .favorite: SyncCopy.text("result.tag.favorite")
+        case .history: SyncCopy.text("result.tag.history")
+        case .group: SyncCopy.text("result.tag.group")
+        }
     }
 }

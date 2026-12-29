@@ -94,6 +94,7 @@ final class QuickSwitcherTests: XCTestCase {
         XCTAssertEqual(results.count, 3)
         XCTAssertTrue(results.allSatisfy { $0.strength == QuickSwitcher.strongMatchScore })
         XCTAssertEqual(results.map(\.id).map { $0.split(separator: ":").first! }, ["local", "favorite", "remote"])
+        XCTAssertEqual(results.map(\.source), [.tab, .favorite, .remote])
     }
 
     func testHistoryRanksBelowRemoteTabs() {
@@ -101,6 +102,7 @@ final class QuickSwitcherTests: XCTestCase {
         let history = [HistoryEntry(url: "https://visited.example/", title: "Recipes", visitedAt: 1)]
         let results = QuickSwitcher.search(query: "recipes", tabs: [], remote: [remote], favorites: [], history: history)
         XCTAssertEqual(results.map(\.id), ["remote:laptop:0", "history:https://visited.example/"])
+        XCTAssertEqual(results.map(\.source), [.remote, .history])
         XCTAssertEqual(results.last?.url?.absoluteString, "https://visited.example/")
         XCTAssertEqual(results.last?.strength, QuickSwitcher.strongMatchScore)
     }

@@ -75,7 +75,7 @@ struct TabGridView: View {
             switch current {
             case .rename(let group):
                 GroupNameSheet(title: SyncCopy.text("groupMenu.nameLabel"), confirm: SyncCopy.text("ws.editor.done"),
-                               initial: group.name) { name in
+                               initial: group.name, color: group.color) { name in
                     GroupNameSheet.refusal(name) { try manager.renameGroup(group.id, to: name) }
                 }
             case .newGroup(let tab):

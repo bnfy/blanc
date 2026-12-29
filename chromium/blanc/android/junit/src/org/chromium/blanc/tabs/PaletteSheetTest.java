@@ -9,26 +9,32 @@ import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
 import android.app.Activity;
+import android.app.Dialog;
 import android.content.ClipboardManager;
 import android.graphics.drawable.GradientDrawable;
 import android.view.View;
 import android.view.accessibility.AccessibilityNodeInfo;
 import android.view.inputmethod.EditorInfo;
+import android.widget.GridLayout;
+import android.widget.ScrollView;
 import android.widget.TextView;
 
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.robolectric.Robolectric;
+import org.robolectric.shadows.ShadowDialog;
 import org.robolectric.shadows.ShadowLooper;
 
 import org.chromium.base.ContextUtils;
 import org.chromium.blanc.settings.SettingsDestination;
 import org.chromium.base.test.BaseRobolectricTestRunner;
+import org.chromium.blanc.island.IslandNotice;
 import org.chromium.blanc.palette.PaletteSheet;
 import org.chromium.blanc.palette.SwipeToCloseRow;
 import org.chromium.blanc.spaces.BlancSpaces;
 import org.chromium.blanc.spaces.SpaceSwitcher;
+import org.chromium.blanc.spaces.SpacesCard;
 import org.chromium.blanc.spaces.SpacesController;
 
 import java.lang.reflect.Proxy;
@@ -104,7 +110,7 @@ public class PaletteSheetTest {
                 }
 
                 @Override
-                public void notice(String text) {}
+                public void notice(String text, IslandNotice.Kind kind) {}
 
                 @Override
                 public void blockAds() {
@@ -441,6 +447,47 @@ public class PaletteSheetTest {
     }
 
     @Test
+    public void deletingTheLastSpaceKeepsRecoveryAvailableOnlyOutsidePrivateTabs() {
+        withSpace(() -> {
+            BlancSpaces library = SpacesController.current().library();
+            library.delete(library.spaces.get(0).id, System.currentTimeMillis());
+            assertTrue(library.spaces.isEmpty());
+            PaletteSheet sheet = show();
+            assertEquals(View.VISIBLE, sheet.spaceButton().getVisibility());
+            sheet.dismiss();
+            mStore.select(mStore.create("https://private.example/", true, null, -1));
+            assertEquals(View.GONE, show().spaceButton().getVisibility());
+        });
+    }
+
+    @Test
+    public void spaceChoicesKeepTheirSelectionWhenTheWindowNarrows() {
+        withSpace(() -> {
+            SpacesCard.create(mActivity, "Travel", null);
+            Dialog dialog = ShadowDialog.getLatestDialog();
+            try {
+                ArrayList<View> matches = new ArrayList<>();
+                dialog.getWindow().getDecorView().findViewsWithText(
+                        matches, "Sage", View.FIND_VIEWS_WITH_CONTENT_DESCRIPTION);
+                View sage = matches.get(0);
+                GridLayout grid = (GridLayout) sage.getParent();
+                float density = mActivity.getResources().getDisplayMetrics().density;
+                sage.performClick();
+                for (int columns : new int[] {8, 4, 8}) {
+                    int width = Math.round(columns * 60 * density);
+                    grid.measure(View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY),
+                            View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED));
+                    grid.layout(0, 0, width, grid.getMeasuredHeight());
+                    assertEquals(columns, grid.getColumnCount());
+                    assertTrue(sage.isSelected());
+                }
+            } finally {
+                dialog.dismiss();
+            }
+        });
+    }
+
+    @Test
     public void aPrivateTabsFooterHasNoSpaceMark() {
         withSpace(() -> {
             mStore.select(mStore.create("https://private.example/", true, null, -1));
@@ -528,6 +575,33 @@ public class PaletteSheetTest {
         assertFalse(sheet.atTop());
     }
 
+    // On its side with the keyboard up, a phone leaves the sheet about 142dp: the actions step aside so
+    // a row shows, and come back with the room.
+    @Test
+    public void aShortSheetShowsARowInsteadOfTheActions() {
+        PaletteSheet sheet = show();
+        type(sheet, "b");
+        View root = sheet.root();
+        float d = mActivity.getResources().getDisplayMetrics().density;
+        layOut(root, Math.round(142 * d));
+        assertFalse("the actions step aside", sheet.newTabButton().isShown());
+        View row = sheet.rows().get(0).view;
+        View scroll = row;
+        while (!(scroll instanceof ScrollView)) scroll = (View) scroll.getParent();
+        // A row's own least height (48dp): text here has no real font, so a row measures taller.
+        View list = ((ScrollView) scroll).getChildAt(0);
+        int room = scroll.getHeight() - list.getPaddingTop() - list.getPaddingBottom();
+        assertTrue("room for a row: " + room + " px", room >= Math.round(48 * d));
+        layOut(root, Math.round(400 * d));
+        assertTrue("and come back", sheet.newTabButton().isShown());
+    }
+
+    private static void layOut(View root, int height) {
+        root.measure(View.MeasureSpec.makeMeasureSpec(1000, View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(height, View.MeasureSpec.AT_MOST));
+        root.layout(0, 0, root.getMeasuredWidth(), root.getMeasuredHeight());
+    }
+
     // #1463/#1466: no × to miss; a swipe shows the trash, and TalkBack has Close Tab.
     @Test
     public void aTabRowHidesItsTrashUntilSwipedAndTalkBackCanCloseIt() {
@@ -556,6 +630,21 @@ public class PaletteSheetTest {
         assertEquals(null, loose.getBackground());
     }
 
+    @Test
+    public void aPrivateMatchKeepsItsLabelAndSwitchesToTheExistingTab() {
+        String id = mStore.create("https://private.example/", true, null, -1);
+        mStore.select(mC);
+        PaletteSheet sheet = show();
+        type(sheet, "private");
+        PaletteSheet.Row match = sheet.rows().get(0);
+        assertTrue(match.selected);
+        assertEquals("Private tab · private.example", match.subtitle);
+        assertTrue(match.view.getContentDescription().toString().contains("Private tab"));
+        match.view.performClick();
+        assertTrue(mTabs.privateSelected());
+        assertEquals(id, mTabs.activeId());
+    }
+
     // #1445: what Go does comes first: a strong match, or Search for "…" with the engine.
     @Test
     public void typedTextLeadsWithWhatGoDoes() {
@@ -566,14 +655,21 @@ public class PaletteSheetTest {
         assertEquals(PaletteSheet.RowKind.SEARCH, sheet.rows().get(0).kind);
         assertEquals("Search for \u201ckittencare\u201d", sheet.rows().get(0).title);
         assertEquals("DuckDuckGo", sheet.rows().get(0).subtitle);
+        assertTrue(sheet.rows().get(0).view.isSelected());
+        assertFalse(sheet.rows().get(1).selected);
+        assertEquals("Favorites · https://kittens.example/", sheet.rows().get(1).subtitle);
         assertEquals(List.of("Kitten care"), titles(sheet, PaletteSheet.RowKind.RESULT));
         type(sheet, "research");
         assertEquals(PaletteSheet.RowKind.RESULT, sheet.rows().get(0).kind);
         type(sheet, "example.com");
         assertFalse(titles(sheet, PaletteSheet.RowKind.SEARCH).size() > 0);
+        assertFalse(sheet.rows().get(0).view.isSelected());
+        assertEquals("Open tabs · example.com", sheet.rows().get(0).subtitle);
         // A run of the title's letters is strong: the match comes first and Go opens it.
         type(sheet, "kitten");
         assertEquals("Kitten care", sheet.rows().get(0).title);
+        assertTrue(sheet.rows().get(0).selected);
+        assertFalse(sheet.rows().get(1).view.isSelected());
         assertEquals(PaletteSheet.RowKind.SEARCH, sheet.rows().get(1).kind);
         type(sheet, "kittencare");
         sheet.rows().get(0).view.performClick();

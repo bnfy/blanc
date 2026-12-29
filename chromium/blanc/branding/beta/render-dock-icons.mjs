@@ -55,7 +55,9 @@ async function main() {
         const raw = path.join(work, `${name}-${rendition}.png`);
         execFileSync(ICTOOL, [pkg, '--export-image', '--output-file', raw, '--platform', 'macOS',
           '--rendition', rendition, '--width', '512', '--height', '512', '--scale', '2']);
-        const tile = await sharp(raw).resize(TILE, TILE).toBuffer();
+        // ictool writes Display P3. Convert here: a buffer keeps no profile, so
+        // unconverted values would be read as sRGB, a duller orange.
+        const tile = await sharp(raw).resize(TILE, TILE).toColourspace('srgb').png().toBuffer();
         // ictool writes 16-bit PNGs; the Dock needs no more than 8.
         const png = await sharp({ create: { width: CANVAS, height: CANVAS, channels: 4, background: { r: 0, g: 0, b: 0, alpha: 0 } } })
           .composite([{ input: tile, left: (CANVAS - TILE) / 2, top: (CANVAS - TILE) / 2 }])

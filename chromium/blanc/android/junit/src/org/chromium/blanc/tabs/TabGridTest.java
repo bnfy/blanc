@@ -113,7 +113,14 @@ public class TabGridTest {
         ShadowLooper.idleMainLooper();
         assertFalse(cards(grid).contains("https://b.example/"));
         assertEquals("Tab closed", grid.bannerText());
-        grid.undoButton().performClick();
+        View undo = grid.undoButton();
+        int unconstrained = View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED);
+        undo.measure(unconstrained, unconstrained);
+        int touchTarget = Math.round(48 * mActivity.getResources().getDisplayMetrics().density);
+        assertTrue(undo.getMeasuredHeight() >= touchTarget);
+        assertTrue(undo.getMeasuredWidth() >= touchTarget);
+        assertEquals(View.ACCESSIBILITY_LIVE_REGION_POLITE, ((View) undo.getParent()).getAccessibilityLiveRegion());
+        undo.performClick();
         ShadowLooper.idleMainLooper();
         assertTrue(cards(grid).contains("https://b.example/"));
         assertNull(grid.bannerText());

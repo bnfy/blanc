@@ -3609,6 +3609,19 @@ body.split-tab-surface.focused { --split-tab-border: var(--split-pane-focused-bo
   color: var(--text);
 }
 #mainMenuButton:focus-visible { outline: none; }
+/* Over the Start Page's wallpaper it takes its ink from the picture, as the
+   window's own buttons do, not from light or dark mode. In the side list it
+   stands on the list's own surface and keeps that ink. */
+:root[data-band-tone="light"] #strip > #mainMenuButton { color: rgba(20, 18, 15, 0.8); }
+:root[data-band-tone="light"] #strip > #mainMenuButton:is(:hover, :focus-visible, [aria-expanded="true"]) {
+  background: rgba(20, 18, 15, 0.1);
+  color: #14120f;
+}
+:root[data-band-tone="dark"] #strip > #mainMenuButton { color: rgba(245, 245, 245, 0.8); }
+:root[data-band-tone="dark"] #strip > #mainMenuButton:is(:hover, :focus-visible, [aria-expanded="true"]) {
+  background: rgba(255, 255, 255, 0.14);
+  color: #f5f5f5;
+}
 
 #windowControls {
   position: absolute;

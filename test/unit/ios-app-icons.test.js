@@ -43,7 +43,8 @@ test('every package exists and names only images it contains', () => {
     const platforms = icon.nativeName === AUTHORED ? { squares: ['iOS'] } : SHARED_PLATFORMS;
     assert.deepEqual(doc['supported-platforms'], platforms, icon.nativeName);
     assert.ok(doc.groups.length >= 1 && doc.groups.length <= 4, `${icon.nativeName} has 1–4 groups`);
-    const named = doc.groups.flatMap((group) => group.layers.map((layer) => layer['image-name'])).sort();
+    const named = doc.groups.flatMap((group) => group.layers.flatMap((layer) =>
+      layer['image-name-specializations']?.map(({ value }) => value) ?? [layer['image-name']])).sort();
     const present = fs.readdirSync(path.join(packageDir(icon), 'Assets')).filter((name) => !name.startsWith('.')).sort();
     assert.deepEqual(present, [...new Set(named)].sort(), `${icon.nativeName} assets`);
   }
@@ -175,13 +176,20 @@ test('the primary iOS icon uses the Sunrise 2 on white in light mode and ink in 
   const icon = byName('AppIcon');
   const doc = iconDocument(icon);
   const layer = doc.groups[0].layers[0];
-  assert.equal(layer['image-name'], 'sunrise-2.png');
+  assert.deepEqual(layer['image-name-specializations'], [
+    { value: 'sunrise-2.png' },
+    { appearance: 'dark', value: 'sunrise-2-dark.png' },
+    { appearance: 'tinted', value: 'sunrise-2-dark.png' },
+  ]);
+  assert.equal(doc.groups[0].specular, true);
   assert.equal(layer.glass, true);
   const dark = doc['fill-specializations'].find(s => s.appearance === 'dark');
   assert.equal(doc.fill['automatic-gradient'], 'extended-srgb:1.00000,1.00000,1.00000,1.00000');
   assert.equal(dark.value['automatic-gradient'], 'extended-srgb:0.11373,0.09412,0.07843,1.00000');
-  const { sunriseMark } = require('../../scripts/mobile-sunrise');
-  const mark = await sharp(sunriseMark).raw().toBuffer();
-  const art = await sharp(path.join(packageDir(icon), 'Assets', layer['image-name'])).raw().toBuffer();
-  assert.ok(art.equals(mark), 'primary icon artwork matches Sunrise 2');
+  const svg = fs.readFileSync(path.join(ROOT, 'assets/sunrise-2.svg'), 'utf8');
+  for (const [name, color] of [['sunrise-2.png', '#F04A0A'], ['sunrise-2-dark.png', '#FF6E30']]) {
+    const mark = await sharp(Buffer.from(svg.replace('#F04A0A', color))).raw().toBuffer();
+    const art = await sharp(path.join(packageDir(icon), 'Assets', name)).raw().toBuffer();
+    assert.ok(art.equals(mark), name);
+  }
 });

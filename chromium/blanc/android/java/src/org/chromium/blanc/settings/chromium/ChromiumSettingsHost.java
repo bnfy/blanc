@@ -25,6 +25,7 @@ import org.chromium.blanc.blocking.BlockerBridge;
 import org.chromium.blanc.firstrun.AppLanguages;
 import org.chromium.blanc.firstrun.DefaultBrowser;
 import org.chromium.blanc.firstrun.FirstMinute;
+import org.chromium.blanc.island.IslandTheme;
 import org.chromium.blanc.island.R;
 import org.chromium.blanc.settings.AllowedSites;
 import org.chromium.blanc.settings.AllowedSitesDialog;
@@ -189,7 +190,7 @@ final class ChromiumSettingsHost implements BlancSettingsScreen.Host {
 
     @Override
     public void openAllowedSites() {
-        new AllowedSitesDialog(mActivity, new AllowedSitesDialog.Backend() {
+        new AllowedSitesDialog(mActivity, IslandTheme.overlay(), new AllowedSitesDialog.Backend() {
             @Override
             public List<String> sites() {
                 return new ArrayList<>(List.of(BlockerBridge.allowedSites()));

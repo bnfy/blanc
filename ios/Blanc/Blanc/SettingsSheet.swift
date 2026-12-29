@@ -372,31 +372,71 @@ struct PrivacySettingsView: View {
     @State private var confirmingClear = false
     @State private var clearing = false
     @State private var cleared = false
+    @Environment(\.colorScheme) private var scheme
+    @Environment(\.blancVisualTheme) private var visualTheme
+    @Environment(\.dynamicTypeSize) private var typeSize
+    @FocusState private var editingSite: Bool
+    private var style: BrowserStyle { BrowserStyle(scheme: scheme, visualTheme: visualTheme) }
+    private var enabled: Bool { manager.settingsStore.adblockEnabled }
+    private var exceptions: [String] { manager.settingsStore.adblockExceptions }
+
     var body: some View {
         SettingsForm {
             Section {
-                Toggle(SettingsCopy.text("blocker"), isOn: Binding(get: { manager.settingsStore.adblockEnabled }, set: { manager.applySettingsPatch(["adblockEnabled": $0]) }))
-                    .accessibilityIdentifier("settings.blocker")
+                Toggle(isOn: Binding(get: { enabled }, set: { manager.applySettingsPatch(["adblockEnabled": $0]) })) {
+                    HStack(spacing: 12) {
+                        if !typeSize.isAccessibilitySize {
+                            Image("BlockerShield").resizable().scaledToFit()
+                                .frame(width: 48, height: 60)
+                                .rotationEffect(.degrees(-10))
+                                .saturation(enabled ? 1 : 0)
+                                .opacity(enabled ? 1 : 0.55)
+                                .accessibilityHidden(true)
+                        }
+                        VStack(alignment: .leading, spacing: 3) {
+                            Text(SettingsCopy.text("blocker")).blancDisplay(20, relativeTo: .headline)
+                            Text(SettingsCopy.text(enabled ? "on" : "off"))
+                                .blancFont(14, semibold: true, relativeTo: .subheadline)
+                                .foregroundStyle(enabled ? style.accent : style.secondary)
+                                .accessibilityHidden(true)
+                        }
+                    }.padding(.vertical, 4)
+                }
+                .accessibilityIdentifier("settings.blocker")
+                if let tab = manager.activeTab, let host = AdblockExceptions.host(for: tab.currentURL) {
+                    siteSwitch(tab, host: host)
+                }
             } footer: { SettingsFooter(SettingsCopy.text("blockerHelp")) }
+
             Section {
-                ForEach(manager.settingsStore.adblockExceptions, id: \.self) { host in
-                    HStack {
-                        Text(host)
-                        Spacer()
-                        Button(role: .destructive) { manager.setAdblockExceptions(manager.settingsStore.adblockExceptions.filter { $0 != host }) } label: {
-                            Image(icon: "minus.circle")
-                        }.frame(minWidth: 44, minHeight: 44).buttonStyle(.borderless)
-                            .accessibilityLabel(SettingsCopy.text("removeSite") + ": " + host)
+                siteEntry
+                    .alignmentGuide(.listRowSeparatorLeading) { _ in 0 }
+                ForEach(exceptions, id: \.self) { host in
+                    HStack(spacing: 12) {
+                        Image(icon: "globe").foregroundStyle(style.secondary).accessibilityHidden(true)
+                        Text(host).frame(maxWidth: .infinity, alignment: .leading)
+                        Button(role: .destructive) {
+                            manager.setAdblockExceptions(exceptions.filter { $0 != host })
+                            error = nil
+                        } label: {
+                            Image(icon: "minus.circle").frame(width: 44, height: 44)
+                                .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.borderless)
+                        .accessibilityLabel(SettingsCopy.text("removeSite") + ": " + host)
                     }
                 }
-                TextField(SettingsCopy.text("site"), text: $site)
-                    .textInputAutocapitalization(.never).autocorrectionDisabled().keyboardType(.URL)
-                    .accessibilityIdentifier("settings.site")
-                    .onSubmit(addSite)
-                Button(SettingsCopy.text("addSite"), action: addSite).accessibilityIdentifier("settings.addSite")
-                if let error { ErrorText(error).accessibilityIdentifier("settings.error") }
-            } header: { SettingsHeader(SettingsCopy.text("exceptions")) }
-              footer: { SettingsFooter(SettingsCopy.text("exceptionsHelp")) }
+            } header: {
+                HStack {
+                    SettingsHeader(SettingsCopy.text("exceptions"))
+                    Text(exceptions.count, format: .number)
+                        .blancFont(13, semibold: true, relativeTo: .footnote)
+                        .foregroundStyle(style.secondary)
+                        .padding(.horizontal, 8).padding(.vertical, 3)
+                        .background(style.selection, in: Capsule())
+                        .accessibilityIdentifier("settings.allowedCount")
+                }
+            } footer: { SettingsFooter(SettingsCopy.text("exceptionsHelp")) }
             Section {
                 Button(SettingsCopy.text("clearSiteData"), role: .destructive) { cleared = false; confirmingClear = true }
                     .disabled(clearing)
@@ -428,6 +468,67 @@ struct PrivacySettingsView: View {
             Button(SettingsCopy.text("cancel"), role: .cancel) {}
         }
     }
+
+    /// The site preference can only take effect while the global switch is on.
+    private func siteSwitch(_ tab: TabModel, host: String) -> some View {
+        Toggle(isOn: Binding(get: { manager.isSiteProtected(tab) }, set: { on in
+            guard enabled, manager.activeTab === tab,
+                  AdblockExceptions.host(for: tab.currentURL) == host else { return }
+            manager.setSiteProtection(tab, on: on)
+            error = nil
+        })) {
+            VStack(alignment: .leading, spacing: 3) {
+                Text(SyncCopy.text("shield.title")).blancFont(16, semibold: true)
+                Text(host).blancFont(14, relativeTo: .subheadline).foregroundStyle(style.secondary)
+            }.padding(.vertical, 3)
+        }
+        .disabled(!enabled)
+        .accessibilityIdentifier("settings.siteProtection")
+        .accessibilityHint(SyncCopy.text("shield.reloadNote"))
+    }
+
+    private var siteEntry: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            let layout = typeSize.isAccessibilitySize
+                ? AnyLayout(VStackLayout(alignment: .leading, spacing: 10))
+                : AnyLayout(HStackLayout(spacing: 10))
+            layout {
+                TextField(SettingsCopy.text("site"), text: $site,
+                          prompt: Text(SettingsCopy.text("site")).foregroundStyle(style.secondary))
+                    .textInputAutocapitalization(.never).autocorrectionDisabled().keyboardType(.URL)
+                    .accessibilityIdentifier("settings.site")
+                    .focused($editingSite)
+                    .submitLabel(.done)
+                    .onSubmit(addSite)
+                    .onChange(of: site) { error = nil }
+                    .padding(.horizontal, 12)
+                    .frame(minHeight: 44)
+                    .background(style.background, in: RoundedRectangle(cornerRadius: 14))
+                    .overlay {
+                        RoundedRectangle(cornerRadius: 14)
+                            .strokeBorder(editingSite ? style.accent : style.border, lineWidth: editingSite ? 1.5 : 0.5)
+                    }
+                addButton
+            }
+            if let error { ErrorText(error).accessibilityIdentifier("settings.error") }
+        }.padding(.vertical, 5)
+    }
+
+    @ViewBuilder private var addButton: some View {
+        let button = Button(SettingsCopy.text("addSite"), action: addSite)
+            .blancFont(15, semibold: true)
+            .controlSize(.large)
+            .layoutPriority(1)
+            .tint(style.text)
+            .accessibilityIdentifier("settings.addSite")
+            .disabled(site.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+        if #available(iOS 26, *) {
+            button.buttonStyle(.glassProminent)
+        } else {
+            button.buttonStyle(.borderedProminent).buttonBorderShape(.capsule)
+        }
+    }
+
     private func clearSiteData() {
         clearing = true
         Task {
@@ -446,6 +547,7 @@ struct PrivacySettingsView: View {
         }
         manager.setAdblockExceptions(manager.settingsStore.adblockExceptions + [host])
         site = ""; error = nil
+        editingSite = false
     }
 }
 

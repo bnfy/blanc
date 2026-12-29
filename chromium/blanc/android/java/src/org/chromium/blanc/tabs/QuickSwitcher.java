@@ -29,8 +29,14 @@ public final class QuickSwitcher {
         public final String title;
         public final String url;
         public final @Nullable String groupId;
+        public final boolean privateTab;
 
         public Tab(String id, String title, String url, @Nullable String groupId) {
+            this(id, title, url, groupId, false);
+        }
+
+        public Tab(String id, String title, String url, @Nullable String groupId, boolean privateTab) {
+            this.privateTab = privateTab;
             this.id = id;
             this.title = title;
             this.url = url;
@@ -38,13 +44,19 @@ public final class QuickSwitcher {
         }
     }
 
-    /** A Favorite or a History entry. */
+    /** A Favorite, a tab from another device or a History entry. */
     public static final class Page {
         public final String id;
         public final String title;
         public final String url;
+        public final @Nullable String deviceName;
 
         public Page(String id, String title, String url) {
+            this(id, title, url, null);
+        }
+
+        public Page(String id, String title, String url, @Nullable String deviceName) {
+            this.deviceName = deviceName;
             this.id = id;
             this.title = title;
             this.url = url;
@@ -87,8 +99,12 @@ public final class QuickSwitcher {
         }
     }
 
+    public enum Source { TAB, PRIVATE_TAB, FAVORITE, REMOTE, HISTORY, GROUP, SPACE, REMOTE_SPACE }
+
     public static final class Result {
-        /** "group:<id>", "set:<id>", "remoteSpace:<id>", "local:<tab id>", "favorite:<id>" or "history:<url>". */
+        public final Source source;
+
+        /** "group:<id>", "set:<id>", "remoteSpace:<id>", "local:<tab id>", "favorite:<id>", "remote:<url>" or "history:<url>". */
         public final String id;
 
         public final String title;
@@ -102,13 +118,14 @@ public final class QuickSwitcher {
         /** For a group or set, its tab count. */
         public final int count;
 
-        /** For a Favorite or History entry, the address to open. */
+        /** For a Favorite, synced tab or History entry, the address to open. */
         public final @Nullable String url;
 
-        Result(String id, String title, String subtitle, double score, double strength, int count,
+        Result(Source source, String id, String title, String subtitle, double score, double strength, int count,
                 @Nullable String url) {
             this.id = id;
             this.title = title;
+            this.source = source;
             this.subtitle = subtitle;
             this.score = score;
             this.strength = strength;
@@ -150,16 +167,16 @@ public final class QuickSwitcher {
             if (score <= 0) continue;
             int count = 0;
             for (Tab tab : tabs) if (group.id.equals(tab.groupId)) count++;
-            named.add(new Result("group:" + group.id, group.name, "", score + 6, score, count, null));
+            named.add(new Result(Source.GROUP, "group:" + group.id, group.name, "", score + 6, score, count, null));
         }
         for (TabSet set : sets) {
             double score = matchScore(q, set.name);
-            if (score > 0) named.add(new Result("set:" + set.id, set.name, "", score + 6, score, set.count, null));
+            if (score > 0) named.add(new Result(Source.SPACE, "set:" + set.id, set.name, "", score + 6, score, set.count, null));
         }
         for (RemoteSpace space : remoteSpaces) {
             double score = matchScore(q, space.name);
             if (score > 0) {
-                named.add(new Result("remoteSpace:" + space.id, space.name, space.device, score + 5, score, 0, null));
+                named.add(new Result(Source.REMOTE_SPACE, "remoteSpace:" + space.id, space.name, space.device, score + 5, score, 0, null));
             }
         }
         named.sort(byScore());
@@ -176,12 +193,13 @@ public final class QuickSwitcher {
             double score = matchScore(q, matchable(tab.title, tab.url));
             if (score <= 0) continue;
             String title = tab.title.isEmpty() ? tab.url : tab.title;
-            local.add(new Result("local:" + tab.id, title, host(tab.url), score + 0.2 + 4, score, 0, null));
+            local.add(new Result(tab.privateTab ? Source.PRIVATE_TAB : Source.TAB, "local:" + tab.id,
+                    title, host(tab.url), score + 0.2 + 4, score, 0, null));
         }
         local.sort(byScore());
         if (local.size() > 6) local = new ArrayList<>(local.subList(0, 6));
-        List<Result> saved = pages(q, favorites, seen, "favorite:", 2, false);
-        List<Result> visited = pages(q, history, seen, "history:", 0, true);
+        List<Result> saved = pages(q, favorites, seen, Source.FAVORITE, 2);
+        List<Result> visited = pages(q, history, seen, Source.HISTORY, 0);
         List<Result> out = new ArrayList<>(local);
         out.addAll(saved);
         out.addAll(visited);
@@ -189,7 +207,7 @@ public final class QuickSwitcher {
     }
 
     private static List<Result> pages(
-            String q, List<Page> pages, Set<String> seen, String prefix, double bonus, boolean byUrl) {
+            String q, List<Page> pages, Set<String> seen, Source source, double bonus) {
         List<Result> out = new ArrayList<>();
         for (Page page : pages) {
             String scheme = scheme(page.url);
@@ -197,7 +215,17 @@ public final class QuickSwitcher {
             double score = matchScore(q, page.title + " " + page.url);
             if (score <= 0) continue;
             seen.add(page.url);
-            out.add(new Result(prefix + (byUrl ? page.url : page.id), page.title, page.url, score + bonus, score, 0, page.url));
+            // Device names are display metadata only. Keep the same matching,
+            // deduplication and ranking as the combined Favorites and synced list.
+            Source origin = page.deviceName == null ? source : Source.REMOTE;
+            String id = switch (origin) {
+                case REMOTE -> "remote:" + page.url;
+                case HISTORY -> "history:" + page.url;
+                default -> "favorite:" + page.id;
+            };
+            String detail = page.deviceName == null ? page.url : page.deviceName + " · " + page.url;
+            out.add(new Result(origin, id, page.title.isEmpty() ? page.url : page.title, detail,
+                    score + bonus, score, 0, page.url));
         }
         out.sort(byScore());
         return out;

@@ -40,8 +40,9 @@ Run the commands below from the repository root. The Mac needs GnuPG, RPM
 (including `rpmsign` and `rpmkeys`), `dpkg-deb` (Homebrew `dpkg`), Python 3.10+
 with `rpmrepo-metadata==0.9.1`, Node 22, 1Password CLI, and a
 local encrypted temporary volume. Each signing run opens the Dev vault. It
-streams the key and passphrase from the items made by `make-repository-key.command`,
-stops the temporary agent, overwrites its private key files and removes the
+streams the key and passphrase from the items made by `make-repository-key.command`
+once, keeps the passphrase only in the temporary GnuPG agent's memory for that
+step's signatures, stops the agent, overwrites its private key files and removes the
 temporary directory. Filesystem snapshots and SSDs limit overwrite guarantees.
 
 Install the RPM header reader in the signing Python environment with

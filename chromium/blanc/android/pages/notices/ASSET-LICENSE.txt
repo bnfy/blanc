@@ -27,6 +27,7 @@ Source mark:
 - `assets/sunrise-mark.svg` — the approved Sunrise contours with the vector finish from
   `assets/sunrise-gold-material.svg`;
   `assets/sunrise-mark-4096.png` — the transparent brushed-gold artwork
+- `assets/sunrise-2.svg` — the four-stroke Sunrise 2 browser app icon artwork
 - `assets/sunrise-app-icon.png` — the static Sunrise platform icon, generated
   from the approved gold master
 - `build/icon.png` — 1024×1024 raster template

@@ -21,6 +21,96 @@ hardware stays pending.
 
 ## Current work
 
+- **2026-12-28 — The blocker starts again after a slow start, on desktop too; unreleased.** On a busy
+  Windows 11 on Arm VM, Blanc 2's first start left every page on "is blocked" (ERR_BLOCKED_BY_CLIENT)
+  until it was reopened. The engine had 30 seconds to start, and desktop builds gave up for good
+  after one miss, or whenever its process ended; only Android started it again. Reproduced by
+  freezing the engine's process as it starts, on the Linux prototype `linux-x64-b4ec95c9d52f3257`:
+  "unavailable" at 30.5 s, and still so, with all six open pages refused, after it could run again.
+  Now every platform starts it again, three times in ten minutes as Android did, and each start gets
+  30 seconds more than the last (30, 60, 90, 120), because a machine that busy would miss the same
+  limit again (`blanc/services/blocker/engine_restarts.h`). Requests wait through those starts
+  instead of being refused at 35 seconds, so pages load by themselves and nothing has to reload; none
+  loads unfiltered. Several requests running out together count as one failure (before, on Android,
+  they could use up all three restarts). After the last start fails, or a fourth quick end, pages
+  stop and "Blocking unavailable" shows, as before; an engine that hangs every time takes up to five
+  minutes to get there, not 30 seconds. An engine that ends in use now comes back for the next page.
+  `tests/native-blocker-slow-start.mjs` fails on the prototype above and passes on
+  `linux-x64-43b885c54d94f783`, built from this change; `native-blocker-pages.mjs` passes on both.
+  It passes on the Mac too (13 of 13), on Blanc Beta 36's prototype `macos-f98c750263c00c21` from
+  `dc96898d3`: the second start began at 31 s and was ready at 42.6 s. On Android, whose limits
+  change too, `tests/android/blocking.mjs` passes 14 of 14 on emulators, both before and after the
+  change (Chromium 160, `a2e93f4e6` alone and with it); it has no start slower than 30 seconds, so
+  that part has not run on Android. On Windows the check now suspends the engine through PowerShell
+  (`tests/lib/windows-freeze.mjs`). On hosted Windows Server 2025 x64 it fails on last night's
+  prototype `windows-x64-3be48a9057a134c1` ("unavailable" at 31 s, all six pages refused, run
+  52379767805) and passes 13 of 13 on `windows-x64-2bff0806553a18e8` from `fb3938893` (ready at 47 s,
+  run 52381272457); the changed check still passes on Linux and has not been rerun on a Mac. Not
+  checked on Windows on Arm, where this was first seen. No patch changed.
+- **2026-12-28 — Moving a Windows PC from Blanc 1 to Blanc 2: the installer, and Blanc 2 knowing it took over; unreleased.**
+  Blanc 1.57 (bnfy/blanc#2238) downloads one file and runs it. That file is `windows/move`: it
+  closes Blanc 1, installs Blanc 2 with its updater and no network (`windows/offline-setup.ps1`,
+  Chromium's own offline setup), points Blanc 1's link type and shortcuts at Blanc 2, and only then
+  removes Blanc 1's program files. The profile stays for Blanc 2's import. Any failure before the
+  hand-over leaves Blanc 1 as it was. Windows remembers a default browser by its ProgID, so the
+  installer keeps Blanc 1's `BlancURL`; new patch 0175 makes the stable browser count it as its own
+  while it starts that install, and remove it on uninstall. The Mac's file is the finished app in a
+  ZIP (`release/mac-move-zip.mjs`). Patch totals: 166 desktop patches touching 528 files (893 file
+  diffs, 1,669 hunks), counted with `patches/baseline/`. Patch 0175 compiled alone with the flags of
+  the stable and beta Windows outputs, a planted error failing for the stable one only, then built
+  into `BlancWinRelease` at `47756a6bc`. Checked on hosted Windows runners: with the unsigned beta 922
+  the offline setup installed with the network blocked, where the online one could not, and the
+  browser it left then updated itself from blanc.day (run 52325555170); with the unsigned stable
+  build all ten cases of `windows-move.mjs` pass, uninstalling included (run 52336427983), and the
+  installer from before the review's fixes failed the three that cover them (run 52331018073).
+  In a Windows 11 on Arm VM, from Blanc 1.54 as the default browser and pinned to the taskbar: the
+  first try was refused, because the offline manifest named only x64; with `x64,arm64` it moved. The
+  pin opened Blanc 2 as one button before and after a restart, no icon was added, and the profile
+  import finished on the second launch (the first ran out of time on an overloaded Mac).
+  Windows then asked which app opens a web link, because the new browser was new to it, and Blanc 1's
+  download folder outlived the restart that should have removed it. Since then the installer enters
+  Blanc 2 in Windows' `ApplicationAssociationToasts` list where Blanc 1 was the chosen browser
+  (owner, 2026-12-28), and a hidden command removes the folder. In the same VM the first link opened
+  in Blanc 2 without a question, the folder was gone, and the move took 2,467 MB at its peak
+  (the installer asks for 3,000). All ten hosted cases
+  pass with it (run 52341577456).
+  Open: on that overloaded VM the blocker's first start took longer than its 30 seconds, and pages
+  stayed blocked until Blanc 2 was restarted. Not checked: the updater inside the moved browser
+  there (the VM was offline), signed builds, and Blanc 1.57 starting the move itself.
+
+- **2026-12-28 — Windows and Linux: the menu button can be seen on the Start Page's wallpaper in dark mode; unreleased.**
+  The button sits on the wallpaper but took its ink from light or dark mode, so in dark
+  mode it was 1.47:1 against the daytime Kickturn picture. The host now gives the strip the
+  band's tone (`data-band-tone`), which already colors the window's own buttons, and the button
+  is 8.72:1 on the day picture and 11.92:1 on the night one, in both modes. Found by looking at
+  build 992's Windows pictures. No patch changed. New checks: `native-menu-button-ink` (fails on
+  the Island before the change), `native-blanc-theme-move` (the one-time move from Champagne to
+  Blanc) and `native-profile-photo`; `native-about` allows the receipt's Runtime row. Measured on
+  the Mac Studio's prototype `macos-5e60333848129bff` with Liquid Glass off. In the side list the
+  button stands on the list's own surface and is unchanged.
+
+- **2026-12-27 — The Start Page cases wait for the page to be on show on Windows and Linux too; tests only.**
+  Night `20261227-0400` failed newtab-layouts:85 on Windows and both Linux architectures, not on
+  the Mac: the favorite was pinned and led the card, but focus wasn't on its pin. Since `27a972cb0`
+  the page is `visibility: hidden` until its first layout, and the case pressed the pin before
+  that (on Linux arm64 the rows were in place 0.1 s before the page showed). `4d9653079` made
+  Customize wait; `whenLaidOut` in `tests/adapters/pages.mjs` now does it for the pin and hide
+  buttons, and for the frame and blocked-count reads, which counted a hidden page's empty
+  Favorites hint as missing (newtab-layouts:188, passing on its rerun). Nothing in Blanc changed.
+
+- **2026-12-27 — A page that can't load no longer asks Google anything (owner, 2026-12-27); unreleased.**
+  Chromium's alternate error pages setting is on by default, and Blanc had never changed it. With
+  it, an address that couldn't be found made the browser look up google.com twice, once straight at
+  Google's own DNS servers (8.8.8.8), and a certificate error made it ask
+  connectivitycheck.gstatic.com whether a Wi-Fi sign-in page was in the way. Neither carried the
+  address typed. Patch 0174 turns the setting off for every profile (Android: patch 0135). What
+  changes on screen: the error page says the server's address could not be found instead of
+  suggesting a typo, and Blanc no longer notices Wi-Fi sign-in pages itself.
+  Patch totals: 165 desktop patches touching 527 files (890 file diffs, 1,664 hunks), counted with
+  `patches/baseline/`. Checked with the new `native-no-google-probe.mjs` on the build server's
+  Linux x64 prototype, launched without a sandbox: it passes, and both of its parts fail on the
+  December 26 nightly prototype. Not run on macOS or Windows yet.
+
 - **2026-12-27 — Split View's corner labels follow the focused pane again, and the suite follows Blanc 2 (V42); unreleased.**
   Night `20261227-0820` failed six cases after the evening's Blanc 2 refresh.
   *The bug* (split-view:76). The focused pane's corner holds only its × and the other
@@ -5954,6 +6044,25 @@ The Washington Post (a 1 px border above the row read) and Instagram in dark.
 top-to-bottom gradient; with `native-tint-idle.mjs` it passed on night `20261210-0400`'s Windows
 prototype (run 48549913021; no page copies from styles, none while idle).
 
+**Twentieth Windows beta public (2026-12-28):** Blanc Beta 161.0.8219.992, GitHub
+pre-release `chromium-beta-windows-161.0.8219.992` at `5cbe83327` (never latest;
+v1.56.1 stayed latest), published 13:49 UTC (8:49 a.m. EST) through
+`windows-beta-prep.mjs` and `windows-release.mjs`, all ten stages: night
+`20261228-0400` passed 636 suite cases with `sync.feature:13` passing only on its
+rerun, signing run 52304080445 (owner-approved), owner-signed package `0541a3c0…`,
+staging gate 52307414628, Sigstore-signed `SHA256SUMS`, verify-public 52308688764.
+Candidate `windows-x64-409cc8a52af6dea0`. Website #2228. It carries Mac beta.33 and
+beta.34's changes and the menu button's ink (`a195b8dd8`). Before publishing, the signed
+installer updated 977 in the Windows 11 VM (13 signed files valid, setup screen, Start
+Page and a website looked at). `sync.feature:13` failed on three nights because the test
+clicked **Other devices** before the opening panel grew into place, which moves the button
+33 px; `native-devices-click.mjs` opened the drawer on 40 of 40 clicks on Windows, and the
+step now waits for the panel to rest (`869ad1bec`, three of three on the first try).
+After publishing, the December 13 beta (160.0.8195.948; no 977 candidate was kept) found 992
+on blanc.day, updated itself and launched, with an installed Electron Blanc untouched
+(run 52311758540). Website: bnfy/blanc#2228, Production `bf2facae` (`61efddc30`), blanc-ping
+`ad7a7b79`.
+
 **Nineteenth Windows beta public (2026-12-24):** Blanc Beta 161.0.8219.977, GitHub
 pre-release `chromium-beta-windows-161.0.8219.977` at `00e16b9b6` (never latest;
 v1.56.1 stayed latest), published 07:17 UTC (2:17 a.m. EST) through
@@ -6432,6 +6541,17 @@ Blanc's ink under GTK (`chromium/linux/hand-checks-l3.md`); verify-public 503133
 six legs. Production pkg.blanc.day is on generation 960; latest stayed v1.56.1. Website #2037.
 Ledger: `chromium/release/linux-ledger.json`. Linux 960 was the last desktop platform on
 161.0.8219.4, so the move's row in `chromium/rebase-ledger.json` is finished (73.3 hours).
+
+**Blanc Beta for Linux 161.0.8219.994 is public (December 28, 2026)**, published at 16:00 UTC from
+`5cbe83327`, the same source as Windows 992, with 993 as its proof-only N-1, from night
+`20261228-0400` (637 suite cases on x64 and on arm64). It brings the Blanc 2 look and default theme,
+the private Start Page, profile photos, Opera and packaged-browser imports, and the Sync changes of
+Mac beta.33 and beta.34 to Linux, which still doesn't offer Blanc Player. Update proof 52325333537 and
+repository lifecycle 52326019171 passed on all six legs; the VM hand check moved the public 982 to 994
+through Restart to update (`chromium/linux/hand-checks-l3.md`); verify-public 52331849724 passed on all
+six legs. `native-island-backdrop.mjs` failed on both architectures because it read the seam before the
+artwork had loaded (matched within 0.5 s); it now waits (`f229ebe79`). Production pkg.blanc.day is on
+generation 994; latest stayed v1.56.1. Website #2246. Ledger: `chromium/release/linux-ledger.json`.
 
 **Blanc Beta for Linux 161.0.8219.982 is public (December 24, 2026)**, published at 16:24 UTC from
 `f787ecbd5` with 981 as its proof-only N-1, from night `20261224-0400` (637 suite cases on x64 and on

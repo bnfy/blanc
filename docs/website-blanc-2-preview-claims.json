@@ -8,7 +8,7 @@
       "evidence": [
         "docs/website-blanc-beta-2.0.0-beta.29-claims.json",
         "docs/website-blanc-beta-windows-161.0.8219.970-claims.json",
-        "docs/website-blanc-beta-linux-161.0.8219.982-claims.json",
+        "docs/website-blanc-beta-linux-161.0.8219.997-claims.json",
         "v1.56.1:package.json",
         "chromium-beta-2.0.0-beta.29:chromium/blanc/island/host.html",
         "chromium-beta-2.0.0-beta.29:chromium/lanes/desktop.json"
@@ -22,7 +22,7 @@
       "evidence": [
         "docs/website-blanc-beta-2.0.0-beta.29-claims.json",
         "docs/website-blanc-beta-windows-161.0.8219.970-claims.json",
-        "docs/website-blanc-beta-linux-161.0.8219.982-claims.json",
+        "docs/website-blanc-beta-linux-161.0.8219.997-claims.json",
         "v1.56.1:package.json",
         "chromium-beta-2.0.0-beta.29:chromium/blanc/island/host.html",
         "chromium-beta-2.0.0-beta.29:chromium/lanes/desktop.json"
@@ -149,7 +149,7 @@
       "evidence": [
         "docs/website-blanc-beta-2.0.0-beta.29-claims.json",
         "docs/website-blanc-beta-windows-161.0.8219.970-claims.json",
-        "docs/website-blanc-beta-linux-161.0.8219.982-claims.json",
+        "docs/website-blanc-beta-linux-161.0.8219.997-claims.json",
         "site/src/pages/download.astro",
         "site/src/data/beta-releases.json"
       ],
@@ -162,7 +162,7 @@
       "evidence": [
         "docs/website-blanc-beta-2.0.0-beta.29-claims.json",
         "docs/website-blanc-beta-windows-161.0.8219.970-claims.json",
-        "docs/website-blanc-beta-linux-161.0.8219.982-claims.json",
+        "docs/website-blanc-beta-linux-161.0.8219.997-claims.json",
         "site/src/pages/download.astro",
         "site/src/data/beta-releases.json",
         "chromium-beta-2.0.0-beta.29:chromium/tests/native-passkeys.mjs",
@@ -200,7 +200,7 @@
       "evidence": [
         "docs/website-blanc-beta-2.0.0-beta.30-claims.json",
         "docs/website-blanc-beta-windows-161.0.8219.970-claims.json",
-        "docs/website-blanc-beta-linux-161.0.8219.982-claims.json",
+        "docs/website-blanc-beta-linux-161.0.8219.997-claims.json",
         "docs/release-incidents/2026-12-22-player-v1.0.0.md",
         "docs/website-blanc-player-1.0.1-claims.json",
         "site/src/data/blanc-player.json",
@@ -215,18 +215,18 @@
       "evidence": [
         "docs/website-blanc-2-trust-claims.json",
         "site/src/pages/trust.astro",
-        "chromium-beta-2.0.0-beta.34:chromium/blanc/browser/ui/browser_api/search.cc",
-        "chromium-beta-2.0.0-beta.34:chromium/blanc/browser/ui/browser_api/suggestion_policy.cc",
+        "chromium-beta-2.0.0-beta.36:chromium/blanc/browser/ui/browser_api/search.cc",
+        "chromium-beta-2.0.0-beta.36:chromium/blanc/browser/ui/browser_api/suggestion_policy.cc",
         "chromium-beta-windows-161.0.8219.970:chromium/blanc/browser/ui/browser_api/search.cc",
         "chromium-beta-windows-161.0.8219.970:chromium/blanc/browser/ui/browser_api/suggestion_policy.cc",
-        "chromium-beta-linux-161.0.8219.982:chromium/blanc/browser/ui/browser_api/search.cc",
-        "chromium-beta-linux-161.0.8219.982:chromium/blanc/browser/ui/browser_api/suggestion_policy.cc"
+        "chromium-beta-linux-161.0.8219.997:chromium/blanc/browser/ui/browser_api/search.cc",
+        "chromium-beta-linux-161.0.8219.997:chromium/blanc/browser/ui/browser_api/suggestion_policy.cc"
       ],
       "qualification": "Suggestions start enabled. The provider, private context, filters and cache can prevent a request. The example assumes a supported provider and an ordinary submitted search, distinct from typing.",
       "verdict": "qualified"
     },
     {
-      "exactWording": "“Help improve Blanc” lets Mac beta 34, Windows build 992 and Linux build 982 send one launch report per session. It excludes searches, pages you visit and feature use.",
+      "exactWording": "“Help improve Blanc” lets Mac beta 36, Windows build 995 and Linux build 997 send one launch report per session. It excludes searches, pages you visit and feature use.",
       "subject": "Blanc 2 desktop beta",
       "evidence": [
         "docs/website-blanc-2-trust-claims.json",
@@ -234,14 +234,14 @@
         "site/src/pages/privacy.astro",
         "cloudflare/ping-worker/src/index.js",
         "cloudflare/ping-worker/src/first-seen.js",
-        "chromium-beta-2.0.0-beta.34:chromium/blanc/browser/ui/first_run.inc",
-        "chromium-beta-2.0.0-beta.34:chromium/blanc/browser/ui/telemetry.inc",
-        "chromium-beta-windows-161.0.8219.992:chromium/blanc/browser/ui/first_run.inc",
-        "chromium-beta-windows-161.0.8219.992:chromium/blanc/browser/ui/telemetry.inc",
-        "chromium-beta-linux-161.0.8219.982:chromium/blanc/browser/ui/first_run.inc",
-        "chromium-beta-linux-161.0.8219.982:chromium/blanc/browser/ui/telemetry.inc"
+        "chromium-beta-2.0.0-beta.36:chromium/blanc/browser/ui/first_run.inc",
+        "chromium-beta-2.0.0-beta.36:chromium/blanc/browser/ui/telemetry.inc",
+        "chromium-beta-windows-161.0.8219.995:chromium/blanc/browser/ui/first_run.inc",
+        "chromium-beta-windows-161.0.8219.995:chromium/blanc/browser/ui/telemetry.inc",
+        "chromium-beta-linux-161.0.8219.997:chromium/blanc/browser/ui/first_run.inc",
+        "chromium-beta-linux-161.0.8219.997:chromium/blanc/browser/ui/telemetry.inc"
       ],
-      "qualification": "Mac 34, Windows 992 and Linux 982 use TelemetryVersion for the beta launch and disable feature-use and first-day events (the same telemetry.inc). This distinction is specific to the published tags. The collector separates beta counts and excludes them from the Google Analytics mirror.",
+      "qualification": "Mac 36, Windows 995 and Linux 997 use TelemetryVersion for the beta launch and disable feature-use and first-day events (the same telemetry.inc). This distinction is specific to the published tags. The collector separates beta counts and excludes them from the Google Analytics mirror.",
       "verdict": "qualified"
     },
     {
@@ -250,23 +250,23 @@
       "evidence": [
         "docs/website-blanc-2-trust-claims.json",
         "site/src/pages/trust.astro",
-        "chromium-beta-2.0.0-beta.34:chromium/blanc/browser/ui/browser_api/search.cc",
-        "chromium-beta-2.0.0-beta.34:chromium/blanc/browser/ui/browser_api/suggestion_policy.cc",
-        "chromium-beta-windows-161.0.8219.992:chromium/blanc/browser/ui/browser_api/search.cc",
-        "chromium-beta-windows-161.0.8219.992:chromium/blanc/browser/ui/browser_api/suggestion_policy.cc",
-        "chromium-beta-linux-161.0.8219.982:chromium/blanc/browser/ui/browser_api/search.cc",
-        "chromium-beta-linux-161.0.8219.982:chromium/blanc/browser/ui/browser_api/suggestion_policy.cc",
+        "chromium-beta-2.0.0-beta.36:chromium/blanc/browser/ui/browser_api/search.cc",
+        "chromium-beta-2.0.0-beta.36:chromium/blanc/browser/ui/browser_api/suggestion_policy.cc",
+        "chromium-beta-windows-161.0.8219.995:chromium/blanc/browser/ui/browser_api/search.cc",
+        "chromium-beta-windows-161.0.8219.995:chromium/blanc/browser/ui/browser_api/suggestion_policy.cc",
+        "chromium-beta-linux-161.0.8219.997:chromium/blanc/browser/ui/browser_api/search.cc",
+        "chromium-beta-linux-161.0.8219.997:chromium/blanc/browser/ui/browser_api/suggestion_policy.cc",
         "site/src/pages/privacy.astro",
         "cloudflare/ping-worker/src/index.js",
         "cloudflare/ping-worker/src/first-seen.js",
-        "chromium-beta-2.0.0-beta.34:chromium/blanc/browser/ui/first_run.inc",
-        "chromium-beta-2.0.0-beta.34:chromium/blanc/browser/ui/telemetry.inc",
-        "chromium-beta-windows-161.0.8219.992:chromium/blanc/browser/ui/first_run.inc",
-        "chromium-beta-windows-161.0.8219.992:chromium/blanc/browser/ui/telemetry.inc",
-        "chromium-beta-linux-161.0.8219.982:chromium/blanc/browser/ui/first_run.inc",
-        "chromium-beta-linux-161.0.8219.982:chromium/blanc/browser/ui/telemetry.inc"
+        "chromium-beta-2.0.0-beta.36:chromium/blanc/browser/ui/first_run.inc",
+        "chromium-beta-2.0.0-beta.36:chromium/blanc/browser/ui/telemetry.inc",
+        "chromium-beta-windows-161.0.8219.995:chromium/blanc/browser/ui/first_run.inc",
+        "chromium-beta-windows-161.0.8219.995:chromium/blanc/browser/ui/telemetry.inc",
+        "chromium-beta-linux-161.0.8219.997:chromium/blanc/browser/ui/first_run.inc",
+        "chromium-beta-linux-161.0.8219.997:chromium/blanc/browser/ui/telemetry.inc"
       ],
-      "qualification": "Suggestions start enabled. The provider, private context, filters and cache can prevent a request. The example assumes a supported provider and an ordinary submitted search, distinct from typing. Mac 34, Windows 992 and Linux 982 use TelemetryVersion for the beta launch and disable feature-use and first-day events (the same telemetry.inc). This distinction is specific to the published tags. The collector separates beta counts and excludes them from the Google Analytics mirror.",
+      "qualification": "Suggestions start enabled. The provider, private context, filters and cache can prevent a request. The example assumes a supported provider and an ordinary submitted search, distinct from typing. Mac 36, Windows 995 and Linux 997 use TelemetryVersion for the beta launch and disable feature-use and first-day events (the same telemetry.inc). This distinction is specific to the published tags. The collector separates beta counts and excludes them from the Google Analytics mirror.",
       "verdict": "qualified"
     },
     {

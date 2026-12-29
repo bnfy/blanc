@@ -10,6 +10,7 @@ import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.GradientDrawable;
+import android.graphics.drawable.InsetDrawable;
 import android.os.Build;
 import android.text.Editable;
 import android.text.InputType;
@@ -25,18 +26,19 @@ import android.view.inputmethod.EditorInfo;
 import android.widget.EditText;
 import android.widget.FrameLayout;
 import android.widget.ImageButton;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import org.chromium.blanc.island.IslandStyle;
 import org.chromium.blanc.island.IslandTheme;
 import org.chromium.blanc.island.R;
+import org.chromium.blanc.island.TabAppearance;
 import org.chromium.build.annotations.NullMarked;
 
 /**
- * Find in page: desktop's find capsule (a field, the "2/5" count, Previous and Next) as a bar
- * above the keyboard, with Done. It drives Chromium's find through {@link Finder}; back or Done
- * closes it and clears the highlight.
+ * The Island's Find controls above the keyboard. On a phone the actions sit below
+ * the field so typing never competes with the result count. Back or Done ends Find.
  */
 @NullMarked
 public final class FindCapsule extends Dialog {
@@ -52,64 +54,102 @@ public final class FindCapsule extends Dialog {
     private final TextView mCount;
     private final ImageButton mPrevious;
     private final ImageButton mNext;
+    private final ImageButton mClear;
     private final TextView mDone;
+    private final float mDensity;
 
     private FindCapsule(Activity activity, Finder finder, boolean privateTab) {
         super(activity);
         mFinder = finder;
-        float d = activity.getResources().getDisplayMetrics().density;
-        boolean dark = (activity.getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK)
-                == Configuration.UI_MODE_NIGHT_YES;
-        IslandStyle style = IslandTheme.forTab(privateTab, dark);
-        int secondary = (style.text & 0x00FFFFFF) | 0x99000000;
-
-        LinearLayout bar = new LinearLayout(activity);
+        mDensity = activity.getResources().getDisplayMetrics().density;
+        int target = dp(48);
+        LinearLayout search = new LinearLayout(activity);
+        LinearLayout actions = new LinearLayout(activity);
+        FrameLayout status = new FrameLayout(activity);
+        LinearLayout bar = new LinearLayout(activity) {
+            // Reflow when the window changes size without recreating the activity.
+            @Override
+            protected void onMeasure(int width, int height) {
+                int available = Math.min(MeasureSpec.getSize(width), dp(560));
+                boolean stacked = available < dp(456) || getResources().getConfiguration().fontScale > 1.3f;
+                setOrientation(stacked ? VERTICAL : HORIZONTAL);
+                LayoutParams field = (LayoutParams) search.getLayoutParams();
+                field.width = stacked ? LayoutParams.MATCH_PARENT : 0;
+                field.weight = stacked ? 0 : 1;
+                actions.getLayoutParams().width = stacked ? LayoutParams.MATCH_PARENT : LayoutParams.WRAP_CONTENT;
+                actions.setPadding(0, stacked ? dp(4) : 0, 0, 0);
+                LayoutParams count = (LayoutParams) status.getLayoutParams();
+                count.width = stacked ? 0 : LayoutParams.WRAP_CONTENT;
+                count.weight = stacked ? 1 : 0;
+                super.onMeasure(MeasureSpec.makeMeasureSpec(available, MeasureSpec.EXACTLY), height);
+            }
+        };
         bar.setGravity(Gravity.CENTER_VERTICAL);
-        bar.setPadding(Math.round(16 * d), Math.round(4 * d), Math.round(8 * d), Math.round(4 * d));
-        GradientDrawable capsule = new GradientDrawable();
-        capsule.setColor(style.raised);
-        capsule.setCornerRadius(24 * d);
-        capsule.setStroke(Math.max(1, Math.round(0.5f * d)), style.border);
-        bar.setBackground(capsule);
-
+        bar.setPadding(dp(6), dp(6), dp(6), dp(6));
+        bar.setElevation(dp(5));
+        search.setGravity(Gravity.CENTER_VERTICAL);
+        ImageView icon = new ImageView(activity);
+        icon.setImageResource(R.drawable.blanc_palette_search);
+        icon.setScaleType(ImageView.ScaleType.CENTER);
+        icon.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        search.addView(icon, dp(40), target);
         mField = new EditText(activity);
         mField.setSingleLine(true);
         mField.setInputType(InputType.TYPE_CLASS_TEXT);
         mField.setImeOptions(EditorInfo.IME_ACTION_SEARCH | EditorInfo.IME_FLAG_NO_EXTRACT_UI
-                | EditorInfo.IME_FLAG_NO_FULLSCREEN);
+                | EditorInfo.IME_FLAG_NO_FULLSCREEN
+                | (privateTab ? EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING : 0));
         mField.setHint(R.string.blanc_find_placeholder);
         mField.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16);
-        mField.setTextColor(style.text);
-        mField.setHintTextColor(secondary);
+        mField.setGravity(Gravity.CENTER_VERTICAL | Gravity.START);
+        mField.setPadding(0, 0, 0, 0);
+        mField.setMinHeight(target);
         mField.setBackground(null);
         mField.setOnEditorActionListener((v, action, event) -> {
             step(true);
             return true;
         });
-        bar.addView(mField, new LinearLayout.LayoutParams(0, Math.round(44 * d), 1));
+        search.addView(mField, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
+        mClear = button(activity, R.drawable.blanc_palette_close, R.string.blanc_ios_palette_clear);
+        mClear.setVisibility(View.GONE);
+        mClear.setOnClickListener(v -> {
+            mField.setText("");
+            mField.requestFocus();
+        });
+        search.addView(mClear, target, target);
+        bar.addView(search, ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        actions.setGravity(Gravity.CENTER_VERTICAL);
         mCount = new TextView(activity);
-        mCount.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
-        mCount.setTextColor(secondary);
-        mCount.setPadding(Math.round(6 * d), 0, Math.round(6 * d), 0);
-        bar.addView(mCount);
-        mPrevious = button(activity, R.drawable.blanc_find_chevron_up, R.string.blanc_find_prev, style.text);
+        mCount.setTypeface(Typeface.DEFAULT_BOLD);
+        mCount.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
+        mCount.setFontFeatureSettings("tnum");
+        mCount.setGravity(Gravity.CENTER);
+        mCount.setMaxWidth(dp(144));
+        mCount.setPadding(dp(10), dp(4), dp(10), dp(4));
+        mCount.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
+        mCount.setVisibility(View.INVISIBLE);
+        status.setPadding(dp(8), 0, dp(4), 0);
+        status.addView(mCount, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.START | Gravity.CENTER_VERTICAL));
+        actions.addView(status, ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        mPrevious = button(activity, R.drawable.blanc_find_chevron_up, R.string.blanc_find_prev);
         mPrevious.setOnClickListener(v -> step(false));
-        bar.addView(mPrevious, new LinearLayout.LayoutParams(Math.round(44 * d), Math.round(44 * d)));
-        mNext = button(activity, R.drawable.blanc_palette_chevron_down, R.string.blanc_find_next, style.text);
+        actions.addView(mPrevious, target, target);
+        mNext = button(activity, R.drawable.blanc_palette_chevron_down, R.string.blanc_find_next);
         mNext.setOnClickListener(v -> step(true));
-        bar.addView(mNext, new LinearLayout.LayoutParams(Math.round(44 * d), Math.round(44 * d)));
+        actions.addView(mNext, target, target);
         mDone = new TextView(activity);
         mDone.setText(R.string.blanc_ws_editor_done);
         mDone.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
         mDone.setTypeface(Typeface.DEFAULT_BOLD);
-        mDone.setTextColor(style.text);
         mDone.setGravity(Gravity.CENTER);
-        mDone.setMinWidth(Math.round(44 * d));
-        mDone.setMinHeight(Math.round(44 * d));
-        mDone.setPadding(Math.round(8 * d), 0, Math.round(8 * d), 0);
+        mDone.setMinWidth(target);
+        mDone.setMaxWidth(dp(128));
+        mDone.setMinHeight(target);
         mDone.setOnClickListener(v -> cancel());
-        bar.addView(mDone);
-
+        actions.addView(mDone);
+        bar.addView(actions, ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        updateControls(false);
         mField.addTextChangedListener(new TextWatcher() {
             @Override
             public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
@@ -120,6 +160,10 @@ public final class FindCapsule extends Dialog {
             @Override
             public void afterTextChanged(Editable s) {
                 mCount.setText("");
+                mCount.setContentDescription(null);
+                mCount.setVisibility(View.INVISIBLE);
+                mClear.setVisibility(s.length() == 0 ? View.GONE : View.VISIBLE);
+                updateControls(s.length() > 0);
                 if (s.length() == 0) {
                     mFinder.stop();
                 } else {
@@ -132,9 +176,8 @@ public final class FindCapsule extends Dialog {
         // Above the keyboard and the navigation bar, from the window's insets (edge to edge).
         FrameLayout frame = new FrameLayout(activity);
         FrameLayout.LayoutParams barLp = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
-                ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM);
-        int margin = Math.round(12 * d);
-        barLp.setMargins(margin, margin, margin, margin);
+                ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL);
+        barLp.setMargins(dp(12), dp(10), dp(12), dp(10));
         frame.addView(bar, barLp);
         frame.setOnApplyWindowInsetsListener((v, insets) -> {
             int bottom;
@@ -149,18 +192,31 @@ public final class FindCapsule extends Dialog {
         });
         requestWindowFeature(Window.FEATURE_NO_TITLE);
         setContentView(frame);
-        IslandTheme.observe(frame, () -> {
-            IslandStyle next = IslandTheme.forTab(privateTab, dark);
-            int dim = (next.text & 0x00FFFFFF) | 0x99000000;
-            capsule.setColor(next.raised);
-            capsule.setStroke(Math.max(1, Math.round(0.5f * d)), next.border);
-            mField.setTextColor(next.text);
-            mField.setHintTextColor(dim);
-            mCount.setTextColor(dim);
-            mPrevious.setImageTintList(ColorStateList.valueOf(next.text));
-            mNext.setImageTintList(ColorStateList.valueOf(next.text));
-            mDone.setTextColor(next.text);
-        });
+        Runnable paint = () -> {
+            boolean dark = (activity.getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK)
+                    == Configuration.UI_MODE_NIGHT_YES;
+            IslandStyle style = IslandTheme.forTab(privateTab, dark);
+            GradientDrawable surface = TabAppearance.surface(style.raised, dp(26));
+            surface.setStroke(Math.max(1, dp(0.5f)), style.border);
+            bar.setBackground(surface);
+            search.setBackground(TabAppearance.surface(style.canvas, dp(21)));
+            int muted = TabAppearance.tint(style.text, 0xB0);
+            icon.setImageTintList(ColorStateList.valueOf(muted));
+            mField.setTextColor(style.text);
+            mField.setHintTextColor(muted);
+            mCount.setTextColor(style.text);
+            mCount.setBackground(TabAppearance.surface(TabAppearance.tint(style.text, 0x16), dp(15)));
+            for (ImageButton button : new ImageButton[] {mClear, mPrevious, mNext}) {
+                button.setImageTintList(ColorStateList.valueOf(style.text));
+                button.setBackground(TabAppearance.ripple(style.text, Color.TRANSPARENT, dp(24)));
+            }
+            mDone.setTextColor(style.raised);
+            mDone.setBackground(new InsetDrawable(TabAppearance.ripple(style.raised, style.text, dp(20)),
+                    dp(4), dp(5), dp(4), dp(5)));
+            mDone.setPadding(dp(20), dp(6), dp(20), dp(6));
+        };
+        paint.run();
+        IslandTheme.observe(frame, paint);
         Window window = getWindow();
         if (window != null) {
             window.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
@@ -180,22 +236,49 @@ public final class FindCapsule extends Dialog {
         return capsule;
     }
 
-    /** Chromium's result: the active match and the total; nothing shows without matches. */
+    /** Clearing the query wins over a late result, including in Reader Mode. */
     public void setResult(int active, int total) {
-        mCount.setText(total > 0 && mField.length() > 0 ? active + "/" + total : "");
+        if (mField.length() == 0 || total < 0 || (total > 0 && active < 1)) return;
+        updateControls(total > 0);
+        if (total == 0) {
+            mCount.setText(R.string.accessible_find_in_page_no_results);
+            mCount.setContentDescription(null);
+        } else {
+            mCount.setText(getContext().getString(R.string.find_in_page_count, active, total));
+            mCount.setContentDescription(getContext().getString(R.string.accessible_find_in_page_count, active, total));
+        }
+        mCount.setVisibility(View.VISIBLE);
+    }
+
+    private void updateControls(boolean enabled) {
+        for (ImageButton button : new ImageButton[] {mPrevious, mNext}) {
+            // Let translated empty states use the buttons' space at large text sizes.
+            button.setVisibility(!enabled && mField.length() > 0 ? View.GONE : View.VISIBLE);
+            button.setEnabled(enabled);
+            button.setAlpha(enabled ? 1f : 0.35f);
+        }
     }
 
     private void step(boolean forward) {
-        if (mField.length() > 0) mFinder.find(mField.getText().toString(), forward);
+        if (mNext.isEnabled()) mFinder.find(mField.getText().toString(), forward);
     }
 
-    private static ImageButton button(Activity activity, int icon, int label, int tint) {
+    private int dp(float value) {
+        return Math.round(value * mDensity);
+    }
+
+    private ImageButton button(Activity activity, int icon, int label) {
         ImageButton view = new ImageButton(activity);
         view.setImageResource(icon);
-        view.setImageTintList(ColorStateList.valueOf(tint));
-        view.setBackground(null);
+        view.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        int pad = dp(13);
+        view.setPadding(pad, pad, pad, pad);
         view.setContentDescription(activity.getString(label));
         return view;
+    }
+
+    public View clearButton() {
+        return mClear;
     }
 
     public EditText field() {

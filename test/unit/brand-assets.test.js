@@ -200,12 +200,10 @@ async function regionBounds(relativePath, region, predicate) {
 
 const isInk = (r, g, b, a) => a > 24 && ((r + g + b) / 3) < 128;
 
-test('no website page paints the retired ink Sunrise', () => {
-  // December 13, 2026: every Sunrise on the site is the gold artwork. The
-  // last ink one, the Media page's floating bar, uses the gold lockup mark.
+test('Media uses Sunrise 2 and no page paints the retired ink Sunrise', () => {
   assert.equal(fs.existsSync(path.join(ROOT, 'site/src/components/BrandMark.astro')), false, 'the ink BrandMark component is gone');
   const media = source('site/src/pages/media.astro');
-  assert.match(media, /<img class="media-index-mark" src="\/lockup\/sunrise-mark-256\.webp"/);
+  assert.match(media, /<img class="media-index-mark" src="\/blanc-2\/sunrise-2\.svg"/);
   const files = [];
   (function walk(dir) {
     for (const name of fs.readdirSync(dir)) {
@@ -220,9 +218,7 @@ test('no website page paints the retired ink Sunrise', () => {
   }
 });
 
-test('the website favicon is the gold Sunrise with no tile, downsampled from the artwork', async () => {
-  // Owner's pick, December 13, 2026: the full gold mark sits like other sites'
-  // icons in tabs and in the Island's pinned tiles, in light and dark.
+test('the Blanc 1 archive retains the original gold favicon without a tile', async () => {
   const favicon = source('site/public/favicon.svg');
   assert.doesNotMatch(favicon, /<rect/, 'no tile behind the mark');
   const embedded = favicon.match(/<image [^>]*href="data:image\/png;base64,([^"]+)"/);
@@ -347,10 +343,15 @@ test('the email signature images are the gold Sunrise on a transparent field', a
 
 test('the site icon links carry a version query so cached favicons refetch after a mark change', () => {
   const layout = source('site/src/layouts/BaseLayout.astro');
-  for (const file of ['favicon.ico', 'favicon.svg', 'favicon-32x32.png', 'favicon-16x16.png', 'apple-touch-icon.png']) {
-    assert.match(layout, new RegExp('href="/' + file.replace('.', '\\.') + '\\?v=[A-Za-z0-9._-]+"'), file + ' link is versioned');
+  const browser = source('site/src/components/BrowserIcons.astro');
+  for (const entry of ['site/src/layouts/BaseLayout.astro', 'site/src/pages/index.astro', 'site/src/pages/pair.astro']) {
+    assert.match(source(entry), /<BrowserIcons\s*\/>/, entry);
   }
-  assert.doesNotMatch(layout, /href="\/favicon[^"?]*"/, 'no unversioned favicon link remains');
+  for (const file of ['favicon.ico', 'favicon.svg', 'favicon-32x32.png', 'favicon-16x16.png', 'apple-touch-icon.png']) {
+    assert.ok(browser.includes('href="/' + file + '?v=sunrise-2"'), file + ' uses Sunrise 2');
+    assert.ok(layout.includes('href="/blanc-1/' + file + '?v=sunrise-gold"'), file + ' keeps the archived Sunrise');
+  }
+  assert.doesNotMatch(browser + layout, /href="\/(?:blanc-1\/)?(?:favicon[^"?]*|apple-touch-icon\.png)"/, 'no unversioned icon link remains');
 });
 
 test('brand checks treat one-level platform rounding as current but catch real pixel changes', async () => {

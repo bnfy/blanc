@@ -69,7 +69,7 @@ diff -ruN a/chrome/android/java/src/org/chromium/chrome/browser/tabbed_mode/Tabb
          if (mVerticalTabsPreferenceListener != null) {
              ContextUtils.getAppSharedPreferences()
                      .unregisterOnSharedPreferenceChangeListener(mVerticalTabsPreferenceListener);
-@@ -1322,9 +1341,513 @@
+@@ -1322,9 +1341,495 @@
          }
      }
  
@@ -123,8 +123,9 @@ diff -ruN a/chrome/android/java/src/org/chromium/chrome/browser/tabbed_mode/Tabb
 +                            }
 +
 +                            @Override
-+                            public void notice(String text) {
-+                                android.widget.Toast.makeText(mActivity, text, android.widget.Toast.LENGTH_LONG).show();
++                            public void notice(
++                                    String text, org.chromium.blanc.island.IslandNotice.Kind kind) {
++                                showBlancNotice(text, kind);
 +                            }
 +
 +                            @Override
@@ -178,34 +179,18 @@ diff -ruN a/chrome/android/java/src/org/chromium/chrome/browser/tabbed_mode/Tabb
 +        }
 +    }
 +
-+    // Favorites for the palette's Quick Switcher: every bookmarked address, from Chromium's model.
-+    private void blancSendActive() {
-+        Tab tab = mActivityTabProvider.get();
-+        if (tab == null) return;
-+        java.util.List<org.chromium.blanc.sync.OtherDevices.Target> targets =
-+                org.chromium.blanc.sync.OtherDevices.targets();
-+        String[] names = new String[targets.size()];
-+        for (int i = 0; i < names.length; i++) names[i] = targets.get(i).name;
-+        String url = tab.getUrl().getSpec();
-+        String title = tab.getTitle();
-+        new android.app.AlertDialog.Builder(mActivity)
-+                .setItems(
-+                        names,
-+                        (dialog, which) ->
-+                                org.chromium.blanc.sync.OtherDevices.send(
-+                                        url,
-+                                        title,
-+                                        targets.get(which),
-+                                        status ->
-+                                                android.widget.Toast.makeText(
-+                                                                mActivity,
-+                                                                org.chromium.blanc.palette.PaletteSheet.sendResult(
-+                                                                        mActivity, status, names[which]),
-+                                                                android.widget.Toast.LENGTH_LONG)
-+                                                        .show()))
-+                .show();
++    private void showBlancNotice(String text, org.chromium.blanc.island.IslandNotice.Kind kind) {
++        if (mBlancIsland != null) mBlancIsland.showNotice(text, kind);
 +    }
 +
++    private void blancSendActive() {
++        Tab tab = mActivityTabProvider.get();
++        if (tab == null || tab.isIncognito() || !UrlUtilities.isHttpOrHttps(tab.getUrl())) return;
++        org.chromium.blanc.palette.SendTabDialog.show(
++                mActivity, tab.getUrl().getSpec(), tab.getTitle(), this::showBlancNotice);
++    }
++
++    // Favorites for the palette's Quick Switcher: every bookmarked address, from Chromium's model.
 +    private java.util.List<org.chromium.blanc.tabs.QuickSwitcher.Page> blancFavorites() {
 +        java.util.List<org.chromium.blanc.tabs.QuickSwitcher.Page> out = new java.util.ArrayList<>();
 +        Tab tab = mActivityTabProvider.get();
@@ -374,18 +359,15 @@ diff -ruN a/chrome/android/java/src/org/chromium/chrome/browser/tabbed_mode/Tabb
 +                        if (clipboard == null) return;
 +                        clipboard.setPrimaryClip(
 +                                android.content.ClipData.newPlainText(url.getSpec(), url.getSpec()));
-+                        android.widget.Toast.makeText(
-+                                        mActivity,
-+                                        org.chromium.blanc.island.R.string.blanc_pill_notice_link_copied,
-+                                        android.widget.Toast.LENGTH_SHORT)
-+                                .show();
++                        org.chromium.blanc.island.IslandNotice.copied(
++                                mActivity, TabbedRootUiCoordinator.this::showBlancNotice);
 +                    }
 +
-+                    // Chromium's own zoom bar, which stays open while the size is stepped, as the
-+                    // iPhone's Page Zoom menu does.
++                    // Chromium inflates its own controls on first show.
 +                    @Override
 +                    public void pageZoom() {
 +                        handleMenuOrKeyboardAction(R.id.page_zoom_id, /* fromMenu= */ true);
++                        org.chromium.blanc.find.PageZoomStyle.apply(mActivity, tab.isIncognito());
 +                    }
 +
 +                    // As Chrome's own menu does it: the site is remembered and the page reloads.
@@ -583,7 +565,7 @@ diff -ruN a/chrome/android/java/src/org/chromium/chrome/browser/tabbed_mode/Tabb
          assert mLayoutManager != null;
  
          if (ChromeFeatureList.isEnabled(ChromeFeatureList.IN_APP_UPDATE_FLOW)) {
-@@ -3112,9 +3635,8 @@
+@@ -3112,9 +3617,8 @@
                  new NotificationPermissionController(
                          mWindowAndroid, rationaleUIDelegateSupplier, profile);
          NotificationPermissionController.attach(mWindowAndroid, mNotificationPermissionController);

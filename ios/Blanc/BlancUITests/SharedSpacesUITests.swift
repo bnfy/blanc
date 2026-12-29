@@ -36,8 +36,7 @@ final class SharedSpacesUITests: XCTestCase {
     let app = launch("-BlancUITestSharedSpaces")
     openSync(app)
     let toggle = app.switches["sync.spaces"]
-    XCTAssertTrue(toggle.appears(within: 5))
-    app.collectionViews.firstMatch.swipeUp()
+    XCTAssertTrue(app.reveal(toggle))
     XCTAssertEqual(toggle.value as? String, "0", "off by default")
     XCTAssertTrue(element(app, "sync.spaces.waiting").appears(within: 10), "the library's Space is waiting")
     toggle.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5)).tap()
@@ -70,8 +69,8 @@ final class SharedSpacesUITests: XCTestCase {
     let app = launch("-BlancUITestSharedSpaces")
     openSync(app)
     let toggle = app.switches["sync.spaces"]
-    XCTAssertTrue(toggle.appears(within: 5))
-    app.collectionViews.firstMatch.swipeUp()
+    XCTAssertTrue(app.reveal(toggle))
+    XCTAssertTrue(element(app, "sync.spaces.waiting").appears(within: 10))
     toggle.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5)).tap()
     let reading = app.buttons["sharedSpaces.row.Reading"]
     XCTAssertTrue(reading.appears(within: 5))
@@ -122,9 +121,20 @@ extension SharedSpacesUITests {
     let toggle = app.buttons["closed.toggle"]
     XCTAssertTrue(toggle.appears(within: 30), "the remote close lands in Recently closed")
     XCTAssertFalse(row.exists, "the band starts folded, as desktop's does")
+    let clear = app.buttons["closed.clearAll"]
+    XCTAssertFalse(clear.exists)
+    capture(app, "Folded")
     toggle.tap()
     XCTAssertTrue(row.appears(within: 5))
+    XCTAssertTrue(clear.isHittable)
     XCTAssertEqual(row.value as? String, "Closed on MacBook Pro")
     capture(app, "Recently closed with a remote close")
+    toggle.tap()
+    XCTAssertTrue(row.waitForNonExistence(timeout: 5))
+    XCTAssertFalse(clear.exists)
+    toggle.tap()
+    XCTAssertTrue(row.appears(within: 5))
+    clear.tap()
+    XCTAssertTrue(toggle.waitForNonExistence(timeout: 5))
   }
 }

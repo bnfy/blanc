@@ -137,7 +137,7 @@ test('every byte-checked text host input and package record is LF-pinned for def
 test('source inventory regeneration retains immutable component archives and rejects tampering', t => {
   const { sourceInputs } = require('../../scripts/check-ublock-package.cjs');
   const sources = sourceInputs(path.join(root, 'ublock'));
-  for (const member of ['preferred-sources.json', 'sources/css-tree-2.2.1.tar.gz', 'sources/js-beautify-1.14.7.tar.gz', 'sources/hsluv-0.1.0.tar.gz', 'sources/uAssets-1.75.0-main.tar.gz', 'sources/uAssets-1.75.0-prod.tar.gz']) assert(sources.some(source => source.path === member), member);
+  for (const member of ['preferred-sources.json', 'sources/css-tree-2.2.1.tar.gz', 'sources/js-beautify-1.14.7.tar.gz', 'sources/hsluv-0.1.0-preferred.tar.gz', 'sources/uAssets-1.75.0-main-preferred.tar.gz', 'sources/uAssets-1.75.0-prod.tar.gz']) assert(sources.some(source => source.path === member), member);
   const temporary = fs.mkdtempSync(path.join(os.tmpdir(),'ubo-source-record-'));
   t.after(() => fs.rmSync(temporary,{recursive:true,force:true}));
   fs.mkdirSync(path.join(temporary,'sources'));
@@ -147,11 +147,47 @@ test('source inventory regeneration retains immutable component archives and rej
   fs.copyFileSync(path.join(root,'ublock',record.components[0].sourcePath),path.join(temporary,record.components[0].sourcePath));
   fs.writeFileSync(path.join(temporary,'preferred-sources.json'),JSON.stringify(record));
   sourceInputs(temporary);
+  // Every file here is packaged, so a replaced archive left behind would ship.
+  const leftover = path.join(temporary,'sources/hsluv-0.1.0.tar.gz');
+  fs.writeFileSync(leftover,'replaced archive');
+  assert.throws(() => sourceInputs(temporary), /ubo-source-unlisted/);
+  fs.rmSync(leftover);
   fs.writeFileSync(path.join(temporary,record.components[0].sourcePath),'altered');
   assert.throws(() => sourceInputs(temporary), /preferred-source-integrity/);
   record.components[0].sourcePath = '../escape.tar.gz';
   fs.writeFileSync(path.join(temporary,'preferred-sources.json'),JSON.stringify(record));
   assert.throws(() => sourceInputs(temporary), /preferred-source-integrity/);
+});
+
+// Antivirus engines flagged two upstream publisher scripts that nothing builds
+// or runs: HSLuv's scripts/secrets.sh and uAssets' tools/update-3rdparties.sh.
+test('no packaged source archive carries a publisher script that antivirus engines flag', () => {
+  const { gunzipSync } = require('node:zlib');
+  const tarNames = archive => {
+    const tar = gunzipSync(archive);
+    const text = (at, length) => tar.toString('utf8', at, at + length).replace(/\0.*$/s, '');
+    const names = [];
+    for (let at = 0; tar[at]; at += 512 + Math.ceil(parseInt(text(at + 124, 12), 8) / 512) * 512) {
+      const prefix = text(at + 345, 155);
+      names.push((prefix && prefix + '/') + text(at, 100));
+    }
+    return names;
+  };
+  const directory = path.join(root, 'ublock/sources');
+  const archives = new Map(fs.readdirSync(directory).map(name => ['sources/' + name, tarNames(fs.readFileSync(path.join(directory, name)))]));
+  for (const [name, members] of archives) {
+    assert(members.length > 10, name);
+    for (const flagged of ['/scripts/secrets.sh', '/tools/update-3rdparties.sh']) assert(!members.some(member => member.endsWith(flagged)), name + flagged);
+  }
+  const { components } = JSON.parse(fs.readFileSync(path.join(root, 'ublock/preferred-sources.json')));
+  const prepared = components.filter(component => component.sourcePreparation);
+  assert.deepEqual(prepared.map(component => component.sourcePreparation.omittedPath.replace(/^[^/]+\//, '')), ['scripts/secrets.sh', 'tools/update-3rdparties.sh']);
+  // The rest of the build source stays, licences and build definitions included.
+  const kept = { 'hsluv-0.1.0': ['LICENSE', 'haxe/src/hsluv/Hsluv.hx'], 'uAssets-1.75.0-main': ['LICENSE', 'Makefile'] };
+  for (const component of prepared) {
+    const members = archives.get(component.sourcePath);
+    for (const file of kept[component.name]) assert(members.some(member => member.endsWith('/' + file)), component.name + ' ' + file);
+  }
 });
 
 
