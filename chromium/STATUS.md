@@ -7315,7 +7315,7 @@ middle of the screen stays where it was, and zooming out or turning the setting 
   already watches (patch 0111) and runs `blanc/android/pages/text-wrap.js` in Reader Mode's isolated world.
   A zoom Chromium makes itself, for a form field, wraps nothing.
 - **Left alone:** menus, buttons, code blocks, fixed and sticky parts, text being typed, frames and shadow roots.
-- **Checked on Chromium 160.0.8195.60 (debug x64, emulator):** Robolectric 1,280 of 1,280, and
+- **Checked on Chromium 160.0.8195.60 (debug x64, emulator):** Robolectric 1,286 of 1,286, and
   `chromium/tests/android/text-wrap.mjs`: off, pinch, double tap, a form field, turning the phone, turning it
   off, and Back to a page kept in memory, plus Wikipedia's desktop page, Hacker News, gnu.org, an essay on
   paulgraham.com and MDN.

@@ -24,6 +24,7 @@ run codecs node "$TREE/chromium/tests/android/codecs.mjs" --apk "$APK" --evidenc
 # Reader Mode (F58): Blanc's own reader (patch 0134), and Chromium's staying out (0124 and 0133).
 run reader node "$TREE/chromium/tests/android/reader.mjs" --apk "$APK" --evidence "$EVIDENCE/reader"
 run reader-off node "$TREE/chromium/tests/android/reader-off.mjs" --apk "$APK" --evidence "$EVIDENCE/reader-off"
+run text-wrap node "$TREE/chromium/tests/android/text-wrap.mjs" --apk "$APK" --evidence "$EVIDENCE/text-wrap"
 # A5b's Start Page checks, which the A5a gate predates.
 run pages-phone node "$TREE/chromium/tests/android/pages-phone.mjs" --apk "$APK" --evidence "$EVIDENCE/pages-phone"
 run start-shortcuts node "$TREE/chromium/tests/android/start-shortcuts.mjs" --apk "$APK" --evidence "$EVIDENCE/start-shortcuts"
