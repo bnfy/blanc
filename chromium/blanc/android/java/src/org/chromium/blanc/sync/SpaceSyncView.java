@@ -7,7 +7,6 @@ import android.app.Dialog;
 import android.content.Context;
 import android.content.res.ColorStateList;
 import android.content.res.Configuration;
-import android.graphics.Typeface;
 import android.util.TypedValue;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -115,7 +114,7 @@ final class SpaceSyncView {
 
     void display(TextView label) {
         label.setTextSize(TypedValue.COMPLEX_UNIT_PX, context.getResources().getDimension(R.dimen.blanc_sync_title_size));
-        label.setTypeface(Typeface.create("sans-serif-black", Typeface.NORMAL));
+        label.setTextAppearance(R.style.BlancTextDisplay);
         label.setAccessibilityHeading(true);
     }
 
@@ -123,7 +122,7 @@ final class SpaceSyncView {
         LinearLayout row = (LinearLayout) mInflater.inflate(R.layout.blanc_sync_row, parent, false);
         TextView name = row.findViewById(R.id.blanc_sync_row_title);
         name.setText(title);
-        name.setTypeface(Typeface.DEFAULT_BOLD);
+        name.setTextAppearance(R.style.BlancTextAction);
         if (detail != null) {
             TextView subtitle = row.findViewById(R.id.blanc_sync_row_value);
             subtitle.setText(detail);

@@ -333,6 +333,17 @@ public class SyncSheetTest {
     }
 
     @Test
+    @org.robolectric.annotation.GraphicsMode(org.robolectric.annotation.GraphicsMode.Mode.NATIVE)
+    public void pairingCodeUsesSpacedTabularDigits() {
+        showCode();
+        View sheet = ShadowDialog.getLatestDialog().getWindow().getDecorView();
+        TextView code = sheet.findViewWithTag("sync.pairingCode");
+        assertNotNull(code);
+        assertEquals("'clig' 0, 'calt' 0, 'tnum' 1, 'zero' 1", code.getFontFeatureSettings());
+        assertEquals(0.04f, code.getLetterSpacing(), 0.001f);
+    }
+
+    @Test
     public void disconnectDoesNotLeaveThePairingCardOnTheDisabledSheet() {
         showCode();
         View sheet = ShadowDialog.getLatestDialog().getWindow().getDecorView();

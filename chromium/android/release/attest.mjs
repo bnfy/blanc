@@ -113,6 +113,19 @@ export function reviewTemplate(record, run = spawnSync) {
     additions.push({name: entry.name, dir: `blanc/android/pages/start/${name}`, type: 'file', version: entry.version || null, license: entry.license, url: entry.homepage,
       artifactFile: `blanc/android/pages/start/${name}`, artifactSha256: digest, licenseFiles: [licence(entry.licenseFile)]});
   }
+  // The native resource is the same Latin subset as the reviewed iOS TTF.
+  // It is outside pages/, so the web font inventory above cannot cover it.
+  const nativeFont = 'island/res/font/blanc_allo_variable.ttf';
+  const nativePath = 'blanc/android/' + nativeFont;
+  const allo = extra.blancAssets.find(e => e.files?.includes('pages/allo-variable-latin.woff2'));
+  check(allo && build.includes('"' + nativeFont + '"'), 'missing native Android Allo resource');
+  const nativeBytes = source('chromium/' + nativePath);
+  check(sha256(nativeBytes) === sha256(source('ios/Blanc/Blanc/Fonts/AlloVariable.ttf')),
+    'native Android Allo differs from the reviewed TrueType subset');
+  const ofl = licence(allo.licenseFile, sha256(source('ios/Blanc/Blanc/Fonts/allo-OFL.txt')));
+  additions.push({name: 'Allo Latin variable TrueType', dir: nativePath, type: 'file',
+    version: allo.version, license: allo.license, url: allo.homepage, licenseFiles: [ofl],
+    artifactFile: nativePath, artifactSha256: sha256(nativeBytes)});
   // Reader Mode's generated scripts carry Mozilla Readability and DOMPurify
   // inside them. Each names its library, which says what to record; refuse a
   // script that names neither, or a DOMPurify other than the pinned one.

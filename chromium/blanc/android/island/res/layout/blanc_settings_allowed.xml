@@ -22,11 +22,11 @@
             android:tint="?attr/colorOnSurface" />
 
         <TextView
+            style="@style/BlancTextSection"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:accessibilityHeading="true"
-            android:fontFamily="sans-serif-black"
             android:text="@string/blanc_ios_settings_blocker"
             android:textColor="?attr/colorOnSurface"
             android:textSize="@dimen/blanc_sync_bar_title_size" />
@@ -65,15 +65,16 @@
                     android:orientation="vertical">
 
                     <TextView
+                        style="@style/BlancTextDisplay"
                         android:id="@+id/blanc_allowed_title"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:accessibilityHeading="true"
-                        android:fontFamily="sans-serif-black"
                         android:textColor="?attr/colorOnSurface"
                         android:textSize="@dimen/blanc_settings_dialog_title_size" />
 
                     <TextView
+                        style="@style/BlancTextBody"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="@dimen/blanc_settings_dialog_gap"
@@ -96,6 +97,7 @@
                     android:gravity="center_vertical">
 
                     <EditText
+                        style="@style/BlancTextBody"
                         android:id="@+id/blanc_allowed_field"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
@@ -126,6 +128,7 @@
                 </LinearLayout>
 
                 <TextView
+                    style="@style/BlancTextBody"
                     android:id="@+id/blanc_allowed_error"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"

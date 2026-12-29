@@ -503,6 +503,12 @@ async function main(argv) {
       await command('/reader');
       reader = await reading();
       const kept = await reader.evaluate('({...document.documentElement.dataset, size: getComputedStyle(document.documentElement).getPropertyValue("--size")})');
+      const sans = await reader.evaluate(`(async () => {
+        const loaded = await document.fonts.load('24px Allo');
+        const selectors = ['#article p', '#fontSelected', '.font-option .font-preview[data-font="sans"]'];
+        return loaded.length > 0 && selectors.every(s => getComputedStyle(document.querySelector(s)).fontFamily.includes('Allo'));
+      })()`);
+      must(sans, 'Reader should reopen with Allo in both the article and the Sans-serif previews');
       must(kept.theme === 'sepia' && kept.font === 'sans' && kept.size === '24px', `it came back as ${JSON.stringify(kept)}`);
       await reader.evaluate('scrollTo(0, 1e6)');
       await nap(400);

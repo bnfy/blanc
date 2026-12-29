@@ -6,7 +6,6 @@ import android.app.Activity;
 import android.app.AlertDialog;
 import android.app.Dialog;
 import android.graphics.Bitmap;
-import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.text.Editable;
 import android.text.InputType;
@@ -335,7 +334,7 @@ public final class SyncSheet {
             case STATUS -> {
                 View status = row(text(R.string.blanc_ios_settings_connected), null, null);
                 TextView title = status.findViewById(R.id.blanc_sync_row_title);
-                title.setTypeface(Typeface.create("sans-serif-black", Typeface.NORMAL));
+                title.setTextAppearance(R.style.BlancTextSection);
                 title.setTextSize(TypedValue.COMPLEX_UNIT_PX,
                         title.getResources().getDimension(R.dimen.blanc_sync_bar_title_size));
                 ImageView check = status.findViewById(R.id.blanc_sync_row_chevron);
@@ -692,7 +691,7 @@ public final class SyncSheet {
             }
         });
         input.setGravity(Gravity.CENTER);
-        input.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+        input.setTextAppearance(R.style.BlancTextCode);
         input.setImportantForAutofill(View.IMPORTANT_FOR_AUTOFILL_NO);
         input.setImeOptions(EditorInfo.IME_ACTION_DONE | EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING);
         input.setTextDirection(View.TEXT_DIRECTION_LTR);
@@ -729,7 +728,7 @@ public final class SyncSheet {
         TextView digits = shown.findViewById(R.id.blanc_sync_row_title);
         digits.setTextSize(TypedValue.COMPLEX_UNIT_PX,
                 mActivity.getResources().getDimension(R.dimen.blanc_sync_code_size));
-        digits.setTypeface(Typeface.create("sans-serif-black", Typeface.NORMAL));
+        digits.setTextAppearance(R.style.BlancTextCode);
         digits.setTextDirection(View.TEXT_DIRECTION_LTR);
         digits.setGravity(Gravity.CENTER);
         digits.getLayoutParams().width = LinearLayout.LayoutParams.MATCH_PARENT;

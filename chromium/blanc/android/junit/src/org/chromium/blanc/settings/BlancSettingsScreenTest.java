@@ -13,6 +13,7 @@ import android.content.Context;
 import android.view.ViewGroup;
 import android.widget.LinearLayout;
 import android.widget.Switch;
+import android.widget.TextView;
 
 import androidx.preference.ListPreference;
 import androidx.preference.Preference;
@@ -127,6 +128,21 @@ public class BlancSettingsScreenTest {
         Preference row = mScreen.findPreference(key);
         assertNotNull(key, row);
         return row;
+    }
+
+    @Test
+    @org.robolectric.annotation.GraphicsMode(org.robolectric.annotation.GraphicsMode.Mode.NATIVE)
+    public void bindingASettingAfterAHeadingResetsTheLetterforms() {
+        BlancSettingsScreen.apply(mScreen, mHost);
+        LinearLayout rowView = new LinearLayout(mActivity);
+        TextView title = new TextView(mActivity);
+        title.setId(android.R.id.title);
+        rowView.addView(title);
+        PreferenceViewHolder holder = PreferenceViewHolder.createInstanceForTests(rowView);
+        row("blanc_appearance_section").onBindViewHolder(holder);
+        assertEquals("'clig' 0, 'calt' 0, 'ss01' 1, 'ss05' 1", title.getFontFeatureSettings());
+        row("blanc_start_page").onBindViewHolder(holder);
+        assertEquals("'clig' 0, 'calt' 0", title.getFontFeatureSettings());
     }
 
     @Test

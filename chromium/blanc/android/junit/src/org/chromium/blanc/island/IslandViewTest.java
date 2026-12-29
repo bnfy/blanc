@@ -292,8 +292,8 @@ public class IslandViewTest {
     @Test
     public void theSiteIsSemiboldAndThePlaceholderRegular() {
         // Robolectric's typefaces carry no weight, so the rule is checked where IslandView reads it.
-        assertEquals(600, IslandView.siteWeight(false));
-        assertEquals(400, IslandView.siteWeight(true));
+        assertEquals(R.style.BlancTextAction, IslandView.siteAppearance(false));
+        assertEquals(R.style.BlancTextBody, IslandView.siteAppearance(true));
     }
 
     // #1682: only as wide as what it holds; a long site fills at most the room inside 16 of padding,
