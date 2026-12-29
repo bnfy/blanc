@@ -49,4 +49,6 @@ test("android never shows Chrome's own toolbar or bottom bar", () => {
   // Under the Island, the strip takes the page area's color; a page without one yet left it black.
   const strip = read('patches/android/0137-android-navigation-bar-color.patch');
   assert.equal(strip.match(/^\+ +return ThemeUtils\.getBackgroundColor\(mActiveTab\);$/gm)?.length, 2);
+  // The drawn copy of the toolbar in the page's layers, except on a Custom Tab.
+  assert.match(read('patches/android/0138-android-no-toolbar-layer.patch'), /^\+ +if \(tab == null\n\+ +\|\| !tab\.isCustomTab\(\)$/m);
 });

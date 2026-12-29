@@ -52,6 +52,7 @@
     "chrome/browser/tab_ui/android/java/src/org/chromium/chrome/browser/tab_ui/undo_tab_close_snackbar/TabUndoBarController.java": "89fa106cc2a01c077e3432a35a9bb91198f92fbb4dd8adba2a06b03de1dea016",
     "chrome/browser/ui/android/ephemeraltab/BUILD.gn": "6675bb3364c8df795de81a0744ba76e66bd0f8da7c327e6ee330184decf397b8",
     "chrome/browser/ui/android/ephemeraltab/java/src/org/chromium/chrome/browser/ephemeraltab/EphemeralTabCoordinator.java": "1ace2037198d13d78f500ef017ff81f12ac15e6b5d9286999e7a6920f9c43088",
+    "chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/top/TopToolbarOverlayMediator.java": "9d9d4de82a81cf6f9511b6c3f5006abbd77f8c62fbc099b46100870cae19ec67",
     "chrome/browser/ui/autofill/autofill_client_provider.cc": "8aea3295b39421fa222a5e583df12990fc34e25912a63d6e42edc56b218f4bbc",
     "chrome/browser/ui/autofill/autofill_client_provider_unittest.cc": "3c9ef4d95b395c6c40d0ba3b9b573b787248d1cb6ce160a731c23a86c23afab4",
     "chrome/browser/ui/webui/BUILD.gn": "2ef9afa40293204d07825e625608e416ee959816c23fcaf1c65aecbec5bd9047",
