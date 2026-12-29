@@ -6563,6 +6563,18 @@ six legs. Production pkg.blanc.day is on generation 960; latest stayed v1.56.1. 
 Ledger: `chromium/release/linux-ledger.json`. Linux 960 was the last desktop platform on
 161.0.8219.4, so the move's row in `chromium/rebase-ledger.json` is finished (73.3 hours).
 
+**Blanc Beta for Linux 161.0.8219.997 is public (December 29, 2026)**, published at 14:00 UTC from
+`b4a3a8022`, the same source as Windows 995, with 996 as its proof-only N-1, from night
+`20261228-1615` (637 suite cases on x64 and on arm64, none rerun). It brings the Sunrise 2 icon on a
+white tile, Ping back in the Start Page's small Blancmail button, and a blocker that misses its start
+tried again instead of leaving every page blocked. Update proof 52530438493 and repository lifecycle
+52531159687 passed on all six legs; the VM hand check moved the public 994 to 997 through Restart to
+update (`chromium/linux/hand-checks-l3.md`); verify-public 52536281523 passed on all six legs. The
+sign stage's first round asked for Touch ID once (`1daaf071c`). One build-check run (52453945886)
+stayed queued on GitHub with no jobs and couldn't be cancelled; the stage was run again. Production
+pkg.blanc.day is on generation 997; latest stayed v1.56.1. Website #2271. Ledger:
+`chromium/release/linux-ledger.json`.
+
 **Blanc Beta for Linux 161.0.8219.994 is public (December 28, 2026)**, published at 16:00 UTC from
 `5cbe83327`, the same source as Windows 992, with 993 as its proof-only N-1, from night
 `20261228-0400` (637 suite cases on x64 and on arm64). It brings the Blanc 2 look and default theme,
