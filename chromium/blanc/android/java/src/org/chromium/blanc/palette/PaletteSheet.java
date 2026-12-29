@@ -12,6 +12,7 @@ import android.content.res.ColorStateList;
 import android.content.res.Configuration;
 import android.content.res.Resources;
 import android.graphics.Color;
+import android.graphics.Rect;
 import android.graphics.Typeface;
 import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.GradientDrawable;
@@ -43,7 +44,7 @@ import android.widget.PopupMenu;
 import android.widget.ScrollView;
 import android.widget.TextView;
 
-import androidx.core.widget.TextViewCompat;
+import androidx.core.view.OneShotPreDrawListener;
 
 import org.json.JSONObject;
 
@@ -95,6 +96,7 @@ public final class PaletteSheet extends Dialog {
     /** What the palette asks of the browser. */
     private final Set<String> mOpenDevices = new HashSet<>();
     private boolean mClosedOpen;
+    private boolean mRevealClosed;
 
     public interface Callbacks {
         /** Opens an address or search in the current tab. */
@@ -647,42 +649,60 @@ public final class PaletteSheet extends Dialog {
 
     /** Folded each time the palette opens, as the iPhone's and desktop's bands are. */
     private void renderClosed() {
+        boolean reveal = mRevealClosed;
+        mRevealClosed = false;
         List<RecentlyClosed.Row> rows = SyncedClosed.band();
         if (rows.isEmpty()) return;
         LinearLayout head = new LinearLayout(mActivity);
         head.setGravity(Gravity.CENTER_VERTICAL);
-        TextView title = text(mActivity.getString(R.string.blanc_closed_header) + "  " + rows.size(), 14, mStyle.text);
+        head.setBackground(TabAppearance.surface(TabAppearance.tint(mStyle.text, 0x0F), dp(16)));
+        LinearLayout toggle = new LinearLayout(mActivity);
+        toggle.setGravity(Gravity.CENTER_VERTICAL);
+        toggle.setPaddingRelative(dp(12), dp(5), dp(12), dp(5));
+        toggle.setMinimumHeight(dp(48));
+        toggle.setBackground(TabAppearance.ripple(mStyle.text, Color.TRANSPARENT, dp(16)));
+        toggle.addView(icon(R.drawable.blanc_palette_history, mStyle.text),
+                new LinearLayout.LayoutParams(dp(18), dp(18)));
+        String heading = mActivity.getString(R.string.blanc_closed_header);
+        TextView title = text(heading, 14, mStyle.text);
         title.setTypeface(Typeface.DEFAULT_BOLD);
-        title.setPadding(dp(22), dp(8), dp(22), dp(8));
-        title.setMinHeight(dp(48));
-        title.setGravity(Gravity.CENTER_VERTICAL);
-        title.setCompoundDrawablesRelativeWithIntrinsicBounds(
-                mClosedOpen ? R.drawable.blanc_palette_chevron_down : R.drawable.blanc_palette_chevron_right, 0, 0, 0);
-        TextViewCompat.setCompoundDrawableTintList(title, ColorStateList.valueOf(secondary()));
-        title.setCompoundDrawablePadding(dp(10));
-        title.setBackground(TabAppearance.ripple(mStyle.text, Color.TRANSPARENT, dp(14)));
-        title.setContentDescription(mActivity.getString(R.string.blanc_closed_header) + ", " + rows.size() + ", "
+        title.setSingleLine(false);
+        title.setPaddingRelative(dp(9), 0, dp(6), 0);
+        toggle.addView(title, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
+        toggle.addView(TabAppearance.count(mActivity, rows.size(), mStyle.text));
+        int arrow = mClosedOpen ? R.drawable.blanc_palette_chevron_down : R.drawable.blanc_palette_chevron_right;
+        LinearLayout.LayoutParams arrowParams = new LinearLayout.LayoutParams(dp(16), dp(16));
+        arrowParams.setMarginStart(dp(8));
+        toggle.addView(icon(arrow, secondary()), arrowParams);
+        toggle.setContentDescription(heading + ", " + rows.size() + ", "
                 + mActivity.getString(mClosedOpen ? R.string.blanc_closed_fold : R.string.blanc_closed_unfold));
-        title.setOnClickListener(v -> {
+        toggle.setOnClickListener(v -> {
             mClosedOpen = !mClosedOpen;
+            mRevealClosed = mClosedOpen;
             render();
         });
-        head.addView(title, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
+        head.addView(toggle, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
         if (mClosedOpen) {
-            TextView clear = text(mActivity.getString(R.string.blanc_closed_clear), 11, secondary());
+            TextView clear = text(mActivity.getString(R.string.blanc_closed_clear), 12, mStyle.text);
             clear.setTypeface(Typeface.DEFAULT_BOLD);
             clear.setMinHeight(dp(48));
+            clear.setMinWidth(dp(48));
             clear.setGravity(Gravity.CENTER);
-            clear.setPadding(dp(12), dp(8), dp(22), dp(8));
+            clear.setBackground(new InsetDrawable(TabAppearance.ripple(mStyle.text, mStyle.raised, dp(18)),
+                    0, dp(8), 0, dp(8)));
+            clear.setPadding(dp(12), dp(9), dp(12), dp(9));
             clear.setContentDescription(mActivity.getString(R.string.blanc_closed_clear_all));
             clear.setOnClickListener(v -> {
                 SyncedClosed.clear();
                 render();
             });
+            head.setPaddingRelative(0, 0, dp(7), 0);
             head.addView(clear);
         }
         mList.addView(head);
+        inset(head, 12, 4);
         if (!mClosedOpen) return;
+        int visibleRows = Math.min(rows.size(), 3);
         for (RecentlyClosed.Row item : rows) {
             String label = item.title.isEmpty() ? item.url : item.title;
             String subtitle = item.fromId != null
@@ -691,7 +711,8 @@ public final class PaletteSheet extends Dialog {
                     : host(item.url);
             LinearLayout line = new LinearLayout(mActivity);
             line.setGravity(Gravity.CENTER_VERTICAL);
-            View main = row(R.drawable.blanc_palette_history, label, subtitle, false, v -> {
+            int icon = item.fromId == null ? R.drawable.blanc_palette_globe : R.drawable.blanc_palette_cloud;
+            View main = row(icon, label, subtitle, false, v -> {
                 SyncedClosed.forget(item);
                 mTabs.reopen(item.url);
                 dismiss();
@@ -702,11 +723,17 @@ public final class PaletteSheet extends Dialog {
                 SyncedClosed.forget(item);
                 render();
             });
-            line.addView(forget, new LinearLayout.LayoutParams(dp(44), dp(48)));
+            line.addView(forget, new LinearLayout.LayoutParams(dp(48), dp(48)));
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
                     ViewGroup.LayoutParams.WRAP_CONTENT);
             lp.setMargins(dp(12), 0, dp(12), 0);
             mList.addView(line, lp);
+            // Only scroll on expansion, never on a sync refresh or after forgetting a row.
+            // The keyboard can leave only the heading visible above the address field.
+            if (reveal && --visibleRows == 0) {
+                OneShotPreDrawListener.add(line, () -> mList.requestRectangleOnScreen(
+                        new Rect(0, head.getTop(), mList.getWidth(), line.getBottom())));
+            }
         }
     }
 
