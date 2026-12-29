@@ -6049,6 +6049,22 @@ The Washington Post (a 1 px border above the row read) and Instagram in dark.
 top-to-bottom gradient; with `native-tint-idle.mjs` it passed on night `20261210-0400`'s Windows
 prototype (run 48549913021; no page copies from styles, none while idle).
 
+**Twenty-first Windows beta public (2026-12-29):** Blanc Beta 161.0.8219.995, GitHub
+pre-release `chromium-beta-windows-161.0.8219.995` at `b4a3a8022` (never latest;
+v1.56.1 stayed latest), published 05:03 UTC (12:03 a.m. EST) through
+`windows-beta-prep.mjs` and `windows-release.mjs`, all ten stages: night
+`20261228-1615` passed 636 suite cases with none rerun, signing run 52448428508
+(owner-approved), owner-signed package `c95fbb17…`, staging gate 52451749970,
+Sigstore-signed `SHA256SUMS`, verify-public 52453765396. Candidate
+`windows-x64-e5031e1120343759`. It carries Mac beta.36's two fixes and the Sunrise 2
+icon (`ea07f9e46`): 992 still had Ink's dark tile, so the notes call it a new icon.
+Before the notes, run 52419487842 passed `native-blocker-slow-start.mjs` (13 checks) and
+`native-blancmail-crowded.mjs` on the night's prototype, with Ping seen in `capsule.png`
+(light theme only). Before publishing, the signed installer updated 992 in the Windows 11
+VM: 13 signed files valid, a website and the new taskbar icon looked at; the setup screen
+covered the two Settings pages the script opens. Website: bnfy/blanc#2264, Production
+`eb0cf552` (`33e4bd9aa`), blanc-ping `5bca930e`.
+
 **Twentieth Windows beta public (2026-12-28):** Blanc Beta 161.0.8219.992, GitHub
 pre-release `chromium-beta-windows-161.0.8219.992` at `5cbe83327` (never latest;
 v1.56.1 stayed latest), published 13:49 UTC (8:49 a.m. EST) through
