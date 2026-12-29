@@ -1,3 +1,16 @@
+diff -ruN a/chrome/android/expectations/lint-suppressions.xml b/chrome/android/expectations/lint-suppressions.xml
+--- a/chrome/android/expectations/lint-suppressions.xml
++++ b/chrome/android/expectations/lint-suppressions.xml
+@@ -98,6 +98,9 @@
+     <ignore regexp="Static interface  method requires API level 24"/>
+     <!-- 1: TaskInfo is refactored at API 29. -->
+     <ignore regexp="Field requires API level .*`android.app.TaskInfo"/>
++    <!-- Blanc (patch 0136), 5: Split View shows its other tab in this view. The calls run only
++         when isTransferInputToVizSupported(), which needs Android 15. -->
++    <ignore regexp="embedder_support/view/ContentViewRenderView.java"/>
+     <!-- Endnote: Please specify number of suppressions when adding more -->
+   </issue>
+   <!-- This check doesn't tend to catch new violations except when we increase
 diff -ruN a/chrome/android/java/src/org/chromium/chrome/browser/tabbed_mode/TabbedRootUiCoordinator.java b/chrome/android/java/src/org/chromium/chrome/browser/tabbed_mode/TabbedRootUiCoordinator.java
 --- a/chrome/android/java/src/org/chromium/chrome/browser/tabbed_mode/TabbedRootUiCoordinator.java
 +++ b/chrome/android/java/src/org/chromium/chrome/browser/tabbed_mode/TabbedRootUiCoordinator.java

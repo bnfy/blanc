@@ -217,7 +217,8 @@ in the lane file in its place. Numbering starts at 0101.
 - `0136-android-split-view.patch`: Connect the tab grid to the window's Island
   and link Chromium's ContentViewRenderView for the other tab in Split View.
   The primary tab uses the normal page holder. Removing a pane keeps both
-  tabs open. No URLs or pair state are saved outside the tab model.
+  tabs open. No URLs or pair state are saved outside the tab model. Lint gets an
+  exception for that view's Android 15 calls, which Chromium runs only there.
 
 
 A Chromium file dropped from the lane keeps its applied edits in an existing
