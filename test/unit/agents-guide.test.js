@@ -16,6 +16,7 @@ test('Codex receives the working guide and the rules for anything public', () =>
     '### 1. Choose the branch before you edit',
     '### 2. Releases',
     '### 3. Keep the repository tidy',
+    '**Clean up as soon as work lands, without being asked.**',
     '### 4. How to write to the owner',
     '### 5. "Cleanup and archive"',
     '7. **Archive this chat**',
