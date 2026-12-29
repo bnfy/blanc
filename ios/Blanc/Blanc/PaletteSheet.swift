@@ -397,7 +397,7 @@ struct PaletteSheet: View {
                 row(icon: "globe", favicon: siteIcon(tab.currentURL), title: TabTitle.display(tab),
                     subtitle: tab.currentURL.scheme == "blanc" ? "Blanc" : tab.currentURL.host ?? tab.currentURL.absoluteString,
                     internalPage: tab.currentURL.scheme == "blanc", active: tab.id == manager.activeTabId,
-                    privateTab: tab.isPrivate)
+                    privateTab: tab.isPrivate, paired: manager.split(for: tab.id) != nil)
                     .padding(.trailing, 10)
             }
             .accessibilityAddTraits(tab.id == manager.activeTabId ? .isSelected : [])
@@ -473,7 +473,8 @@ struct PaletteSheet: View {
     /// The current tab is shown by its row's highlight (and VoiceOver's
     /// Selected), not a trailing dot, which said the same thing twice.
     private func row(icon: String, favicon: UIImage? = nil, title: String, subtitle: String,
-                     internalPage: Bool = false, active: Bool = false, privateTab: Bool = false) -> some View {
+                     internalPage: Bool = false, active: Bool = false, privateTab: Bool = false,
+                     paired: Bool = false) -> some View {
         HStack(spacing: 10) {
             Group {
                 if internalPage {
@@ -500,6 +501,11 @@ struct PaletteSheet: View {
                 }
             }
             Spacer(minLength: 4)
+            if paired {
+                Image(icon: "rectangle.split.2x1").font(.system(size: 16))
+                    .foregroundStyle(style.secondary)
+                    .accessibilityLabel(SyncCopy.text("split.cornerLabel", ["site": title]))
+            }
             if privateTab {
                 Image(icon: "eye.slash").font(.system(size: 15))
                     .accessibilityLabel(SyncCopy.text("tab.privateLabel"))
