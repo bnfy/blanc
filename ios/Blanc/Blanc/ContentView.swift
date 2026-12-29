@@ -88,7 +88,7 @@ struct ContentView: View {
         // Never beside a split or a Glance, which leave the Island's band free.
         guard manager.settingsStore.islandTucksOnScroll, manager.activeTab?.islandTucked == true,
               !voiceOverEnabled, shownSplit == nil, manager.glanceTab == nil else { return false }
-        return !manager.isSpacesMenuPresented && !isPalettePanelOpen && manager.sendNotice == nil
+        return !manager.isSpacesMenuPresented && !isPalettePanelOpen && manager.islandNotice == nil
             && manager.lastClosed == nil && manager.lastDeletedSpaceId == nil
     }
 
@@ -356,18 +356,27 @@ struct ContentView: View {
     private var islandStyle: BrowserStyle { BrowserStyle(scheme: islandScheme, visualTheme: visualTheme, isPrivate: isPrivate) }
 
     @ViewBuilder private var islandNotices: some View {
-        if let sendNotice = manager.sendNotice {
-            HStack(spacing: 8) {
-                if let icon = manager.noticeIcon {
-                    Image(icon: icon).font(.system(size: 17)).accessibilityHidden(true)
-                }
-                Text(sendNotice).blancFont(13, semibold: manager.noticeIcon != nil)
-                    .accessibilityAddTraits(.updatesFrequently)
+        if let notice = manager.islandNotice {
+            HStack(spacing: 10) {
+                Image(icon: notice.kind.rawValue)
+                    .font(.system(size: 16, weight: .medium))
+                    .foregroundStyle(islandStyle.raised)
+                    .frame(width: 32, height: 32)
+                    .background(islandStyle.text, in: Circle())
+                    .accessibilityHidden(true)
+                Text(notice.message)
+                    .blancFont(14, semibold: true)
+                    .foregroundStyle(islandStyle.text)
+                    .lineLimit(3)
+                    .truncationMode(notice.kind == .download ? .middle : .tail)
+                    .fixedSize(horizontal: false, vertical: true)
                     .accessibilityIdentifier("send.banner")
             }
-            .foregroundStyle(islandStyle.text)
-            .padding(.horizontal, 14).padding(.vertical, 8)
-            .islandSurface(islandStyle, in: Capsule(), shadow: false)
+            .padding(.leading, 7).padding(.trailing, 17).padding(.vertical, 7)
+            .islandSurface(islandStyle, in: RoundedRectangle(cornerRadius: 23), shadow: false)
+            .frame(maxWidth: 520)
+            .allowsHitTesting(false)
+            .transition(.opacity)
         }
         // The overview owns Undo while it covers the page. Keeping an
         // invisible second button here exposes two actions to VoiceOver.
@@ -1083,7 +1092,8 @@ struct ContentView: View {
                     manager.toggleFavorite(tab)
                     // Said, as Copy Link is: the menu closes with nothing on the page changed.
                     Feedback.tap()
-                    manager.showNotice(SyncCopy.text(saved ? "ios.favorites.removed" : "ios.favorites.saved"))
+                    manager.showNotice(SyncCopy.text(saved ? "ios.favorites.removed" : "ios.favorites.saved"),
+                                       kind: saved ? .removed : .saved)
                 }
             case .send:
                 guard let tab else { return nil }
