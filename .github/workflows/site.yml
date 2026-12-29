@@ -54,7 +54,7 @@ jobs:
             /docs/design-system/wordmark/
             /docs/website-*.json
             /test/site/build-transfer.mjs
-      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 22
           cache: npm
@@ -73,7 +73,7 @@ jobs:
       - run: npm run build
         working-directory: site
       - run: node test/site/build-transfer.mjs pack site-bundle
-      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: site-dist
           path: site-bundle/
@@ -87,8 +87,8 @@ jobs:
     # Prepare runners while Astro builds. Synchronize only at artifact download.
     runs-on: ubuntu-latest
     container:
-      # Playwright v1.66.0-noble OCI index, matching package-lock.json.
-      image: mcr.microsoft.com/playwright@sha256:34fd38488e4367bb217f88795119f8f07eb2822ee8684d7f24d3430945319bbe
+      # Playwright v1.66.1-noble OCI index, matching package-lock.json.
+      image: mcr.microsoft.com/playwright@sha256:6e51ecafc37cbc4a35e851b5610767561f89e7f0de7d2e91032b74a24f854199
       options: --shm-size=2g
     strategy:
       fail-fast: false
@@ -106,7 +106,7 @@ jobs:
             /scripts/ci-apt-mirror.sh
             /cloudflare/ping-worker/
             /docs/website-*.json
-      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 22
           cache: npm
