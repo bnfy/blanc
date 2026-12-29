@@ -1,15 +1,14 @@
 import SwiftUI
 
-/// The palette's Recently closed band (design §11, M16 §7): newest first,
-/// each page once; another device's close says where it happened. Tapping a
-/// row reopens the page as a new tab in the shown set; a swipe forgets it.
-/// It folds from its heading and starts folded each time the palette opens,
-/// as desktop's ⌘L band does; Clear all shows while it's open.
+/// Recently closed starts folded for each new palette. Keep windows together
+/// above individual pages and use the same swipe-to-forget action for both.
 struct RecentlyClosedSection: View {
     let manager: TabsManager
     let style: BrowserStyle
     let onOpen: () -> Void
     @State private var open = false
+    @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         let rows = manager.closedBand
@@ -17,107 +16,113 @@ struct RecentlyClosedSection: View {
         if !rows.isEmpty || !windows.isEmpty {
             Section {
                 if open {
-                    ForEach(windows) { window in windowRow(window) }
-                    ForEach(rows) { row in
-                        Button {
-                            manager.reopenClosed(row)
-                            onOpen()
-                        } label: {
-                            HStack(spacing: 10) {
-                                Image(icon: "clock.arrow.circlepath").font(.system(size: 16))
-                                    .foregroundStyle(style.secondary).frame(width: 24)
-                                VStack(alignment: .leading, spacing: 2) {
-                                    Text(row.title.isEmpty ? row.url : row.title).blancFont(15).lineLimit(1)
-                                    Text(subtitle(row)).blancFont(11).foregroundStyle(style.secondary).lineLimit(1)
-                                }
-                                Spacer(minLength: 4)
-                            }
-                            .frame(maxWidth: .infinity, minHeight: 48, alignment: .leading)
-                            .contentShape(Rectangle())
+                    ForEach(windows) { window in
+                        let first = window.tabs.first.map { $0.title.isEmpty ? $0.url : $0.title } ?? ""
+                        let title = SyncCopy.plural("closed.groupTitle", count: window.tabs.count, ["title": first])
+                        entry(title, icon: "macwindow", id: "closed.window") {
+                            manager.reopenClosedWindow(window)
+                        } forget: {
+                            manager.forgetClosedWindow(window)
                         }
-                        .accessibilityLabel(row.title.isEmpty ? row.url : row.title)
-                        .accessibilityValue(subtitle(row))
-                        .accessibilityHint(SyncCopy.text("closed.reopen"))
-                        .accessibilityIdentifier("closed.row.\(row.id)")
-                        .listRowSeparator(.hidden)
-                        .listRowBackground(Color.clear)
-                        .listRowInsets(EdgeInsets(top: 2, leading: 22, bottom: 2, trailing: 22))
-                        .swipeActions(edge: .trailing) {
-                            Button(SyncCopy.text("closed.forget"), role: .destructive) { manager.forgetClosed(row) }
-                                .buttonStyle(.automatic)
-                                .accessibilityIdentifier("closed.forget")
+                    }
+                    ForEach(rows) { row in
+                        let device = manager.closedDeviceName(row)
+                        let subtitle = device.map { SyncCopy.text("sharedSpaces.closedOn", ["device": $0]) }
+                            ?? URL(string: row.url)?.host ?? row.url
+                        entry(row.title.isEmpty ? row.url : row.title, subtitle: subtitle,
+                              icon: device == nil ? "globe" : "cloud", id: "closed.row.\(row.id)") {
+                            manager.reopenClosed(row)
+                        } forget: {
+                            manager.forgetClosed(row)
                         }
                     }
                 }
             } header: {
-                HStack(spacing: 6) {
-                    // The whole heading folds, as a group header does; Clear all
-                    // keeps its own place at the end.
-                    Button { withAnimation { open.toggle() } } label: {
-                        HStack(spacing: 6) {
-                            Text(SyncCopy.text("closed.header")).blancFont(14, semibold: true, relativeTo: .subheadline)
-                            TabCountBadge(count: rows.count + windows.count, style: style)
-                            Image(icon: open ? "chevron.down" : "chevron.right").font(.system(size: 9, weight: .semibold))
-                            Spacer(minLength: 0)
-                        }
-                        .frame(maxWidth: .infinity, minHeight: 44)
-                        .contentShape(Rectangle())
-                    }
-                    .accessibilityHint(SyncCopy.text(open ? "closed.fold" : "closed.unfold"))
-                    .accessibilityIdentifier("closed.toggle")
-                    if open {
-                        Button(SyncCopy.text("closed.clear")) { manager.clearClosedBand() }
-                            .blancFont(11, semibold: true)
-                            .frame(minWidth: 44, minHeight: 44)
-                            .contentShape(Rectangle())
-                            .accessibilityLabel(SyncCopy.text("closed.clearAll"))
-                            .accessibilityIdentifier("closed.clearAll")
-                    }
-                }
-                .foregroundStyle(style.secondary)
-                .textCase(nil)
-                .padding(.top, 8)
-                .padding(.bottom, 6)
-                // In line with the palette's other headings and its search glass.
-                .listRowInsets(EdgeInsets(top: 0, leading: 22, bottom: 0, trailing: 22))
+                heading(count: rows.count + windows.count)
+                    .textCase(nil)
+                    .listRowInsets(EdgeInsets(top: 6, leading: 12, bottom: 4, trailing: 12))
             }
         }
     }
 
-    private func subtitle(_ row: ClosedRow) -> String {
-        if let device = manager.closedDeviceName(row) { return SyncCopy.text("sharedSpaces.closedOn", ["device": device]) }
-        return URL(string: row.url)?.host ?? row.url
+    private func heading(count: Int) -> some View {
+        HStack(spacing: 0) {
+            Button {
+                withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.2)) { open.toggle() }
+            } label: {
+                HStack(spacing: 9) {
+                    Image(icon: "clock.arrow.circlepath").font(.system(size: 17, weight: .medium))
+                    Text(SyncCopy.text("closed.header"))
+                        .blancFont(14, semibold: true, relativeTo: .subheadline)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Spacer(minLength: 0)
+                    TabCountBadge(count: count, style: style)
+                    Image(icon: open ? "chevron.down" : "chevron.right")
+                        .font(.system(size: 11, weight: .semibold)).foregroundStyle(style.secondary)
+                        .frame(width: 14)
+                }
+                .padding(.horizontal, 12).padding(.vertical, 5)
+                .frame(maxWidth: .infinity, minHeight: 44)
+                .contentShape(Rectangle())
+            }
+            .accessibilityLabel(SyncCopy.text("closed.header"))
+            .accessibilityValue(Text("\(count)"))
+            .accessibilityHint(SyncCopy.text(open ? "closed.fold" : "closed.unfold"))
+            .accessibilityIdentifier("closed.toggle")
+            if open {
+                Button { manager.clearClosedBand() } label: {
+                    Text(SyncCopy.text("closed.clear"))
+                        .blancFont(12, semibold: true, relativeTo: .caption)
+                        .padding(.horizontal, 10).padding(.vertical, 6)
+                        .background(style.raised, in: Capsule())
+                        .padding(.trailing, 7)
+                        .frame(minWidth: 44, minHeight: 44)
+                        .contentShape(Rectangle())
+                }
+                .accessibilityLabel(SyncCopy.text("closed.clearAll"))
+                .accessibilityIdentifier("closed.clearAll")
+            }
+        }
+        .foregroundStyle(style.text)
+        .background(style.text.opacity(0.06), in: RoundedRectangle(cornerRadius: 16))
     }
 
-    /// A closed window's pages as one entry, as desktop's ⌘L band shows a
-    /// closed group: its first page and how many there were. Tapping opens
-    /// them again together; a swipe forgets them.
-    private func windowRow(_ window: ClosedWindow) -> some View {
-        let first = window.tabs.first.map { $0.title.isEmpty ? $0.url : $0.title } ?? ""
-        let title = SyncCopy.plural("closed.groupTitle", count: window.tabs.count, ["title": first])
-        return Button {
-            manager.reopenClosedWindow(window)
+    private func entry(_ title: String, subtitle: String? = nil, icon: String, id: String,
+                       reopen: @escaping () -> Void, forget: @escaping () -> Void) -> some View {
+        Button {
+            reopen()
             onOpen()
         } label: {
             HStack(spacing: 10) {
-                Image(icon: "macwindow").font(.system(size: 16))
-                    .foregroundStyle(style.secondary).frame(width: 24)
-                Text(title).blancFont(15).lineLimit(1)
-                Spacer(minLength: 4)
+                Image(icon: icon).font(.system(size: 16, weight: .medium))
+                    .frame(width: 32, height: 32)
+                    .background(style.text.opacity(0.07), in: RoundedRectangle(cornerRadius: 11))
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(title).blancFont(15, semibold: true).lineLimit(typeSize.isAccessibilitySize ? 3 : 1)
+                    if let subtitle {
+                        Text(subtitle).blancFont(12, relativeTo: .caption)
+                            .foregroundStyle(style.secondary).lineLimit(typeSize.isAccessibilitySize ? 2 : 1)
+                    }
+                }
+                Spacer(minLength: 0)
             }
-            .frame(maxWidth: .infinity, minHeight: 48, alignment: .leading)
+            .foregroundStyle(style.text)
+            .padding(.horizontal, 10).padding(.vertical, 7)
+            .frame(maxWidth: .infinity, minHeight: 50, alignment: .leading)
             .contentShape(Rectangle())
+            .pointerHighlight()
         }
         .accessibilityLabel(title)
+        .accessibilityValue(subtitle ?? "")
         .accessibilityHint(SyncCopy.text("closed.reopen"))
-        .accessibilityIdentifier("closed.window")
+        .accessibilityIdentifier(id)
         .listRowSeparator(.hidden)
         .listRowBackground(Color.clear)
-        .listRowInsets(EdgeInsets(top: 2, leading: 22, bottom: 2, trailing: 22))
+        .listRowInsets(EdgeInsets(top: 1, leading: 12, bottom: 1, trailing: 12))
         .swipeActions(edge: .trailing) {
-            Button(SyncCopy.text("closed.forget"), role: .destructive) { manager.forgetClosedWindow(window) }
+            Button(SyncCopy.text("closed.forget"), role: .destructive, action: forget)
                 .buttonStyle(.automatic)
+                .accessibilityIdentifier("closed.forget")
         }
     }
-
 }
