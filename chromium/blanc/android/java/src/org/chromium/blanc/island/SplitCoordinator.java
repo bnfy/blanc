@@ -48,7 +48,7 @@ final class SplitCoordinator implements TabGrid.Splits {
     private final Runnable mRestore = this::tryRestore;
     private @Nullable Pair mPair;
     private @Nullable Kept mKept;
-    private boolean mStarted;
+    private boolean mSettled;
     private int mTries;
     private int mGeneration;
 
@@ -59,6 +59,9 @@ final class SplitCoordinator implements TabGrid.Splits {
         mSelector = selector;
         mCallbacks = callbacks;
         mPaneMoved = paneMoved;
+        // Posted, so BlancTabKeeper has selected the tab it saved by then.
+        TabModelUtils.runOnTabStateInitialized(selector,
+                ready -> activity.getWindow().getDecorView().post(this::settled));
     }
 
     /** Where the main page is in the window while the pages are side by side, or null. */
@@ -95,7 +98,7 @@ final class SplitCoordinator implements TabGrid.Splits {
             return;
         }
         if (first == null || second == null || !canPair(first, second)) return;
-        mKept = null;
+        forgetKept();
         end();
         show(first, second, true, .5f);
     }
@@ -149,20 +152,40 @@ final class SplitCoordinator implements TabGrid.Splits {
             Pair pair = new Pair(active, other, first, pages, parent, margins, window, contents, tracker);
             mPair = pair;
             pair.attach(ratio);
+            forgetKept();
         });
     }
 
     void changed(@Nullable Tab current) {
         Pair pair = mPair;
         if (pair != null && (current != pair.active || mCallbacks.readerPage(current) != null)) end();
-        if (current == null) return;
-        if (!mStarted) {
-            mStarted = true;
-            mKept = sKept.remove(current.getId());
-        } else if (mKept != null && mKept.active() != current.getId()) {
-            mKept = null;
-        }
+        // Tabs leave one by one for the next window, which selects others here.
+        if (current == null || mSelector.isReparentingInProgress()) return;
+        if (!mSettled) claim(current);
+        else if (mKept != null && mKept.active() != current.getId()) forgetKept();
         restore();
+    }
+
+    // A new window can select another tab before the one it had, so a waiting split is looked for with each
+    // selection until the tabs have loaded.
+    private void claim(Tab current) {
+        Kept kept = sKept.remove(current.getId());
+        if (kept != null) mKept = kept;
+    }
+
+    private void settled() {
+        if (mSettled || mActivity.isDestroyed() || mSelector.isReparentingInProgress()) return;
+        mSettled = true;
+        Tab current = mSelector.getCurrentTab();
+        if (current == null) return;
+        claim(current);
+        if (mKept != null && mKept.active() != current.getId()) forgetKept();
+        restore();
+    }
+
+    private void forgetKept() {
+        mKept = null;
+        mActivity.getWindow().getDecorView().removeCallbacks(mRestore);
     }
 
     /** Brings back the split this window had before it was rebuilt, once its tabs are here and shown. */
@@ -176,8 +199,7 @@ final class SplitCoordinator implements TabGrid.Splits {
         Kept kept = mKept;
         View decor = mActivity.getWindow().getDecorView();
         decor.removeCallbacks(mRestore);
-        if (mPair != null) mKept = null;
-        if (kept == null || mPair != null || mActivity.isFinishing() || mActivity.isDestroyed()) return;
+        if (kept == null || mPair != null || mSelector.isReparentingInProgress() || mActivity.isFinishing() || mActivity.isDestroyed()) return;
         Tab active = mSelector.getTabById(kept.active());
         Tab other = mSelector.getTabById(kept.other());
         if (active != null && other != null && mSelector.getCurrentTab() == active
@@ -188,8 +210,10 @@ final class SplitCoordinator implements TabGrid.Splits {
     }
 
     void destroy() {
-        mKept = null;
         end();
+        // Rebuilt again before the split was back: it waits for the next window.
+        if (mKept != null && mSelector.isReparentingInProgress()) sKept.put(mKept.active(), mKept);
+        forgetKept();
     }
 
     void appearanceChanged() {

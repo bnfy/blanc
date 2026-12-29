@@ -173,9 +173,14 @@ async function main(argv) {
       await focusOther(); await both();
     });
     await check('dark mode and back keeps the split, its sides and its divider', async () => {
+      // The lower page is the main one and the divider is off the middle, so neither comes back by default.
+      const start = (await both()).panes;
+      if (start[0].top < start[1].top) await focusOther();
       const at = center(must(divider(), 'no divider'));
       adb('shell', 'input', 'swipe', ...at, at[0], String(Number(at[1]) + 150), '500'); await sleep(1000);
       const before = await both(), height = seen.get(before.main).height, top = before.panes[0].top;
+      must(top > before.panes[1].top, 'the main page is not the lower one');
+      must(seen.get(before.other).height - height > 40, 'the divider is still in the middle');
       try {
         for (const night of ['yes', 'no']) {
           adb('shell', 'cmd', 'uimode', 'night', night); await sleep(4000);
@@ -183,6 +188,10 @@ async function main(argv) {
           must(after.main === before.main && after.panes[0].top === top, `the pages traded places with night ${night}`);
           must(Math.abs(seen.get(after.main).height - height) < 4, `the divider moved with night ${night}`);
         }
+        // The window is rebuilt again before the split is back.
+        for (const night of ['yes', 'no', 'yes', 'no']) { adb('shell', 'cmd', 'uimode', 'night', night); await sleep(500); }
+        await sleep(4000);
+        must((await both()).main === before.main, 'the pages traded places after quick changes');
       } finally { adb('shell', 'cmd', 'uimode', 'night', 'no'); }
       await focusOther(); await both();
     });

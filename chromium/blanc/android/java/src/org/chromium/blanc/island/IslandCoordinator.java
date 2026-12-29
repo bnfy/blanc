@@ -109,6 +109,7 @@ public final class IslandCoordinator {
     private final SplitCoordinator mSplit;
     private final Runnable mFollowPane = this::followPane;
     private @Nullable Rect mPane;
+    private int mPaneWindow;
     private @Nullable Animator mPaneSlide;
     private final PagePinch mPinch = new PagePinch();
     private final NullableObservableSupplier<Tab> mActiveTab;
@@ -786,7 +787,10 @@ public final class IslandCoordinator {
     /** Side by side, the Island belongs to the main page, so it sits over that one and not the seam. */
     private void followPane() {
         Rect pane = mSplit.mainPane();
-        if (Objects.equals(pane, mPane)) return;
+        // The margins depend on the window's width too: the left page can stay put while the window narrows.
+        int window = mView.getParent() instanceof View content ? content.getWidth() : 0;
+        if (Objects.equals(pane, mPane) && (pane == null || window == mPaneWindow)) return;
+        mPaneWindow = window;
         FrameLayout.LayoutParams lp = (FrameLayout.LayoutParams) mView.getLayoutParams();
         int before = lp.leftMargin - lp.rightMargin;
         mPane = pane;
