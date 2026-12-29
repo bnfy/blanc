@@ -33,7 +33,7 @@ const shipIt = path.join(os.userInfo().homedir, 'Library', 'Caches', 'me.bnfy.bo
 function clearShipIt() {
   let target = '';
   try { target = execFileSync('/usr/bin/plutil', ['-extract', 'targetBundleURL', 'raw', path.join(shipIt, 'ShipItState.plist')], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }); } catch { /* no state */ }
-  if (target.includes(`/${path.basename(root)}/`)) fs.rmSync(shipIt, { recursive: true, force: true });
+  if (target.includes(`/${path.basename(root)}/`)) fs.rmSync(shipIt, { recursive: true, force: true, maxRetries: 10, retryDelay: 500 }); // it may still be writing
   else try { fs.rmdirSync(shipIt); } catch { /* absent, or someone else's */ }
 }
 const root = fs.mkdtempSync(path.join(os.tmpdir(), 'blanc-2-offer-smoke-'));
@@ -88,7 +88,9 @@ async function start({ place = 0, ...change }) {
   execFileSync('/usr/bin/ditto', [blanc1, copy]);
   app = await launchPackagedOverCdp({
     executablePath: path.join(copy, 'Contents', 'MacOS', plist(copy, 'CFBundleExecutable')),
-    args: [`--user-data-dir=${profile}`],
+    // This home has no keychain. macOS would ask about that in a window of its
+    // own, which keeps Blanc from closing.
+    args: [`--user-data-dir=${profile}`, '--use-mock-keychain'],
     env: {
       ...process.env, HOME: home, BLANC_TEST: '0',
       BLANC_UPDATE_CHANNEL: 'staging', BLANC_UPDATE_STAGING_URL: `${origin}/feed/`, BLANC_UPDATE_STAGING_ALLOW_HTTP: '1',
