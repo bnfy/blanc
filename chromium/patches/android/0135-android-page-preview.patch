@@ -1,10 +1,11 @@
 diff -ruN a/chrome/browser/ui/android/ephemeraltab/BUILD.gn b/chrome/browser/ui/android/ephemeraltab/BUILD.gn
 --- a/chrome/browser/ui/android/ephemeraltab/BUILD.gn
 +++ b/chrome/browser/ui/android/ephemeraltab/BUILD.gn
-@@ -16,6 +16,7 @@
+@@ -16,6 +16,8 @@
      ":java_resources",
      "//base:base_java",
      "//base/version_info/android:version_constants_java",
++    "//blanc/android:island_java",
 +    "//blanc/android:island_view_java",
      "//chrome/browser/actor/android:java",
      "//chrome/browser/android/content:java",
