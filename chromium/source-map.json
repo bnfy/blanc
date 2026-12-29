@@ -318,7 +318,7 @@
     "blanc/android/java/src/org/chromium/blanc/island/PagePinchBridge.java": "5451e1848d6bcc3b98c32845fb9652f39dca8e604d48f65e4c756cf9322cd638",
     "blanc/android/java/src/org/chromium/blanc/island/PagePreviewStyle.java": "d5aacecd9a77ea20f27c5426b158ec9e4e1484a1d50cce348e1cc57092d34da2",
     "blanc/android/java/src/org/chromium/blanc/island/SplitCoordinator.java": "4e61eac2b57ba4a9e53432b845a0f472d8adc1fd9120ad55ea0e26898ec7fd5d",
-    "blanc/android/java/src/org/chromium/blanc/island/SplitLayout.java": "977dbec6f4378bd1decf7b39007e99f9987226cc880790c30afd9da79fa5635f",
+    "blanc/android/java/src/org/chromium/blanc/island/SplitLayout.java": "149fb1ed7dcc7a03a9abac86b8b085807dcaa8b539bcb5c8e4c6e00c57b526cc",
     "blanc/android/java/src/org/chromium/blanc/island/TabAppearance.java": "cfd923d4592f3e74a91f16236d9c7e0ca65681f87a01bbe087718e26dda98926",
     "blanc/android/java/src/org/chromium/blanc/island/TextWrapBridge.java": "150bdc94fd19e16f7d9e97fcfec922ecacf6a598324ff07496efa20f82e18a3a",
     "blanc/android/java/src/org/chromium/blanc/island/TopColor.java": "2f38925374a8dfc8b826fb54a19afa7a84d46ff2283ba218d426c08d5a79d408",

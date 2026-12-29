@@ -194,7 +194,7 @@ public final class SplitLayout extends FrameLayout {
     private void corner(Rect pane, ImageButton button, boolean site) {
         // Keep the page heading clear. Leave the Island a row when it floats below the page.
         boolean aboveSeam = pane.bottom < getHeight();
-        int inset = aboveSeam ? 24 : mIslandTop ? 12 : 76;
+        int inset = aboveSeam ? 24 : mIslandTop ? 12 : 86;
         int y = Math.max(pane.top + dp(8), pane.bottom - dp(48 + inset));
         int edge = pane.right - dp(12);
         if (site) place(mSite, edge - mSite.getMeasuredWidth(), y);
