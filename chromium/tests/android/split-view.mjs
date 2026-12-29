@@ -47,11 +47,13 @@ async function main(argv) {
   });
   await new Promise((resolve, reject) => { server.on('error', reject); server.listen(pages, '127.0.0.1', resolve); });
 
-  const dump = () => { adb('shell', 'uiautomator', 'dump', '--windows', '/sdcard/blanc-ui.xml'); return adb('shell', 'cat', '/sdcard/blanc-ui.xml'); };
+  // Every window, for the menus; only the app's own when gridSwipe() measures the screen.
+  const dump = (...windows) => { adb('shell', 'uiautomator', 'dump', ...windows, '/sdcard/blanc-ui.xml'); return adb('shell', 'cat', '/sdcard/blanc-ui.xml'); };
+  const all = () => dump('--windows');
   const shot = name => fs.writeFileSync(path.join(evidence, `${name}.png`), execFileSync('adb', ['exec-out', 'screencap', '-p'], {maxBuffer: 64 * 1024 * 1024}));
   const tap = async (bounds, problem, wait = 1500) => { adb('shell', 'input', 'tap', ...center(must(bounds, problem))); await sleep(wait); };
   const open = async id => { adb('shell', 'am', 'start', '-W', '-a', 'android.intent.action.VIEW', '-d', `http://${id}.localhost:${PORT}/${id}`, '-p', PACKAGE); await sleep(1500); };
-  const divider = () => labelled(dump(), 'Resize panes');
+  const divider = () => labelled(all(), 'Resize panes');
   // adb blocks this process, so the pages' reports arrive only while it sleeps.
   const drawing = async id => {
     await sleep(600);
@@ -64,7 +66,7 @@ async function main(argv) {
   };
   // Both pages draw, and each one's size is its pane's.
   const both = async () => {
-    const xml = dump(), pane = must(labelled(xml, 'Web View'), 'no main page'), other = must(/content-desc="([abc])\.localhost, Split View pane"/.exec(xml), 'the split is gone')[1];
+    const xml = all(), pane = must(labelled(xml, 'Web View'), 'no main page'), other = must(/content-desc="([abc])\.localhost, Split View pane"/.exec(xml), 'the split is gone')[1];
     const second = labelled(xml, `${other}.localhost, Split View pane`), main = /text="([abc])\.localhost/.exec(xml.slice(xml.indexOf('blanc_island_domain') - 200))[1];
     for (const [id, b] of [[main, pane], [other, second]]) {
       const page = await drawing(id), width = (b.right - b.left) / density, height = (b.bottom - b.top) / density;
@@ -77,13 +79,13 @@ async function main(argv) {
     seen.clear();
     await open('a'); await sleep(1500); await open('b'); await open('c');
     adb('shell', 'input', 'swipe', ...must(gridSwipe(dump()), 'no Island'), '250'); await sleep(1500);
-    const at = center(must(labelled(dump(), 'Switch to Page C'), 'no card for page C'));
+    const at = center(must(labelled(all(), 'Switch to Page C'), 'no card for page C'));
     adb('shell', 'input', 'swipe', ...at, ...at, '1500'); await sleep(1000);
-    await tap(nodeBounds(dump(), {text: 'Split with'}), 'the menu has no Split with');
-    await tap(nodeBounds(dump(), {text: 'Page A · a.localhost'}), 'no page A to split with', 2500);
+    await tap(nodeBounds(all(), {text: 'Split with'}), 'the menu has no Split with');
+    await tap(nodeBounds(all(), {text: 'Page A · a.localhost'}), 'no page A to split with', 2500);
   };
   const focusOther = async () => {
-    const pane = must(labelled(dump(), 'a.localhost, Split View pane') ?? labelled(dump(), 'c.localhost, Split View pane'), 'the split is gone');
+    const pane = must(labelled(all(), 'a.localhost, Split View pane') ?? labelled(all(), 'c.localhost, Split View pane'), 'the split is gone');
     adb('shell', 'input', 'tap', String(pane.left + 200), String(pane.top + 300));
     await sleep(1200);
   };
@@ -139,7 +141,7 @@ async function main(argv) {
     await check('leaving the split keeps the page that stays drawing, full size', async () => {
       const {main, other} = await both();
       const half = seen.get(other).height;
-      await tap(labelled(dump(), `Remove from Split, ${main}.`), 'no way to leave the split', 2000);
+      await tap(labelled(all(), `Remove from Split, ${main}.`), 'no way to leave the split', 2000);
       must(!divider(), 'the split is still there');
       must((await drawing(other)).height > half * 1.5, 'the page kept its pane\'s height');
     });
