@@ -86,7 +86,7 @@ struct ContentView: View {
     /// lose it.
     private var isIslandTucked: Bool {
         // Never beside a split or a Glance, which leave the Island's band free.
-        guard manager.settingsStore.islandTucksOnScroll, manager.activeTab?.islandTucked == true,
+        guard manager.pageZoom == nil, manager.settingsStore.islandTucksOnScroll, manager.activeTab?.islandTucked == true,
               !voiceOverEnabled, shownSplit == nil, manager.glanceTab == nil else { return false }
         return !manager.isSpacesMenuPresented && !isPalettePanelOpen && manager.islandNotice == nil
             && manager.lastClosed == nil && manager.lastDeletedSpaceId == nil
@@ -187,15 +187,18 @@ struct ContentView: View {
         .overlay(alignment: islandAtTop ? .top : .bottom) {
             // Floats over every page. Tucked, it slides past the screen's edge
             // (or only fades, with Reduce Motion) and takes no touches.
-            islandContainer
-                .offset(y: isIslandTucked && !reduceMotion ? (islandAtTop ? -(islandHeight + 80) : islandHeight + 40) : 0)
-                // Barely there, not gone, while it's being dragged: a view at
-                // zero opacity would lose the finger.
-                .opacity(isIslandTucked && reduceMotion ? 0 : islandGoneForGrid ? (isLifting ? 0.01 : 0) : 1)
-                .allowsHitTesting(!isIslandTucked && islandTakesTouches)
-                .accessibilityHidden(showTabGrid)
-                .animation(.snappy(duration: 0.3), value: isIslandTucked)
+            if !manager.isFindVisible {
+                islandContainer
+                    .offset(y: isIslandTucked && !reduceMotion ? (islandAtTop ? -(islandHeight + 80) : islandHeight + 40) : 0)
+                    // Barely there, not gone, while it's being dragged: a view at
+                    // zero opacity would lose the finger.
+                    .opacity(isIslandTucked && reduceMotion ? 0 : islandGoneForGrid ? (isLifting ? 0.01 : 0) : 1)
+                    .allowsHitTesting(!isIslandTucked && islandTakesTouches)
+                    .accessibilityHidden(showTabGrid)
+                    .animation(.snappy(duration: 0.3), value: isIslandTucked)
+            }
         }
+        .task(id: manager.findInteraction) { await manager.followFindVisibility() }
         .overlay(alignment: islandAtTop ? .top : .bottom) {
             if manager.isSpacesMenuPresented { spacesMenu }
         }
@@ -322,9 +325,17 @@ struct ContentView: View {
     private var islandContainer: some View {
         VStack(spacing: 8) {
             if !islandAtTop { islandNotices }
-            islandPill.frame(maxWidth: 600)
+            if let zoom = manager.pageZoom {
+                pageZoomPill(zoom)
+            } else {
+                islandPill.frame(maxWidth: 600)
+            }
             if islandAtTop { islandNotices }
         }
+            .animation(reduceMotion ? nil : .snappy(duration: 0.22), value: manager.pageZoom != nil)
+            .onChange(of: manager.activeTab?.currentURL) { manager.pageZoom = nil }
+            .onChange(of: manager.activeTab?.reader != nil) { manager.pageZoom = nil }
+            .onChange(of: showTabGrid) { if showTabGrid { manager.pageZoom = nil } }
             .padding(.horizontal, 16)
             .padding(.vertical, 10)
             .frame(maxWidth: .infinity)
@@ -998,6 +1009,65 @@ struct ContentView: View {
         .animation(reduceMotion ? nil : Self.swipeSpring, value: buttons.forward)
     }
 
+    /// Keep the page readable while stepping through sizes. The percentage is also
+    /// the Actual Size button, with the same reset gesture at every zoom level.
+    private func pageZoomPill(_ level: Double) -> some View {
+        let percent = level.formatted(.percent.precision(.fractionLength(0)))
+        let shape = RoundedRectangle(cornerRadius: Self.islandCornerRadius, style: .continuous)
+        return HStack(spacing: 0) {
+            Button { manager.zoomActive(step: -1) } label: {
+                Image(icon: "minus.magnifyingglass").frame(width: 48, height: Self.islandHeight).pointerHighlight()
+            }
+            .disabled(level <= TabShortcuts.zoomLevels.first!)
+            .accessibilityLabel(SyncCopy.text("menu.zoomOut"))
+            .accessibilityIdentifier("zoom.out")
+            .islandLargeContent(SyncCopy.text("menu.zoomOut"), icon: "minus.magnifyingglass")
+            Button { manager.zoomActive(step: 0) } label: {
+                HStack(spacing: 5) {
+                    if level != 1 {
+                        Image(icon: "arrow.clockwise").font(.system(size: 14))
+                    }
+                    Text(percent)
+                        .blancFont(16, semibold: true)
+                        .monospacedDigit()
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.8)
+                }
+                .frame(width: 88, height: 32)
+                .background(islandStyle.text.opacity(0.09), in: Capsule())
+                .frame(height: Self.islandHeight)
+                .pointerHighlight()
+            }
+            .accessibilityLabel(SyncCopy.text("menu.actualSize"))
+            .accessibilityValue(percent)
+            .accessibilityIdentifier("zoom.reset")
+            .islandLargeContent(SyncCopy.text("menu.actualSize"), icon: "1.magnifyingglass")
+            Button { manager.zoomActive(step: 1) } label: {
+                Image(icon: "plus.magnifyingglass").frame(width: 48, height: Self.islandHeight).pointerHighlight()
+            }
+            .disabled(level >= TabShortcuts.zoomLevels.last!)
+            .accessibilityLabel(SyncCopy.text("menu.zoomIn"))
+            .accessibilityIdentifier("zoom.in")
+            .islandLargeContent(SyncCopy.text("menu.zoomIn"), icon: "plus.magnifyingglass")
+            Button { manager.pageZoom = nil } label: {
+                Image(icon: "checkmark")
+                    .foregroundStyle(islandStyle.raised)
+                    .frame(width: 36, height: 36)
+                    .background(islandStyle.text, in: RoundedRectangle(cornerRadius: 14))
+                    .frame(width: 44, height: Self.islandHeight)
+                    .pointerHighlight()
+            }
+            .keyboardShortcut(.cancelAction)
+            .accessibilityLabel(SettingsCopy.text("done"))
+            .accessibilityIdentifier("zoom.done")
+            .islandLargeContent(SettingsCopy.text("done"), icon: "checkmark")
+        }
+        .buttonStyle(.plain)
+        .foregroundStyle(islandStyle.text)
+        .font(.system(size: 19, weight: .medium))
+        .islandSurface(islandStyle, in: shape)
+    }
+
     private var reloadButton: some View {
         Button { manager.activeTab?.reload() } label: {
             Image(icon: "arrow.clockwise")
@@ -1054,20 +1124,18 @@ struct ContentView: View {
         func action(_ key: String, _ symbol: String, _ run: @escaping () -> Void) -> UIAction {
             UIAction(title: SyncCopy.text(key), image: UIImage.icon(symbol)) { _ in run() }
         }
-        // Reload, Share and Copy Link; Find, Reader and Page Zoom; and All Tabs,
-        // New Private Tab and Settings each share a row, as Safari's menu does: one per
-        // line, with All Tabs and Reader added, the menu outgrew a small
-        // iPhone and its last rows scrolled out of reach.
-        let rows: [[IslandMenuItem]] = [[.reload, .share, .copyLink], [.find, .reader(on: false), .reader(on: true), .pageZoom],
-                                        [.allTabs, .newPrivateTab, .settings]]
+        func tinted(_ image: UIImage?, active: Bool) -> UIImage? {
+            return active ? image?.withTintColor(UIColor(islandStyle.controlFill), renderingMode: .alwaysOriginal) : image
+        }
         let items = IslandMenu.items(for: tab, manager: manager)
         func element(_ item: IslandMenuItem) -> UIMenuElement? {
             switch item {
             case .closePrivateTab:
                 guard let tab else { return nil }
-                return UIMenu(options: .displayInline, children: [
-                    action("ios.island.closePrivateTab", "xmark.circle") { manager.closeTab(tab.id) },
-                ])
+                return UIAction(title: SyncCopy.text("ios.island.closePrivateTab"),
+                                image: UIImage.icon("xmark.circle"), attributes: .destructive) { _ in
+                    manager.closeTab(tab.id)
+                }
             case .customizeStartPage:
                 return action("newtab.customize.button", "slider.horizontal.3") { manager.customizeStartPage() }
             case .blocking(let on):
@@ -1075,7 +1143,7 @@ struct ContentView: View {
                 // every row of the menu for a checkmark column (owner, December 13, 2026).
                 guard let tab, let site = AdblockExceptions.host(for: tab.currentURL) else { return nil }
                 let toggle = UIAction(title: SyncCopy.text(on ? "ios.island.allowAds" : "ios.island.blockAds", ["site": site]),
-                                      image: UIImage.icon(on ? "shield" : "shield.slash")) { _ in
+                                      image: tinted(UIImage.icon(on ? "shield" : "shield.slash"), active: on)) { _ in
                     guard manager.activeTab === tab, manager.settingsStore.adblockEnabled,
                           AdblockExceptions.host(for: tab.currentURL) == site else { return }
                     manager.setSiteProtection(tab, on: !on)
@@ -1088,7 +1156,8 @@ struct ContentView: View {
                               children: [settings])
             case .favorite(let saved):
                 guard let tab else { return nil }
-                return action(saved ? "tabMenu.removeFavorite" : "tabMenu.saveFavorite", saved ? "heart.fill" : "heart") {
+                return UIAction(title: SyncCopy.text(saved ? "tabMenu.removeFavorite" : "tabMenu.saveFavorite"),
+                                image: tinted(UIImage.icon(saved ? "heart.fill" : "heart"), active: saved)) { _ in
                     manager.toggleFavorite(tab)
                     // Said, as Copy Link is: the menu closes with nothing on the page changed.
                     Feedback.tap()
@@ -1120,7 +1189,7 @@ struct ContentView: View {
             case .find:
                 return action("menu.findInPage", "magnifyingglass") { manager.presentFind() }
             case .reader(let on):
-                return UIAction(title: ReaderCopy.text(on ? "reader.exit" : "reader.enter"), image: UIImage.icon("doc.text")) { _ in
+                return UIAction(title: ReaderCopy.text(on ? "reader.exit" : "reader.enter"), image: tinted(UIImage.icon("doc.text"), active: on)) { _ in
                     manager.toggleReaderMode()
                 }
             case .requestSite(let mobile):
@@ -1128,15 +1197,7 @@ struct ContentView: View {
                 return action(mobile ? "ios.menu.requestMobileSite" : "ios.menu.requestDesktopSite",
                               mobile ? "iphone" : "desktopcomputer") { manager.setMobileSite(tab, mobile: mobile) }
             case .pageZoom:
-                // The menu stays open, so a size can be stepped to.
-                func zoom(_ key: String, _ symbol: String, _ step: Int) -> UIAction {
-                    UIAction(title: SyncCopy.text(key), image: UIImage.icon(symbol),
-                             attributes: .keepsMenuPresented) { _ in manager.zoomActive(step: step) }
-                }
-                return UIMenu(title: SyncCopy.text("ios.island.pageZoom"), image: UIImage.icon("textformat.size"),
-                              children: [zoom("menu.zoomIn", "plus.magnifyingglass", 1),
-                                         zoom("menu.zoomOut", "minus.magnifyingglass", -1),
-                                         zoom("menu.actualSize", "1.magnifyingglass", 0)])
+                return action("ios.island.pageZoom", "textformat.size") { manager.showPageZoom() }
             case .desktopSite(let on):
                 guard let tab else { return nil }
                 return action(on ? "ios.island.mobileSite" : "ios.island.desktopSite", on ? "iphone" : "desktopcomputer") {
@@ -1159,19 +1220,16 @@ struct ContentView: View {
                 return action("menu.settings", "gearshape") { manager.showSettings() }
             }
         }
-        var elements: [UIMenuElement] = []
-        var placed: [[IslandMenuItem]] = []
-        for item in items {
-            guard let row = rows.first(where: { $0.contains(item) }) else {
-                if let one = element(item) { elements.append(one) }
-                continue
-            }
-            guard !placed.contains(row) else { continue }
-            placed.append(row)
-            elements.append(UIMenu(options: .displayInline, preferredElementSize: .medium,
-                                   children: items.filter { row.contains($0) }.compactMap(element)))
+        let groups = Dictionary(grouping: items, by: \.section)
+        return IslandMenuItem.Section.allCases.flatMap { section -> [UIMenuElement] in
+            let children = (groups[section] ?? []).compactMap(element)
+            // Protection already has its own section title. A subtitle on
+            // the toggle would also change its spoken action name.
+            guard !children.isEmpty, section != .protection else { return children }
+            // Up to three labeled controls per strip. Longer names keep a full row.
+            return [UIMenu(options: .displayInline, preferredElementSize: section.compact ? .medium : .large,
+                           children: children)]
         }
-        return elements
     }
 
     private func share(_ url: URL) {

@@ -4,6 +4,12 @@ import XCTest
 
 @MainActor
 final class GlanceEventTests: XCTestCase {
+    private final class Loaded: NSObject, WKNavigationDelegate {
+        let done: () -> Void
+        init(_ done: @escaping () -> Void) { self.done = done }
+        func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) { done() }
+    }
+
     func testWideCardKeepsButtonInstructionsAcrossReloads() async throws {
         let config = WKWebViewConfiguration()
         config.setURLSchemeHandler(BlancSchemeHandler(), forURLScheme: "blanc")
@@ -48,11 +54,17 @@ final class GlanceEventTests: XCTestCase {
             }
             """, injectionTime: .atDocumentStart, forMainFrameOnly: true))
         let view = WKWebView(frame: CGRect(x: 0, y: 0, width: 390, height: 700), configuration: config)
+        let finished = expectation(description: "The Glance page finished loading")
+        let loaded = Loaded { finished.fulfill() }
+        view.navigationDelegate = loaded
         view.load(URLRequest(url: TabsManager.glanceIntroURL))
-        for _ in 0..<100 {
-            if !view.isLoading, view.url == TabsManager.glanceIntroURL { break }
-            try await Task.sleep(for: .milliseconds(50))
+        // On a busy Mac the page's web process can take more than five seconds
+        // to start. Never go on without the page: the scripts below would run in
+        // the empty document and report a missing variable instead.
+        guard await XCTWaiter().fulfillment(of: [finished], timeout: 60) == .completed else {
+            return XCTFail("The Glance page did not finish loading in a minute")
         }
+        withExtendedLifetime(loaded) {} // the web view holds its delegate weakly
         let before = try await view.evaluateJavaScript("""
             delay === 1 && visible('.teaser') && !visible('.intro') && !visible('#night')
             """) as? Bool

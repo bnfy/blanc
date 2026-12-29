@@ -135,6 +135,22 @@ public final class SpacesController {
         return result;
     }
 
+    /**
+     * The name for This Phone saved as a Space: the name chosen for the phone in Sync, else its
+     * model. Never `thisPhoneLabel`, which would put two "This phone" rows in the Spaces menu.
+     * Leaves room in a Space name for the number saveThisPhone may add.
+     */
+    public static String thisPhoneSpaceName(
+            @Nullable String chosenName, @Nullable String model, String thisPhoneLabel) {
+        for (String candidate : new String[] {chosenName, model}) {
+            String name = candidate == null ? "" : candidate.trim();
+            if (name.isEmpty() || name.equalsIgnoreCase(thisPhoneLabel.trim())) continue;
+            int room = BlancSpaces.NAME_LIMIT - 3;
+            return name.length() > room ? name.substring(0, room).trim() : name;
+        }
+        return "Android";
+    }
+
     /** "Save This Phone as a Space": the tabs on show become a new Space, and stay on show. */
     public @Nullable String saveThisPhone(String base) {
         if (mLibrary.shownId != null) show(null);

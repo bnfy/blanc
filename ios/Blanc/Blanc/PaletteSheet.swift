@@ -293,7 +293,7 @@ struct PaletteSheet: View {
                     .pointerHighlight(cornerRadius: 15)
             }
             .contextMenu {
-                Button(SyncCopy.text("tabMenu.copyLink"), icon: "doc.on.doc") {
+                Button(SyncCopy.text("tabMenu.copyLink"), icon: "link") {
                     manager.copyLink(tab)
                     close()
                 }

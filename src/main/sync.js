@@ -304,24 +304,25 @@ async function resetRequestWindowForTest() {
  * for the fetch the next check asks for. So that pass runs now, with the window
  * freed until nothing waits or runs, and the window is freed once more. The
  * pass's own changes schedule another one a few seconds out; it is dropped, not
- * run, because a second pass in a row would take the account past the Worker's
+ * run (all along, since on a slow machine it can come due before the pass ends),
+ * because a second pass in a row would take the account past the Worker's
  * 30 GETs a minute (the next full pass is five minutes away, as on a device that
  * has run a while). Answers whether the device ended with nothing queued or
  * scheduled (not whether the pass succeeded: a failed one fails the scenario). */
 async function settleRequestsForTest() {
   const queue=getRequestQueue(),idle=()=>{const {waiting,running}=queue.status();return !waiting&&!running;};
   const pause=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+  const drop=()=>{clearTimeout(timer);timer=null;scheduledPass=false;};
   const deadline=performance.now()+30000;
   let passDone=true;
   if(scheduledPass){
-    clearTimeout(timer);timer=null;scheduledPass=false;passDone=false;
+    drop();passDone=false;
     withLocalProfile(DEFAULT_PROFILE_ID,()=>syncNow()).catch(()=>{}).finally(()=>{passDone=true;});
   }
-  while(performance.now()<deadline&&(!passDone||!idle())){queue.resetWindow();await pause(50);}
+  while(performance.now()<deadline&&(!passDone||!idle())){drop();queue.resetWindow();await pause(50);}
   // What the pass changed schedules the next one a moment later.
-  await pause(300);
-  clearTimeout(timer);timer=null;scheduledPass=false;
-  while(performance.now()<deadline&&!idle()){queue.resetWindow();await pause(50);}
+  for(let n=0;n<6;n++){await pause(50);drop();}
+  while(performance.now()<deadline&&!idle()){drop();queue.resetWindow();await pause(50);}
   queue.resetWindow();
   // A pass scheduled after the drop would run inside the measured interval.
   return passDone&&idle()&&!scheduledPass;

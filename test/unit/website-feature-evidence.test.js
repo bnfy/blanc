@@ -53,6 +53,7 @@ const arcWelcomeLedger = JSON.parse(read('docs/website-arc-welcome-claims.json')
 const compareLedger = JSON.parse(read('docs/website-compare-claims-2.0.0-beta.32.json'));
 const iphoneLedger = JSON.parse(read('docs/website-iphone-1.0-claims.json'));
 const spacesButtonLedger = JSON.parse(read('docs/website-spaces-button-claims.json'));
+const onePasswordGuideLedger = JSON.parse(read('docs/website-1password-guide-claims.json'));
 const ipadLedger = JSON.parse(read('docs/website-ipad-1.0.3-claims.json'));
 const familyLedger = JSON.parse(read('docs/website-family-homepage-claims.json'));
 const devicesLedger = JSON.parse(read('docs/website-homepage-devices-claims.json'));
@@ -78,7 +79,7 @@ const v152BentoLedger = JSON.parse(read('docs/website-features-bento-claims-v1.5
 const taglineLedger = JSON.parse(read('docs/website-tagline-retirement-2026-12-12.json'));
 const taglineLabels = file => taglineLedger.labels.filter(label => label.source === file).map(label => label.exactWording);
 const retiredInFile = new Set([...v152TrustLedger.retired, ...v152BentoLedger.retired, ...taglineLedger.retired, ...familyLedger.retired].map(({ source, exactWording }) => `${source}\n${exactWording}`));
-for (const record of [arc2Ledger, trust2Ledger, about2Ledger, media2Ledger, patron2Ledger, island2Ledger, shortcuts2Ledger, gestures2Ledger, glance2Ledger, reopen2Ledger, groups2Ledger, vertical2Ledger, quiet2Ledger, start2Ledger, spaces2Ledger, profiles2Ledger, sync2Ledger, blocking2Ledger, private2Ledger, security2Ledger, bangs2Ledger, ublockLedger]) {
+for (const record of [arc2Ledger, trust2Ledger, about2Ledger, media2Ledger, patron2Ledger, island2Ledger, shortcuts2Ledger, gestures2Ledger, glance2Ledger, reopen2Ledger, groups2Ledger, vertical2Ledger, quiet2Ledger, start2Ledger, spaces2Ledger, profiles2Ledger, sync2Ledger, blocking2Ledger, private2Ledger, security2Ledger, bangs2Ledger, ublockLedger, onePasswordGuideLedger]) {
   for (const text of record.retiredWording) retiredInFile.add(record.retiredFrom + '\n' + text);
 }
 // Retire only the old desktop wording replaced on the policy page.
@@ -211,12 +212,33 @@ test('the v1.15 claim ledger remains paired with its immutable release evidence'
 test('new guide benefit and qualification paragraphs remain covered by the exact-wording ledger', () => {
   for (const slug of ['start-page', 'glance', 'workspaces', 'profiles', 'reopen-closed-tabs', '1password']) {
     const file = `site/src/components/guides/${slug}.astro`;
-    const claims = new Set([...ledger.claims, ...v132Ledger.claims, ...v133Ledger.claims, ...v140Ledger.claims, ...v145Ledger.claims, ...spacesButtonLedger.claims].filter(claim => claim.source === file).map(claim => claim.exactWording));
+    const claims = new Set([...ledger.claims, ...v132Ledger.claims, ...v133Ledger.claims, ...v140Ledger.claims, ...v145Ledger.claims, ...spacesButtonLedger.claims, ...onePasswordGuideLedger.claims].filter(claim => claim.source === file).map(claim => claim.exactWording));
     for (const match of read(file).matchAll(/<(h[123]|p|figcaption)\b[^>]*>([\s\S]*?)<\/\1>/g)) {
       const wording = normalize(match[2]);
       if (wording.length > 20) assert.ok(claims.has(wording), `${slug}: unrecorded wording: ${wording}`);
     }
   }
+});
+
+test('the 1Password guide names every Blanc 1 platform and sends Blanc 2 to the extension', () => {
+  const record = onePasswordGuideLedger;
+  const releases = { desktop: record, beta: record.beta };
+  for (const { publicRelease, sourceSha } of Object.values(releases)) {
+    assert.equal(execFileSync('git', ['rev-parse', `${publicRelease}^{commit}`], { cwd: root, encoding: 'utf8' }).trim(), sourceSha);
+  }
+  for (const claim of record.claims) {
+    assert.ok(normalize(read(claim.source)).includes(claim.exactWording), `${claim.id}: exact wording drifted`);
+    for (const key of claim.evidenceGroups) {
+      const group = record.evidenceGroups[key];
+      assert.ok(group.qualification);
+      assertEvidenceFiles(releases[group.release].publicRelease, group.evidence);
+    }
+  }
+  for (const wording of record.retiredWording) assert.ok(!normalize(read(record.retiredFrom)).includes(wording), wording);
+  const released = { exports: {} };
+  runInNewContext(execFileSync('git', ['show', `${record.publicRelease}:src/main/onepassword-availability.js`], { cwd: root, encoding: 'utf8' }), { module: released, process });
+  assert.deepEqual(['darwin', 'win32', 'linux'].map(released.exports.onePasswordAccelerator), ['Cmd+Alt+P', 'Ctrl+Shift+P', 'Ctrl+Shift+P']);
+  assert.equal(released.exports.isOnePasswordDeviceSupported({ platform: 'win32', runningUnderARM64Translation: true }), false);
 });
 
 test('search landing pages are fully covered by the exact-wording ledger and link their external sources', () => {

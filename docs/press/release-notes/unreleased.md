@@ -21,8 +21,15 @@ since then are below as they're recorded.
   could read `2026-12-25T21:14:34.173Z`. It now reads December 25, 2026, in
   your own format.
 
+- **Two unused scripts that antivirus apps flagged are gone.** The uBlock
+  Origin source files that come with Blanc included two scripts from other
+  projects that Avast, AVG and Kaspersky warned about. Blanc never ran them.
+
 ## Still open
 
+- **A scan of the finished installers** with Avast, AVG and Kaspersky. The
+  two changed source archives scanned clean in October 2026; no signed
+  installer has been scanned with them.
 - **Importing the exported file into Chrome, Safari and Firefox** by hand,
   and the real save dialog on macOS, Windows and Linux. Tests read the file
   back with Blanc's own importer.

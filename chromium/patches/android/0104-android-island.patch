@@ -363,11 +363,11 @@ diff -ruN a/chrome/android/java/src/org/chromium/chrome/browser/tabbed_mode/Tabb
 +                                mActivity, TabbedRootUiCoordinator.this::showBlancNotice);
 +                    }
 +
-+                    // Chromium's own zoom bar, which stays open while the size is stepped, as the
-+                    // iPhone's Page Zoom menu does.
++                    // Chromium inflates its own controls on first show.
 +                    @Override
 +                    public void pageZoom() {
 +                        handleMenuOrKeyboardAction(R.id.page_zoom_id, /* fromMenu= */ true);
++                        org.chromium.blanc.find.PageZoomStyle.apply(mActivity, tab.isIncognito());
 +                    }
 +
 +                    // As Chrome's own menu does it: the site is remembered and the page reloads.

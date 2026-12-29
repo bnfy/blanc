@@ -13,6 +13,53 @@ final class SunriseMenuUITests: XCTestCase {
     app.launch()
   }
 
+  func testFindOnPage() {
+    app.openIslandMenu()
+    let find = app.buttons["Find in Page"]
+    XCTAssertTrue(find.waitForExistence(timeout: 5))
+    for name in ["Copy Link", "Page Zoom", "Settings"] {
+      XCTAssertTrue(app.buttons[name].isHittable, name)
+    }
+    capture("Page Actions")
+    find.tap()
+    let field = app.searchFields.firstMatch
+    XCTAssertTrue(field.waitForExistence(timeout: 5))
+    field.typeText("domain")
+    XCTAssertTrue(app.buttons["island.menu"].waitForNonExistence(timeout: 3))
+    // The page may be offline. The navigator must dismiss in either case.
+    _ = app.staticTexts["find.resultLabel"].waitForExistence(timeout: 2)
+    capture("Find")
+    app.buttons["find.doneButton"].tap()
+    XCTAssertTrue(app.buttons["island.menu"].waitForExistence(timeout: 5))
+  }
+
+  func testPageZoomStepsAndResetsWithoutClosing() {
+    app.openIslandMenu()
+    let zoom = app.buttons["Page Zoom"]
+    XCTAssertTrue(zoom.waitForExistence(timeout: 5))
+    zoom.tap()
+    let increase = app.buttons["zoom.in"]
+    let reset = app.buttons["zoom.reset"]
+    XCTAssertTrue(increase.waitForExistence(timeout: 5))
+    increase.tap()
+    increase.tap()
+    XCTAssertEqual(reset.value as? String, "125%")
+    capture("Page Zoom")
+    app.buttons["zoom.out"].tap()
+    XCTAssertEqual(reset.value as? String, "110%")
+    reset.tap()
+    XCTAssertEqual(reset.value as? String, "100%")
+    app.buttons["zoom.done"].tap()
+    XCTAssertTrue(app.buttons["island.menu"].waitForExistence(timeout: 5))
+  }
+
+  private func capture(_ name: String) {
+    let shot = XCTAttachment(screenshot: app.screenshot())
+    shot.name = name
+    shot.lifetime = .keepAlways
+    add(shot)
+  }
+
   func testIslandFeedbackFollowsTheLatestAction() {
     for (action, result) in [("Save to Favorites", "Saved to Favorites"),
                              ("Copy Link", "Link copied"),

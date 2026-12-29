@@ -1,3 +1,4 @@
+import WebKit
 import XCTest
 @testable import Blanc
 
@@ -48,6 +49,27 @@ final class TabShortcutsTests: XCTestCase {
         m.closeTab(first); m.expireUndo()
         m.setActive(m.tabs[0].id)
         return m
+    }
+
+    func testZoomFollowsThePageAndResetsOnlyWhenAsked() throws {
+        let m = manager()
+        let first = try XCTUnwrap(m.activeTab)
+        m.showPageZoom()
+        XCTAssertEqual(m.pageZoom, 1)
+        m.zoomActive(step: 1)
+        m.zoomActive(step: 1)
+        XCTAssertEqual(m.pageZoom, 1.25)
+        m.cycleTab(by: 1)
+        XCTAssertNil(m.pageZoom)
+        m.showPageZoom()
+        XCTAssertEqual(m.pageZoom, 1)
+        m.setActive(first.id)
+        m.showPageZoom()
+        XCTAssertEqual(m.pageZoom, 1.25)
+        m.zoomActive(step: 0)
+        XCTAssertEqual(first.webView.pageZoom, 1)
+        m.openPalette()
+        XCTAssertNil(m.pageZoom)
     }
 
     func testNextAndPreviousTabWrap() {
