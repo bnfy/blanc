@@ -4,6 +4,7 @@ package org.chromium.blanc.sync;
 
 import android.app.Activity;
 import android.content.res.ColorStateList;
+import android.os.Build;
 import android.view.View;
 import android.widget.CheckBox;
 import android.widget.LinearLayout;
@@ -131,9 +132,16 @@ public final class SharedSpacesSheet {
                 mView.note(list, mView.localLimit());
             } else {
                 save.setOnClickListener(v -> {
-                    mError = spaces.saveThisPhone(mView.context.getString(R.string.blanc_spaces_this_phone)) == null
-                            ? mView.localLimit() : null;
-                    load();
+                    // The name arrives later, and a second tap would save a second Space.
+                    save.setEnabled(false);
+                    SyncedSpaces.ask("sync.status", "[]", status -> {
+                        // Only a chosen name: the one an Android phone publishes is always "Android".
+                        String chosen = status == null ? null : status.optString("deviceName", "");
+                        String name = SpacesController.thisPhoneSpaceName(
+                                chosen, Build.MODEL, mView.context.getString(R.string.blanc_spaces_this_phone));
+                        mError = spaces.saveThisPhone(name) == null ? mView.localLimit() : null;
+                        if (mView.dialog.isShowing()) load();
+                    });
                 });
             }
         }

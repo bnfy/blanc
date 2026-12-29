@@ -10,6 +10,7 @@ import static org.junit.Assert.assertTrue;
 
 import android.app.Activity;
 import android.app.Dialog;
+import android.os.Build;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.CheckBox;
@@ -55,6 +56,9 @@ public class SpaceSyncViewTest {
     private String mApply;
     private String mProjection = TABS;
     private boolean mReject;
+    private String mStatus = "{deviceName:'',deviceNamePublished:'Android'}";
+    private Runnable mHeldStatus;
+    private boolean mHoldStatus;
 
     @Before
     public void setUp() {
@@ -68,6 +72,12 @@ public class SpaceSyncViewTest {
 
             @Override
             public void call(String method, String args, Callback<String> done) {
+                if (method.equals("sync.status")) {
+                    Runnable reply = () -> done.onResult("{ok:true,value:" + mStatus + "}");
+                    if (mHoldStatus) mHeldStatus = reply;
+                    else reply.run();
+                    return;
+                }
                 String value = switch (method) {
                     case "spaces.preview" -> CHOICES;
                     case "spaces.previewSpace" -> mProjection;
@@ -118,6 +128,52 @@ public class SpaceSyncViewTest {
             if (view instanceof CheckBox box && box.getContentDescription().toString().startsWith(name + ",")) return box;
         }
         throw new AssertionError(name);
+    }
+
+    /** The real library and switcher, without opening web pages. */
+    private static BlancSpaces library() {
+        SpaceSwitcher.Tabs tabs = (SpaceSwitcher.Tabs) Proxy.newProxyInstance(
+                SpaceSwitcher.Tabs.class.getClassLoader(), new Class<?>[] {SpaceSwitcher.Tabs.class},
+                (proxy, method, args) -> {
+                    if (method.getReturnType() == List.class) return List.of();
+                    if (method.getReturnType() == String.class) return "";
+                    return method.getReturnType() == boolean.class ? Boolean.TRUE : null;
+                });
+        BlancSpaces library = new BlancSpaces();
+        SpacesController.setCurrent(new SpacesController(library, tabs));
+        return library;
+    }
+
+    private View savePhoneRow() {
+        View view = action(R.string.blanc_shared_spaces_save_this_phone);
+        while (!view.hasOnClickListeners()) view = (View) view.getParent();
+        return view;
+    }
+
+    @Test
+    public void savingThisPhoneUsesItsModelUntilANameIsChosen() {
+        BlancSpaces library = library();
+        new SharedSpacesSheet(mActivity, () -> {}).show();
+        savePhoneRow().performClick();
+        assertEquals(Build.MODEL, library.spaces.get(0).name);
+        SpacesController.current().show(null);
+        mStatus = "{deviceName:'Mira\\'s Pixel',deviceNamePublished:'Android'}";
+        new SharedSpacesSheet(mActivity, () -> {}).show();
+        savePhoneRow().performClick();
+        assertEquals("Mira's Pixel", library.spaces.get(1).name);
+    }
+
+    @Test
+    public void theSaveRowWaitsForThePhonesName() {
+        BlancSpaces library = library();
+        mHoldStatus = true;
+        new SharedSpacesSheet(mActivity, () -> {}).show();
+        View row = savePhoneRow();
+        row.performClick();
+        assertFalse(row.isEnabled());
+        assertTrue(library.spaces.isEmpty());
+        mHeldStatus.run();
+        assertEquals(1, library.spaces.size());
     }
 
     @Test
@@ -177,16 +233,7 @@ public class SpaceSyncViewTest {
 
     @Test
     public void bringingTabsKeepsGroupsAndPinsLocalAndReportsNameConflicts() throws JSONException {
-        // Exercise the real library and switcher without opening web pages.
-        SpaceSwitcher.Tabs tabs = (SpaceSwitcher.Tabs) Proxy.newProxyInstance(
-                SpaceSwitcher.Tabs.class.getClassLoader(), new Class<?>[] {SpaceSwitcher.Tabs.class},
-                (proxy, method, args) -> {
-                    if (method.getReturnType() == List.class) return List.of();
-                    if (method.getReturnType() == String.class) return "";
-                    return method.getReturnType() == boolean.class ? Boolean.TRUE : null;
-                });
-        BlancSpaces library = new BlancSpaces();
-        SpacesController.setCurrent(new SpacesController(library, tabs));
+        BlancSpaces library = library();
         new BringSpaceSheet(mActivity, new JSONObject(REMOTE)).show();
         action(R.string.blanc_bring_space_action_android).performClick();
         assertFalse(ShadowDialog.getLatestDialog().isShowing());
