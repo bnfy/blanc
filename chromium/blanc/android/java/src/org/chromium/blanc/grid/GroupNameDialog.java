@@ -55,6 +55,7 @@ final class GroupNameDialog {
         dot.setMarginEnd(inset / 2);
         row.addView(marker, dot);
         EditText field = new EditText(activity);
+        field.setTextAppearance(R.style.BlancTextBody);
         field.setSingleLine(true);
         field.setHint(R.string.blanc_group_menu_name_label);
         field.setText(initial);

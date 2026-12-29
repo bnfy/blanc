@@ -4,7 +4,6 @@ package org.chromium.blanc.island;
 
 import android.content.res.ColorStateList;
 import android.content.res.Configuration;
-import android.graphics.Typeface;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.InsetDrawable;
 import android.view.View;
@@ -31,10 +30,11 @@ public final class PagePreviewStyle {
         icon.setLayoutParams(tile);
 
         TextView title = toolbar.requireViewById(R.id.title);
-        title.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+        title.setTextAppearance(R.style.BlancTextLabel);
         title.setTextSize(16);
         TextView origin = toolbar.requireViewById(R.id.origin);
         origin.setTextSize(13);
+        origin.setTextAppearance(R.style.BlancTextBody);
 
         paint(toolbar, privateTab);
         IslandTheme.observe(toolbar, () -> paint(toolbar, privateTab));

@@ -96,7 +96,7 @@ struct SpacesCard: View {
             ForEach(remoteGroups, id: \.device) { group in
                 Divider().padding(.top, 4)
                 Text(SyncCopy.text("spaces.onDevice", ["device": group.device]))
-                    .blancFont(13, semibold: true)
+                    .blancFont(13, role: .section)
                     .foregroundStyle(style.secondary)
                     .padding(.top, 10)
                     .accessibilityIdentifier("spaces.device.\(group.device)")
@@ -122,13 +122,13 @@ struct SpacesCard: View {
             if editing && !manager.recentlyDeleted.isEmpty {
                 Divider().padding(.top, 4)
                 Text(SyncCopy.plural("ws.list.recentlyDeleted", count: manager.recentlyDeleted.count))
-                    .blancFont(13, semibold: true)
+                    .blancFont(13, role: .section)
                     .foregroundStyle(style.secondary)
                     .padding(.top, 10)
                 ForEach(manager.recentlyDeleted, id: \.space.id) { entry in
                     HStack(spacing: 12) {
                         SpaceTile(color: entry.space.color, symbol: entry.space.symbol, size: 38).opacity(0.6)
-                        Text(entry.space.name).blancFont(16).lineLimit(1)
+                        Text(entry.space.name).blancFont(16, role: .label).lineLimit(1)
                         Spacer(minLength: 0)
                         Button(SyncCopy.text("ws.recovery.restore")) { withAnimation { _ = manager.restoreDeleted(entry.space.id) } }
                             .blancFont(15, semibold: true)

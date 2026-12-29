@@ -4,7 +4,6 @@ package org.chromium.blanc.sync;
 
 import android.app.Activity;
 import android.content.Context;
-import android.graphics.Typeface;
 import android.text.format.DateUtils;
 import android.util.TypedValue;
 import android.view.ContextThemeWrapper;
@@ -86,7 +85,7 @@ public final class SharedSpacesUi implements SpacesCard.Marks {
                 link.setPaddingRelative(0, 0, 0, 0);
                 TextView name = link.findViewById(R.id.blanc_sync_row_title);
                 name.setText(row.optString("name"));
-                name.setTypeface(Typeface.DEFAULT_BOLD);
+                name.setTextAppearance(R.style.BlancTextAction);
                 name.setMaxLines(2);
                 int size = Math.round(30 * density);
                 LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(size, size);

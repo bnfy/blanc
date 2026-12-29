@@ -1062,8 +1062,7 @@ struct ContentView: View {
                         Image(icon: "arrow.clockwise").font(.system(size: 14))
                     }
                     Text(percent)
-                        .blancFont(16, semibold: true)
-                        .monospacedDigit()
+                        .blancFont(16, role: .count)
                         .lineLimit(1)
                         .minimumScaleFactor(0.8)
                 }

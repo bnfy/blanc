@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright 2026 Bananify Creative. MIT; see LICENSE. -->
+<!-- Use the same text appearances in layouts and dynamically bound rows.
+     Font families pin the axes so rebinding never drops the weight. Leave
+     sizes, colors and line limits to the existing mobile controls. -->
+<resources>
+    <style name="BlancTextBody" parent="">
+        <item name="android:fontFamily">@font/blanc_allo_body</item>
+        <item name="android:fontFeatureSettings">"'clig' 0, 'calt' 0"</item>
+        <item name="android:textStyle">normal</item>
+    </style>
+    <style name="BlancTextLabel" parent="BlancTextBody">
+        <item name="android:fontFamily">@font/blanc_allo_label</item>
+    </style>
+    <style name="BlancTextAction" parent="BlancTextBody">
+        <item name="android:fontFamily">@font/blanc_allo_action</item>
+    </style>
+    <style name="BlancTextSection" parent="BlancTextBody">
+        <item name="android:fontFamily">@font/blanc_allo_section</item>
+        <item name="android:fontFeatureSettings">"'clig' 0, 'calt' 0, 'ss01' 1, 'ss05' 1"</item>
+    </style>
+    <style name="BlancTextDisplay" parent="BlancTextSection">
+        <item name="android:fontFamily">@font/blanc_allo_display</item>
+    </style>
+    <style name="BlancTextCount" parent="BlancTextLabel">
+        <item name="android:fontFeatureSettings">"'clig' 0, 'calt' 0, 'tnum' 1"</item>
+    </style>
+    <style name="BlancTextCode" parent="BlancTextCount">
+        <item name="android:fontFeatureSettings">"'clig' 0, 'calt' 0, 'tnum' 1, 'zero' 1"</item>
+        <item name="android:letterSpacing">0.04</item>
+    </style>
+</resources>

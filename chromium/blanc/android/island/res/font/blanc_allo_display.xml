@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright 2026 Bananify Creative. MIT; see LICENSE. -->
+<font-family xmlns:android="http://schemas.android.com/apk/res/android">
+    <font
+        android:font="@font/blanc_allo_variable"
+        android:fontWeight="900"
+        android:fontVariationSettings="\'wght\' 900, \'ROND\' 10" />
+</font-family>

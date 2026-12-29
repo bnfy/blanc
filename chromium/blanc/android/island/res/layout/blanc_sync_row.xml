@@ -20,6 +20,7 @@
         android:orientation="vertical">
 
         <TextView
+            style="@style/BlancTextLabel"
             android:id="@+id/blanc_sync_row_title"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -27,6 +28,7 @@
             android:textSize="@dimen/blanc_sync_row_title_size" />
 
         <TextView
+            style="@style/BlancTextBody"
             android:id="@+id/blanc_sync_row_value"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"

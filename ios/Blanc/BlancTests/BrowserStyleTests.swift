@@ -63,17 +63,51 @@ final class BrowserStyleTests: XCTestCase {
         XCTAssertEqual(features(regular)["clig"], 0)
         XCTAssertEqual(features(regular)["calt"], 0)
         XCTAssertNil(features(regular)["tnum"])
-        XCTAssertEqual(axes(BrowserStyle.uiFont(17, semibold: true, traits: large))[AlloFont.wght], 600)
-        let display = BrowserStyle.uiFont(28, display: true, traits: large)
+        XCTAssertEqual(axes(BrowserStyle.uiFont(17, role: .action, traits: large))[AlloFont.wght], 600)
+        let display = BrowserStyle.uiFont(28, role: .display, traits: large)
         XCTAssertEqual(axes(display)[AlloFont.wght], 900)
         XCTAssertEqual(axes(display)[AlloFont.rond], 10)
-        XCTAssertEqual(features(BrowserStyle.uiFont(17, tabular: true, traits: large))["tnum"], 1)
+        XCTAssertEqual(features(BrowserStyle.uiFont(17, role: .count, traits: large))["tnum"], 1)
+    }
+
+    func testAlloRolesKeepMobileSizesAndSpecialFeaturesSeparate() {
+        let large = UITraitCollection(preferredContentSizeCategory: .large)
+        let roles: [(BlancTextRole, CGFloat, Double)] = [
+            (.display, 26, 900), (.section, 18, 700), (.action, 16, 600),
+            (.label, 17, 500), (.body, 15, 400), (.count, 12, 500), (.code, 32, 500)
+        ]
+        for (role, size, weight) in roles {
+            let font = BrowserStyle.uiFont(size, role: role, traits: large)
+            XCTAssertEqual(font.familyName, "Allo Variable")
+            XCTAssertEqual(font.pointSize, size, accuracy: 0.01)
+            XCTAssertEqual(axes(font)[AlloFont.wght], weight)
+            XCTAssertEqual(axes(font)[AlloFont.rond], role == .display ? 10 : 50)
+            let tags = features(font)
+            XCTAssertEqual(tags["clig"], 0)
+            XCTAssertEqual(tags["calt"], 0)
+            XCTAssertEqual(tags["ss01"], role == .display || role == .section ? 1 : nil)
+            XCTAssertEqual(tags["ss05"], tags["ss01"])
+            XCTAssertEqual(tags["tnum"], role == .code || role == .count ? 1 : nil)
+            XCTAssertEqual(tags["zero"], role == .code ? 1 : nil)
+        }
+    }
+
+    func testTabCountDigitsStayAlignedWhenTheNumberChanges() {
+        for category in [UIContentSizeCategory.large, .accessibilityLarge] {
+            let traits = UITraitCollection(preferredContentSizeCategory: category)
+            let font = BrowserStyle.uiFont(12, role: .count, relativeTo: .caption1, traits: traits)
+            func width(_ count: String) -> CGFloat {
+                (count as NSString).size(withAttributes: [.font: font]).width
+            }
+            XCTAssertEqual(width("11"), width("88"), accuracy: 0.01)
+            XCTAssertGreaterThan(width("10"), width("9"))
+        }
     }
 
     func testOpticalSizeFollowsThePointSize() {
         let large = UITraitCollection(preferredContentSizeCategory: .large)
         XCTAssertEqual(axes(BrowserStyle.uiFont(12, traits: large))[AlloFont.opsz], 12)
-        XCTAssertEqual(axes(BrowserStyle.uiFont(60, display: true, traits: large))[AlloFont.opsz], 32)
+        XCTAssertEqual(axes(BrowserStyle.uiFont(60, role: .display, traits: large))[AlloFont.opsz], 32)
     }
 
     func testUIFontScalesWithDynamicType() {
