@@ -190,9 +190,6 @@ public final class SplitLayout extends FrameLayout {
         measureExactly(mDivider, dp(mAcross ? 48 : 104), dp(mAcross ? 104 : 48));
         measureExactly(mLeave, dp(48), dp(48));
         measureExactly(mRemove, dp(48), dp(48));
-        mSite.measure(MeasureSpec.makeMeasureSpec(
-                Math.max(dp(48), Math.min(dp(264), mOther.width() - dp(24))), MeasureSpec.AT_MOST),
-                MeasureSpec.makeMeasureSpec(dp(48), MeasureSpec.EXACTLY));
     }
 
     private static void place(View view, int x, int y) {
@@ -225,7 +222,13 @@ public final class SplitLayout extends FrameLayout {
         int below = aboveSeam ? dp(24) : mBars.bottom + dp(mIslandTop ? 12 : ISLAND_ROW_DP);
         int y = Math.max(pane.top + dp(8), pane.bottom - dp(48) - below);
         int edge = pane.right - dp(12) - (pane.right < getWidth() ? 0 : mBars.right);
-        if (site) place(mSite, edge - mSite.getMeasuredWidth(), y);
+        if (site) {
+            // Measured here, once it's known how much of the page the system bars leave.
+            mSite.measure(MeasureSpec.makeMeasureSpec(
+                    Math.max(dp(48), Math.min(dp(264), edge - pane.left - dp(12))), MeasureSpec.AT_MOST),
+                    MeasureSpec.makeMeasureSpec(dp(48), MeasureSpec.EXACTLY));
+            place(mSite, edge - mSite.getMeasuredWidth(), y);
+        }
         place(button, edge - dp(48), y);
     }
 

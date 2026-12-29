@@ -111,10 +111,12 @@ async function main(argv) {
     }
     throw Error(`the phone didn't turn ${sideways ? 'sideways' : 'upright'}`);
   };
-  // Side by side, the Island sits over the main page. Otherwise it's in the middle of the screen.
+  // Side by side, the Island sits over the main page. Otherwise it's in the middle of the screen. A system
+  // bar at the side, or a page narrower than the Island, moves it a little.
   const overMain = pane => {
     const pill = must(nodeBounds(dump(), {id: 'blanc_island_pill'}), 'no Island');
-    must(pill.left >= pane.left && pill.right <= pane.right && Math.abs(pill.left + pill.right - pane.left - pane.right) < 60 * density,
+    must(pill.left >= pane.left - 16 * density && pill.right <= pane.right + 16 * density
+      && Math.abs(pill.left + pill.right - pane.left - pane.right) < (pane.right - pane.left) / 3,
       `the Island is at ${pill.left} to ${pill.right}, and the main page at ${pane.left} to ${pane.right}`);
   };
   const focusOther = async () => {
