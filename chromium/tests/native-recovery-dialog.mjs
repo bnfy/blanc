@@ -132,7 +132,9 @@ async function desktopMain(config, out, result) {
   // --blanc-blocker-assets (blocker_available.h); an empty folder there has no
   // bundle, so the blocker fails closed and the dialog opens.
   const noBundle = fs.mkdtempSync(path.join(os.tmpdir(), 'blanc-no-blocker-'));
-  const browser = spawn(config.executable, [`--user-data-dir=${profile}`, '--no-first-run', '--no-default-browser-check',
+  // The mock keychain: without it every run left macOS's password prompt on the
+  // Mac Studio's screen.
+  const browser = spawn(config.executable, [`--user-data-dir=${profile}`, '--no-first-run', '--no-default-browser-check', '--use-mock-keychain',
     `--blanc-blocker-assets=${noBundle}`, 'https://example.com/'], {stdio: ['ignore', browserLog, browserLog]});
   let exit = null;
   browser.on('exit', (code, signal) => { exit = {code, signal}; });
