@@ -42,6 +42,7 @@
     "patches/android/0132-android-x64-bundle-expectations.patch",
     "patches/android/0133-android-no-distiller-fonts.patch",
     "patches/android/0134-android-reader.patch",
-    "patches/android/0135-android-page-preview.patch"
+    "patches/android/0135-android-page-preview.patch",
+    "patches/android/0136-android-split-view.patch"
   ]
 }
