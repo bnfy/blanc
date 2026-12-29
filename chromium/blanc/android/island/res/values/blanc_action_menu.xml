@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright 2026 Bananify Creative. MIT; see LICENSE. -->
+<resources>
+    <style name="ThemeOverlay.Blanc.Actions" parent="">
+        <item name="android:popupMenuStyle">@style/Widget.Blanc.ActionMenu</item>
+        <item name="android:listPreferredItemPaddingStart">16dp</item>
+        <item name="android:listPreferredItemPaddingEnd">16dp</item>
+        <item name="android:dropDownListViewStyle">@style/Widget.Blanc.ActionList</item>
+        <item name="android:colorAccent">?attr/colorControlActivated</item>
+    </style>
+    <style name="Widget.Blanc.ActionList" parent="@android:style/Widget.Material.ListView.DropDown">
+        <item name="android:paddingVertical">6dp</item>
+    </style>
+    <style name="Widget.Blanc.ActionMenu" parent="@android:style/Widget.Material.PopupMenu">
+        <item name="android:popupBackground">@drawable/blanc_sync_card</item>
+        <item name="android:popupElevation">8dp</item>
+    </style>
+</resources>

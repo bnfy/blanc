@@ -1,8 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Copyright 2026 Bananify Creative. MIT; see LICENSE. -->
 <!-- The first-minute walkthrough: a card over the bottom of the screen, as Blanc for iPhone's
-     WalkthroughSheet. Each step fills the content and the actions; the close button shows past Welcome. -->
+     WalkthroughSheet. Each step fills the content and the actions; the close button shows past Welcome.
+     The scroll view keeps its content's height and gives way only when the card is too tall. -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:background="@drawable/blanc_walkthrough_sheet">
@@ -20,7 +22,8 @@
             android:id="@+id/blanc_walkthrough_scroll"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_weight="1">
+            android:layout_weight="1"
+            tools:ignore="InefficientWeight">
 
             <LinearLayout
                 android:id="@+id/blanc_walkthrough_content"

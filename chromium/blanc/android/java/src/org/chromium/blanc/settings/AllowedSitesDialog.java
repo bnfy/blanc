@@ -138,8 +138,9 @@ public final class AllowedSitesDialog {
     private void render() {
         mSites.removeAllViews();
         List<String> sites = mBackend.sites();
-        mTitle.setText(mTitle.getContext().getString(R.string.blanc_ios_settings_exceptions)
-                + " · " + NumberFormat.getIntegerInstance().format(sites.size()));
+        String title = mTitle.getContext().getString(R.string.blanc_ios_settings_exceptions)
+                + " · " + NumberFormat.getIntegerInstance().format(sites.size());
+        mTitle.setText(title);
         for (String host : sites) {
             View row = mInflater.inflate(R.layout.blanc_settings_allowed_site, mSites, false);
             TextView name = row.findViewById(R.id.blanc_allowed_host);

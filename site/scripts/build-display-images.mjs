@@ -63,7 +63,7 @@ const jobs = [
   { source: 'mail/screens/mac-hero-light.webp', output: 'mail/screens/mac-hero-light-1100.webp', width: 1100 },
   { source: 'mail/screens/iphone-inbox.webp', output: 'mail/screens/iphone-inbox-640.webp', width: 640 },
   { source: 'mail/screens/iphone-welcome.webp', output: 'mail/screens/iphone-welcome-640.webp', width: 640 },
-  // Keep the full-width Ink bar on iPhone. The Mailboxes and Vacation sheets cover it.
+  { source: 'mail/stories/shelf.webp', output: 'mail/stories/shelf-640.webp', width: 640 },
   ...['iphone-inbox-light', 'iphone-welcome-dark', 'iphone-mailboxes-dark', 'iphone-spaces-light', 'iphone-party', 'iphone-vacation'].map(name => ({
     source: `mail/screens/${name}.webp`,
     output: `mail/screens/${name}-640.webp`,

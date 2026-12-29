@@ -1,0 +1,30 @@
+diff --git a/chrome/android/java/src/org/chromium/chrome/browser/tabbed_mode/TabbedNavigationBarColorController.java b/chrome/android/java/src/org/chromium/chrome/browser/tabbed_mode/TabbedNavigationBarColorController.java
+index 22c4c3c..c81e0c7 100644
+--- a/chrome/android/java/src/org/chromium/chrome/browser/tabbed_mode/TabbedNavigationBarColorController.java
++++ b/chrome/android/java/src/org/chromium/chrome/browser/tabbed_mode/TabbedNavigationBarColorController.java
+@@ -45,6 +45,7 @@ import org.chromium.chrome.browser.tab.Tab;
+ import org.chromium.chrome.browser.tab.TabObserver;
+ import org.chromium.chrome.browser.tabmodel.TabModel;
+ import org.chromium.chrome.browser.tabmodel.TabModelSelector;
++import org.chromium.chrome.browser.theme.ThemeUtils;
+ import org.chromium.chrome.browser.ui.edge_to_edge.EdgeToEdgeController;
+ import org.chromium.chrome.browser.ui.edge_to_edge.EdgeToEdgeUtils;
+ import org.chromium.chrome.browser.ui.edge_to_edge.NavigationBarColorProvider;
+@@ -486,7 +487,7 @@ class TabbedNavigationBarColorController
+         } else if (useBottomAttachedUiColor()) {
+             return mBottomAttachedUiColor;
+         } else if (useActiveTabColor()) {
+-            return mActiveTab.getBackgroundColor();
++            return ThemeUtils.getBackgroundColor(mActiveTab);
+         } else {
+             return forceDarkNavigationBar
+                     ? mContext.getColor(R.color.toolbar_background_primary_dark)
+@@ -502,7 +503,7 @@ class TabbedNavigationBarColorController
+         } else if (!forceShowDivider && useBottomAttachedUiColor()) {
+             return mBottomAttachedUiColor;
+         } else if (!forceShowDivider && useActiveTabColor()) {
+-            return mActiveTab.getBackgroundColor();
++            return ThemeUtils.getBackgroundColor(mActiveTab);
+         } else {
+             return forceDarkNavigationBar
+                     ? mContext.getColor(R.color.bottom_system_nav_divider_color_light)

@@ -147,7 +147,6 @@
     <string name="blanc_tab_menu_send_to_device">Invia a dispositivo</string>
     <string name="blanc_ios_settings_connected">Connesso</string>
     <string name="blanc_ios_settings_not_connected">Non connesso</string>
-    <string name="blanc_ios_settings_status">Stato</string>
     <string name="blanc_ios_settings_account">Account</string>
     <string name="blanc_ios_settings_last_synced">Ultima sincronizzazione</string>
     <string name="blanc_ios_settings_pairing_code">Codice di abbinamento o recupero</string>
@@ -202,7 +201,6 @@
     <string name="blanc_shared_spaces_explanation">Condividi questi Spaces tra i dispositivi di questo account. Verranno sincronizzati schede aperte, nomi, gruppi e schede fissate.</string>
     <string name="blanc_shared_spaces_confirm">Attiva</string>
     <string name="blanc_shared_spaces_count">%1$s Spaces condivisi su %2$s</string>
-    <string name="blanc_shared_spaces_tabs">%1$s schede</string>
     <string name="blanc_shared_spaces_rejoin">Ricollega</string>
     <string name="blanc_shared_spaces_copy">Aggiungi come copia</string>
     <string name="blanc_shared_spaces_full">Questo Space è troppo grande. Dividilo prima in Spaces più piccoli.</string>
@@ -246,6 +244,8 @@
     <string name="blanc_android_settings_island_position">Posizione dell’Island</string>
     <string name="blanc_android_settings_island_position_bottom">In basso</string>
     <string name="blanc_android_settings_island_position_top">In alto</string>
+    <string name="blanc_android_settings_text_wrap">Adatta testo</string>
+    <string name="blanc_android_settings_text_wrap_help">Quando ingrandisci una pagina, il testo si adatta alla larghezza dello schermo, così non devi scorrere di lato per leggere. Alcuni siti possono apparire diversi mentre sono ingranditi.</string>
     <string name="blanc_android_settings_more">Altro</string>
     <string name="blanc_android_settings_open_source_licenses">Licenze open source</string>
     <string name="blanc_ios_settings_about">Informazioni su Blanc</string>

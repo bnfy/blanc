@@ -51,7 +51,8 @@
     "reader/reader.css",
     "reader/reader.html",
     "start/start-page-kickturn-night.png",
-    "start/start-page-kickturn.png"
+    "start/start-page-kickturn.png",
+    "text-wrap.js"
   ],
   "start": {
     "from": "blanc/island/pages",

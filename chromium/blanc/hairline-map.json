@@ -739,6 +739,96 @@
     "symbolSize": 24,
     "symbolColor": "#FFFFFFFF",
     "drawables": {
+      "blanc_action_shield": {
+        "what": "Android action menus, tinted by the active theme",
+        "icon": "shield-ban",
+        "size": 20,
+        "color": "#FF000000"
+      },
+      "blanc_action_shield_off": {
+        "what": "Android action menus, tinted by the active theme",
+        "icon": "shield",
+        "size": 20,
+        "color": "#FF000000"
+      },
+      "blanc_action_reload": {
+        "what": "Android action menus, tinted by the active theme",
+        "icon": "refresh",
+        "size": 20,
+        "color": "#FF000000"
+      },
+      "blanc_action_share": {
+        "what": "Android action menus, tinted by the active theme",
+        "icon": "upload",
+        "size": 20,
+        "color": "#FF000000"
+      },
+      "blanc_action_link": {
+        "what": "Android action menus, tinted by the active theme",
+        "icon": "link",
+        "size": 20,
+        "color": "#FF000000"
+      },
+      "blanc_action_zoom": {
+        "what": "Android action menus, tinted by the active theme",
+        "icon": "type",
+        "size": 20,
+        "color": "#FF000000"
+      },
+      "blanc_action_desktop": {
+        "what": "Android action menus, tinted by the active theme",
+        "icon": "monitor",
+        "size": 20,
+        "color": "#FF000000"
+      },
+      "blanc_action_group": {
+        "what": "Android action menus, tinted by the active theme",
+        "icon": "folder",
+        "size": 20,
+        "color": "#FF000000"
+      },
+      "blanc_action_mute": {
+        "what": "Android action menus, tinted by the active theme",
+        "icon": "volume-x",
+        "size": 20,
+        "color": "#FF000000"
+      },
+      "blanc_action_unmute": {
+        "what": "Android action menus, tinted by the active theme",
+        "icon": "volume",
+        "size": 20,
+        "color": "#FF000000"
+      },
+      "blanc_action_duplicate": {
+        "what": "Android action menus, tinted by the active theme",
+        "icon": "square-plus",
+        "size": 20,
+        "color": "#FF000000"
+      },
+      "blanc_action_split": {
+        "what": "Android action menus, tinted by the active theme",
+        "icon": "columns",
+        "size": 20,
+        "color": "#FF000000"
+      },
+      "blanc_action_color": {
+        "what": "Android action menus, tinted by the active theme",
+        "icon": "palette",
+        "size": 20,
+        "color": "#FF000000"
+      },
+      "blanc_action_close": {
+        "what": "Android action menus, tinted by the active theme",
+        "icon": "circle-x",
+        "size": 20,
+        "color": "#FF000000"
+      },
+      "blanc_action_heart": {
+        "what": "Android action menus, tinted by the active theme",
+        "icon": "heart",
+        "size": 20,
+        "color": "#FF000000"
+      },
       "blanc_find_chevron_up": {
         "what": "Find: the previous match; tinted by the find bar",
         "icon": "chevron-up",

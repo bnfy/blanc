@@ -56,17 +56,28 @@ test('a deploy refuses /mail while a capture is still pending', () => {
   assert.match(read('scripts/check-mail-captures.mjs'), /aria-label="Screenshot to come: /);
 });
 
-test('the iPhone inbox, Spaces, Stories and Ghost previews use the full-width Ink tab bar', async () => {
-  // The welcome screen has no tabs. Mailboxes and Vacation cover them with a sheet.
-  const screens = ['iphone-inbox', 'iphone-inbox-light', 'iphone-spaces-light', 'iphone-party'];
-  const files = screens.flatMap(name => [`screens/${name}.webp`, `screens/${name}-640.webp`]);
-  for (const file of [...files, 'stories/shelf.webp']) {
-    const data = await sharp(path.join(SITE, 'public/mail', file))
-      .resize(90, 180, { fit: 'fill' }).removeAlpha().raw().toBuffer();
-    // Sample both outer edges and the spaces between the three tab labels.
-    for (const x of [1, 30, 60, 88]) {
-      const pixel = (174 * 90 + x) * 3;
-      assert.ok(data.subarray(pixel, pixel + 3).every(value => Math.abs(value - 15) < 6), file);
+test('iPhone previews use the current device size and the floating Create button where the rail is visible', async () => {
+  // The Ghost selection replaces the rail. Mailboxes and Vacation cover it.
+  const rail = new Set(['screens/iphone-inbox', 'screens/iphone-inbox-light', 'screens/iphone-spaces-light', 'stories/shelf']);
+  const sources = [...rail, 'screens/iphone-party', 'screens/iphone-vacation', 'screens/iphone-mailboxes-dark',
+    'screens/iphone-welcome', 'screens/iphone-welcome-dark'];
+  for (const name of sources) {
+    for (const [suffix, width, height] of [['', 1206, 2622], ['-640', 640, 1391]]) {
+      const file = `${name}${suffix}.webp`;
+      const image = sharp(path.join(SITE, 'public/mail', file));
+      const info = await image.metadata();
+      assert.deepEqual([info.width, info.height], [width, height], file);
+      if (!rail.has(name)) continue;
+
+      // At half the iPhone's point size the white plus is centered at (168, 404).
+      // Sample the orange circle on both sides to distinguish it from the old toolbar.
+      const data = await image.resize(201, 437).removeAlpha().raw().toBuffer();
+      const pixel = (x) => data.subarray((404 * 201 + x) * 3, (404 * 201 + x + 1) * 3);
+      assert.ok(pixel(168).every(value => value > 200), `${file} is missing the Create plus`);
+      for (const x of [159, 176]) {
+        const [r, g, b] = pixel(x);
+        assert.ok(r > 200 && g < 150 && b < 100, `${file} is missing the Create circle`);
+      }
     }
   }
 });

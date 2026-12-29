@@ -21,6 +21,20 @@ hardware stays pending.
 
 ## Current work
 
+- **2026-12-29 — Android: a swipe down closes the open Island from anywhere, and Chrome's own bars never
+  show; unreleased.** The owner reported both on a Pixel. The panel closed only from a drag that began on
+  its address or button row; one from the list now closes it too, once the list is scrolled all the way
+  (`PanelDrag.fromList`; upward when the Island is at the top). Chrome's address bar, and on Android 2.0.0
+  its new bottom bar (Home, sparkle, tabs, menu), showed for about two seconds while the first page loaded
+  and stayed on a page that crashed: the HIDDEN delegate moves them away only once a page has drawn. The
+  bottom bar is off in Chromium's source, but builds compile in its field trial testing config, which
+  turns it on (`AndroidBottomBar` joins 0102's list). 0104 hides the toolbar's view and Chrome's loading
+  bar from the start, and the new 0137 gives the strip under the Island the page area's color, which was
+  black until a page reported one. Checked on an emulator with a Chromium 160 test build: a cold start
+  with a page, a killed renderer, and each way of closing the panel at the bottom and the top with twelve
+  tabs. 0138 stops the page's layers from drawing their own copy of that toolbar,
+  which came into view when the "No internet connection" strip slid in. Android lane: 38 patches,
+  82 files, 225 hunks.
 - **2026-12-28 — The blocker starts again after a slow start, on desktop too; unreleased.** On a busy
   Windows 11 on Arm VM, Blanc 2's first start left every page on "is blocked" (ERR_BLOCKED_BY_CLIENT)
   until it was reopened. The engine had 30 seconds to start, and desktop builds gave up for good
@@ -7345,6 +7359,23 @@ with its launch ping and the Start Page's top Island merged in. The nine accepta
 case failed on main as well: the A5b Start Page (#1506) shows the week's blocked count, not an On/Off state,
 and both still read the On/Off field it dropped. #1535 changed the tests; the reruns above are from that change
 on the same APK. Shared Spaces passed 6 of 6 with #1531, after failing on November 11 (A5a, above).
+
+### Text wrap (D41)
+
+Built December 29, 2026, unreleased. Settings → Appearance → **Text wrap**, off by default and kept on the
+phone: after a pinch or double-tap zoom settles, text wider than the screen wraps to it, the letter in the
+middle of the screen stays where it was, and zooming out or turning the setting off puts the page back.
+
+- **No new Chromium patch.** `blanc/android/browser/text_wrap.cc` hears the gestures `page_pinch_bridge.cc`
+  already watches (patch 0111) and runs `blanc/android/pages/text-wrap.js` in Reader Mode's isolated world.
+  A zoom Chromium makes itself, for a form field, wraps nothing.
+- **Left alone:** menus, buttons, code blocks, fixed and sticky parts, text being typed, frames and shadow roots.
+- **Checked on Chromium 160.0.8195.60 (debug x64, emulator):** Robolectric 1,286 of 1,286, and
+  `chromium/tests/android/text-wrap.mjs`: off, pinch, double tap, a form field, turning the phone, turning it
+  off, and Back to a page kept in memory, plus Wikipedia's desktop page, Hacker News, gnu.org, an essay on
+  paulgraham.com and MDN.
+- **Not checked:** a real phone and real fingers (the pinches are Chromium's own synthetic touches), TalkBack,
+  and a build on Chromium 159, which `main` pins.
 
 ### Reader Mode (F58)
 

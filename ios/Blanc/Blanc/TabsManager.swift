@@ -30,7 +30,10 @@ final class TabsManager {
     var startAppearance: StartAppearanceStore { services.startAppearance }
     var isPalettePresented = false {
         didSet {
-            if !isPalettePresented {
+            if isPalettePresented {
+                pageZoom = nil
+                closeFind()
+            } else {
                 paletteDraft = ""
                 paletteAddressCleared = false
             }
@@ -180,7 +183,11 @@ final class TabsManager {
         didSet {
             if !holdingWake, let tab = activeTab, tab.isQuiet { wake(tab) }
             // A tab switch ends a Glance (F34), as on desktop.
-            if activeTabId != oldValue { glanceTabId = nil }
+            if activeTabId != oldValue {
+                glanceTabId = nil
+                pageZoom = nil
+                closeFind()
+            }
         }
     }
     /// The addresses quiet tabs last woke at, newest last (a test seam).
@@ -1143,16 +1150,61 @@ final class TabsManager {
     }
     func openInBackground(typed text: String) { openInBackground(normalizer.normalize(text)) }
 
-    /// ⌘+, ⌘− and ⌘0 on the current page.
-    func zoomActive(step: Int) {
-        guard let webView = activeTab?.existingWebView else { return }
-        webView.pageZoom = TabShortcuts.zoom(from: Double(webView.pageZoom), step: step)
+    /// The Island shows this value only while editing. WebKit owns each page's zoom.
+    var pageZoom: Double?
+    private var zoomTarget: WKWebView? { activeTab?.reader?.webView ?? activeTab?.existingWebView }
+
+    func showPageZoom() {
+        guard let target = zoomTarget else { return }
+        pageZoom = Double(target.pageZoom)
     }
 
-    /// Find in Page on the current page, or its Reader view.
+    /// The Island and ⌘+, ⌘− and ⌘0 all act on the page on screen.
+    func zoomActive(step: Int) {
+        guard let target = zoomTarget else { return }
+        target.pageZoom = TabShortcuts.zoom(from: Double(target.pageZoom), step: step)
+        if pageZoom != nil { pageZoom = Double(target.pageZoom) }
+    }
+
+    /// Give the native Find navigator the Island's space, including with a hardware keyboard.
+    private(set) var isFindVisible = false
+    private(set) var findInteraction: UIFindInteraction?
+
+    private func closeFind() {
+        isFindVisible = false
+        findInteraction?.dismissFindNavigator()
+        findInteraction = nil
+    }
+
+    /// WebKit owns the delegate, including the Close and Escape actions. Its
+    /// navigator visibility is not observable. Only watch while Find is open.
+    func followFindVisibility() async {
+        guard let interaction = findInteraction else { return }
+        do {
+            // Keep the menu's presenting button mounted until UIKit hands focus
+            // to Find. Stop waiting if the page never accepts the request.
+            for _ in 0..<20 {
+                if interaction.isFindNavigatorVisible { break }
+                try await Task.sleep(for: .milliseconds(100))
+            }
+            guard !Task.isCancelled, findInteraction === interaction else { return }
+            isFindVisible = interaction.isFindNavigatorVisible
+            while interaction.isFindNavigatorVisible {
+                try await Task.sleep(for: .milliseconds(200))
+            }
+        } catch { return }
+        if findInteraction === interaction {
+            isFindVisible = false
+            findInteraction = nil
+        }
+    }
+
     func presentFind() {
-        guard let tab = activeTab else { return }
-        (tab.reader?.webView ?? tab.webView).findInteraction?.presentFindNavigator(showingReplace: false)
+        guard let tab = activeTab,
+              let interaction = (tab.reader?.webView ?? tab.webView).findInteraction else { return }
+        pageZoom = nil
+        findInteraction = interaction
+        interaction.presentFindNavigator(showingReplace: false)
     }
 
     // MARK: Glance (F34)

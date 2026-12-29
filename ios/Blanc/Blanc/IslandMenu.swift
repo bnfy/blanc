@@ -25,7 +25,7 @@ enum IslandMenuItem: Equatable {
     /// iPad only: Request Mobile Website, or Request Desktop Website on a
     /// site already asked for its phone layout.
     case requestSite(mobile: Bool)
-    /// Page Zoom ▸: Zoom In, Zoom Out and Actual Size.
+    /// Page Zoom opens the size controls in the Island.
     case pageZoom
     /// Request Desktop Website, or Request Mobile Website once it was asked for.
     case desktopSite(on: Bool)
@@ -40,6 +40,27 @@ enum IslandMenuItem: Equatable {
     case newPrivateTab
     /// Blanc's Settings, always last.
     case settings
+
+    // UIKit puts the first section nearest the mark, above or below the Island.
+    // Keep frequent page tools within reach even when a small menu scrolls.
+    enum Section: CaseIterable {
+        case privateTab, page, reading, library, protection, site, windows, browser
+
+        var compact: Bool { self == .page || self == .reading || self == .browser }
+    }
+
+    var section: Section {
+        switch self {
+        case .closePrivateTab: .privateTab
+        case .reload, .share, .copyLink: .page
+        case .find, .reader, .pageZoom: .reading
+        case .favorite, .send: .library
+        case .blocking, .blockingSettings: .protection
+        case .requestSite, .desktopSite: .site
+        case .glance, .closeGlance, .newTab, .customizeStartPage: .windows
+        case .allTabs, .newPrivateTab, .settings: .browser
+        }
+    }
 }
 
 /// The Island keeps the site, Back, Forward and New tab; everything else about the

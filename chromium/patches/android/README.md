@@ -24,7 +24,9 @@ in the lane file in its place. Numbering starts at 0101.
 - `0103-android-blanc-java.patch`: puts Blanc's own Java test binary
   (`//blanc/android:blanc_android_junit_tests`) in the root build.
 - `0104-android-island.patch`: hides Chrome's toolbar behind one HIDDEN
-  browser-controls delegate and creates Blanc's Island
+  browser-controls delegate, keeps its view invisible from the start (the
+  delegate only moves it away once a page has drawn), hides Chrome's loading bar
+  over the page (the Island has its own) and creates Blanc's Island
   (`//blanc/android:island_ui_java`) in `TabbedRootUiCoordinator`.
 - `0112-android-top-color.patch`: colors the status bar with what's drawn at the
   page's top, as Safari does: `ChromeTabbedActivity.getBaseStatusBarColor` asks
@@ -210,7 +212,25 @@ in the lane file in its place. Numbering starts at 0101.
   0112 and 0114) to the reader for the Island, its menu, the panel and Find. `TabImpl` and its
   `createTabContextMenuPopulatorFactory` are public here, so a held link in an article gets the tab's
   own link menu. `tests/android/reader.mjs` checks it on an emulator.
-
+- `0135-android-page-preview.patch`: Style the Preview page toolbar with the
+  Island palette when Chromium creates a preview. The preview profile decides
+  private colors. The native sheet still controls dragging, URL and security
+  updates, loading, closing and the reveal of Open in new tab.
+- `0136-android-split-view.patch`: Connect the tab grid to the window's Island
+  and link Chromium's ContentViewRenderView for the other tab in Split View.
+  The primary tab uses the normal page holder. Removing a pane keeps both
+  tabs open. No URLs or pair state are saved outside the tab model. Lint gets an
+  exception for that view's Android 15 calls, which Chromium runs only there.
+- `0137-android-navigation-bar-color.patch`: the strip behind the system's gesture bar takes the
+  page area's color (`ThemeUtils.getBackgroundColor`), as Chromium's own page area does. A page
+  that hasn't reported a color yet has none, and the strip showed black under the Island until it did.
+- `0138-android-no-toolbar-layer.patch`: the page's layers hold a drawn copy of Chrome's toolbar and
+  loading bar, which came into view when the "No internet connection" strip slid in. It's never drawn
+  in a tab (`TopToolbarOverlayMediator`); a Custom Tab, opened by another app, keeps its toolbar.
+- `0139-android-error-pages.patch`: top-level network errors use Blanc illustrations and Material
+  buttons above the Island. Chromium still supplies the localized diagnosis, details, reload and
+  offline saving actions. Tap the disconnected plug to reveal the usual offline game. Embedded
+  frames, chrome://dino and security warnings keep their own layouts.
 
 A Chromium file dropped from the lane keeps its applied edits in an existing
 checkout: restore it with `git checkout` there. A Blanc file the source drops or

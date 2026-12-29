@@ -495,7 +495,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "efe5fa22eba2a0c4978b0c17420f73836dac298433f4d29ae4bb4a097071ec3d"
+          "content": "22543fb05aff13eea4ace8ad20c577154b4f495f1df4918c62c7ab0de860f2b9"
         }
       ],
       "licenses": [
@@ -2048,14 +2048,14 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/tldts-core@7.6.9",
+      "bom-ref": "pkg:npm/tldts-core@7.6.10",
       "name": "tldts-core",
-      "version": "7.6.9",
+      "version": "7.6.10",
       "scope": "required",
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "660fc4f846b881daff2324ca45bea86484797b90e6b47671c1a6194ddd6b78ed3317af138261416c19559a67b0ce64feaa9159f54f6328a47f78b95385c0618d"
+          "content": "bf3831d7fc5f24f5cf7aaf42b109f5896bc0025c1188cbb2eb611750da3c4b181be53d811ca852b74b852e6c743824c8102652e6ac1a473d4876894ce149de44"
         }
       ],
       "licenses": [
@@ -2065,7 +2065,7 @@
           }
         }
       ],
-      "purl": "pkg:npm/tldts-core@7.6.9",
+      "purl": "pkg:npm/tldts-core@7.6.10",
       "properties": [
         {
           "name": "blanc:development",
@@ -2087,20 +2087,20 @@
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/tldts-core/-/tldts-core-7.6.9.tgz"
+          "url": "https://registry.npmjs.org/tldts-core/-/tldts-core-7.6.10.tgz"
         }
       ]
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/tldts-experimental@7.6.9",
+      "bom-ref": "pkg:npm/tldts-experimental@7.6.10",
       "name": "tldts-experimental",
-      "version": "7.6.9",
+      "version": "7.6.10",
       "scope": "required",
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "ed37c523db886952b663aa29f9f2cc355eb0d4380cc82c1e66428a9fd4142650c95ec80c251e408c3728079593f8cdf9576d6f849b2838ae34baa246ceadf539"
+          "content": "f476b666d5ef3e145f662f165d7ff6a022dc54413b3fc81746ee376f82cf3865589a7a17f46abf46489960b551cf280d6a8d1a63e731df354436c6aef4b15a97"
         }
       ],
       "licenses": [
@@ -2110,7 +2110,7 @@
           }
         }
       ],
-      "purl": "pkg:npm/tldts-experimental@7.6.9",
+      "purl": "pkg:npm/tldts-experimental@7.6.10",
       "properties": [
         {
           "name": "blanc:development",
@@ -2132,7 +2132,7 @@
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/tldts-experimental/-/tldts-experimental-7.6.9.tgz"
+          "url": "https://registry.npmjs.org/tldts-experimental/-/tldts-experimental-7.6.10.tgz"
         }
       ]
     },
@@ -2198,7 +2198,7 @@
         "pkg:npm/dompurify@3.5.1",
         "pkg:npm/electron-updater@6.8.11",
         "pkg:npm/electron@45.5.0",
-        "pkg:npm/tldts-experimental@7.6.9"
+        "pkg:npm/tldts-experimental@7.6.10"
       ]
     },
     {
@@ -2293,7 +2293,7 @@
       "dependsOn": [
         "pkg:npm/%40ghostery/adblocker-electron-preload@2.20.3",
         "pkg:npm/%40ghostery/adblocker@2.20.3",
-        "pkg:npm/tldts-experimental@7.6.9"
+        "pkg:npm/tldts-experimental@7.6.10"
       ]
     },
     {
@@ -2309,13 +2309,13 @@
         "pkg:npm/%40remusao/guess-url-type@2.1.0",
         "pkg:npm/%40remusao/small@2.1.0",
         "pkg:npm/%40remusao/smaz@2.2.0",
-        "pkg:npm/tldts-experimental@7.6.9"
+        "pkg:npm/tldts-experimental@7.6.10"
       ]
     },
     {
       "ref": "pkg:npm/%40ghostery/url-parser@1.3.1",
       "dependsOn": [
-        "pkg:npm/tldts-experimental@7.6.9"
+        "pkg:npm/tldts-experimental@7.6.10"
       ]
     },
     {
@@ -2449,13 +2449,13 @@
       "dependsOn": []
     },
     {
-      "ref": "pkg:npm/tldts-core@7.6.9",
+      "ref": "pkg:npm/tldts-core@7.6.10",
       "dependsOn": []
     },
     {
-      "ref": "pkg:npm/tldts-experimental@7.6.9",
+      "ref": "pkg:npm/tldts-experimental@7.6.10",
       "dependsOn": [
-        "pkg:npm/tldts-core@7.6.9"
+        "pkg:npm/tldts-core@7.6.10"
       ]
     },
     {

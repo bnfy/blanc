@@ -37,6 +37,10 @@ function sourceInputs(directory) {
     seen.add(member);
     sources.push({ path: member, url: component.url, sha256: component.sha256 });
   }
+  // ublock/** is packaged whole, so an archive nothing lists would ship too.
+  for (const { path: name } of enumerate(path.join(directory, 'sources'))) {
+    if (!seen.has('sources/' + name)) throw new Error('ubo-source-unlisted');
+  }
   return sources;
 }
 if (process.argv.includes('--write')) {

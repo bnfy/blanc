@@ -9,6 +9,27 @@ final class TabGridSwipeUITests: XCTestCase {
     start.press(forDuration: 0.05, thenDragTo: start.withOffset(CGVector(dx: 0, dy: -250)))
   }
 
+  func testSavedPairIsIdentifiableInTheGrid() {
+    continueAfterFailure = false
+    let app = XCUIApplication()
+    app.launchArguments = ["-BlancUITestSplit"]
+    app.launch()
+    let site = app.buttons["pill.palette"]
+    XCTAssertTrue(site.waitForExistence(timeout: 15))
+    openGrid(site)
+    let cards = app.buttons.matching(identifier: "tab.card")
+    XCTAssertTrue(cards.element(boundBy: 2).waitForExistence(timeout: 8))
+    let paired = cards.matching(NSPredicate(format: "value CONTAINS %@", "Split View"))
+    XCTAssertEqual(paired.count, 2)
+    let shot = XCTAttachment(screenshot: app.screenshot())
+    shot.name = "Saved pair"
+    shot.lifetime = .keepAlways
+    add(shot)
+    paired.element(boundBy: 1).tap()
+    XCTAssertTrue(site.waitForExistence(timeout: 8))
+    XCTAssertTrue(site.label.contains("example.org"))
+  }
+
   func testOverviewControlsReturnToThePageAndOpenBothKindsOfTab() {
     continueAfterFailure = false
     let app = XCUIApplication()

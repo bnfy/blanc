@@ -41,12 +41,11 @@ const { shots, variant = 'stage' } = Astro.props;
           <div class="mail-capture-pending" role="img" aria-label={`Screenshot to come: ${pending}`}>
             <span>{pending}</span>
           </div>
-        ) : name === 'shelf' ? (
-          <img src={mailImage('mail/stories/shelf.webp')} width={width} height={height} alt={alt} decoding="async" />
         ) : (
           [[name, alt], ...(nextName ? [[nextName, nextAlt]] : [])].map(([file, text], index) => {
-            const src = mailImage(`mail/screens/${file}.webp`);
-            const small = mailImage(`mail/screens/${file}-${displayWidth}.webp`);
+            const base = file === 'shelf' ? 'mail/stories/shelf' : `mail/screens/${file}`;
+            const src = mailImage(`${base}.webp`);
+            const small = mailImage(`${base}-${displayWidth}.webp`);
             return (
               <img
                 class={index === 1 ? 'mail-shot-next' : undefined}

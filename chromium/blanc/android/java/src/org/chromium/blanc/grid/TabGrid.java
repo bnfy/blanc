@@ -14,6 +14,7 @@ import android.graphics.Typeface;
 import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.GradientDrawable;
 import android.graphics.drawable.InsetDrawable;
+import android.net.Uri;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -23,6 +24,7 @@ import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.Menu;
 import android.view.MotionEvent;
+import android.view.SubMenu;
 import android.view.VelocityTracker;
 import android.view.View;
 import android.view.ViewGroup;
@@ -40,6 +42,7 @@ import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsControllerCompat;
 import androidx.core.widget.TextViewCompat;
 
+import org.chromium.blanc.island.ActionMenu;
 import org.chromium.blanc.island.IslandStyle;
 import org.chromium.blanc.island.IslandTheme;
 import org.chromium.blanc.island.IslandSwipe;
@@ -97,8 +100,18 @@ public final class TabGrid extends Dialog {
     }
 
     private static final String PAGES = "chrome://blanc/";
+    private static final int MOVE_GROUP = 1;
+    private static final int REMOVE_GROUP = 2;
     private static final int CLOSE_ACTION = R.id.blanc_grid_close_action;
 
+    /** The owning window supplies the live pair. A grid never stores another tab's page. */
+    public interface Splits {
+        void start(String first, String second);
+        boolean contains(String id);
+        void focus(String id);
+    }
+
+    private final @Nullable Splits mSplit;
     private final Activity mActivity;
     private final BlancTabs mTabs;
     private final Thumbnails mThumbnails;
@@ -124,11 +137,12 @@ public final class TabGrid extends Dialog {
     private final List<String> mTucked = new ArrayList<>();
     private final List<String> mHeadings = new ArrayList<>();
 
-    private TabGrid(Activity activity, BlancTabs tabs, Thumbnails thumbnails) {
+    private TabGrid(Activity activity, BlancTabs tabs, @Nullable Splits splits, Thumbnails thumbnails) {
         super(activity, android.R.style.Theme_DeviceDefault_NoActionBar);
         mActivity = activity;
         mTabs = tabs;
         mThumbnails = thumbnails;
+        mSplit = splits;
         Resources res = activity.getResources();
         mDensity = res.getDisplayMetrics().density;
         boolean dark = (res.getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK)
@@ -266,7 +280,11 @@ public final class TabGrid extends Dialog {
     }
 
     public static TabGrid show(Activity activity, BlancTabs tabs, Thumbnails thumbnails) {
-        TabGrid grid = new TabGrid(activity, tabs, thumbnails);
+        return show(activity, tabs, null, thumbnails);
+    }
+
+    public static TabGrid show(Activity activity, BlancTabs tabs, @Nullable Splits splits, Thumbnails thumbnails) {
+        TabGrid grid = new TabGrid(activity, tabs, splits, thumbnails);
         grid.show();
         return grid;
     }
@@ -485,15 +503,17 @@ public final class TabGrid extends Dialog {
     }
 
     private void groupMenu(View anchor, TabStore.Group group) {
-        PopupMenu popup = new PopupMenu(mActivity, anchor);
+        PopupMenu popup = ActionMenu.create(anchor, mStyle);
         Menu menu = popup.getMenu();
-        menu.add(R.string.blanc_group_menu_rename).setOnMenuItemClickListener(item -> {
+        ActionMenu.icon(menu.add(R.string.blanc_group_menu_rename),
+                R.drawable.blanc_spaces_pencil, mStyle.text).setOnMenuItemClickListener(item -> {
             GroupNameDialog.show(mActivity, mStyle, group.name,
                     group.color == null ? secondary() : Color.parseColor(group.color),
                     name -> renameGroup(group.id, name));
             return true;
         });
-        Menu colors = menu.addSubMenu(R.string.blanc_group_menu_color_label);
+        SubMenu colors = menu.addSubMenu(R.string.blanc_group_menu_color_label);
+        ActionMenu.icon(colors.getItem(), R.drawable.blanc_action_color, mStyle.text);
         colors.add(R.string.blanc_group_menu_color_none).setCheckable(true).setChecked(group.color == null)
                 .setOnMenuItemClickListener(item -> {
                     setGroupColor(group.id, null);
@@ -508,16 +528,19 @@ public final class TabGrid extends Dialog {
                     });
         }
         colors.setGroupCheckable(Menu.NONE, true, true);
-        menu.add(R.string.blanc_group_menu_new_tab).setOnMenuItemClickListener(item -> {
+        ActionMenu.icon(menu.add(R.string.blanc_group_menu_new_tab),
+                R.drawable.blanc_island_plus, mStyle.text).setOnMenuItemClickListener(item -> {
             mTabs.newTabInGroup(group.id);
             dismiss();
             return true;
         });
-        menu.add(R.string.blanc_group_menu_ungroup).setOnMenuItemClickListener(item -> {
+        ActionMenu.icon(menu.add(REMOVE_GROUP, Menu.NONE, Menu.NONE, R.string.blanc_group_menu_ungroup),
+                R.drawable.blanc_action_group, mStyle.text).setOnMenuItemClickListener(item -> {
             ungroup(group.id);
             return true;
         });
-        menu.add(R.string.blanc_group_menu_close).setOnMenuItemClickListener(item -> {
+        ActionMenu.icon(menu.add(REMOVE_GROUP, Menu.NONE, Menu.NONE, R.string.blanc_group_menu_close),
+                R.drawable.blanc_action_close, mStyle.text).setOnMenuItemClickListener(item -> {
             closeGroup(group.id);
             return true;
         });
@@ -627,10 +650,25 @@ public final class TabGrid extends Dialog {
         String domain = host(tab.url);
         if (!blanc && !domain.equals(title)) column.addView(text(domain, 12, secondary()));
 
-        picture.setContentDescription(mActivity.getString(R.string.blanc_ios_tabs_switch_to, title));
+        String description = mActivity.getString(R.string.blanc_ios_tabs_switch_to, title);
+        if (mSplit != null && mSplit.contains(tab.id)) {
+            ImageView paired = icon(R.drawable.blanc_action_split);
+            paired.setBackground(TabAppearance.surface(mStyle.raised, dp(16)));
+            paired.setPadding(dp(9), dp(6), dp(9), dp(6));
+            paired.setElevation(dp(2));
+            paired.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+            FrameLayout.LayoutParams badge = new FrameLayout.LayoutParams(
+                    dp(38), dp(32), Gravity.BOTTOM | Gravity.START);
+            badge.setMarginStart(dp(8));
+            badge.bottomMargin = dp(8);
+            picture.addView(paired, badge);
+            description = mActivity.getString(R.string.blanc_split_corner_label, description);
+        }
+        picture.setContentDescription(description);
         picture.setSelected(active);
         picture.setOnClickListener(v -> {
-            mTabs.select(tab.id);
+            if (mSplit != null && mSplit.contains(tab.id)) mSplit.focus(tab.id);
+            else mTabs.select(tab.id);
             dismiss();
         });
         picture.setOnLongClickListener(v -> {
@@ -657,27 +695,61 @@ public final class TabGrid extends Dialog {
         return column;
     }
 
+    private void addSplit(Menu menu, TabStore.Entry tab) {
+        Splits start = mSplit;
+        if (start == null || !webPage(tab)) return;
+        SubMenu partners = null;
+        for (TabStore.Entry other : mTabs.entries(tab.privateTab)) {
+            if (other.id.equals(tab.id) || other.privateTab != tab.privateTab || !webPage(other)) continue;
+            String domain = Uri.parse(other.url).getHost();
+            if (domain == null || domain.isEmpty()) continue;
+            if (partners == null) {
+                partners = menu.addSubMenu(R.string.blanc_tab_menu_split_with);
+                ActionMenu.icon(partners.getItem(), R.drawable.blanc_action_split, mStyle.text);
+            }
+            String label = other.title.isEmpty() || domain.equals(other.title)
+                    ? domain : other.title + " · " + domain;
+            partners.add(label).setOnMenuItemClickListener(item -> {
+                dismiss();
+                start.start(tab.id, other.id);
+                return true;
+            });
+        }
+    }
+
+    private static boolean webPage(TabStore.Entry entry) {
+        return entry.url.startsWith("https://") || entry.url.startsWith("http://");
+    }
+
     private void cardMenu(View anchor, TabStore.Entry tab) {
-        PopupMenu popup = new PopupMenu(mActivity, anchor);
+        PopupMenu popup = ActionMenu.create(anchor, mStyle);
         Menu menu = popup.getMenu();
-        menu.add(tab.pinned ? R.string.blanc_tab_menu_unpin : R.string.blanc_tab_menu_pin).setOnMenuItemClickListener(item -> {
+        ActionMenu.icon(menu.add(tab.pinned ? R.string.blanc_tab_menu_unpin : R.string.blanc_tab_menu_pin),
+                R.drawable.blanc_sync_pin, tab.pinned ? mStyle.accent : mStyle.text)
+                .setOnMenuItemClickListener(item -> {
             mTabs.setPinned(tab.id, !tab.pinned);
             render();
             return true;
         });
-        menu.add(tab.muted ? R.string.blanc_tab_menu_unmute : R.string.blanc_tab_menu_mute).setOnMenuItemClickListener(item -> {
+        ActionMenu.icon(menu.add(tab.muted ? R.string.blanc_tab_menu_unmute : R.string.blanc_tab_menu_mute),
+                tab.muted ? R.drawable.blanc_action_unmute : R.drawable.blanc_action_mute,
+                tab.muted ? mStyle.accent : mStyle.text)
+                .setOnMenuItemClickListener(item -> {
             mTabs.setMuted(tab.id, !tab.muted);
             render();
             return true;
         });
-        menu.add(R.string.blanc_tab_menu_duplicate).setOnMenuItemClickListener(item -> {
+        addSplit(menu, tab);
+        ActionMenu.icon(menu.add(R.string.blanc_tab_menu_duplicate), R.drawable.blanc_action_duplicate, mStyle.text)
+                .setOnMenuItemClickListener(item -> {
             mTabs.duplicate(tab.id);
             render();
             return true;
         });
         if (!tab.privateTab) {
             addMoveToSpace(menu, tab);
-            Menu groups = menu.addSubMenu(R.string.blanc_tab_menu_move_to_group);
+            SubMenu groups = menu.addSubMenu(MOVE_GROUP, Menu.NONE, Menu.NONE, R.string.blanc_tab_menu_move_to_group);
+            ActionMenu.icon(groups.getItem(), R.drawable.blanc_action_group, mStyle.text);
             groups.add(R.string.blanc_tab_menu_new_group).setOnMenuItemClickListener(item -> {
                 GroupNameDialog.show(mActivity, mStyle, "", secondary(), name -> {
                     try {
@@ -851,7 +923,8 @@ public final class TabGrid extends Dialog {
     private void addMoveToSpace(Menu menu, TabStore.Entry tab) {
         SpacesController spaces = SpacesController.current();
         if (spaces == null || tab.privateTab || mTabs.entries(false).size() < 2) return;
-        Menu move = menu.addSubMenu(R.string.blanc_tab_menu_move_to_space);
+        SubMenu move = menu.addSubMenu(MOVE_GROUP, Menu.NONE, Menu.NONE, R.string.blanc_tab_menu_move_to_space);
+        ActionMenu.icon(move.getItem(), R.drawable.blanc_spaces_glyph, mStyle.text);
         if (spaces.library().shownId != null) {
             move.add(R.string.blanc_spaces_this_phone).setOnMenuItemClickListener(item -> {
                 spaces.moveTab(tab.id, null);

@@ -39,41 +39,58 @@ public final class PanelDrag {
     }
 
     /**
+     * Whether a drag that began on the list is the sheet's: it goes toward the Island, more down or
+     * up than sideways (a row's own swipe), and the list had nothing left to scroll that way.
+     */
+    public static boolean fromList(float dx, float dy, boolean listAtEnd, boolean atTop) {
+        return listAtEnd && (atTop ? -dy : dy) > Math.abs(dx);
+    }
+
+    /**
      * Follows a vertical drag that starts on one of the sheet's handles (its search and action
-     * rows) and closes the sheet when {@link #closes} says so. The sheet's layout forwards its
-     * touches here from onInterceptTouchEvent and onTouchEvent.
+     * rows), or on its list when that is scrolled all the way ({@link #fromList}), as a sheet does
+     * elsewhere on Android, and closes the sheet when {@link #closes} says so. The sheet's layout
+     * forwards its touches here from onInterceptTouchEvent and onTouchEvent.
      */
     static final class Tracker {
         private final float mDensity;
         private final boolean mAtTop;
         private final Runnable mClose;
+        private final View mList;
         private final View[] mHandles;
+        private float mDownX;
         private float mDownY;
         private boolean mOnHandle;
+        private boolean mListAtEnd;
         private boolean mDragging;
         private @Nullable VelocityTracker mVelocity;
 
-        Tracker(float density, boolean atTop, Runnable close, View... handles) {
+        Tracker(float density, boolean atTop, Runnable close, View list, View... handles) {
             mDensity = density;
             mAtTop = atTop;
             mClose = close;
+            mList = list;
             mHandles = handles;
         }
 
-        /** Whether the sheet takes over this gesture: a vertical drag from a handle. */
+        /** Whether the sheet takes over this gesture: a vertical drag from a handle or the list. */
         boolean intercept(MotionEvent event) {
             switch (event.getActionMasked()) {
                 case MotionEvent.ACTION_DOWN:
+                    mDownX = event.getX();
                     mDownY = event.getY();
                     mOnHandle = onHandle(event.getY());
+                    mListAtEnd = !mList.canScrollVertically(mAtTop ? 1 : -1);
                     mDragging = false;
                     track(event);
                     return false;
                 case MotionEvent.ACTION_MOVE:
-                    if (!mOnHandle) return false;
                     track(event);
                     int slop = ViewConfiguration.get(mHandles[0].getContext()).getScaledTouchSlop();
-                    if (Math.abs(event.getY() - mDownY) > slop) mDragging = true;
+                    float dy = event.getY() - mDownY;
+                    if (Math.abs(dy) > slop && (mOnHandle || fromList(event.getX() - mDownX, dy, mListAtEnd, mAtTop))) {
+                        mDragging = true;
+                    }
                     return mDragging;
                 default:
                     reset();
@@ -83,9 +100,12 @@ public final class PanelDrag {
 
         /** Follows the drag it took over; on lifting, closes the sheet if it went far enough. */
         boolean touch(MotionEvent event) {
-            if (!mDragging) return false;
-            track(event);
             int action = event.getActionMasked();
+            if (!mDragging) {
+                // Between two buttons nothing else takes the touch, so the sheet is never asked to take it over.
+                return action == MotionEvent.ACTION_MOVE && intercept(event);
+            }
+            track(event);
             if (action == MotionEvent.ACTION_UP && mVelocity != null) {
                 mVelocity.computeCurrentVelocity(1000);
                 float dy = (event.getY() - mDownY) / mDensity;

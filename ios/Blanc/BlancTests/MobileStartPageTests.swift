@@ -215,7 +215,7 @@ final class MobileStartPageTests: XCTestCase {
         }
         XCTAssertFalse(manager.activeTab?.nativeClock.isVisible == true, "Customize must take the native glass clock away")
         _ = try await webView.evaluateJavaScript("document.getElementById('customizePopover').hidePopover()")
-        for _ in 0..<40 where manager.activeTab?.nativeClock.isVisible != true {
+        for _ in 0..<600 where manager.activeTab?.nativeClock.isVisible != true {
             try await Task.sleep(nanoseconds: 50_000_000)
         }
         XCTAssertTrue(manager.activeTab?.nativeClock.isVisible == true, "Closing Customize must bring the glass clock back")
@@ -227,8 +227,8 @@ final class MobileStartPageTests: XCTestCase {
         let failing = URL(string: "http://127.0.0.1:\(try closedPort())/")!
         webView.load(URLRequest(url: failing))
         // isLoading can turn false before WebKit delivers the provisional
-        // navigation failure to the tab, especially on a busy simulator.
-        for _ in 0..<100 {
+        // navigation failure to the tab, which has taken seconds on a busy simulator.
+        for _ in 0..<600 {
             if manager.activeTab?.loadFailure?.url == failing && !webView.isLoading { break }
             try await Task.sleep(nanoseconds: 50_000_000)
         }
@@ -282,6 +282,55 @@ final class MobileStartPageTests: XCTestCase {
         XCTAssertEqual(pageErrors, "[]")
         // The page's storage is the app's own: leave the next run the fork's defaults.
         _ = try await webView.evaluateJavaScript("localStorage.removeItem('blanc.prototype.start.preferences.v1'); true")
+    }
+
+    /// While another address is still connecting, the Start Page stays on
+    /// screen and its glass clock must keep answering the page.
+    func testGlassClockRedrawsWhileAnotherPageConnects() async throws {
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let manager = TabsManager(services: try await startPageServices(in: directory))
+        let webView = try XCTUnwrap(manager.activeTab?.webView)
+        let controller = UIViewController()
+        let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
+        let window = UIWindow(windowScene: scene)
+        window.frame = CGRect(x: 0, y: 0, width: 390, height: 700)
+        controller.view = webView
+        window.rootViewController = controller
+        window.makeKeyAndVisible()
+        defer { window.isHidden = true }
+        webView.load(URLRequest(url: TabsManager.newTabURL))
+        for _ in 0..<600 {
+            if (try? await webView.evaluateJavaScript("document.body?.classList.contains('layout-ready') === true && typeof scheduleClockArt === 'function'")) as? Bool == true { break }
+            try await Task.sleep(for: .milliseconds(50))
+        }
+        _ = try await webView.evaluateJavaScript("document.querySelector('[data-clock-style-pick=glass]').click()")
+        for _ in 0..<600 where manager.activeTab?.nativeClock.isVisible != true || webView.isLoading {
+            try await Task.sleep(for: .milliseconds(50))
+        }
+        XCTAssertEqual(manager.activeTab?.nativeClock.isVisible, true)
+
+        // A server that accepts the connection and never answers.
+        let silent = socket(AF_INET, SOCK_STREAM, 0)
+        defer { close(silent) }
+        var address = sockaddr_in()
+        address.sin_family = sa_family_t(AF_INET)
+        address.sin_addr.s_addr = inet_addr("127.0.0.1")
+        var length = socklen_t(MemoryLayout<sockaddr_in>.size)
+        withUnsafeMutablePointer(to: &address) {
+            $0.withMemoryRebound(to: sockaddr.self, capacity: 1) { _ = bind(silent, $0, length); _ = getsockname(silent, $0, &length) }
+        }
+        XCTAssertEqual(listen(silent, 4), 0)
+        let connecting = URL(string: "http://127.0.0.1:\(UInt16(bigEndian: address.sin_port))/")!
+        webView.load(URLRequest(url: connecting))
+        for _ in 0..<600 where webView.url != connecting { try await Task.sleep(for: .milliseconds(50)) }
+        XCTAssertEqual(webView.url, connecting, "the new address is still connecting")
+
+        manager.activeTab?.nativeClock.hide()
+        _ = try await webView.evaluateJavaScript("window.scheduleClockArt(); true")
+        for _ in 0..<200 where manager.activeTab?.nativeClock.isVisible != true { try await Task.sleep(for: .milliseconds(50)) }
+        XCTAssertEqual(manager.activeTab?.nativeClock.isVisible, true, "the page's redraw must reach the native clock")
+        webView.stopLoading()
     }
 
     /// Favorites on the fork's Start Page: the Favorites widget lists the

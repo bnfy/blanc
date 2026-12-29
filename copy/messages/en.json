@@ -6706,6 +6706,22 @@
     "message": "Page failed to load",
     "note": "Error page: browser tab title."
   },
+  "error.offline.title": {
+    "message": "You’re offline",
+    "note": "Mobile error page heading when the device is offline."
+  },
+  "error.offline.detail": {
+    "message": "Check your Wi-Fi or mobile data, then try again.",
+    "note": "Mobile error page advice when the device is offline."
+  },
+  "error.timeout.detail": {
+    "message": "The site took too long to respond. Try again in a moment.",
+    "note": "Mobile error page advice after a request times out."
+  },
+  "error.host.detail": {
+    "message": "Check the web address for a typo, then try again.",
+    "note": "Mobile error page advice when a host cannot be found."
+  },
   "error.title": {
     "message": "This page didn’t load",
     "note": "Error page: heading."
@@ -10487,6 +10503,16 @@
   "android.settings.islandPosition.bottom": {
     "message": "Bottom",
     "note": "Android Settings → Island position: the Island sits at the bottom of the screen."
+  },
+  "android.settings.textWrap": {
+    "message": "Text wrap",
+    "note": "Android Settings → Appearance: switch. After someone zooms into a web page, its text wraps to the width of the screen.",
+    "androidOnly": true
+  },
+  "android.settings.textWrapHelp": {
+    "message": "When you zoom in on a page, its text wraps to fit the screen, so you don’t have to scroll sideways to read. Some sites may look different while you’re zoomed in.",
+    "note": "Android Settings: the explanation under the Text wrap switch.",
+    "androidOnly": true
   },
   "android.settings.autofill.title": {
     "message": "Autofill passwords",

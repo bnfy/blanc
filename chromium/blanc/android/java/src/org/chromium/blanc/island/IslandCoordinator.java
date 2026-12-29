@@ -20,6 +20,7 @@ import androidx.core.view.WindowInsetsCompat;
 import org.chromium.base.Callback;
 import org.chromium.base.ContextUtils;
 import org.chromium.base.supplier.NullableObservableSupplier;
+import org.chromium.blanc.grid.TabGrid;
 import org.chromium.blanc.settings.SettingsStore;
 import org.chromium.blanc.settings.StartPageCustomize;
 import org.chromium.build.annotations.NullMarked;
@@ -98,6 +99,7 @@ public final class IslandCoordinator {
     private static final long SETTLE_MS = 350;
 
     private final Activity mActivity;
+    private final SplitCoordinator mSplit;
     private final PagePinch mPinch = new PagePinch();
     private final NullableObservableSupplier<Tab> mActiveTab;
     private final TabModelSelector mSelector;
@@ -259,6 +261,7 @@ public final class IslandCoordinator {
             @Nullable InsetObserver insets,
             Callbacks callbacks) {
         mActivity = activity;
+        mSplit = new SplitCoordinator(activity, selector, callbacks);
         PagePinchBridge.setListener(this::onPagePinch);
         mActiveTab = activeTab;
         mSelector = selector;
@@ -368,6 +371,7 @@ public final class IslandCoordinator {
                 };
         if (mInsets != null) mInsets.addObserver(mInsetObserver);
         ContextUtils.getAppSharedPreferences().registerOnSharedPreferenceChangeListener(mPositionChanged);
+        applyTextWrap();
         mActiveTab.addSyncObserverAndCall(mTabChanged);
         applyInsets();
     }
@@ -396,6 +400,7 @@ public final class IslandCoordinator {
 
     /** Reader Mode opened over the shown tab's page or closed: the Island follows what's on show. */
     public void pageChanged() {
+        mSplit.changed(mTab);
         Tab tab = mTab;
         if (mWebContents != page(tab)) {
             mTopColor.pageChanged();
@@ -426,7 +431,12 @@ public final class IslandCoordinator {
         return reader == TopColor.NONE ? mTopColor.colorFor(tab.getId()) : reader;
     }
 
+    public TabGrid.Splits splits() {
+        return mSplit;
+    }
+
     public void destroy() {
+        mSplit.end();
         PagePinchBridge.setListener(null);
         ContextUtils.getAppSharedPreferences().unregisterOnSharedPreferenceChangeListener(mPositionChanged);
         setTab(null);
@@ -441,6 +451,7 @@ public final class IslandCoordinator {
     }
 
     private void setTab(@Nullable Tab tab) {
+        mSplit.changed(tab);
         if (mTab == tab) return;
         if (mTab != null) mTab.removeObserver(mTabObserver);
         mTab = tab;
@@ -684,8 +695,17 @@ public final class IslandCoordinator {
         for (View button : buttons) button.setEnabled(enabled);
     }
 
+    private static void applyTextWrap() {
+        TextWrapBridge.setEnabled(new SettingsStore(ContextUtils.getAppSharedPreferences()).textWrap());
+    }
+
     private void onPositionChanged(@Nullable String key) {
+        if (SettingsStore.TEXT_WRAP_KEY.equals(key)) {
+            applyTextWrap();
+            return;
+        }
         if (SettingsStore.VISUAL_THEME_KEY.equals(key)) {
+            mSplit.appearanceChanged();
             refresh();
             IslandPositionBridge.onVisualThemeChanged();
             return;
@@ -695,6 +715,7 @@ public final class IslandCoordinator {
             return;
         }
         if (!POSITION_KEY.equals(key)) return;
+        mSplit.appearanceChanged();
         mView.animate().cancel();
         mView.setTranslationY(0);
         mView.setAlpha(1f);
@@ -726,7 +747,7 @@ public final class IslandCoordinator {
     private static final String HISTORY_PAGE = "chrome://blanc/history.html";
     private static final String FAVORITES_PAGE = "chrome://blanc/bookmarks.html";
 
-    private static IslandPosition position() {
+    static IslandPosition position() {
         return IslandPosition.fromSetting(
                 ContextUtils.getAppSharedPreferences().getString(POSITION_KEY, null));
     }

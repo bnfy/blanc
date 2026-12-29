@@ -25,6 +25,7 @@ import org.chromium.chrome.browser.tabmodel.TabModel;
 import org.chromium.chrome.browser.tabmodel.TabModelSelector;
 import org.chromium.chrome.browser.tabmodel.TabModelUtils;
 import org.chromium.content_public.browser.MediaSession;
+import org.chromium.content_public.browser.Visibility;
 import org.chromium.content_public.browser.WebContents;
 
 import java.util.ArrayList;
@@ -148,7 +149,9 @@ public final class BlancTabKeeper {
             WebContents contents = tab.getWebContents();
             QuietTabs.Candidate c = new QuietTabs.Candidate(String.valueOf(tab.getId()));
             c.lastShownMillis = tab.getTimestampMillis();
-            c.active = tab == active;
+            // A split's second tab is on screen even when it does not own the Island.
+            c.active = tab == active || (contents != null && !contents.isDestroyed()
+                    && contents.getVisibility() == Visibility.VISIBLE);
             c.loading = tab.isLoading();
             c.media = contents != null && MediaSession.fromWebContents(contents) != null
                     && MediaSession.fromWebContents(contents).isControllable();

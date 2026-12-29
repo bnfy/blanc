@@ -38,4 +38,18 @@ public class PanelDragTest {
         assertTrue(PanelDrag.closes(-60, -60, true));
         assertFalse(PanelDrag.closes(60, 60, true));
     }
+
+    @Test
+    public void aDragFromTheListIsTheSheetsOnlyWhenTheListCantScroll() {
+        assertTrue(PanelDrag.fromList(4, 30, true, false));
+        assertFalse(PanelDrag.fromList(4, 30, false, false));
+        assertFalse(PanelDrag.fromList(4, -30, true, false));
+        assertTrue(PanelDrag.fromList(4, -30, true, true));
+        assertFalse(PanelDrag.fromList(4, 30, true, true));
+    }
+
+    @Test
+    public void aRowsSidewaysSwipeIsNotTheSheets() {
+        assertFalse(PanelDrag.fromList(-40, 30, true, false));
+    }
 }
