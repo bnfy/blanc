@@ -25,6 +25,7 @@ run codecs node "$TREE/chromium/tests/android/codecs.mjs" --apk "$APK" --evidenc
 run reader node "$TREE/chromium/tests/android/reader.mjs" --apk "$APK" --evidence "$EVIDENCE/reader"
 run reader-off node "$TREE/chromium/tests/android/reader-off.mjs" --apk "$APK" --evidence "$EVIDENCE/reader-off"
 run text-wrap node "$TREE/chromium/tests/android/text-wrap.mjs" --apk "$APK" --evidence "$EVIDENCE/text-wrap"
+run split-view node "$TREE/chromium/tests/android/split-view.mjs" --apk "$APK" --evidence "$EVIDENCE/split-view"
 # A5b's Start Page checks, which the A5a gate predates.
 run pages-phone node "$TREE/chromium/tests/android/pages-phone.mjs" --apk "$APK" --evidence "$EVIDENCE/pages-phone"
 run start-shortcuts node "$TREE/chromium/tests/android/start-shortcuts.mjs" --apk "$APK" --evidence "$EVIDENCE/start-shortcuts"

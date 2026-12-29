@@ -155,6 +155,9 @@ final class SplitCoordinator implements TabGrid.Splits {
         final ActivityWindowAndroid window;
         final ContentViewRenderView renderer;
         final SplitLayout layout;
+        // When the main window changes size, Chromium sizes every tab to it, this one included.
+        final View.OnLayoutChangeListener pagesLaidOut =
+                (view, l, t, r, b, oldL, oldT, oldR, oldB) -> fitOther();
 
         Pair(Tab active, Tab other, boolean first, View pages, ViewGroup parent,
                 ViewGroup.MarginLayoutParams params, WindowAndroid original,
@@ -184,14 +187,15 @@ final class SplitCoordinator implements TabGrid.Splits {
         void attach(float ratio) {
             update();
             layout.resize(ratio);
+            other.startOffscreenRendering();
             contents.setTopLevelNativeWindow(window);
             renderer.setCurrentWebContents(contents);
-            contents.updateWebContentsVisibility(Visibility.VISIBLE);
             parent.addView(layout, parent.indexOfChild(pages) + 1,
                     new ViewGroup.LayoutParams(params.width, params.height));
             if (layout.getLayoutParams() instanceof ViewGroup.MarginLayoutParams margins) {
                 margins.setMargins(saved.left, saved.top, saved.right, saved.bottom);
             }
+            pages.addOnLayoutChangeListener(pagesLaidOut);
             active.addObserver(this);
             other.addObserver(this);
         }
@@ -209,11 +213,20 @@ final class SplitCoordinator implements TabGrid.Splits {
                     saved.bottom + layout.getHeight() - rect.bottom);
         }
 
+        private void fitOther() {
+            if (mPair != this || contents.isDestroyed()) return;
+            if (renderer.getWidth() > 0 && renderer.getHeight() > 0) {
+                contents.setSize(renderer.getWidth(), renderer.getHeight());
+            }
+        }
+
         private void margins(int left, int top, int right, int bottom) {
             if (params.leftMargin == left && params.topMargin == top
                     && params.rightMargin == right && params.bottomMargin == bottom) return;
             params.setMargins(left, top, right, bottom);
             pages.requestLayout();
+            // SplitLayout places the pages from inside a layout pass, which can drop a request made in it.
+            if (pages.isInLayout()) pages.post(pages::requestLayout);
         }
 
         @Override
@@ -282,13 +295,16 @@ final class SplitCoordinator implements TabGrid.Splits {
         void detach() {
             active.removeObserver(this);
             other.removeObserver(this);
+            pages.removeOnLayoutChangeListener(pagesLaidOut);
             parent.removeView(layout);
             renderer.destroy();
+            // Puts the page's layer back in its tab, which Chromium otherwise fills only once: without
+            // it the page is blank in the main window. Its window and visibility go back too.
+            if (!other.isDestroyed()) other.stopOffscreenRendering();
+            // A page its tab no longer holds.
             if (!contents.isDestroyed() && contents.getTopLevelNativeWindow() == window) {
-                if (other.isDestroyed() || other.isHidden()) {
-                    contents.updateWebContentsVisibility(Visibility.HIDDEN);
-                }
-                contents.setTopLevelNativeWindow(other.isDestroyed() ? null : other.getWindowAndroid());
+                contents.updateWebContentsVisibility(Visibility.HIDDEN);
+                contents.setTopLevelNativeWindow(null);
             }
             window.destroy();
             margins(saved.left, saved.top, saved.right, saved.bottom);
