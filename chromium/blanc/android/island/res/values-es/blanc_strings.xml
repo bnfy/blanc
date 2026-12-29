@@ -147,7 +147,6 @@
     <string name="blanc_tab_menu_send_to_device">Enviar a dispositivo</string>
     <string name="blanc_ios_settings_connected">Conectado</string>
     <string name="blanc_ios_settings_not_connected">Sin conectar</string>
-    <string name="blanc_ios_settings_status">Estado</string>
     <string name="blanc_ios_settings_account">Cuenta</string>
     <string name="blanc_ios_settings_last_synced">Última sincronización</string>
     <string name="blanc_ios_settings_pairing_code">Código de vinculación o recuperación</string>
@@ -202,7 +201,6 @@
     <string name="blanc_shared_spaces_explanation">Comparte estos Spaces entre los dispositivos de esta cuenta. Se sincronizarán las pestañas abiertas, sus nombres, los grupos y las pestañas fijadas.</string>
     <string name="blanc_shared_spaces_confirm">Activar</string>
     <string name="blanc_shared_spaces_count">%1$s de %2$s Spaces compartidos</string>
-    <string name="blanc_shared_spaces_tabs">%1$s pestañas</string>
     <string name="blanc_shared_spaces_rejoin">Volver a unirse</string>
     <string name="blanc_shared_spaces_copy">Añadir como copia</string>
     <string name="blanc_shared_spaces_full">Este Space es demasiado grande. Divídelo primero en Spaces más pequeños.</string>

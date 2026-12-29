@@ -103,6 +103,7 @@
                         android:background="@drawable/blanc_sync_entry"
                         android:hint="@string/blanc_ios_settings_site"
                         android:imeOptions="actionDone"
+                        android:importantForAutofill="no"
                         android:inputType="textUri"
                         android:minHeight="@dimen/blanc_settings_dialog_touch"
                         android:paddingHorizontal="@dimen/blanc_sync_row_padding_vertical"

@@ -147,7 +147,6 @@
     <string name="blanc_tab_menu_send_to_device">Invia a dispositivo</string>
     <string name="blanc_ios_settings_connected">Connesso</string>
     <string name="blanc_ios_settings_not_connected">Non connesso</string>
-    <string name="blanc_ios_settings_status">Stato</string>
     <string name="blanc_ios_settings_account">Account</string>
     <string name="blanc_ios_settings_last_synced">Ultima sincronizzazione</string>
     <string name="blanc_ios_settings_pairing_code">Codice di abbinamento o recupero</string>
@@ -202,7 +201,6 @@
     <string name="blanc_shared_spaces_explanation">Condividi questi Spaces tra i dispositivi di questo account. Verranno sincronizzati schede aperte, nomi, gruppi e schede fissate.</string>
     <string name="blanc_shared_spaces_confirm">Attiva</string>
     <string name="blanc_shared_spaces_count">%1$s Spaces condivisi su %2$s</string>
-    <string name="blanc_shared_spaces_tabs">%1$s schede</string>
     <string name="blanc_shared_spaces_rejoin">Ricollega</string>
     <string name="blanc_shared_spaces_copy">Aggiungi come copia</string>
     <string name="blanc_shared_spaces_full">Questo Space è troppo grande. Dividilo prima in Spaces più piccoli.</string>

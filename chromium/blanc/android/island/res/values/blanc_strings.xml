@@ -147,7 +147,6 @@
     <string name="blanc_tab_menu_send_to_device">Send to Device</string>
     <string name="blanc_ios_settings_connected">Connected</string>
     <string name="blanc_ios_settings_not_connected">Not connected</string>
-    <string name="blanc_ios_settings_status">Status</string>
     <string name="blanc_ios_settings_account">Account</string>
     <string name="blanc_ios_settings_last_synced">Last synced</string>
     <string name="blanc_ios_settings_pairing_code">Pairing or recovery code</string>
@@ -202,7 +201,6 @@
     <string name="blanc_shared_spaces_explanation">Share these Spaces across devices on this sync account. Open tabs, tab names, groups and pinned tabs will sync.</string>
     <string name="blanc_shared_spaces_confirm">Turn on</string>
     <string name="blanc_shared_spaces_count">%1$s of %2$s shared Spaces</string>
-    <string name="blanc_shared_spaces_tabs">%1$s tabs</string>
     <string name="blanc_shared_spaces_rejoin">Rejoin</string>
     <string name="blanc_shared_spaces_copy">Add as a copy</string>
     <string name="blanc_shared_spaces_full">This Space is too large to sync. Split it into smaller Spaces first.</string>
