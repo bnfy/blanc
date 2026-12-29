@@ -1,5 +1,107 @@
 [
   {
+    "tag": "chromium-beta-linux-161.0.8219.997",
+    "product": "beta",
+    "platform": "linux",
+    "version": "161.0.8219.997",
+    "name": "Blanc Beta 161.0.8219.997 for Linux",
+    "publishedAt": "2026-12-29T14:00:02.000Z",
+    "humanDate": "December 29, 2026",
+    "machineDate": "2026-12-29",
+    "url": "https://github.com/bnfy/blanc/releases/tag/chromium-beta-linux-161.0.8219.997",
+    "anchor": "beta-linux-161-0-8219-997",
+    "compareUrl": null,
+    "sections": [
+      {
+        "heading": "What's new",
+        "blocks": [
+          {
+            "type": "list",
+            "items": [
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "A new app icon."
+                  },
+                  {
+                    "type": "text",
+                    "value": " A bolder orange Sunrise on a white tile replaces the dark one."
+                  }
+                ],
+                "url": null
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "heading": "Fixed",
+        "blocks": [
+          {
+            "type": "list",
+            "items": [
+              {
+                "spans": [
+                  {
+                    "type": "text",
+                    "value": "The small Blancmail button on the Start Page now shows Ping, its orange envelope, which was missing."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "text",
+                    "value": "If the ad blocker is slow to start, Blanc now tries again by itself instead of leaving every page blocked."
+                  }
+                ],
+                "url": null
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "heading": "Not in this beta yet",
+        "blocks": [
+          {
+            "type": "list",
+            "items": [
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Protected video"
+                  },
+                  {
+                    "type": "text",
+                    "value": " (such as Netflix or Spotify) doesn't play."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Sync"
+                  },
+                  {
+                    "type": "text",
+                    "value": " is included but still being checked against the live service, so don't rely on it yet."
+                  }
+                ],
+                "url": null
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
     "tag": "chromium-beta-windows-161.0.8219.995",
     "product": "beta",
     "platform": "windows",
