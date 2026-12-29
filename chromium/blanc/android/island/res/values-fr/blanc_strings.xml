@@ -147,7 +147,6 @@
     <string name="blanc_tab_menu_send_to_device">Envoyer vers un appareil</string>
     <string name="blanc_ios_settings_connected">Connecté</string>
     <string name="blanc_ios_settings_not_connected">Non connecté</string>
-    <string name="blanc_ios_settings_status">État</string>
     <string name="blanc_ios_settings_account">Compte</string>
     <string name="blanc_ios_settings_last_synced">Dernière synchronisation</string>
     <string name="blanc_ios_settings_pairing_code">Code de jumelage ou de récupération</string>
@@ -202,7 +201,6 @@
     <string name="blanc_shared_spaces_explanation">Partagez ces Spaces entre les appareils de ce compte. Les onglets ouverts, leurs noms, les groupes et les onglets épinglés seront synchronisés.</string>
     <string name="blanc_shared_spaces_confirm">Activer</string>
     <string name="blanc_shared_spaces_count">%1$s Spaces partagés sur %2$s</string>
-    <string name="blanc_shared_spaces_tabs">%1$s onglets</string>
     <string name="blanc_shared_spaces_rejoin">Rejoindre à nouveau</string>
     <string name="blanc_shared_spaces_copy">Ajouter une copie</string>
     <string name="blanc_shared_spaces_full">Ce Space est trop volumineux. Divisez-le d’abord en Spaces plus petits.</string>

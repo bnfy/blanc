@@ -2,6 +2,7 @@
 
 package org.chromium.blanc.island;
 
+import android.annotation.SuppressLint;
 import android.content.Context;
 import android.graphics.Color;
 import android.graphics.Rect;
@@ -226,6 +227,8 @@ public final class SplitLayout extends FrameLayout {
             return true;
         }
 
+        // A double tap is the click here (mGestures); a single tap does nothing.
+        @SuppressLint("ClickableViewAccessibility")
         @Override
         public boolean onTouchEvent(MotionEvent event) {
             mGestures.onTouchEvent(event);

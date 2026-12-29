@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Copyright 2026 Bananify Creative. MIT; see LICENSE. -->
+<!-- AllowedSitesDialog names each remove button after its site. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:gravity="center_vertical"
@@ -30,5 +32,6 @@
         android:background="?android:attr/selectableItemBackgroundBorderless"
         android:src="@drawable/blanc_palette_close"
         android:tag="allowed.remove"
-        android:tint="?attr/colorOnSurfaceVariant" />
+        android:tint="?attr/colorOnSurfaceVariant"
+        tools:ignore="ContentDescription" />
 </LinearLayout>

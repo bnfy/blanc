@@ -10,6 +10,7 @@
     "chrome/android/BUILD.gn": "729c3447f9123274a9ac8996b8ea13ae17eab05031ac4fb9d769fbdf136273f3",
     "chrome/android/chrome_public_apk_tmpl.gni": "52b887a9cbb0138edb03ef1c0c8133c7eeb766a3756846b82ff0bd3ab6fe3930",
     "chrome/android/expectations/expectations.gni": "132aed3e732d3b13126162288d09381416ce7de4d47304f931b64fc4e8a09cf9",
+    "chrome/android/expectations/lint-suppressions.xml": "74555efe1a8adbb85ea6cbfdce536c4f9231263f81c6a0804b39dd76e8d4de9c",
     "chrome/android/java/AndroidManifest.xml": "2f9422779f37db775d89b77eaadbd59bfc88f21c357defa1f98d71ba5184ef12",
     "chrome/android/java/res_base/drawable/ic_launcher.xml": "0a7b0fe2ae98d76b45db4c24397a36bf2eff0475882320a8dfd584ae2de9a495",
     "chrome/android/java/res_base/drawable/ic_launcher_round.xml": "0a7b0fe2ae98d76b45db4c24397a36bf2eff0475882320a8dfd584ae2de9a495",

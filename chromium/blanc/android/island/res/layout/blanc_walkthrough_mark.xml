@@ -1,16 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Copyright 2026 Bananify Creative. MIT; see LICENSE. -->
-<!-- Keep the logo and the cutout in their own proportions. Only the brush stroke stretches. -->
+<!-- Keep the logo and the cutout in their own proportions. Only the brush stroke stretches.
+     The root stays a FrameLayout: the walkthrough inflates this on its own, and the outline clips the art. -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="@dimen/blanc_walkthrough_art_height"
     android:clipToOutline="true"
     android:importantForAccessibility="noHideDescendants"
-    android:layoutDirection="ltr">
+    android:layoutDirection="ltr"
+    tools:ignore="MergeRootFrame">
 
     <ImageView
         android:layout_width="match_parent"
         android:layout_height="match_parent"
+        android:importantForAccessibility="no"
         android:scaleType="fitXY"
         android:src="@drawable/blanc_walkthrough_stroke" />
 
@@ -24,6 +28,7 @@
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_weight="48"
+            android:importantForAccessibility="no"
             android:paddingStart="@dimen/blanc_walkthrough_gap"
             android:scaleType="fitCenter"
             android:src="@drawable/blanc_walkthrough_logo"
@@ -34,6 +39,7 @@
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_weight="52"
+            android:importantForAccessibility="no"
             android:scaleType="fitCenter" />
     </LinearLayout>
 </FrameLayout>
