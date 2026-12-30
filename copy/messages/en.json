@@ -5609,7 +5609,7 @@
     "note": "Settings → Sync: the button (Sync off) and the sheet title that pair Blanc for iPhone with this computer. Shown only where iPhone pairing is offered."
   },
   "settings.sync.sheet.scanIphone": {
-    "message": "On your iPhone, open Blanc and choose Pair with your Blanc. Point it at this code.",
+    "message": "On your iPhone, open Blanc and choose Pair with desktop Blanc. Point it at this code.",
     "note": "Settings → Sync → pairing sheet: the instruction under the QR code."
   },
   "settings.sync.sheet.orType": {
@@ -9602,8 +9602,8 @@
     "note": "Native iOS Settings → Sync, off state: one line under the title."
   },
   "ios.settings.pairWithBlanc": {
-    "message": "Pair with your Blanc",
-    "note": "Native iOS Settings → Sync, off state: the main button; opens the camera to scan the computer's pairing code."
+    "message": "Pair with desktop Blanc",
+    "note": "The main button on the phone's Welcome card and in Settings → Sync while Sync is off; opens the camera to scan the computer's pairing code. settings.sync.sheet.scanIphone names it on the computer."
   },
   "ios.settings.otherWays": {
     "message": "Other ways to join",
@@ -10249,10 +10249,6 @@
   "ios.welcome.body": {
     "message": "Bring the tabs, Spaces and Favorites from Blanc on your computer.",
     "note": "iOS walkthrough: the Welcome card's line under the heading."
-  },
-  "ios.welcome.pair": {
-    "message": "Pair with desktop Blanc",
-    "note": "iOS walkthrough: the Welcome card's main button; opens the pairing card. Settings → Sync keeps ios.settings.pairWithBlanc, the name the desktop app and support pages give."
   },
   "ios.welcome.browse": {
     "message": "Browse without pairing",

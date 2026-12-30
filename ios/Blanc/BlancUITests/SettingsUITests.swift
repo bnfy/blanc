@@ -142,7 +142,7 @@ final class SettingsPrivacyUITests: SettingsUITestCase {
 
 /// Settings → Sync.
 final class SettingsSyncUITests: SettingsUITestCase {
-    /// Pair with your Blanc leads (design 2026-10-28 §7.1); a simulator has no
+    /// Pair with desktop Blanc leads (design 2026-10-28 §7.1); a simulator has no
     /// camera to scan with, so it lands on the code field with a hint. A code
     /// that fails leaves the form ready for another try.
     func testPairingRetriesAFailedCodeThenConnectsAndDisconnects() {
@@ -153,7 +153,7 @@ final class SettingsSyncUITests: SettingsUITestCase {
         XCTAssertFalse(field.exists, "other ways wait one level deeper")
         XCTAssertFalse(app.descendants(matching: .any)["settings.deviceName"].exists, "nothing of the connected state while Sync is off")
         XCTAssertFalse(app.buttons["settings.syncNow"].exists)
-        capture("Native Settings — Sync off, Pair with your Blanc")
+        capture("Native Settings — Sync off, Pair with desktop Blanc")
         pair.tap()
         XCTAssertTrue(field.appears(within: 5))
         XCTAssertTrue(app.staticTexts["Type the code shown on your computer."].exists)

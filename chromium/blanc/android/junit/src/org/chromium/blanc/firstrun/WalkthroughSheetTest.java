@@ -128,7 +128,7 @@ public class WalkthroughSheetTest {
         show(new WalkthroughFlow(false, 0, null));
         List<String> texts = texts();
         assertTrue(texts.contains("Sync your devices"));
-        assertTrue(texts.contains("Pair with your Blanc"));
+        assertTrue(texts.contains("Pair with desktop Blanc"));
         assertTrue(texts.contains("Browse without pairing"));
         assertEquals(View.GONE, root().findViewById(R.id.blanc_walkthrough_close).getVisibility());
     }

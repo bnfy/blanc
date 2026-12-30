@@ -1501,7 +1501,7 @@ Puoi riprovare con «%2$s» o reinstallare Blanc da blanc.day.</string>
     <string name="settings_sync_sheet_spaces_question">Mantenere Spaces e gruppi sincronizzati con questo dispositivo?</string>
     <string name="settings_sync_sheet_done">Fine</string>
     <string name="settings_sync_connect_iphone">Collega il tuo iPhone</string>
-    <string name="settings_sync_sheet_scan_iphone">Sull’iPhone apri Blanc e scegli “Abbina al tuo Blanc”. Inquadra questo codice.</string>
+    <string name="settings_sync_sheet_scan_iphone">Sull’iPhone apri Blanc e scegli “Abbina a Blanc sul computer”. Inquadra questo codice.</string>
     <string name="settings_sync_sheet_or_type">Oppure inseriscilo in Impostazioni → Sincronizzazione:</string>
     <string name="settings_sync_sheet_start_body">Così attivi la sincronizzazione su questo Mac. Non servono nome né passphrase.</string>
     <string name="settings_sync_sheet_start_body_generic">Così attivi la sincronizzazione su questo computer. Non servono nome né passphrase.</string>
@@ -2653,7 +2653,7 @@ Puoi riprovare con «%2$s» o reinstallare Blanc da blanc.day.</string>
     <string name="ios_settings_pairing_help">Su un dispositivo già sincronizzato, apri Impostazioni → Sincronizzazione → Aggiungi un altro dispositivo. Inserisci qui il suo codice o incolla il codice di recupero.</string>
     <string name="ios_settings_sync_off_title">Sincronizza con il tuo Blanc</string>
     <string name="ios_settings_sync_off_body">Porta qui preferiti, impostazioni e schede aperte dal computer.</string>
-    <string name="ios_settings_pair_with_blanc">Abbina al tuo Blanc</string>
+    <string name="ios_settings_pair_with_blanc">Abbina a Blanc sul computer</string>
     <string name="ios_settings_other_ways">Altri modi per unirti</string>
     <string name="ios_settings_enter_code">Inserisci un codice di abbinamento</string>
     <string name="ios_settings_use_passphrase">Usa nome e passphrase della sincronizzazione</string>
@@ -2831,7 +2831,6 @@ Puoi riprovare con «%2$s» o reinstallare Blanc da blanc.day.</string>
     <string name="ios_settings_background_refresh_off">L’aggiornamento in background è disattivato per Blanc, quindi le modifiche degli altri dispositivi arrivano quando lo apri. Attivalo in Impostazioni di iOS → App → Blanc.</string>
     <string name="ios_welcome_title">Sincronizza i tuoi dispositivi</string>
     <string name="ios_welcome_body">Porta qui le schede, gli Spaces e i Preferiti di Blanc sul tuo computer.</string>
-    <string name="ios_welcome_pair">Abbina a Blanc sul computer</string>
     <string name="ios_welcome_browse">Naviga senza abbinare</string>
     <string name="ios_welcome_connected">Connesso a “%1$s”</string>
     <string name="ios_welcome_arrived">Ecco cosa è arrivato</string>

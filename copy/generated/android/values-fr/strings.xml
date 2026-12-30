@@ -1501,7 +1501,7 @@ Vous pouvez réessayer avec « %2$s » ou réinstaller depuis blanc.day.</stri
     <string name="settings_sync_sheet_spaces_question">Garder les Spaces et les groupes synchronisés avec cet appareil ?</string>
     <string name="settings_sync_sheet_done">Terminé</string>
     <string name="settings_sync_connect_iphone">Connecter votre iPhone</string>
-    <string name="settings_sync_sheet_scan_iphone">Sur votre iPhone, ouvrez Blanc et choisissez « Jumeler avec votre Blanc ». Visez ce code.</string>
+    <string name="settings_sync_sheet_scan_iphone">Sur votre iPhone, ouvrez Blanc et choisissez « Jumeler avec Blanc sur ordinateur ». Visez ce code.</string>
     <string name="settings_sync_sheet_or_type">Ou saisissez-le dans Réglages → Synchronisation :</string>
     <string name="settings_sync_sheet_start_body">Cela active la synchronisation sur ce Mac. Aucun nom ni phrase secrète n’est nécessaire.</string>
     <string name="settings_sync_sheet_start_body_generic">Cela active la synchronisation sur cet ordinateur. Aucun nom ni phrase secrète n’est nécessaire.</string>
@@ -2653,7 +2653,7 @@ Vous pouvez réessayer avec « %2$s » ou réinstaller depuis blanc.day.</stri
     <string name="ios_settings_pairing_help">Sur un appareil déjà synchronisé, ouvrez Réglages → Synchronisation → Ajouter un autre appareil. Saisissez son code ici ou collez votre code de récupération.</string>
     <string name="ios_settings_sync_off_title">Synchroniser avec votre Blanc</string>
     <string name="ios_settings_sync_off_body">Récupérez vos favoris, réglages et onglets ouverts depuis votre ordinateur.</string>
-    <string name="ios_settings_pair_with_blanc">Jumeler avec votre Blanc</string>
+    <string name="ios_settings_pair_with_blanc">Jumeler avec Blanc sur ordinateur</string>
     <string name="ios_settings_other_ways">Autres façons de rejoindre</string>
     <string name="ios_settings_enter_code">Saisir un code de jumelage</string>
     <string name="ios_settings_use_passphrase">Utiliser un nom de synchronisation et une phrase secrète</string>
@@ -2831,7 +2831,6 @@ Vous pouvez réessayer avec « %2$s » ou réinstaller depuis blanc.day.</stri
     <string name="ios_settings_background_refresh_off">L’actualisation en arrière-plan est désactivée pour Blanc : les modifications des autres appareils arrivent quand vous l’ouvrez. Activez-la dans Réglages iOS → Apps → Blanc.</string>
     <string name="ios_welcome_title">Synchronisez vos appareils</string>
     <string name="ios_welcome_body">Récupérez les onglets, les Spaces et les favoris de Blanc sur votre ordinateur.</string>
-    <string name="ios_welcome_pair">Jumeler avec Blanc sur ordinateur</string>
     <string name="ios_welcome_browse">Naviguer sans associer</string>
     <string name="ios_welcome_connected">Connecté à « %1$s »</string>
     <string name="ios_welcome_arrived">Voici ce qui est arrivé</string>

@@ -113,7 +113,7 @@ struct WalkthroughSheet: View {
             }
             heading(SyncCopy.text("ios.welcome.title"), line: SyncCopy.text("ios.welcome.body"))
         } actions: {
-            primary(SyncCopy.text("ios.welcome.pair"), id: "welcome.pair") { manager.walkthrough.pairWithBlanc() }
+            primary(SettingsCopy.text("pairWithBlanc"), id: "welcome.pair") { manager.walkthrough.pairWithBlanc() }
             quiet(SyncCopy.text("ios.welcome.browse"), id: "welcome.browse") { manager.walkthrough.browseWithoutPairing() }
         }
     }

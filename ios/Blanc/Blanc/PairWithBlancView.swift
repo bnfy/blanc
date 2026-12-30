@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Pair with your Blanc (design 2026-10-28 §7.1): the camera first, every
+/// Pair with desktop Blanc (design 2026-10-28 §7.1): the camera first, every
 /// other way one level deeper. Form sections, shared by Settings → Sync and
 /// the first-minute walkthrough (M18 §3.2), so pairing behaves the same in
 /// both. Switching to another sync reuses the code field; asking before the

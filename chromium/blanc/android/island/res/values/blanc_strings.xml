@@ -162,7 +162,7 @@
     <string name="blanc_ios_settings_pairing_help">On a device that already syncs, open Settings → Sync → Add another device. Enter its code here, or paste your recovery code.</string>
     <string name="blanc_ios_settings_sync_off_title">Sync with your Blanc</string>
     <string name="blanc_ios_settings_sync_off_body">Bring your favorites, settings and open tabs from your computer.</string>
-    <string name="blanc_ios_settings_pair_with_blanc">Pair with your Blanc</string>
+    <string name="blanc_ios_settings_pair_with_blanc">Pair with desktop Blanc</string>
     <string name="blanc_ios_settings_other_ways">Other ways to join</string>
     <string name="blanc_ios_settings_enter_code">Enter a pairing code</string>
     <string name="blanc_ios_settings_use_passphrase">Use a sync name and passphrase</string>

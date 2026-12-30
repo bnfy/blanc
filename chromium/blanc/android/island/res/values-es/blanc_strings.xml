@@ -162,7 +162,7 @@
     <string name="blanc_ios_settings_pairing_help">En un dispositivo que ya se sincroniza, abre Configuración → Sincronización → Añadir otro dispositivo. Introduce su código aquí o pega tu código de recuperación.</string>
     <string name="blanc_ios_settings_sync_off_title">Sincronizar con tu Blanc</string>
     <string name="blanc_ios_settings_sync_off_body">Trae tus favoritos, ajustes y pestañas abiertas desde tu ordenador.</string>
-    <string name="blanc_ios_settings_pair_with_blanc">Vincular con tu Blanc</string>
+    <string name="blanc_ios_settings_pair_with_blanc">Vincular con Blanc en el ordenador</string>
     <string name="blanc_ios_settings_other_ways">Otras formas de unirte</string>
     <string name="blanc_ios_settings_enter_code">Escribir un código de vinculación</string>
     <string name="blanc_ios_settings_use_passphrase">Usar un nombre de sincronización y una frase de contraseña</string>

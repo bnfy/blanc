@@ -5460,8 +5460,8 @@
     "source": "sha256:03770d3610fc1335f37f37b540f2d905e8b1fb7ffafd8487d76d56b5e5bdfa0e"
   },
   "settings.sync.sheet.scanIphone": {
-    "message": "No seu iPhone, abra o Blanc e escolha “Parear com seu Blanc”. Aponte para este código.",
-    "source": "sha256:fdfb75ff413994792e20e48f33eba71a511e56cd82fd5356b858d8174e4a8c78"
+    "message": "No seu iPhone, abra o Blanc e escolha “Parear com o Blanc no computador”. Aponte para este código.",
+    "source": "sha256:7dc018ab6848c1e6ec567649028fce054aaac07d0671bd2f307a6571c779a93c"
   },
   "settings.sync.sheet.orType": {
     "message": "Ou digite em Configurações → Sincronização:",
@@ -9300,8 +9300,8 @@
     "source": "sha256:fe55388bda49ae7e2a1948ad03ede009f05d3077218347f03c6af7a91be925ec"
   },
   "ios.settings.pairWithBlanc": {
-    "message": "Parear com seu Blanc",
-    "source": "sha256:f4ff507108240b130e35c0d09e4a9e365f97ae91750be478393ca843c5acd495"
+    "message": "Parear com o Blanc no computador",
+    "source": "sha256:75509e611954b0e49931f344bc18eec4ca20159f3dc24190c4256cc5e6f5dcb4"
   },
   "ios.settings.otherWays": {
     "message": "Outras formas de entrar",
@@ -9948,10 +9948,6 @@
   "ios.welcome.body": {
     "message": "Traga as abas, os Spaces e os Favoritos do Blanc no seu computador.",
     "source": "sha256:9cae8f7c784f5c23d22ef226a6915d9672df23dba2df337951c3ed2ce54ed05b"
-  },
-  "ios.welcome.pair": {
-    "message": "Parear com o Blanc no computador",
-    "source": "sha256:4c960f20b76965b42b0033216fcb77dd3ed039ce7ca8921134861dcf3837ca5e"
   },
   "ios.welcome.browse": {
     "message": "Navegar sem parear",
