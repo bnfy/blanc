@@ -440,14 +440,6 @@
     "message": "Meet Glance",
     "note": "Main heading of the interactive introduction on iOS. Glance is a product name."
   },
-  "ios.glanceIntro.coming": {
-    "message": "Coming {date}",
-    "note": "Heading before the Meet Glance event. {date} is the localized month and day, for example January 19."
-  },
-  "ios.glanceIntro.teaser": {
-    "message": "Preview links without leaving your page. Come back here to try Glance in Blanc 2.",
-    "note": "Invitation to revisit this App Store event when the interactive introduction opens. Keep Glance and Blanc 2 unchanged."
-  },
   "ios.glanceIntro.scene": {
     "message": "Preview a link without leaving your page. Try switching from day to night.",
     "note": "Invite the person to interact with the sample inside the live card."

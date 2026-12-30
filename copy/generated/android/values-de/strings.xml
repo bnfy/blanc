@@ -116,8 +116,6 @@
     <string name="ios_glance_intro_day">Tag</string>
     <string name="ios_glance_intro_night">Nacht</string>
     <string name="ios_glance_intro_heading">Entdecke Glance</string>
-    <string name="ios_glance_intro_coming">Ab %1$s</string>
-    <string name="ios_glance_intro_teaser">Sieh dir Links an, ohne deine Seite zu verlassen. Komm dann zurück und probiere Glance in Blanc 2 aus.</string>
     <string name="ios_glance_intro_scene">Öffne einen Link als Vorschau, ohne deine Seite zu verlassen. Wechsle von Tag zu Nacht.</string>
     <string name="ios_glance_intro_swipe_start">Beginne jede Wischgeste oben auf der Karte beim Wort „Glance“.</string>
     <string name="ios_glance_intro_up">Nach oben wischen, um die Vorschau als Tab zu öffnen</string>
