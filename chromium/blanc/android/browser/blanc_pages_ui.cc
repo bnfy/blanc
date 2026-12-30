@@ -406,6 +406,13 @@ class PagesHandler : public content::WebUIMessageHandler {
   base::DictValue StartClock() {
     base::DictValue clock = StartPrefs()->GetDict(kStartClock).Clone();
     clock.Set("newtabClockStyle", "solid");
+    // The shared adapter leaves private mobile defaults to the host. Match
+    // the regular Allo face without changing a saved weight or the Flex face.
+    const std::string* font = clock.FindString("newtabClockFont");
+    if (profile()->IsOffTheRecord() && (!font || *font == "allo") &&
+        !clock.contains("newtabClockWeight")) {
+      clock.Set("newtabClockWeight", 870);
+    }
     return clock;
   }
 
