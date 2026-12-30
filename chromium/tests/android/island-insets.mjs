@@ -11,6 +11,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {execFileSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
+import {finishPendingSave} from './support/prefs-file.mjs';
 
 const PACKAGE = 'me.bnfy.blanc.dev';
 // Long at every size: within 8 of the page's end the Island always shows (IslandTuck), so a
@@ -83,6 +84,7 @@ function main(argv) {
   const density = Number(wmValue(adb('shell', 'wm', 'density'), /(\d+)/)[0]) / 160;
   const setPosition = value => {
     adb('shell', 'am', 'force-stop', PACKAGE);
+    finishPendingSave(command => adb('shell', command), PREFS, PACKAGE);
     const xml = adb('shell', 'run-as', PACKAGE, 'cat', PREFS).replace(/\s*<string name="blanc\.island_position">[^<]*<\/string>/, '');
     const next = xml.replace('</map>', `    <string name="blanc.island_position">${value}</string>\n</map>`);
     adb('shell', `run-as ${PACKAGE} sh -c 'cat > ${PREFS}' <<'EOF'\n${next}\nEOF`);

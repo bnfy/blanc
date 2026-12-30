@@ -10,6 +10,7 @@ import {execFileSync} from 'node:child_process';
 import fs from 'node:fs';
 import {fileURLToPath} from 'node:url';
 import {hostPort} from './support/host-ports.mjs';
+import {finishPendingSave} from './support/prefs-file.mjs';
 
 const PACKAGE = 'me.bnfy.blanc.dev';
 const PREFS = `/data/data/${PACKAGE}/shared_prefs/${PACKAGE}_preferences.xml`;
@@ -120,6 +121,7 @@ export function problemsFor(side, {state, pill, date, customize, height}, wallpa
 
 function setPositionFile(value) {
   adb('shell', 'am', 'force-stop', PACKAGE);
+  finishPendingSave(command => adb('shell', command), PREFS, PACKAGE);
   const xml = adb('shell', 'run-as', PACKAGE, 'cat', PREFS).replace(/\s*<string name="blanc\.island_position">[^<]*<\/string>/, '');
   adb('shell', `run-as ${PACKAGE} sh -c 'cat > ${PREFS}' <<'EOF'\n${xml.replace('</map>', `    <string name="blanc.island_position">${value}</string>\n</map>`)}\nEOF`);
 }
