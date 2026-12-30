@@ -18,6 +18,7 @@ import {findCount} from './find.mjs';
 import {nodeBounds} from './island-menu.mjs';
 import {jsLiteral} from '../lib/js-literal.mjs';
 import {hostPort} from './support/host-ports.mjs';
+import {finishPendingSave} from './support/prefs-file.mjs';
 
 const PORT = 8960;  // on the device
 const SITE = `http://localhost:${PORT}`;
@@ -551,6 +552,7 @@ async function main(argv) {
     await check('with the Island at the top, nothing is under it', async () => {
       await open('/article');
       await adb('shell', 'am', 'force-stop', PACKAGE);
+      await finishPendingSave(command => adb('shell', command), PREFS, PACKAGE);
       const prefs = (await file(PREFS)).replace(/\s*<string name="blanc\.island_position">[^<]*<\/string>/, '');
       must(prefs.includes('</map>'), "Blanc's preferences weren't read");
       await adb('shell', `run-as ${PACKAGE} sh -c 'cat > ${PREFS}' <<'EOF'\n${prefs.replace('</map>', '    <string name="blanc.island_position">top</string>\n</map>')}\nEOF`);

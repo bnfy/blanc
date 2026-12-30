@@ -12,6 +12,7 @@ import {findCount} from '../../find.mjs';
 import {renderers} from '../../quiet-tabs.mjs';
 import {devtoolsSocket, gridState, paletteRows, rawPixel, withPref} from './parse.mjs';
 import {hostPort} from '../../support/host-ports.mjs';
+import {finishPendingSave} from '../../support/prefs-file.mjs';
 import {prepareEmulator} from '../../support/prepare-emulator.mjs';
 import {WALKTHROUGH_KEY, WELCOME_FINISHED} from '../../support/welcome.mjs';
 import {androidPackage} from '../../release-gate.mjs';
@@ -193,6 +194,7 @@ export class Device {
     if (release && adb('shell', 'id', '-u').trim() !== '0') throw Error('Release preferences require rooted emulator adbd');
     const prefPath = release ? `/data/data/${PACKAGE}/${PREFS}` : PREFS;
     const prefix = release ? [] : ['run-as', PACKAGE];
+    finishPendingSave(command => adb('shell', command), prefPath, release ? null : PACKAGE);
     const prefs = withPref(adb('shell', ...prefix, 'cat', prefPath), xmlEntry, name);
     // Write in place so the app's existing ownership and SELinux context remain intact.
     adb('shell', `${release ? '' : `run-as ${PACKAGE} `}sh -c 'cat > ${prefPath}' <<'EOF'\n${prefs}\nEOF`);

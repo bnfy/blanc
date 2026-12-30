@@ -12,6 +12,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import {execFileSync} from 'node:child_process';
+import {finishPendingSave} from './support/prefs-file.mjs';
 
 const PACKAGE = 'me.bnfy.blanc.dev';
 const SETTINGS = `${PACKAGE}/org.chromium.chrome.browser.settings.SettingsActivity`;
@@ -361,6 +362,7 @@ function main(argv) {
   sleep(3);
   adb('shell', 'am', 'force-stop', PACKAGE);
   const prefs = `/data/data/${PACKAGE}/shared_prefs/${PACKAGE}_preferences.xml`;
+  finishPendingSave(command => adb('shell', command), prefs);
   const away = String(Date.now() - 5 * 3600 * 1000);
   // Chrome caches its return time from the launch before; an update from an older build still holds
   // its four hours (14400 s), so the check plants that too.
