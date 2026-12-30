@@ -39,11 +39,31 @@ export const icons = [
   { name: 'Blanc 2', png: '/blanc-2/blanc-2-dock.png' },
   { name: 'Blanc 2 White', png: '/blanc-2/blanc-2-white-dock.png' },
 ];
-export const captures = ['day', 'night'].map(mode => ({
-  name: mode === 'day' ? 'Start Page by day' : 'Start Page at night',
-  png: `/press/blanc-2/blanc-2-start-${mode}.png`,
-  preview: `/press/blanc-2/blanc-2-start-${mode}.webp`,
-}));
+// The homepage, press previews and ZIP share the same full-resolution captures.
+function screenshot(id, name, width, height, alt) {
+  const path = '/press/blanc-2/blanc-2-' + id;
+  return { name, width, height, alt, png: path + '.png', preview: path + '.webp' };
+}
+
+export const macCaptures = [
+  screenshot('start-day', 'Mac · Start Page', 2740, 1716, 'The desktop Island above the Kickturn wallpaper in daylight.'),
+  screenshot('start-night', 'Mac · Night', 2740, 1716, 'The Mac Start Page with a bright clock against a dark skate park.'),
+];
+
+export const mobileCaptures = {
+  iphone: screenshot('iphone-start', 'iPhone · Start Page', 1320, 2868,
+    'The Island sits above the clock and a skateboarder on the iPhone Start Page.'),
+  island: screenshot('iphone-island', 'iPhone · Open Island', 1320, 2868,
+    'The open Island shows tabs, a group and the search field above the iPhone keyboard.'),
+  tabs: screenshot('android-tabs', 'Android · Tab grid', 1080, 1920,
+    'Four open tabs on Android, including two pages paired in Split View.'),
+  android: screenshot('android-night', 'Android · Night', 1080, 1920,
+    'The dark Android Start Page with the Island below the skateboarder.'),
+  ipad: screenshot('ipad-split', 'iPad · Split View', 2752, 2064,
+    'Two illustrated stories side by side on iPad, with a divider between the pages.'),
+};
+
+export const captures = [...Object.values(mobileCaptures), ...macCaptures];
 export const kit = '/press/blanc-2/blanc-2-media-kit.zip';
 export const shortDescription = 'Blanc 2 is a free Chromium browser for Mac, Windows and Linux. It keeps tabs, search and page controls in one floating bar called the Island.';
 export const longDescription = `${shortDescription} The desktop beta supports extensions from the Chrome Web Store. Blanc Blocker blocks known ads and trackers by default. Bananify, the independent studio behind Blanc, offers an optional subscription called Blanc Patron to help fund development.`;

@@ -100,73 +100,63 @@
   aspect-ratio: 1.1;
   isolation: isolate;
 }
-.mobile-art > svg { position: absolute; top: 2%; left: 1%; width: 13%; color: var(--orange); }
+.mobile-art > svg { position: absolute; top: 2%; left: 11%; width: 13%; color: var(--orange); }
+.mobile-details .sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
 .mobile-frame {
   position: absolute;
   top: 50%;
   left: 50%;
-  display: block;
+  z-index: 1;
   cursor: pointer;
   padding: 1%;
   border-radius: 16% / 8%;
   background: #151412;
   box-shadow: inset 0 0 0 2px #615444, inset 0 0 0 3px #27231e, 0 2px 3px #2a100827, 0 20px 38px -14px #40200c58;
-  transform: translate(-50%, -50%) translate(var(--x),var(--y)) rotate(var(--angle)) scale(var(--scale,1));
+  transform: translate(-50%, -50%) translate(var(--x),var(--y)) rotate(var(--angle)) scale(var(--scale));
 }
-.mobile-frame > img { width: 100%; border-radius: 14% / 7%; }
-.android-island {
-  position: absolute;
-  bottom: 2.8%;
-  left: 50%;
-  transform: translateX(-50%);
-  display: flex;
-  align-items: center;
-  gap: 0.66em;
-  padding: 0 0.88em;
-  height: 2.75em;
-  font: 400 3.7cqw/1.1 Arial, sans-serif;
-  white-space: nowrap;
-  color: #dbcdbb;
-  border-radius: 1em;
-  background: #25201d;
-  box-shadow: 0 1px 4px #13050044;
-}
-.android-island img, .android-island svg { width: 1.32em; }
-.android-island svg { fill: none; stroke: currentColor; stroke-width: 2; }
-.android-island svg:first-child { opacity: .5; }
+/* The iPad is landscape. Let each real screen determine its own height. */
+.mobile-frame > img { display: block; width: 100%; height: auto; border-radius: 14% / 6.5%; }
 .mobile-frame.iphone {
   width: 37%;
-  aspect-ratio: 0.47;
-  --x: -65%; --y: 1%; --angle: -11deg; --scale: .85;
+  --x: -76%; --y: 0%; --angle: -12deg; --scale: .86;
 }
 .mobile-frame.ipad {
-  width: 57%;
-  padding: 1.8%;
-  border-radius: 7% / 5%;
-  aspect-ratio: .7;
-  --x: 0%; --y: -5%; --angle: 2deg; --scale: .9;
+  z-index: 0;
+  width: 90%;
+  padding: 1.6%;
+  border-radius: 5% / 6.6%;
+  --x: 0%; --y: -4%; --angle: 0deg; --scale: .8;
 }
-.mobile-frame.ipad img { border-radius: 4% / 3%; }
+.mobile-frame.ipad img { border-radius: 3.5% / 4.7%; }
 .mobile-frame.android {
-  container-type: inline-size;
-  width: 37%;
-  aspect-ratio: .47;
-  --x: 65%; --y: 2%; --angle: 12deg; --scale: .85;
+  width: 42%;
+  border-radius: 11% / 6%;
+  --x: 64%; --y: 0%; --angle: 12deg; --scale: .87;
 }
+.mobile-frame.android img { border-radius: 9% / 5%; }
 .mobile-layout:has(#mobile-iphone:checked) .mobile-frame.iphone,
 .mobile-layout:has(#mobile-ipad:checked) .mobile-frame.ipad,
 .mobile-layout:has(#mobile-android:checked) .mobile-frame.android {
-  --x: 0%; --y: 4%; --angle: -5deg; --scale: 1.1;
+  --x: 0%; --y: 2%; --angle: -5deg; --scale: 1.1;
   z-index: 2;
   cursor: default;
 }
-.mobile-layout:has(#mobile-iphone:checked) .mobile-frame.ipad { --x: -20%; --angle: -10deg; }
-.mobile-layout:has(#mobile-android:checked) .mobile-frame.ipad { --x: 20%; --angle: 10deg; }
+.mobile-layout:has(#mobile-iphone:checked) .mobile-frame.ipad { --x: -10%; --angle: -10deg; }
+.mobile-layout:has(#mobile-android:checked) .mobile-frame.ipad { --x: 10%; --angle: 10deg; }
 .mobile-layout:has(#mobile-android:checked) .mobile-frame.android { --angle: 5deg; }
-.mobile-layout:has(#mobile-ipad:checked) .mobile-frame.ipad { --angle: -2deg; --y: 0%; }
+.mobile-layout:has(#mobile-ipad:checked) .mobile-frame.ipad { --angle: -3deg; --y: 0%; --scale: .98; }
+.mobile-layout:has(#mobile-ipad:checked) .mobile-frame:not(.ipad) {
+  --x: 0%; --angle: 0deg; --scale: .68;
+}
 @media (prefers-reduced-motion: no-preference) {
   .mobile-frame { transition: transform .58s cubic-bezier(.22,1,.32,1.08); }
-  .mobile-frame:hover { scale: 1.025; }
+  .mobile-frame:hover { --scale: .92; }
 }
 @media (max-width: 760px) {
   .mobile-layout {
