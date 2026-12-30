@@ -9,6 +9,28 @@ final class TabGridSwipeUITests: XCTestCase {
     start.press(forDuration: 0.05, thenDragTo: start.withOffset(CGVector(dx: 0, dy: -250)))
   }
 
+  func testPrivateStartPage() {
+    continueAfterFailure = false
+    let app = XCUIApplication()
+    app.launchArguments = ["-BlancUITestStartPage", "-BlancUITestSettings", "-BlancUITestSettingsReset"]
+    app.launch()
+    XCTAssertTrue(app.buttons["pill.palette"].waitForExistence(timeout: 15))
+    openGrid(app.buttons["pill.palette"])
+    let button = app.buttons["tabs.newPrivate"]
+    XCTAssertTrue(button.waitForExistence(timeout: 8))
+    button.tap()
+    let notice = app.staticTexts["Private tab · Nothing here is saved to history"]
+    XCTAssertTrue(notice.waitForExistence(timeout: 12))
+    XCTAssertEqual(app.buttons["island.menu"].value as? String, "Private tab")
+    XCTAssertTrue(app.frame.contains(notice.frame))
+    XCTAssertFalse(app.staticTexts["nothing here is saved · nothing followed you home"].exists)
+    XCTAssertLessThan(notice.frame.maxY, app.buttons["pill.palette"].frame.minY)
+    let shot = XCTAttachment(screenshot: app.screenshot())
+    shot.name = "Private Start Page"
+    shot.lifetime = .keepAlways
+    add(shot)
+  }
+
   func testSavedPairIsIdentifiableInTheGrid() {
     continueAfterFailure = false
     let app = XCUIApplication()

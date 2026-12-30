@@ -60,6 +60,7 @@ html[data-platform="ios"] body:not(:has(#clockPopover:popover-open)) .bb-clock-r
   justify-content: center;
   margin: 0;
 }
+html[data-platform="ios"] body:not(:has(#clockPopover:popover-open)) #privateCaption,
 html[data-platform="ios"] body:not(:has(#clockPopover:popover-open)) .bb-blocked {
   position: absolute;
   /* Customize is a sheet here and the clock doesn't give way, so the line under it stays put. */
@@ -70,7 +71,7 @@ html[data-platform="ios"] body:not(:has(#clockPopover:popover-open)) .bb-blocked
 }
 html[data-platform="ios"] .billboard {
   /* The clock's bottom is measured from the page's top, this padding from Billboard's own top. */
-  padding-top: calc(var(--ios-clock-top) + var(--ios-clock-height, 100px) * var(--ios-clock-fit, 1) / 2 + 56px
+  padding-top: calc(var(--ios-clock-top) + var(--ios-clock-height, 100px) * var(--ios-clock-fit, 1) / 2 + var(--caption-offset, 56px)
     - var(--ios-billboard-top, 0px));
   width: 100%;
 }
@@ -191,7 +192,7 @@ html[data-platform="ios"] :is(.clock-slider, .wallpaper-fade) { min-height: 44px
 html[data-platform="ios"] :is(.clock-swatch, .wallpaper-swatch) { min-width: 34px; min-height: 34px; }
 
 /* Editing the clock: the clock itself moves to the top as the live preview, the sheet below it. */
-html[data-platform="ios"] body:has(#clockPopover:popover-open) :is(.start-header, .ledger-footer, .bb-blocked,
+html[data-platform="ios"] body:has(#clockPopover:popover-open) :is(.start-header, .ledger-footer, .bb-blocked, #privateCaption,
   .bb-favs, .bb-groups, .bb-widgets) { visibility: hidden; }
 html[data-platform="ios"] body:has(#clockPopover:popover-open) .bb-clock-row {
   position: fixed;
@@ -264,3 +265,35 @@ html[data-platform="ios"] .wallpaper-toggle { display: flex; width: 100%; justif
 html[data-platform="ios"] .wallpaper-toggle-track { width: 51px; height: 31px; box-sizing: border-box; border-width: 1.5px; }
 html[data-platform="ios"] .wallpaper-toggle-track::after { left: 2px; top: 2px; width: 24px; height: 24px; }
 html[data-platform="ios"] .wallpaper-toggle[aria-pressed="true"] .wallpaper-toggle-track::after { left: 22px; }
+
+/* Private browsing uses the shared Start Page's solid clock artwork. Keep
+   the live date and the privacy note together, above any optional widgets. */
+html[data-platform="ios"] .ledger-body[data-private-start] {
+  --kickturn-paint: var(--accent);
+  --extras-paper: var(--surface);
+  .bb-clock[data-font="allo"][data-style="solid"] {
+    font-size: min(26vw, 19dvh, 176px);
+    &.wide-time { font-size: min(24vw, 19dvh, 162px); }
+  }
+  padding-bottom: calc(var(--ios-island-below) + var(--ios-footer) + 16px + env(safe-area-inset-bottom, 0px));
+  #bbBlocked { display: none !important; }
+  .start-content { justify-content: flex-start; padding-bottom: 0; }
+  #privateCaption {
+    display: grid;
+    justify-items: center;
+    gap: clamp(14px, 2.6dvh, 24px);
+    text-align: center;
+    text-wrap: balance;
+    color: var(--secondary);
+    text-shadow: none;
+  }
+  #startDate { font-size: clamp(17px, 2.3dvh, 23px); letter-spacing: -.015em; }
+  #privateCaption #footerLeft { font-size: clamp(13px, 1.65dvh, 16px); }
+  #layoutFooter { justify-content: center; padding: 8px 16px; }
+  .footer-appearance { margin-inline: 0; }
+  #customizeButton { width: 44px; height: 44px; }
+  #customizePopover:popover-open { position-area: none; justify-self: auto; }
+}
+html[data-platform="ios"]:is(:not([data-visual-theme]), [data-visual-theme="sunrise"], [data-visual-theme="champagne"], [data-visual-theme="golden"]) .ledger-body[data-private-start] {
+  --kickturn-paint: #ff641f;
+}

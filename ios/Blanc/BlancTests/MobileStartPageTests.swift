@@ -95,6 +95,38 @@ final class MobileStartPageTests: XCTestCase {
         return services
     }
 
+    func testPrivateStartPageKeepsGlassAndOnlyOneCaption() async throws {
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let services = try await startPageServices(in: directory)
+        _ = try services.startAppearance.writeClock(["newtabClockStyle": "glass"])
+        let manager = TabsManager(services: services)
+        manager.createTab(isPrivate: true)
+        let tab = try XCTUnwrap(manager.activeTab)
+        let web = tab.webView
+        XCTAssertFalse(web.configuration.websiteDataStore.isPersistent)
+        let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
+        let window = UIWindow(windowScene: scene)
+        let controller = UIViewController()
+        controller.view = web
+        window.rootViewController = controller
+        window.makeKeyAndVisible()
+        defer { window.isHidden = true }
+        for _ in 0..<100 {
+            if tab.nativeClock.isVisible, !web.isLoading { break }
+            try await Task.sleep(for: .milliseconds(100))
+        }
+        XCTAssertTrue(tab.nativeClock.isVisible)
+        let ready = try await web.evaluateJavaScript("""
+            document.body.hasAttribute('data-private-start') &&
+            document.querySelector('#privateCaption #startDate')?.textContent.length > 0 &&
+            document.querySelector('#privateCaption #footerLeft')?.textContent === blancI18n.t('hint.private') &&
+            !document.getElementById('bbBlocked').getClientRects().length &&
+            !document.getElementById('bbFavorites').getClientRects().length
+            """) as? Bool
+        XCTAssertEqual(ready, true)
+    }
+
     /// The desktop fork's Start Page, as the iPhone serves it: it loads with
     /// the phone layer, its Customize and Font & color save through
     /// `StartPageBridge`, Glass goes to the native Liquid Glass clock, and it
