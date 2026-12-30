@@ -20,19 +20,23 @@ const NIGHT = /^(\d{4})(\d{2})(\d{2})-(\d{2})(\d{2})$/;
 // The UTC time in a folder's name, or null for a name this script doesn't know.
 export function stamp(name, pattern) {
   const m = pattern.exec(name);
-  return m ? Date.UTC(m[1], m[2] - 1, m[3], m[4], m[5], m[6] ?? 0) : null;
+  if (!m) return null;
+  const time = Date.UTC(m[1], m[2] - 1, m[3], m[4], m[5], m[6] ?? 0);
+  // Date.UTC takes November 31 for December 1.
+  return new Date(time).toISOString().replace(/\D/g, '').startsWith(m.slice(1).join('')) ? time : null;
 }
 
 // What to remove, relative to ~/blanc-evidence. `list(folder)` gives the names in a real folder, and
-// [] for anything else; `lastPass` is the nightly that passed last.
-export function plan({list, lastPass, now, keep = KEEP}) {
+// [] for anything else; `isFile(name)` is whether it's a real file; `lastPass` is the nightly that
+// passed last.
+export function plan({list, isFile, lastPass, now, keep = KEEP}) {
   const out = [];
   // Newest first, and only real folders with something in them: a file or link with such a name
   // must not take the place of one that's kept.
   const known = (folder, pattern) => list(folder).filter(name => stamp(name, pattern) !== null && list(`${folder}/${name}`).length)
     .sort((a, b) => stamp(b, pattern) - stamp(a, pattern));
   const applies = known('android/dev-tree', APPLY).map(name => [name, `android/dev-tree/${name}`])
-    .filter(([, folder]) => list(folder).includes('export'));
+    .filter(([, folder]) => list(`${folder}/export`).length); // an interrupted apply leaves an empty one
   for (const [name, folder] of applies.slice(keep.applies)) {
     if (now - stamp(name, APPLY) > keep.applyDays * DAY) out.push(`${folder}/export`);
   }
@@ -43,8 +47,8 @@ export function plan({list, lastPass, now, keep = KEEP}) {
     for (const name of nights.slice(keep.nights)) {
       if (name === lastPass) continue;
       const folder = `android/nightly/${name}`;
-      if (list(`${folder}/attempt`).includes('source')) out.push(`${folder}/attempt/source`);
-      for (const app of ['ChromePublic.apk', 'ChromePublic.aab']) if (list(folder).includes(app)) out.push(`${folder}/${app}`);
+      if (list(`${folder}/attempt/source`).length) out.push(`${folder}/attempt/source`);
+      for (const app of ['ChromePublic.apk', 'ChromePublic.aab']) if (isFile(`${folder}/${app}`)) out.push(`${folder}/${app}`);
     }
   }
   return out;
@@ -77,19 +81,19 @@ export function clean({root, remove, now = Date.now(), open = openPaths, log = c
     const target = path.join(root, folder);
     return real(target) && fs.lstatSync(target).isDirectory() ? fs.readdirSync(target) : [];
   };
+  const isFile = name => { const target = path.join(root, name); return real(target) && fs.lstatSync(target).isFile(); };
   if (!real(root)) throw Error(`${root} is a link or missing, so nothing is touched`);
-  let lastPass = null;
-  try { lastPass = fs.readFileSync(path.join(root, 'android/nightly/LAST-PASS'), 'utf8').trim(); } catch { /* none yet */ }
+  const marker = 'android/nightly/LAST-PASS';
+  const lastPass = isFile(marker) ? fs.readFileSync(path.join(root, marker), 'utf8').trim() : null;
   if (!lastPass || !list(`android/nightly/${lastPass}`).length) log('LAST-PASS names no Android nightly, so none is touched.');
   let total = 0, failed = 0;
-  for (const item of plan({list, lastPass, now})) {
+  for (const item of plan({list, isFile, lastPass, now})) {
     const target = path.join(root, item);
-    if (!real(target)) { log(`skipped, a link: ${item}`); continue; }
     try {
       const bytes = size(target);
       // Asked again for each one, right before it goes: measuring them all takes a while.
       if (inUse(target, open())) { log(`skipped, in use: ${item}`); continue; }
-      if (remove) fs.rmSync(target, {recursive: true});
+      if (remove) fs.rmSync(target, {recursive: fs.lstatSync(target).isDirectory()});
       total += bytes;
       log(`${remove ? 'removed' : 'would remove'} ${gb(bytes)}: ${item}`);
     } catch (error) { failed++; log(`failed: ${item}: ${error.message}`); }

@@ -83,6 +83,28 @@ test('Windows and Linux nights, releases and hand-made builds are never touched'
   fs.rmSync(root, {recursive: true});
 });
 
+test('odd shapes stay, and count for nothing', () => {
+  const names = ['20261201-100000', '20261202-100000', '20261203-100000'], files = names.map(n => `android/dev-tree/apply-${n}/export/a`);
+  let root = tree(files);
+  fs.mkdirSync(path.join(root, 'android/dev-tree/apply-20261204-100000/export'), {recursive: true}); // interrupted
+  run(root);
+  assert.deepEqual(all(root), files);
+  fs.rmSync(root, {recursive: true});
+
+  root = tree([...nights.flatMap(night), 'android/nightly/20261131-0600/ChromePublic.apk', 'android/nightly/20261120-0600/ChromePublic.apk/evidence', 'marker']);
+  fs.writeFileSync(path.join(root, 'marker'), nights[8]);
+  fs.symlinkSync(path.join(root, 'marker'), path.join(root, 'android/nightly/LAST-PASS'));
+  const before = all(root);
+  run(root);
+  assert.deepEqual(all(root), before);
+  fs.rmSync(path.join(root, 'android/nightly/LAST-PASS'));
+  fs.writeFileSync(path.join(root, 'android/nightly/LAST-PASS'), nights[8]);
+  run(root);
+  for (const f of ['20261131-0600/ChromePublic.apk', '20261120-0600/ChromePublic.apk/evidence']) assert.ok(fs.existsSync(path.join(root, 'android/nightly', f)), f);
+  assert.equal(fs.existsSync(path.join(root, 'android/nightly', nights[0], 'ChromePublic.apk')), false);
+  fs.rmSync(root, {recursive: true});
+});
+
 test('links and files in use stay, and a dry run removes nothing', () => {
   const names = ['20261201-100000', '20261202-100000', '20261203-100000', '20261204-100000', '20261205-100000'];
   const files = names.map(n => `android/dev-tree/apply-${n}/export/a`);
