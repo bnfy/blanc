@@ -77,12 +77,30 @@ html[data-platform="ios"] .billboard {
 }
 html[data-platform="ios"] .bb-favs {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  /* Four to a row. auto-fit drops the columns nothing fills, so one to three
+     shortcuts sit centered; a second row starts at the first one's edge. */
+  grid-template-columns: repeat(auto-fit, calc((100% - 25px) / 4));
+  justify-content: center;
   gap: 20px 8px;
   width: 100%;
   margin-top: 0;
 }
 html[data-platform="ios"] .bb-favs:has(.empty) { display: flex; }
+/* The same over Kickturn, whose shared tiles have a set size: four of them are the row's width
+   (over newtab.js's inline six). */
+@media (max-width: 619.98px) {
+  html[data-platform="ios"] body.ledger-body[data-kickturn] #bbFavorites:not(:has(.empty)) {
+    grid-template-columns: repeat(auto-fit, var(--mobile-tile));
+    max-width: calc(4 * var(--mobile-tile) + 3 * clamp(10px, 3.8vw, 22px) + 1px) !important;
+  }
+}
+/* The phone's artwork is a little taller than 16:9 (1672 x 941), so the shared fade, sized as 16:9,
+   left its top edge showing as a line across the sky. Cover it. */
+@media (max-aspect-ratio: 1) {
+  html[data-platform="ios"] .start-wallpaper-layer[data-wallpaper-phase^="kickturn"] {
+    background-size: var(--crop) calc(var(--crop) * .5625 + 2px), var(--crop) auto;
+  }
+}
 html[data-platform="ios"] .bb-site { width: 100%; display: block; min-width: 0; }
 html[data-platform="ios"] .bb-fav .tile { width: 48px; height: 48px; }
 html[data-platform="ios"] .bb-fav .label { max-width: 100%; font-size: 13px; }
