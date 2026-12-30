@@ -105,8 +105,8 @@
       "qualification": "App Store version history lists 1.2.1 and describes the address field fix in this source revision. The checked-in website changelog still ends at 1.1.1. This is a source comparison, not a binary attestation. Suggestions and launch reports require saved choices. Closing setup saves the switches shown. Apple developer analytics are a separate OS choice (https://www.apple.com/legal/privacy/data/en/app-analytics/)."
     },
     "android": {
-      "release": "android-v2.0.0-16",
-      "version": "2.0.0",
+      "release": "android-v2.1.0-17",
+      "version": "2.1.0",
       "store": "https://play.google.com/store/apps/details?id=me.bnfy.blanc",
       "files": [
         "chromium/patches/android/0102-android-google-services-off.patch",
@@ -122,7 +122,7 @@
         "chromium/blanc/android/java/src/org/chromium/blanc/sync/SyncSchedule.java",
         "chromium/blanc/android/java/src/org/chromium/blanc/sync/PairScanner.java"
       ],
-      "qualification": "Rechecked on 2026-12-27, after the owner set version code 16 to 100% on Google Play's production track (chromium/android/release/ledger.json). It was still in Google's review that day, so most users had 1.1.0 (13), and both versions support the same statements. No provider autocomplete. Play diagnostics depend on device settings (https://support.google.com/googleplay/android-developer/answer/9844486). No reliance on post-release pairing changes."
+      "qualification": "Rechecked on 2026-12-30, after the owner set version code 17 to 100% on Google Play's production track (chromium/android/release/ledger.json). Google may still have been reviewing it that day, so people could have 2.0.0 (16), and both versions support the same statements. No provider autocomplete. Play diagnostics depend on device settings (https://support.google.com/googleplay/android-developer/answer/9844486). No reliance on post-release pairing changes."
     },
     "macRecovery": {
       "release": "chromium-beta-2.0.0-beta.36",
