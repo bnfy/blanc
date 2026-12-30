@@ -275,8 +275,8 @@ mobile is a single full-screen surface with system insets.
   strip, its own always-on-top overlay view, and traffic-lights / window controls.
 - **Mobile:** a single surface; the island adapts to safe-area insets; no window
   controls; multi-window is a tablet/foldable consideration, not a phone one.
-- **iOS (2026-11-05, owner request, revised 2026-11-21):** the centered
-  44 pt Island fits its contents. Back leads, followed by Forward when available,
+- **iOS (2026-11-05, owner request, revised 2026-11-21 and 2026-12-30):** the centered
+  Island is 50 pt tall (44 pt before December 30) and fits its contents. Back leads, followed by Forward when available,
   the page menu icon, the site and New Tab, with no tab dots (owner,
   2026-11-21: not useful on a phone, where the sideways swipe moves the page).
   The menu shows the favicon, a globe if it has none, or Sunrise on a Blanc page.
