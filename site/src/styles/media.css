@@ -12,7 +12,7 @@
 .media-page a { color: inherit; font-weight: 660; text-underline-offset: .21em; text-decoration-thickness: 1px; }
 .media-page a:hover { color: #9b3106; }
 .media-page :is(a, button, summary):focus-visible, .media-tabs input:focus-visible + span { outline: 3px solid var(--orange); outline-offset: 4px; }
-.media-page :is(section, details, #memory) { scroll-margin-top: 76px; }
+.media-page :is(section, details, #memory, #screenshots) { scroll-margin-top: 76px; }
 .media-page small { display: block; font-size: clamp(14px, 1.18vw, 18px); color: var(--site-text-dim); }
 .media-wrap { width: min(87%, 1260px); margin-inline: auto; }
 .media-row {
@@ -68,9 +68,25 @@
   border-radius: 2.2% / 3.5%;
   box-shadow: 0 1.3em 2.4em -.4em #3015003a, 0 .18em .5em #48230920;
 }
-.media-screens a:first-child { right: min(75.6vw, 50vw + 457px); transform: translateY(-50%) rotate(-9deg); }
+.media-screens a:first-child { border-radius: 3.5% / 4.7%; right: min(75.6vw, 50vw + 457px); transform: translateY(-50%) rotate(-9deg); }
 .media-screens a:last-child { left: min(75.6vw, 50vw + 457px); transform: translateY(-50%) rotate(9deg); }
 .media-screens img { display: block; width: 100%; height: auto; border-radius: inherit; }
+.media-screens .media-handset {
+  position: absolute;
+  bottom: -14%;
+  right: 5%;
+  width: 26%;
+  border-radius: 15% / 7%;
+  box-shadow: 0 0 0 clamp(2px,.27vw,5px) #211e19, 0 .65em 1.15em #321a0c45;
+  transform: rotate(16deg);
+}
+.media-screens a:last-child .media-handset {
+  bottom: -24%;
+  width: 30%;
+  left: 5%;
+  border-radius: 9% / 5%;
+  transform: rotate(-16deg);
+}
 @media (prefers-reduced-motion: no-preference) {
   .media-screens a { transition: translate .44s var(--media-spring); animation: media-slide .84s var(--media-spring) backwards; }
   .media-screens a:first-child { --direction: -1; }
@@ -217,8 +233,27 @@
 #assets-posters img { width: 100%; }
 #assets-icons .media-preview { aspect-ratio: 1.42; background: #e9dfce; }
 #assets-icons img { width: 60%; filter: drop-shadow(0 .5em .52em #331e001c); }
-#assets-screens .media-preview { aspect-ratio: 2740 / 1716; border-radius: 1.4% / 2.2%; }
-#assets-screens img { width: 100%; }
+#assets-screens { grid-template-columns: repeat(12,minmax(0,1fr)); gap: 1.55em 1em; }
+#assets-screens figure { grid-column: span 4; }
+#assets-screens .handset { grid-column: span 3; }
+#assets-screens .media-preview {
+  aspect-ratio: 1.46;
+  grid-template: minmax(0,1fr) / minmax(0,1fr);
+}
+#assets-screens .handset .media-preview { aspect-ratio: .68; }
+#assets-screens img {
+  width: auto;
+  height: auto;
+  max-height: 86%;
+  max-width: 90%;
+  border-radius: 2.2% / 3.5%;
+  box-shadow: 0 .55em 1.1em -.28em #3117004a;
+}
+#assets-screens .handset img {
+  border-radius: 11% / 5.5%;
+  box-shadow: 0 0 0 clamp(2px,.25vw,4px) #211e19, 0 .68em 1.2em -.25em #31170054;
+}
+#assets-screens strong { font-size: clamp(16px,1.3vw,20px); }
 .media-gallery figcaption { margin-top: .85em; line-height: 1.2; gap: 10px; }
 .media-gallery small { margin-top: .28em; }
 .media-formats { display: flex; gap: .34em; }
@@ -274,6 +309,11 @@
   .media-heading { flex-direction: column; }
   .media-heading .media-tabs span { padding-inline: .86em; }
 }
+@media (max-width: 1100px) {
+  #assets-screens .handset { grid-column: span 6; }
+  #assets-screens .handset .media-preview { aspect-ratio: .86; }
+  #assets-screens figure:not(.handset) figcaption { align-items: start; flex-direction: column; }
+}
 @media (max-width: 940px) {
   .media-wrap { width: 90%; }
   .media-intro .media-actions { font-size: 16px; }
@@ -282,7 +322,7 @@
   .media-actions { column-gap: .95em; }
 }
 @media (max-width: 760px) {
-  .media-hero { padding: 44px 0 clamp(42px, 11vw, 70px); gap: 42px; }
+  .media-hero { padding: 44px 0 clamp(54px, 17vw, 108px); gap: clamp(48px, 14vw, 84px); }
   .media-intro { width: 90%; }
   .media-hero h1 { font-size: min(16.7vw,95px); }
   .media-intro p { margin-top: .92em; }
@@ -297,6 +337,11 @@
   .media-row h2 br { display: none; }
   .media-gallery, #assets-icons, .archive-shots { grid-template-columns: 1fr; }
   .media-gallery { gap: 1.6em; }
+  #assets-screens { column-gap: .68em; }
+  #assets-screens figure { grid-column: 1 / -1; }
+  #assets-screens .handset .media-preview { aspect-ratio: .64; }
+  #assets-screens .handset figcaption { align-items: start; flex-direction: column; }
+  #assets-screens figure:not(.handset) figcaption { align-items: center; flex-direction: row; }
   .media-preview { border-radius: .9em; }
   #assets-icons .media-preview { aspect-ratio: 2.2; }
   #assets-icons img { width: 41%; }

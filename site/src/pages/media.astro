@@ -4,7 +4,7 @@ import Blanc2Header from '../components/Blanc2Header.astro';
 import Blanc2Footer from '../components/Blanc2Footer.astro';
 import MemoryChart from '../components/MemoryChart.astro';
 import '../styles/media.css';
-import { islands, posters, logos, icons, captures, kit, shortDescription, longDescription } from '../data/media-kit.mjs';
+import { islands, posters, logos, icons, captures, macCaptures, mobileCaptures, kit, shortDescription, longDescription } from '../data/media-kit.mjs';
 import mac from '../data/blanc-beta.json';
 import windows from '../data/blanc-beta-windows.json';
 import linux from '../data/blanc-beta-linux.json';
@@ -31,12 +31,16 @@ const mail = ['ink', 'white'].map(color => ({
   svg: `/press/blanc-mail-lockup-${color}.svg`,
   dark: color === 'white',
 }));
+const heroScreens = [
+  [mobileCaptures.ipad, mobileCaptures.iphone],
+  [macCaptures[0], mobileCaptures.android],
+];
 const groups = [
   { id: 'island', label: 'The Island', assets: islands },
+  { id: 'screens', label: 'Screenshots', assets: captures },
   { id: 'posters', label: 'Posters', assets: posters },
   { id: 'logos', label: 'Logos', assets: logos, size: '3000 × 1200' },
   { id: 'icons', label: 'App icons', assets: icons, size: '1024 × 1024' },
-  { id: 'screens', label: 'Screenshots', assets: captures, size: '2740 × 1716' },
   { id: 'mail', label: 'Blancmail', assets: mail, size: '3000 × 759' },
 ];
 const descriptions = [
@@ -53,7 +57,7 @@ const sections = [
 ---
 <BaseLayout
   title="Blanc 2 Media Kit — Logos, App Icons and Screenshots"
-  description="Download Blanc 2 Island artwork, posters, logos, Mac icons and screenshots. Find desktop beta details and contact Bananify for press inquiries."
+  description="Download Blanc 2 screenshots for iPhone, iPad, Android and Mac, plus Island artwork, posters, logos and app icons. Contact Bananify for press inquiries."
   path="/media"
   page="media"
   analytics={false}
@@ -73,9 +77,10 @@ const sections = [
         </div>
       </div>
       <div class="media-screens">
-        {captures.map(shot => (
-          <a href="#kit" aria-label={shot.name + ' — browse screenshots'}>
-            <img src={shot.preview} width="1280" height="802" alt="" fetchpriority="high" />
+        {heroScreens.map(([wide, phone]) => (
+          <a href="#screenshots" aria-label={'Browse screenshots including ' + wide.name + ' and ' + phone.name}>
+            <img src={wide.preview} width={wide.width} height={wide.height} alt="" />
+            <img class="media-handset" src={phone.preview} width={phone.width} height={phone.height} alt="" />
           </a>
         ))}
       </div>
@@ -110,7 +115,7 @@ const sections = [
   </nav>
 
     <section id="kit" class="media-kit media-wrap" aria-labelledby="media-kit-title">
-      <div class="media-heading">
+      <div class="media-heading" id="screenshots">
         <h2 id="media-kit-title">Downloads<span>.</span></h2>
         <fieldset class="media-tabs">
           <legend class="sr-only">Asset type</legend>
@@ -121,10 +126,13 @@ const sections = [
       </div>
       {groups.map(({ id, label, assets, size }) => (
         <div class="media-gallery" id={'assets-' + id} role="group" aria-label={label}>
+          {id === 'screens' && <p>Full-resolution PNGs from the iPhone and iPad preview, Android 2.1.0 and the Mac beta.</p>}
           {assets.map(item => (
-            <figure>
+            <figure class:list={{ handset: id === 'screens' && item.height > item.width }}>
               <a href={item.png} download class:list={['media-preview', { dark: item.dark, expanded: item.expanded }]} aria-label={'Download ' + item.name + ' PNG'}>
-                <img src={item.preview || item.svg || item.png} alt="" loading="lazy" decoding="async" />
+                <img src={item.preview || item.svg || item.png} alt={item.alt ?? ''}
+                  width={id === 'screens' ? item.width : undefined} height={id === 'screens' ? item.height : undefined}
+                  loading="lazy" decoding="async" />
               </a>
               <figcaption>
                 <div><strong>{item.name}</strong><small>PNG · {size ?? `${item.width} × ${item.height}`}</small></div>
@@ -139,7 +147,6 @@ const sections = [
           {id === 'posters' && <p>Blanc 2 launch artwork in portrait and landscape formats.</p>}
           {id === 'logos' && <p>Keep the Blanc wordmark and orange 2 together. <a href="https://github.com/bnfy/blanc/blob/main/ASSET-LICENSE.md">Brand usage terms ↗</a></p>}
           {id === 'icons' && <p>Sunrise 2 is the default Blanc 2 icon. Use the light or dark version to match your background.</p>}
-          {id === 'screens' && <p>Blanc 2 desktop beta on Mac. Download the original full-resolution PNGs.</p>}
           {id === 'mail' && <p>Use the horizontal Blancmail logo with Ping on the left. <a href="/mail">Explore Blancmail ↗</a></p>}
         </div>
       ))}
