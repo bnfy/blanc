@@ -119,8 +119,6 @@
     <string name="ios_glance_intro_day">Jour</string>
     <string name="ios_glance_intro_night">Nuit</string>
     <string name="ios_glance_intro_heading">Découvrez Glance</string>
-    <string name="ios_glance_intro_coming">Dès le %1$s</string>
-    <string name="ios_glance_intro_teaser">Prévisualisez les liens sans quitter votre page. Revenez ici pour essayer Glance dans Blanc 2.</string>
     <string name="ios_glance_intro_scene">Consultez un lien sans quitter votre page. Essayez de passer du jour à la nuit.</string>
     <string name="ios_glance_intro_swipe_start">Posez le doigt sur « Glance » en haut de la carte avant chaque geste.</string>
     <string name="ios_glance_intro_up">Balayez vers le haut pour ouvrir dans un onglet</string>

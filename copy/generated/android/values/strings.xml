@@ -116,8 +116,6 @@
     <string name="ios_glance_intro_day">Day</string>
     <string name="ios_glance_intro_night">Night</string>
     <string name="ios_glance_intro_heading">Meet Glance</string>
-    <string name="ios_glance_intro_coming">Coming %1$s</string>
-    <string name="ios_glance_intro_teaser">Preview links without leaving your page. Come back here to try Glance in Blanc 2.</string>
     <string name="ios_glance_intro_scene">Preview a link without leaving your page. Try switching from day to night.</string>
     <string name="ios_glance_intro_swipe_start">Start each swipe on “Glance” at the top of this card.</string>
     <string name="ios_glance_intro_up">Swipe up to open as a tab</string>

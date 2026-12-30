@@ -119,8 +119,6 @@
     <string name="ios_glance_intro_day">Dia</string>
     <string name="ios_glance_intro_night">Noite</string>
     <string name="ios_glance_intro_heading">Conheça o Glance</string>
-    <string name="ios_glance_intro_coming">A partir de %1$s</string>
-    <string name="ios_glance_intro_teaser">Visualize links sem sair da página. Volte aqui para experimentar o Glance no Blanc 2.</string>
     <string name="ios_glance_intro_scene">Veja um link sem sair da página. Experimente mudar do dia para a noite.</string>
     <string name="ios_glance_intro_swipe_start">Comece cada gesto sobre a palavra “Glance” no topo do cartão.</string>
     <string name="ios_glance_intro_up">Deslize para cima para abrir em uma aba</string>

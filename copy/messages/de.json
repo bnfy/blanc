@@ -430,14 +430,6 @@
     "message": "Entdecke Glance",
     "source": "sha256:58f14ac6f94f2a45f2c780026eaf01dee93a42650b0a55df5228ad1995b07c7c"
   },
-  "ios.glanceIntro.coming": {
-    "message": "Ab {date}",
-    "source": "sha256:9afef65ec5db8c37b841f62b914aa8ea37635ee0db8aee7063501c40a0d4ead5"
-  },
-  "ios.glanceIntro.teaser": {
-    "message": "Sieh dir Links an, ohne deine Seite zu verlassen. Komm dann zurück und probiere Glance in Blanc 2 aus.",
-    "source": "sha256:87eeac51c782c4ec5ca7ada9f3d307875d003e5c834333c0ec719c48ddc75c86"
-  },
   "ios.glanceIntro.scene": {
     "message": "Öffne einen Link als Vorschau, ohne deine Seite zu verlassen. Wechsle von Tag zu Nacht.",
     "source": "sha256:793870b984f044ed5fc14c05d8c56fa85f8e07f02e0439f1db83b8a1f9ddd406"

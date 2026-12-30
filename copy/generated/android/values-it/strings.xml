@@ -119,8 +119,6 @@
     <string name="ios_glance_intro_day">Giorno</string>
     <string name="ios_glance_intro_night">Notte</string>
     <string name="ios_glance_intro_heading">Scopri Glance</string>
-    <string name="ios_glance_intro_coming">Dal %1$s</string>
-    <string name="ios_glance_intro_teaser">Visualizza un’anteprima dei link senza lasciare la pagina. Torna qui per provare Glance in Blanc 2.</string>
     <string name="ios_glance_intro_scene">Apri l’anteprima di un link senza lasciare la pagina. Prova a passare dal giorno alla notte.</string>
     <string name="ios_glance_intro_swipe_start">Inizia ogni gesto sulla parola “Glance” in alto nella scheda di anteprima.</string>
     <string name="ios_glance_intro_up">Scorri verso l’alto per aprire in una scheda</string>
