@@ -10250,6 +10250,10 @@
     "message": "Bring the tabs, Spaces and Favorites from Blanc on your computer.",
     "note": "iOS walkthrough: the Welcome card's line under the heading."
   },
+  "ios.welcome.pair": {
+    "message": "Pair with desktop Blanc",
+    "note": "iOS walkthrough: the Welcome card's main button; opens the pairing card. Settings → Sync keeps ios.settings.pairWithBlanc, the name the desktop app and support pages give."
+  },
   "ios.welcome.browse": {
     "message": "Browse without pairing",
     "note": "iOS walkthrough: the quiet second action on the Welcome card; skips pairing."

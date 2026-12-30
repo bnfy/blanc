@@ -9949,6 +9949,10 @@
     "message": "Récupérez les onglets, les Spaces et les favoris de Blanc sur votre ordinateur.",
     "source": "sha256:9cae8f7c784f5c23d22ef226a6915d9672df23dba2df337951c3ed2ce54ed05b"
   },
+  "ios.welcome.pair": {
+    "message": "Jumeler avec Blanc sur ordinateur",
+    "source": "sha256:4c960f20b76965b42b0033216fcb77dd3ed039ce7ca8921134861dcf3837ca5e"
+  },
   "ios.welcome.browse": {
     "message": "Naviguer sans associer",
     "source": "sha256:ecd9e570c80e0f6da7dac1a7102b6535c324446cf6594610290fa61bb0132621"

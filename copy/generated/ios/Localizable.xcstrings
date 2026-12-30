@@ -112309,6 +112309,48 @@
         }
       }
     },
+    "ios.welcome.pair": {
+      "comment": "iOS walkthrough: the Welcome card's main button; opens the pairing card. Settings → Sync keeps ios.settings.pairWithBlanc, the name the desktop app and support pages give.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pair with desktop Blanc"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mit Blanc auf dem Computer koppeln"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vincular con Blanc en el ordenador"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jumeler avec Blanc sur ordinateur"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abbina a Blanc sul computer"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Parear com o Blanc no computador"
+          }
+        }
+      }
+    },
     "ios.welcome.browse": {
       "comment": "iOS walkthrough: the quiet second action on the Welcome card; skips pairing.",
       "extractionState": "manual",

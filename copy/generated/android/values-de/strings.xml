@@ -2747,6 +2747,7 @@ Versuche es erneut mit „%2$s“ oder installiere Blanc neu von blanc.day.</str
     <string name="ios_settings_background_refresh_off">Die Hintergrundaktualisierung ist für Blanc aus, daher kommen Änderungen anderer Geräte erst, wenn du Blanc öffnest. Schalte sie in den iOS-Einstellungen → Apps → Blanc ein.</string>
     <string name="ios_welcome_title">Synchronisiere deine Geräte</string>
     <string name="ios_welcome_body">Hol dir die Tabs, Spaces und Favoriten von Blanc auf deinem Computer.</string>
+    <string name="ios_welcome_pair">Mit Blanc auf dem Computer koppeln</string>
     <string name="ios_welcome_browse">Ohne Kopplung surfen</string>
     <string name="ios_welcome_connected">Verbunden mit „%1$s“</string>
     <string name="ios_welcome_arrived">Das ist angekommen</string>
