@@ -95,6 +95,24 @@
 .mail-page .mail-doc-body h2:first-child{margin-top:0}
 .mail-page .mail-doc-body p{color:var(--blanc-glyph);font-size:17px;line-height:1.7}
 
+/* Approving Blancmail for Microsoft 365 (pages/mail/microsoft.astro). */
+.mail-page a.mail-approve{display:inline-block;margin:12px 0 4px;padding:14px 26px;border-radius:999px;background:var(--mail-ink);color:var(--mail-canvas);font-size:16px;font-weight:600;text-decoration:none}
+.mail-page a.mail-approve:focus-visible{outline:2px solid var(--mail-ink);outline-offset:3px}
+.mail-doc .mail-doc-body p.mail-approve-note{color:var(--mail-muted);font-size:15px}
+.mail-approval{padding:clamp(22px,3vw,34px);border:1px solid var(--mail-line);border-radius:16px;background:var(--mail-paper)}
+.mail-page .mail-approval>:first-child{margin-top:0}
+.mail-page .mail-approval>:last-child{margin-bottom:0}
+.mail-permissions{width:100%;margin:20px 0;border-collapse:collapse;color:var(--blanc-glyph);font-size:16px;line-height:1.55;text-align:left}
+.mail-permissions thead th{padding:0 16px 10px 0;color:var(--mail-muted);font-size:14px;font-weight:600}
+.mail-permissions tbody :is(th,td){padding:14px 16px 14px 0;border-top:1px solid var(--mail-line);font-weight:400;vertical-align:top}
+.mail-permissions tbody th{width:34%}
+.mail-permissions code{font:500 .9em/1.5 ui-monospace,Menlo,monospace}
+@media(max-width:600px){
+  .mail-permissions thead{position:absolute;clip-path:inset(50%)}
+  .mail-permissions tbody :is(th,td){display:block;width:auto;padding:14px 0 0}
+  .mail-permissions tbody td{padding:4px 0 14px;border-top:0}
+}
+
 /* ---------- Narrower screens ---------- */
 @media(max-width:1023px){
   .mail-doc-grid{grid-template-columns:minmax(0,1fr);gap:0;margin-top:28px}

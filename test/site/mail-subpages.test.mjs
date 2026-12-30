@@ -27,7 +27,7 @@ async function openPage(path, width = 1440, options = {}) {
 const current = page => page.evaluate(() => document.querySelector('.mail-contents a[aria-current="location"]')?.getAttribute('href'));
 
 test('Privacy and Terms list every section beside the text and mark the one being read', async () => {
-  for (const path of ['/mail/privacy', '/mail/terms']) {
+  for (const path of ['/mail/privacy', '/mail/terms', '/mail/microsoft']) {
     const { page, context } = await openPage(path);
     try {
       const contents = await page.evaluate(() => ({

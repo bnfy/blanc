@@ -115,7 +115,7 @@ test('every page headline and section heading is Allo Display at 0 tracking, tex
 test('Blancmail headings use Allo Display, the original tour uses Allo and neither uses Blubird', { timeout: 120000 }, async () => {
   const { page, context } = await openPage(null);
   try {
-    for (const route of ['/blanc-1/tour', '/mail', '/mail/address', '/mail/compare', '/mail/reserve', '/mail/reserve/release', '/mail/keep', '/mail/keep/done', '/mail/privacy', '/mail/terms', '/mail/survey']) {
+    for (const route of ['/blanc-1/tour', '/mail', '/mail/address', '/mail/compare', '/mail/reserve', '/mail/reserve/release', '/mail/keep', '/mail/keep/done', '/mail/microsoft', '/mail/privacy', '/mail/terms', '/mail/survey']) {
       const response = await page.goto(`${baseURL}${route}`);
       assert.equal(response.status(), 200, route);
       const scope = route === '/blanc-1/tour' ? '#blanc-mail' : 'main';
