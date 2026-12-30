@@ -210,7 +210,22 @@ async function main(argv) {
       const problems = [];
       if (sheet.gap > 40) problems.push(`the sheet stops ${Math.round(sheet.gap)} px above the bottom`);
       if (line.top < pill.bottom) problems.push(`the sheet's "${sheet.first}" (top ${line.top}) is under the Island (bottom ${pill.bottom})`);
-      await evaluate(`document.getElementById('customizePopover').hidePopover()`);
+      const editors = await evaluate(`(() => {
+        const find = selector => document.querySelector(selector);
+        const visible = selector => !!find(selector)?.offsetWidth;
+        const cover = '#customWallpaperCover';
+        if (!visible('.edit-wallpaper ' + cover) || !visible('#clockStyleOpen')) return 'missing previews';
+        find('.edit-wallpaper').click();
+        if (!visible('#wallpaperSourcePicker') || !visible('.customize-col-wallpaper ' + cover) ||
+            visible('#clockStyleOpen')) return 'wallpaper editor did not replace the previews';
+        find('.customize-head .clock-popover-back').click();
+        if (!visible('.edit-wallpaper ' + cover) || visible('#wallpaperSourcePicker')) return 'back lost the wallpaper';
+        find('#clockStyleOpen').click();
+        if (!visible('#clockPopover:popover-open') || visible('#clockStyles')) return 'expected the Android clock editor';
+        find('#clockPopover .customize-done').click();
+        return find(':popover-open') ? 'Done left the editor open' : 'closed';
+      })()`);
+      if (editors !== 'closed') problems.push(`Customize navigation: ${editors}`);
       return problems;
     });
     await run('moving it back lays the page out for the bottom again', async () => {
