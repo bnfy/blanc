@@ -913,28 +913,20 @@ themselves.
 
 - **Desktop (macOS):** five icons, `sunrise` standard, chosen in Settings →
   General → App icon and stored as the device-local `appIcon` setting.
-- **iOS:** Sunrise (`sunrise`) is the default (owner, 2026-12-12). Sunrise
-  Amber Glass was the default only in the first 1.1.1 build, which reached
-  TestFlight testers and was withdrawn from App Review.
-  The seven alternates are the Mac's other four icons, Sunrise Amber Glass,
-  Sunrise Bronze and Sunrise Dawn. Installations using the primary icon adopt
-  the new artwork on update. iOS keeps other alternate selections; that tester
-  build's `Sunrise` alternate name reads as the primary Sunrise.
-  Users choose an icon in Settings → Appearance → App icon. The picker calls
-  `setAlternateIconName` to apply it. iOS remembers the choice,
-  so there's no `appIcon` value in iPhone settings. The iPhone's Sunrise Gold
-  is drawn for the phone: the same cream glass Sunrise on gold, plus a
-  reflection under the water and separate glass pieces. Sunrise Bronze is
-  Sunrise turned inside out: a cream glass mark on a bronze tile, with a warm
-  glow behind the sun and its reflection in the water.
-- **Android:** not built.
+- **iPhone and iPad** use Sunrise 2 (`blanc-2`) as the primary icon.
+  Settings → Appearance → App icon also offers Sunrise and Sunrise Dark.
+  The picker and internal pages read the same catalog.
+  iOS stores the selection by alternate name.
+  If iOS reports a retired name, Settings shows Sunrise 2. Selecting it
+  explicitly clears the old name through `setAlternateIconName(nil)`.
+- **Android** uses the Sunrise 2 launcher icon.
 
-**Parity contract:** shared ids keep the same names and labels, no platform
-reuses a retired id, and every icon is free. The iOS-only identifiers
-`sunrise-amber-glass`, `sunrise-dawn` and `sunrise-bronze` stay in the iOS catalog.
+**Parity contract:** Shared identifiers keep their labels. Every icon is free.
+Retired identifiers stay reserved.
 
-**Status:** iPhone 1.1 shipped with Sunrise as the primary icon. Sunrise Amber
-Glass is the default for the next iOS release. Spec:
+**Blanc 2 change:** The iOS catalog retires Sunrise Amber, Sunrise Amber Glass,
+Sunrise Spectrum, Sunrise Gold, Sunrise Bronze and Sunrise Dawn.
+The original design is recorded in
 `docs/superpowers/specs/2026-10-29-ios-liquid-glass-app-icons-design.md`.
 
 ---

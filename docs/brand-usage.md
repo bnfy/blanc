@@ -22,7 +22,7 @@ limits beside the claims they qualify and keep deeper information easy to find.
 
 ## Current identity: Sunrise only
 
-**Approved November 27, 2026.** Blanc Browser uses the Sunrise geometry from Mac dev build 1520.1 on every platform and release channel. Seven rounded rays form three mirrored pairs around the central ray. Five centered reflections taper below the horizon. Keep the approved tip height and vertical placement when changing the material or palette. The original Sunrise uses brushed gold and dark enamel on ivory. Amber Glass remains the iOS default, and the Chromium Mac beta keeps Sunrise Gold.
+**Approved November 27, 2026.** Blanc Browser uses the Sunrise geometry from Mac dev build 1520.1 on every platform and release channel. Seven rounded rays form three mirrored pairs around the central ray. Five centered reflections taper below the horizon. Keep the approved tip height and vertical placement when changing the material or palette. The original Sunrise uses brushed gold and dark enamel on ivory. Blanc 2 uses Sunrise 2 as the default app icon on iPhone and iPad.
 
 The editable Mac original is in `build/app-icons/Icon.icon`. The 4096px transparent gold master and scalable gold vector are pinned in `assets/sunrise-mark.lock.json`. Colorways use `scripts/sunrise-geometry.js` or the authored layer masks. Run `npm run brand:check` to verify generated assets.
 
