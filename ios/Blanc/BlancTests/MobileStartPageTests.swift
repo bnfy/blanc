@@ -278,6 +278,9 @@ final class MobileStartPageTests: XCTestCase {
 
         // The wallpaper stays in the page's own storage, as in the fork.
         _ = try await webView.evaluateJavaScript("document.getElementById('customizePopover').showPopover()")
+        _ = try await webView.evaluateJavaScript("document.querySelector('.edit-wallpaper').click()")
+        let picker = try await webView.evaluateJavaScript("document.getElementById('colorWallpaperPick').offsetWidth") as? Int
+        XCTAssertGreaterThan(picker ?? 0, 0)
         _ = try await webView.evaluateJavaScript("document.getElementById('colorWallpaperPick').click()")
         try await Task.sleep(nanoseconds: 200_000_000)
         _ = try await webView.evaluateJavaScript("document.querySelector('[data-wallpaper-color-pick=sky]').click()")
@@ -286,7 +289,10 @@ final class MobileStartPageTests: XCTestCase {
         XCTAssertEqual(stored, "sky")
         // ...and native code keeps a copy for private pages.
         XCTAssertEqual(manager.services.startPage.preferences?.contains("\"sky\""), true)
-        _ = try await webView.evaluateJavaScript("document.getElementById('customizePopover').hidePopover()")
+        _ = try await webView.evaluateJavaScript("document.querySelector('.customize-head .clock-popover-back').click()")
+        let preview = try await webView.evaluateJavaScript("document.querySelector('.edit-wallpaper #customWallpaperCover').dataset.source") as? String
+        XCTAssertEqual(preview, "color")
+        _ = try await webView.evaluateJavaScript("document.querySelector('.customize-head .customize-done').click()")
 
         // Measured against the layout's own width (clientWidth), once it has the new width.
         // innerWidth follows the visual viewport, which iOS updates some time after the
