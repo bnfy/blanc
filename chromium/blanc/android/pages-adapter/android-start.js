@@ -80,8 +80,8 @@
       const shortcuts = document.getElementById('bbFavorites');
       // Kickturn puts the date below the clock and the weekly count in Customize.
       const kickturn = document.body.dataset.kickturn !== undefined;
-      const caption = kickturn
-        ? document.getElementById('startDate') : document.getElementById('bbBlocked');
+      const caption = document.getElementById('privateCaption') ||
+        document.getElementById(kickturn ? 'startDate' : 'bbBlocked');
       const footer = document.querySelector('.ledger-footer');
       const header = document.querySelector('.start-header');
       // The clock is placed from the page's top, Billboard's content from its own, under the date.
@@ -98,6 +98,9 @@
         // What lies between the clock's bottom and the shortcuts (the line under it and a gap); it
         // doesn't change as the clock moves or scales.
         const gap = rows.top - drawn.bottom;
+        if (caption?.id === 'privateCaption') {
+          nudge -= (gap + rows.height) / 2;
+        }
         const top = (header ? header.getBoundingClientRect().bottom + scrollY : 0) + 8;
         // The rider enters the lower 36% of the portrait crop. Keep the
         // shortcut rows in the clear sky above it, even after rotation.
@@ -122,7 +125,7 @@
       new ResizeObserver(place).observe(shortcuts);
     }
     // Watch both lines so changing wallpapers remeasures the newly visible one.
-    for (const id of ['bbBlocked', 'startDate']) {
+    for (const id of ['bbBlocked', 'startDate', 'privateCaption']) {
       const blocked = document.getElementById(id);
       if (!blocked) continue;
       new MutationObserver(place).observe(blocked, {attributes: true, attributeFilter: ['hidden'], childList: true, characterData: true, subtree: true});
@@ -210,6 +213,18 @@
   });
 
   document.addEventListener('DOMContentLoaded', () => {
+    // Use the Blanc 2 clock and move the live date out of the old masthead.
+    // The shared page rewrites the statistics line on every refresh, so keep
+    // the mobile disclosure separate from it and from the desktop quit hint.
+    if (root.dataset.theme === 'private') {
+      document.body.dataset.privateStart = '';
+      const caption = document.createElement('div');
+      caption.id = 'privateCaption';
+      const notice = document.getElementById('footerLeft');
+      notice.textContent = window.blancI18n.t('hint.private');
+      caption.append(document.getElementById('startDate'), notice);
+      document.getElementById('bbBlocked').before(caption);
+    }
     const clock = document.getElementById('bbClock');
     if (clock) {
       measureClock(clock.closest('.bb-clock-row') || clock);

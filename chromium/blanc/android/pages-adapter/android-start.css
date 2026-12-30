@@ -70,7 +70,7 @@ html[data-platform="android"] body:not(:has(#clockPopover:popover-open)) .bb-blo
 }
 html[data-platform="android"] .billboard {
   /* The clock's bottom is measured from the page's top, this padding from Billboard's own top. */
-  padding-top: calc(var(--android-clock-top) + var(--android-clock-height, 100px) * var(--android-clock-fit, 1) / 2 + 56px
+  padding-top: calc(var(--android-clock-top) + var(--android-clock-height, 100px) * var(--android-clock-fit, 1) / 2 + var(--caption-offset, 56px)
     - var(--android-billboard-top, 0px));
   width: 100%;
 }
@@ -332,4 +332,39 @@ html[data-platform="android"] .bb-clock[data-font="flex"] { letter-spacing: .01e
 
 html[data-platform="android"][data-visual-theme="golden"] .ledger-body[data-kickturn] {
   --kickturn-paint: light-dark(#f04a0a, #ff641f);
+}
+
+/* Private browsing uses the shared Start Page's solid clock artwork. Keep
+   the live date and the privacy note together, above any optional widgets. */
+html[data-platform="android"] .ledger-body[data-private-start] {
+  --kickturn-paint: var(--accent);
+  --extras-paper: var(--surface);
+  .bb-clock[data-font="allo"][data-style="solid"] {
+    font-size: min(26vw, 19dvh, 176px);
+    &.wide-time { font-size: min(24vw, 19dvh, 162px); }
+  }
+  --caption-offset: 12px;
+  padding-bottom: calc(var(--android-island-below) + var(--android-footer) + 16px + env(safe-area-inset-bottom, 0px));
+  #bbBlocked { display: none !important; }
+  .start-content { justify-content: flex-start; padding-bottom: 0; }
+  &:has(#clockPopover:popover-open) #privateCaption { visibility: hidden; }
+  #privateCaption {
+    display: grid;
+    width: 100%;
+    justify-items: center;
+    gap: clamp(14px, 2.6dvh, 24px);
+    text-align: center;
+    text-wrap: balance;
+    color: var(--secondary);
+    text-shadow: none;
+  }
+  #startDate { font-size: clamp(17px, 2.3dvh, 23px); letter-spacing: -.015em; }
+  #privateCaption #footerLeft { font-size: clamp(13px, 1.65dvh, 16px); }
+  #layoutFooter { justify-content: center; padding: 8px 16px; }
+  .footer-appearance { margin-inline: 0; }
+  #customizeButton { width: 48px; height: 48px; }
+  #customizePopover:popover-open { position-area: none; justify-self: auto; }
+}
+html[data-platform="android"]:is(:not([data-visual-theme]), [data-visual-theme="sunrise"], [data-visual-theme="champagne"], [data-visual-theme="golden"]) .ledger-body[data-private-start] {
+  --kickturn-paint: #ff641f;
 }

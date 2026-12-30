@@ -99,6 +99,27 @@ const figuresAt = innerHeight => {
 
 // The Island along the top (Settings → Island position, as on the iPhone): android-start.css lays the
 // page out for it from the mark, which native code answers (blanc_pages_ui.cc).
+test('private tabs group the live date and translated History hint without changing regular tabs', () => {
+  const regular = load();
+  regular.fire('DOMContentLoaded');
+  assert.equal(regular.window.document.body.dataset.privateStart, undefined);
+
+  const {window, fire} = load({storage: null});
+  const {document} = window;
+  document.documentElement.dataset.theme = 'private';
+  let caption;
+  const startDate = element('span');
+  const footerLeft = element('span');
+  const bbBlocked = {before(node) { caption = node; }};
+  const get = document.getElementById;
+  document.getElementById = id => ({startDate, footerLeft, bbBlocked})[id] ?? get(id);
+  fire('DOMContentLoaded');
+  assert.equal(document.body.dataset.privateStart, '');
+  assert.equal(caption.id, 'privateCaption');
+  assert.deepEqual(caption.children, [startDate, footerLeft]);
+  assert.equal(footerLeft.textContent, 'hint.private');
+});
+
 test('the page asks where the Island is and marks it, bottom until it knows', () => {
   const {window, sent} = load();
   assert.equal(window.document.documentElement.dataset.island, 'bottom');
