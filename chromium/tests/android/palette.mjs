@@ -20,6 +20,9 @@ const PACKAGE = 'me.bnfy.blanc.dev';
 const PAGES = ['https://www.iana.org/domains', 'https://www.iana.org/about'];
 const SCREENS = [['1080x1920', '480'], ['1080x2400', '420'], ['720x1280', '320']];
 
+// The tab list's heading says its title and count together; on screen they're separate.
+const OPEN_TABS = /^Open tabs {2}\d+$/;
+
 // The palette's field: the focused EditText in a dump.
 export function paletteField(xml) {
   const m = /<node[^>]*class="android\.widget\.EditText"[^>]*focused="true"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/.exec(xml);
@@ -97,7 +100,7 @@ function main(argv) {
     const problems = [];
     if (!opened) problems.push('no Island site to tap');
     if (!field) problems.push('no focused field');
-    if (!matching(xml, /^Open tabs {2}\d+$/)) problems.push('the open tabs are not listed');
+    if (!matching(xml, OPEN_TABS, 'content-desc')) problems.push('the open tabs are not listed');
     if (field && keyboard !== null && field.bottom > keyboard) problems.push(`the field is under the keyboard (${field.bottom} > ${keyboard})`);
     // The actions (Back, New tab, Favorites, History) stay reachable above the keyboard too; New tab
     // is a plain button now (#1682), named by its content description.
@@ -105,7 +108,7 @@ function main(argv) {
     if (!footer) problems.push('no New Tab button');
     else if (keyboard !== null && footer.bottom > keyboard) problems.push(`New Tab is under the keyboard (${footer.bottom} > ${keyboard})`);
     // #1682: the search field sits on the Island's side (here the bottom), the tabs above it.
-    const heading = matching(xml, /^Open tabs {2}\d+$/);
+    const heading = matching(xml, OPEN_TABS, 'content-desc');
     if (field && heading && heading.top > field.top) problems.push('the tabs are under the search field');
     // The search row starts with the page's address as a pill (owner, 2026-11-21).
     problems.push(...pillProblems(xml, field, PAGES.at(-1)));
@@ -121,8 +124,8 @@ function main(argv) {
   const rotated = dump();
   shot('palette-rotated');
   adb('shell', 'settings', 'put', 'system', 'user_rotation', '0'); sleep(3);
-  // In landscape with the keyboard up there's room for the field and footer; the list scrolls in.
-  check('survives a rotation', paletteField(rotated) && matching(rotated, /^New tab$/, 'content-desc') ? [] : ['the palette is gone after rotating']);
+  // In landscape with the keyboard up, the panel keeps the field and the list and leaves the buttons out.
+  check('survives a rotation', paletteField(rotated) && matching(rotated, OPEN_TABS, 'content-desc') ? [] : ['the palette is gone after rotating']);
   adb('shell', 'input', 'keyevent', 'KEYCODE_BACK'); sleep(1);
   adb('shell', 'input', 'keyevent', 'KEYCODE_BACK'); sleep(1);
 

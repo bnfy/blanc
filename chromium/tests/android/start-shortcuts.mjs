@@ -141,7 +141,7 @@ async function main(argv) {
     await check(`the Shortcuts stepper shows ${SHORTCUTS}`, unpinned);
     const buttons = await d.page(VISIBLE_BUTTONS);
     results.push({case: 'no pin or × on show', problems: buttons === 0 ? [] : [`${buttons} on show`]});
-    await fromMenu('c.example', 'pin', ['pin', 'hide', 'open', 'cancel']);
+    await fromMenu('c.example', 'pin', ['pin', 'open', 'hide', 'cancel']);
     await check('the menu\'s Pin puts the site first', pinned);
     await relaunch();
     await startPage();

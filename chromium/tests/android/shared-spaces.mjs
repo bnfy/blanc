@@ -125,7 +125,7 @@ async function main(argv) {
       await until(() => !titles(d.grid()).includes('Three'), 'the tab to close');
       d.openPalette();
       await d.scrollPaletteTo('Recently closed', 'the band');
-      d.tap({text: 'Recently closed  1'});
+      d.tap({desc: /^Recently closed, 1,/});
       // Below the open tabs: the list scrolls, in what the keyboard leaves of the screen.
       const {width, height} = d.screenSize();
       d.swipe(width / 2, height * 0.3, width / 2, height * 0.12);
