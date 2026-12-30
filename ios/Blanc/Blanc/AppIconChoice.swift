@@ -7,13 +7,7 @@ import UIKit
 enum AppIconChoice: String, CaseIterable, Identifiable {
     case blancTwo = "blanc-2"
     case sunrise
-    case sunriseAmberGlass = "sunrise-amber-glass"
-    case sunriseBronze = "sunrise-bronze"
-    case sunriseGold = "sunrise-gold"
-    case sunriseDawn = "sunrise-dawn"
     case sunriseDark = "sunrise-dark"
-    case sunriseSpectrum = "sunrise-spectrum"
-    case sunriseAmber = "sunrise-amber"
 
     var id: String { rawValue }
 
@@ -22,24 +16,14 @@ enum AppIconChoice: String, CaseIterable, Identifiable {
         switch self {
         case .blancTwo: return nil
         case .sunrise: return "Sunrise"
-        case .sunriseAmberGlass: return "SunriseAmberGlass"
-        case .sunriseBronze: return "SunriseBronze"
-        case .sunriseGold: return "SunriseGold"
-        case .sunriseDawn: return "SunriseDawn"
         case .sunriseDark: return "SunriseDark"
-        case .sunriseSpectrum: return "SunriseSpectrum"
-        case .sunriseAmber: return "SunriseAmber"
         }
     }
 
-    /// Product names, untranslated as on desktop; shared ones come from the
-    /// settings schema, the iPhone-only ones are here.
+    /// The two alternate icons share their names with the desktop catalog.
     var label: String {
         switch self {
         case .blancTwo: return "Sunrise 2"
-        case .sunriseAmberGlass: return "Sunrise Amber Glass"
-        case .sunriseDawn: return "Sunrise Dawn"
-        case .sunriseBronze: return "Sunrise Bronze"
         default: return BlancAppIcon(rawValue: rawValue)?.label ?? rawValue
         }
     }

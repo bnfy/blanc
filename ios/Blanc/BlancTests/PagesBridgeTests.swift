@@ -160,8 +160,7 @@ final class PagesBridgeTests: XCTestCase {
         XCTAssertTrue(capabilities.contains(.string("clearBrowsingData")))
     }
 
-    // settings.get returns the full bootstrap payload built from the generated
-    // substrate: settings/searchEngines/appIcons/capabilities.
+    // The bridge includes the same icon choices as the native picker.
     func testSettingsGetShape() {
         guard case .object(let pairs) = value("settings", "get") else {
             return XCTFail("settings.get should be an object")
@@ -170,13 +169,12 @@ final class PagesBridgeTests: XCTestCase {
         XCTAssertEqual(keys, ["settings", "searchEngines", "appIcons", "capabilities"])
 
         let dict = Dictionary(uniqueKeysWithValues: pairs)
-        // Every engine and icon in the generated substrate, keyed by the
-        // stored id (`sunrise-dark`, not the Swift case name).
         if case .object(let engines)? = dict["searchEngines"] {
             XCTAssertEqual(engines.map(\.0), BlancSearchEngine.allCases.map(\.rawValue))
         } else { XCTFail("searchEngines must be a record") }
         if case .object(let icons)? = dict["appIcons"] {
-            XCTAssertEqual(icons.map(\.0), ["sunrise", "sunrise-dark", "sunrise-gold", "sunrise-spectrum", "sunrise-amber"])
+            XCTAssertEqual(icons.map(\.0), AppIconChoice.allCases.map(\.rawValue))
+            XCTAssertEqual(icons.map(\.1), AppIconChoice.allCases.map { JSONValue.string($0.label) })
         } else { XCTFail("appIcons must be a record") }
 
         // usagePing comes from BlancSettingsDefaults, not a hardcode.
@@ -185,7 +183,7 @@ final class PagesBridgeTests: XCTestCase {
             XCTAssertEqual(sd["usagePing"], JSONValue.bool(BlancSettingsDefaults.usagePing))
             XCTAssertEqual(sd["searchEngine"], JSONValue.string(BlancSettingsDefaults.searchEngine.rawValue))
             XCTAssertEqual(sd["patronActive"], JSONValue.bool(false))
-            XCTAssertEqual(sd["appIcon"], JSONValue.string("sunrise"))
+            XCTAssertEqual(sd["appIcon"], JSONValue.string("blanc-2"))
         } else { XCTFail("settings must be an object") }
     }
 
