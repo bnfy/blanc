@@ -11,7 +11,7 @@ function tree(files) {
   const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'blanc-cleanup-')));
   for (const file of files) {
     fs.mkdirSync(path.join(root, path.dirname(file)), {recursive: true});
-    fs.writeFileSync(path.join(root, file), file);
+    fs.writeFileSync(path.join(root, file), file.endsWith('/result.json') ? '{"verdict": "pass"}' : file);
   }
   return root;
 }
@@ -21,7 +21,7 @@ const run = (root, options = {}) => clean({root, remove: true, now, open: () => 
 
 test('applies keep their newest three source copies, the last day\'s, and every backup', () => {
   const names = ['20261220-100000', '20261221-100000', '20261227-100000', '20261229-080000', '20261229-120000', '20261229-180000', '20261229-190000'];
-  const root = tree([...names.flatMap(n => [`android/dev-tree/apply-${n}/export/chromium/a`, `android/dev-tree/apply-${n}/backup/journal.json`]),
+  const root = tree([...names.flatMap(n => [`android/dev-tree/apply-${n}/export/chromium/a`, `android/dev-tree/apply-${n}/backup/journal.json`, `android/dev-tree/apply-${n}/previous-map.json`]),
     'android/dev-tree/a160-20261227-1200/export/a', 'android/dev-tree/notes.log']);
   run(root);
   assert.deepEqual(all(root).filter(f => f.includes('/export/')), ['android/dev-tree/a160-20261227-1200/export/a',
@@ -84,9 +84,11 @@ test('Windows and Linux nights, releases and hand-made builds are never touched'
 });
 
 test('odd shapes stay, and count for nothing', () => {
-  const names = ['20261201-100000', '20261202-100000', '20261203-100000'], files = names.map(n => `android/dev-tree/apply-${n}/export/a`);
+  const names = ['20261201-100000', '20261202-100000', '20261203-100000'];
+  // Three later applies stopped while copying: no previous-map.json yet.
+  const files = [...names.flatMap(n => [`android/dev-tree/apply-${n}/export/a`, `android/dev-tree/apply-${n}/previous-map.json`]),
+    ...['04', '05', '06'].map(d => `android/dev-tree/apply-202612${d}-100000/export/a`)];
   let root = tree(files);
-  fs.mkdirSync(path.join(root, 'android/dev-tree/apply-20261204-100000/export'), {recursive: true}); // interrupted
   run(root);
   assert.deepEqual(all(root), files);
   fs.rmSync(root, {recursive: true});
@@ -107,18 +109,18 @@ test('odd shapes stay, and count for nothing', () => {
 
 test('links and files in use stay, and a dry run removes nothing', () => {
   const names = ['20261201-100000', '20261202-100000', '20261203-100000', '20261204-100000', '20261205-100000'];
-  const files = names.map(n => `android/dev-tree/apply-${n}/export/a`);
-  let root = tree(files);
+  const files = names.map(n => `android/dev-tree/apply-${n}/export/a`), maps = names.map(n => `android/dev-tree/apply-${n}/previous-map.json`);
+  const exports = root => all(root).filter(f => f.includes('/export/'));
+  let root = tree([...files, ...maps]);
   run(root, {remove: false});
-  assert.deepEqual(all(root), files);
+  assert.deepEqual(exports(root), files);
   // Opened while an earlier one was being removed.
   let asked = 0;
   run(root, {open: () => (asked++ ? [path.join(root, files[0])] : [])});
-  assert.deepEqual(all(root), files.filter((_, i) => i !== 1));
+  assert.deepEqual(exports(root), files.filter((_, i) => i !== 1));
   fs.rmSync(root, {recursive: true});
 
-  root = tree([...files.slice(1), 'precious/a']);
-  fs.mkdirSync(path.join(root, `android/dev-tree/apply-${names[0]}`));
+  root = tree([...files.slice(1), ...maps, 'precious/a']);
   fs.symlinkSync(path.join(root, 'precious'), path.join(root, `android/dev-tree/apply-${names[0]}/export`));
   run(root);
   assert.ok(fs.existsSync(path.join(root, 'precious/a')));
@@ -127,6 +129,31 @@ test('links and files in use stay, and a dry run removes nothing', () => {
   assert.throws(() => run(link), /is a link/);
   fs.rmSync(link);
   fs.rmSync(root, {recursive: true});
+});
+
+test('an app that turns into a folder while the cleanup runs stays', () => {
+  const root = tree([...nights.flatMap(night), 'android/nightly/LAST-PASS']), app = path.join(root, 'android/nightly', nights[0], 'ChromePublic.apk');
+  fs.writeFileSync(path.join(root, 'android/nightly/LAST-PASS'), nights[8]);
+  let swapped = false;
+  run(root, {open: () => {
+    if (!swapped) { fs.rmSync(app); fs.mkdirSync(app); fs.writeFileSync(path.join(app, 'evidence'), 'a'); swapped = true; }
+    return [];
+  }});
+  assert.ok(fs.existsSync(path.join(app, 'evidence')));
+  assert.equal(fs.existsSync(path.join(root, 'android/nightly', nights[0], 'ChromePublic.aab')), false);
+  fs.rmSync(root, {recursive: true});
+});
+
+test('a last pass that did not pass protects nothing, so nothing goes', () => {
+  for (const result of ['{"verdict": "fail"}', 'not JSON', null]) {
+    const root = tree([...nights.flatMap(night), 'android/nightly/LAST-PASS']), record = path.join(root, 'android/nightly', nights[8], 'result.json');
+    fs.writeFileSync(path.join(root, 'android/nightly/LAST-PASS'), nights[8]);
+    if (result === null) fs.rmSync(record); else fs.writeFileSync(record, result);
+    const before = all(root);
+    run(root);
+    assert.deepEqual(all(root), before);
+    fs.rmSync(root, {recursive: true});
+  }
 });
 
 test('only exact folder names count, and "in use" means at or below', () => {

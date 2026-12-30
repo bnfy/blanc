@@ -36,7 +36,8 @@ export function plan({list, isFile, lastPass, now, keep = KEEP}) {
   const known = (folder, pattern) => list(folder).filter(name => stamp(name, pattern) !== null && list(`${folder}/${name}`).length)
     .sort((a, b) => stamp(b, pattern) - stamp(a, pattern));
   const applies = known('android/dev-tree', APPLY).map(name => [name, `android/dev-tree/${name}`])
-    .filter(([, folder]) => list(`${folder}/export`).length); // an interrupted apply leaves an empty one
+    // previous-map.json is written once the copy is complete; an interrupted one takes no place.
+    .filter(([, folder]) => list(`${folder}/export`).length && isFile(`${folder}/previous-map.json`));
   for (const [name, folder] of applies.slice(keep.applies)) {
     if (now - stamp(name, APPLY) > keep.applyDays * DAY) out.push(`${folder}/export`);
   }
@@ -84,8 +85,13 @@ export function clean({root, remove, now = Date.now(), open = openPaths, log = c
   const isFile = name => { const target = path.join(root, name); return real(target) && fs.lstatSync(target).isFile(); };
   if (!real(root)) throw Error(`${root} is a link or missing, so nothing is touched`);
   const marker = 'android/nightly/LAST-PASS';
-  const lastPass = isFile(marker) ? fs.readFileSync(path.join(root, marker), 'utf8').trim() : null;
-  if (!lastPass || !list(`android/nightly/${lastPass}`).length) log('LAST-PASS names no Android nightly, so none is touched.');
+  let lastPass = isFile(marker) ? fs.readFileSync(path.join(root, marker), 'utf8').trim() : null;
+  const result = `android/nightly/${lastPass}/result.json`;
+  try {
+    if (stamp(lastPass ?? '', NIGHT) === null || !isFile(result)
+      || JSON.parse(fs.readFileSync(path.join(root, result), 'utf8')).verdict !== 'pass') lastPass = null;
+  } catch { lastPass = null; }
+  if (!lastPass) log('LAST-PASS names no Android nightly that passed, so none is touched.');
   let total = 0, failed = 0;
   for (const item of plan({list, isFile, lastPass, now})) {
     const target = path.join(root, item);
@@ -93,7 +99,10 @@ export function clean({root, remove, now = Date.now(), open = openPaths, log = c
       const bytes = size(target);
       // Asked again for each one, right before it goes: measuring them all takes a while.
       if (inUse(target, open())) { log(`skipped, in use: ${item}`); continue; }
-      if (remove) fs.rmSync(target, {recursive: fs.lstatSync(target).isDirectory()});
+      // And still what was planned: an app is one file, never a folder.
+      const app = /\.(apk|aab)$/.test(item);
+      if (app ? !isFile(item) : !list(item).length) { log(`skipped, changed: ${item}`); continue; }
+      if (remove) fs.rmSync(target, {recursive: !app});
       total += bytes;
       log(`${remove ? 'removed' : 'would remove'} ${gb(bytes)}: ${item}`);
     } catch (error) { failed++; log(`failed: ${item}: ${error.message}`); }

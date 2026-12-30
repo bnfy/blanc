@@ -228,7 +228,7 @@ loginctl enable-linger "$USER"
 `cleanup.mjs` runs daily at 00:15 US Eastern (`blanc-server-cleanup.timer`), from the nightly's
 clone, so a change to it takes effect the day after it reaches `main`. In `~/blanc-evidence` it removes:
 
-- `export` in `android/dev-tree/apply-*`, except in the newest three and any from the last day;
+- `export` in `android/dev-tree/apply-*`, except in the newest three complete ones and any from the last day;
 - `attempt/source`, `ChromePublic.apk` and `ChromePublic.aab` in `android/nightly/*`, except in the
   newest five nights and the one `LAST-PASS` names. Without a last pass, no night is touched.
 
