@@ -13,9 +13,7 @@ commit out in `~/blanc-desktop` (detached, as the Windows night does) and runs
 every package it makes names the night's commit. It never touches
 `~/blanc-linux`, which stays the clone for hand builds such as
 `~/linux-beta-build.sh`. Leave the night's evidence folders
-(`~/blanc-evidence/linux/nightly-<stamp>`) to the night, which removes them;
-apps an interrupted night left go after 14 days ("Disk cleanup" in
-`chromium/android/server/README.md`).
+(`~/blanc-evidence/linux/nightly-<stamp>`) to the night, which removes them.
 
 Both platforms apply Blanc's source into the one checkout, and the last apply
 wins. So apply from a commit that contains everything the Windows side last

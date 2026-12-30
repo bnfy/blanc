@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import {clean, inUse, plan, stamp} from '../android/server/cleanup.mjs';
+import {clean, inUse, stamp} from '../android/server/cleanup.mjs';
 
 const now = Date.UTC(2026, 11, 30, 5, 15);
 function tree(files) {
@@ -17,7 +17,7 @@ function tree(files) {
 }
 const all = root => fs.readdirSync(root, {recursive: true, withFileTypes: true}).filter(e => e.isFile())
   .map(e => path.relative(root, path.join(e.parentPath, e.name))).sort();
-const run = (root, options = {}) => clean({root, remove: true, now, open: [], log: () => {}, ...options});
+const run = (root, options = {}) => clean({root, remove: true, now, open: () => [], log: () => {}, ...options});
 
 test('applies keep their newest three source copies, the last day\'s, and every backup', () => {
   const names = ['20261220-100000', '20261221-100000', '20261227-100000', '20261229-080000', '20261229-120000', '20261229-180000', '20261229-190000'];
@@ -57,15 +57,30 @@ test('no Android nightly is touched when the last pass is unknown', () => {
   }
 });
 
-test('desktop nights lose apps only when old and not among the newest three that have any', () => {
-  const list = files => folder => [...new Set(files.filter(f => f.startsWith(folder + '/')).map(f => f.slice(folder.length + 1).split('/')[0]))];
-  const app = n => `linux/nightly-${n}/prototype-x64/blanc-linux-x64-candidate.tar.gz`;
-  const files = ['20261101-0400', '20261102-0400', '20261103-0400', '20261104-0400'].map(app);
-  const others = ['linux/nightly-20261230-0400/server-result.json', 'linux/nightly-20261101-0400/server-result.json',
-    'linux/beta-918-x64/blanc-linux-beta-x64-918-candidate.tar.gz', 'linux/manual-1/blanc-linux-x64-candidate.tar.gz',
-    'windows/nightly-20261001-0400/beta/blanc-windows-candidate.zip', 'linux/plans/a.log'];
-  assert.deepEqual(plan({list: list([...files, ...others]), lastPass: null, now}), [app('20261101-0400')]);
-  assert.deepEqual(plan({list: list(files), lastPass: null, now: Date.UTC(2026, 10, 10)}), []);
+test('a file or link named like a nightly protects nothing and takes no place', () => {
+  const root = tree([...nights.flatMap(night), 'android/nightly/20261230-0600', 'android/nightly/LAST-PASS', 'elsewhere/20261231-0600/a']);
+  fs.symlinkSync(path.join(root, 'elsewhere/20261231-0600'), path.join(root, 'android/nightly/20261231-0600'));
+  const before = all(root);
+  for (const last of ['20261230-0600', '20261231-0600']) {
+    fs.writeFileSync(path.join(root, 'android/nightly/LAST-PASS'), last);
+    run(root);
+    assert.deepEqual(all(root), before);
+  }
+  fs.writeFileSync(path.join(root, 'android/nightly/LAST-PASS'), nights[8]);
+  run(root);
+  for (const f of nights.slice(4).flatMap(night)) assert.ok(fs.existsSync(path.join(root, f)), f);
+  assert.ok(fs.existsSync(path.join(root, 'elsewhere/20261231-0600/a')));
+  fs.rmSync(root, {recursive: true});
+});
+
+test('Windows and Linux nights, releases and hand-made builds are never touched', () => {
+  const files = ['linux/nightly-20260101-0400/prototype-x64/blanc-linux-x64-candidate.tar.gz', 'windows/nightly-20260101-0400/beta/blanc-windows-candidate.zip',
+    'linux/beta-918-x64/a.tar.gz', 'android/release/android-v1.0.0-11/ChromePublic.aab', 'android/reader-gate/ChromePublic.apk'];
+  const root = tree([...files, ...nights.flatMap(night), 'android/nightly/LAST-PASS']);
+  fs.writeFileSync(path.join(root, 'android/nightly/LAST-PASS'), nights[8]);
+  run(root);
+  for (const f of files) assert.ok(fs.existsSync(path.join(root, f)), f);
+  fs.rmSync(root, {recursive: true});
 });
 
 test('links and files in use stay, and a dry run removes nothing', () => {
@@ -74,7 +89,9 @@ test('links and files in use stay, and a dry run removes nothing', () => {
   let root = tree(files);
   run(root, {remove: false});
   assert.deepEqual(all(root), files);
-  run(root, {open: [path.join(root, files[0])]});
+  // Opened while an earlier one was being removed.
+  let asked = 0;
+  run(root, {open: () => (asked++ ? [path.join(root, files[0])] : [])});
   assert.deepEqual(all(root), files.filter((_, i) => i !== 1));
   fs.rmSync(root, {recursive: true});
 
@@ -83,6 +100,10 @@ test('links and files in use stay, and a dry run removes nothing', () => {
   fs.symlinkSync(path.join(root, 'precious'), path.join(root, `android/dev-tree/apply-${names[0]}/export`));
   run(root);
   assert.ok(fs.existsSync(path.join(root, 'precious/a')));
+  const link = `${root}-link`;
+  fs.symlinkSync(root, link);
+  assert.throws(() => run(link), /is a link/);
+  fs.rmSync(link);
   fs.rmSync(root, {recursive: true});
 });
 

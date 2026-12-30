@@ -230,12 +230,11 @@ clone, so a change to it takes effect the day after it reaches `main`. In `~/bla
 
 - `export` in `android/dev-tree/apply-*`, except in the newest three and any from the last day;
 - `attempt/source`, `ChromePublic.apk` and `ChromePublic.aab` in `android/nightly/*`, except in the
-  newest five nights and the one `LAST-PASS` names;
-- the packaged apps of `linux/nightly-*` and `windows/nightly-*` older than 14 days, except in the
-  newest three that have any. (Those nightlies remove their own; this catches what an interrupted one leaves.)
+  newest five nights and the one `LAST-PASS` names. Without a last pass, no night is touched.
 
-Results, logs, backups, releases, `beta-*`, test builds made by hand and the `out/` folders stay. It
-skips links and anything a running program has open. Look first, or see what it did:
+Results, logs, backups, releases, test builds made by hand and the `out/` folders stay. So does
+everything in `linux/` and `windows/`: those nightlies remove their own apps, and only the Mac Studio
+knows which night passed last. It skips links and anything a running program has open. Look first, or see what it did:
 
 ```sh
 ~/chromium-android/src/third_party/node/linux/node-linux-x64/bin/node ~/blanc-nightly/chromium/android/server/cleanup.mjs
