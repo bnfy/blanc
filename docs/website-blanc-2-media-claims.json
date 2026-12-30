@@ -97,7 +97,7 @@
         "site/src/components/MobileShowcase.astro",
         "chromium/android/release/ledger.json"
       ],
-      "qualification": "The mobile showcase and Media Kit use the Blanc 2.1 store captures with sample browsing activity. The iPhone and iPad simulator images show a 2.1.1 preview with optional navigation buttons off. The iPhone Start Page has the Island at the top. Android captures show the 2.1.0 (17) release on Android 15. Nodding Off stories appear in the tab grid and Split View. The PNGs preserve the original pixels with orientation applied and metadata stripped."
+      "qualification": "The mobile showcase and Media Kit use Blanc 2.1 screenshots with sample browsing activity. The tour shares their iPad capture. The iPhone and iPad simulator images show a 2.1.1 preview with optional navigation buttons off. The iPhone Start Page has the Island at the top. Android captures show the 2.1.0 (17) release on Android 15. The Android tab grid features Nodding Off. For the website, Split View was captured in landscape with the simulator status bar hidden, showing a Nodding Off story beside blanc.day. The PNGs preserve the original pixels with orientation applied and metadata stripped."
     }
   },
   "macIcons": {
@@ -228,9 +228,9 @@
         "sha256": "b3ea4fad2b69a8ae4523180ddbde95645a36ff27e43b6bcfd15a9641ef99f534"
       },
       "blanc-2-ipad-split.png": {
-        "source": "iPad/compare.png",
-        "sourceSha256": "1547431a9a178dd21d0444714f86e52eb0aaf6118cc9739413661bda3cfacdeb",
-        "sha256": "702851aa06f101b5c2f7c12de80cebcc1dcf2a2bdbd8e26add0a6858610dfdda"
+        "source": "iPad/nodding-off-blanc.png",
+        "sourceSha256": "25034abdd0cd784b163fae0ac457a943c2e0a0d82fc83bd69ecdc6f15fd75588",
+        "sha256": "76d5deb280a8f633adfaf94f4c9230c8b3266f5aa3156adb95cf6828405e29d3"
       }
     }
   }

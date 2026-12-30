@@ -335,6 +335,10 @@ test('2.0 is a self-paced upgrade tour that replays from the cover', async () =>
   assert.deepEqual(await rail.locator('button').evaluateAll(tiles => tiles.map(tile => tile.getAttribute('aria-controls'))), chapters);
   assert.ok(await rail.evaluate(el => el.scrollWidth <= el.clientWidth), 'all chapters fit on a phone');
   assert.ok(await page.locator('.tour-scene img').evaluateAll(images => images.every(img => img.naturalWidth > 0)));
+  const split = page.locator('#split .tour-scene');
+  assert.match(await split.getAttribute('aria-label'), /Nodding Off.*Blanc Browser/);
+  assert.deepEqual(await split.locator('.tour-ipad img').evaluateAll(images => [...new Set(images.map(img => img.getAttribute('src')))]),
+    ['/press/blanc-2/blanc-2-ipad-split.webp'], 'both panels use the Media Kit preview');
   const start = page.getByRole('button', { name: 'Take the tour' });
   await start.focus();
   for (const id of chapters) {
@@ -354,7 +358,10 @@ test('2.0 is a self-paced upgrade tour that replays from the cover', async () =>
 });
 
 test('2.0 animates only the selected demonstration and opens the Island from the top', async () => {
-  const { context, page } = await open('/whats-new/2.0#island', { reducedMotion: 'no-preference' });
+  const { context, page } = await open('/whats-new/2.0', { reducedMotion: 'no-preference' });
+  // Keep the keyframes available even on slow runners.
+  await page.addStyleTag({ content: '.tour-scene * { animation-play-state: paused !important; }' });
+  await page.locator('.wn-tile[aria-controls="island"]').click();
   const clips = await page.locator('#island .tour-pins').evaluate(el => {
     const animation = el.getAnimations().find(item => item.animationName === 'tour-open');
     return animation.effect.getKeyframes().map(frame => frame.clipPath);
