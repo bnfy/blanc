@@ -21,7 +21,7 @@ test('site search ranks titles, requires all words, handles accents, aliases and
 
 test('search index includes rendered public content and deep links, excluding scripts and noindex', async () => {
   const { indexPage } = await import('../../site/scripts/search-index.mjs');
-  const html = '<title>Help — Blanc</title><nav>Secret navigation</nav><main><h1>Help</h1><details id="sync"><summary>How does sync work?</summary><p>Encrypted &amp; private.</p></details><script>tracking()</script></main>';
+  const html = '<title>Help — Blanc</title><nav>Secret navigation</nav><main><h1>Help</h1><nav aria-label="On this page"><a href="#sync">Secret contents list</a></nav><details id="sync"><summary>How does sync work?</summary><p>Encrypted &amp; private.</p></details><script>tracking()</script></main>';
   const docs = indexPage(html, '/support');
   assert.equal(docs.length, 2);
   assert.equal(docs[1].url, '/support#sync');
