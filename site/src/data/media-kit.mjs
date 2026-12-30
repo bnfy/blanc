@@ -60,7 +60,7 @@ export const mobileCaptures = {
   android: screenshot('android-night', 'Android · Night', 1080, 1920,
     'The dark Android Start Page with the Island below the skateboarder.'),
   ipad: screenshot('ipad-split', 'iPad · Split View', 2752, 2064,
-    'Two illustrated stories side by side on iPad, with a divider between the pages.'),
+    'Split View on iPad with a Nodding Off story on the left and the Blanc Browser website on the right.'),
 };
 
 export const captures = [...Object.values(mobileCaptures), ...macCaptures];
