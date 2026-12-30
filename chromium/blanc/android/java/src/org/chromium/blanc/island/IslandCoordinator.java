@@ -2,9 +2,12 @@
 
 package org.chromium.blanc.island;
 
+import android.animation.Animator;
+import android.animation.ObjectAnimator;
 import android.app.Activity;
 import android.content.SharedPreferences;
 import android.graphics.Bitmap;
+import android.graphics.Rect;
 import android.os.SystemClock;
 import android.provider.Settings;
 import android.view.Gravity;
@@ -46,6 +49,7 @@ import org.chromium.url.GURL;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Objects;
 
 /**
  * Puts Blanc for iPhone's Island over the page and keeps it in step with the browser: the active
@@ -94,12 +98,19 @@ public final class IslandCoordinator {
     public static final String TUCK_KEY = "blanc.island_tucks_on_scroll";
 
     private static final long TUCK_MS = 300;
+    private static final int PANE_MIN_DP = 280;
+    private static final int PANE_SLIDE_DP = 48;
+    private static final long PANE_END_MS = 120;
 
     /** The page settling after a swipe (the iPhone's spring, response 0.35, damping 0.85). */
     private static final long SETTLE_MS = 350;
 
     private final Activity mActivity;
     private final SplitCoordinator mSplit;
+    private final Runnable mFollowPane = this::followPane;
+    private @Nullable Rect mPane;
+    private int mPaneWindow;
+    private @Nullable Animator mPaneSlide;
     private final PagePinch mPinch = new PagePinch();
     private final NullableObservableSupplier<Tab> mActiveTab;
     private final TabModelSelector mSelector;
@@ -152,6 +163,11 @@ public final class IslandCoordinator {
                 @Override
                 public void onUrlUpdated(Tab tab) {
                     refresh();
+                }
+
+                @Override
+                public void onShown(Tab tab, int type) {
+                    mSplit.restore();
                 }
 
                 @Override
@@ -261,7 +277,7 @@ public final class IslandCoordinator {
             @Nullable InsetObserver insets,
             Callbacks callbacks) {
         mActivity = activity;
-        mSplit = new SplitCoordinator(activity, selector, callbacks);
+        mSplit = new SplitCoordinator(activity, selector, callbacks, this::paneMoved);
         PagePinchBridge.setListener(this::onPagePinch);
         mActiveTab = activeTab;
         mSelector = selector;
@@ -436,7 +452,8 @@ public final class IslandCoordinator {
     }
 
     public void destroy() {
-        mSplit.end();
+        mSplit.destroy();
+        mView.removeCallbacks(mFollowPane);
         PagePinchBridge.setListener(null);
         ContextUtils.getAppSharedPreferences().unregisterOnSharedPreferenceChangeListener(mPositionChanged);
         setTab(null);
@@ -759,6 +776,36 @@ public final class IslandCoordinator {
         return position() == IslandPosition.TOP ? Gravity.TOP : Gravity.BOTTOM;
     }
 
+    // The main page moved, or the split ended. Trading sides ends one split and starts the next, so an end
+    // waits a moment rather than sending the Island through the middle.
+    private void paneMoved() {
+        mView.removeCallbacks(mFollowPane);
+        mView.postDelayed(mFollowPane, mSplit.showing() ? 0 : PANE_END_MS);
+    }
+
+    /** Side by side, the Island belongs to the main page, so it sits over that one and not the seam. */
+    private void followPane() {
+        Rect pane = mSplit.mainPane();
+        // The margins depend on the window's width too: the left page can stay put while the window narrows.
+        int window = mView.getParent() instanceof View content ? content.getWidth() : 0;
+        if (Objects.equals(pane, mPane) && (pane == null || window == mPaneWindow)) return;
+        boolean sameWindow = window == mPaneWindow || mPaneWindow == 0;
+        mPaneWindow = window;
+        FrameLayout.LayoutParams lp = (FrameLayout.LayoutParams) mView.getLayoutParams();
+        int before = lp.leftMargin - lp.rightMargin;
+        mPane = pane;
+        applyInsets();
+        float moved = (before - (lp.leftMargin - lp.rightMargin)) / 2f;
+        // A turned or resized window redraws everything, and dragging the divider moves the Island a little at a
+        // time: neither needs a slide.
+        if (!sameWindow || Math.abs(moved) < PANE_SLIDE_DP * mDensity) return;
+        if (mPaneSlide != null) mPaneSlide.cancel();
+        mPaneSlide = ObjectAnimator.ofFloat(mView, View.TRANSLATION_X, mView.getTranslationX() + moved, 0f);
+        mPaneSlide.setInterpolator(new DecelerateInterpolator());
+        mPaneSlide.setDuration(TUCK_MS);
+        mPaneSlide.start();
+    }
+
     private void applyInsets() {
         WindowInsetsCompat raw = mInsets == null ? null : mInsets.getLastRawWindowInsets();
         Insets bars =
@@ -770,8 +817,15 @@ public final class IslandCoordinator {
                                         | WindowInsetsCompat.Type.ime());
         FrameLayout.LayoutParams lp = (FrameLayout.LayoutParams) mView.getLayoutParams();
         lp.gravity = gravity();
-        lp.leftMargin = bars.left;
-        lp.rightMargin = bars.right;
+        int[] sides = {bars.left, bars.right};
+        if (mPane != null && mView.getParent() instanceof View content) {
+            int[] at = new int[2];
+            content.getLocationInWindow(at);
+            sides = SplitLayout.islandMargins(mPane.left - at[0], mPane.right - at[0], content.getWidth(),
+                    bars.left, bars.right, Math.round(PANE_MIN_DP * mDensity));
+        }
+        lp.leftMargin = sides[0];
+        lp.rightMargin = sides[1];
         boolean top = position() == IslandPosition.TOP;
         lp.topMargin = top ? bars.top : 0;
         lp.bottomMargin = top ? 0 : bars.bottom;

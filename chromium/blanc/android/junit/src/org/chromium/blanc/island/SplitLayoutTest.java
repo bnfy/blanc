@@ -2,6 +2,7 @@
 
 package org.chromium.blanc.island;
 
+import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
@@ -136,5 +137,18 @@ public class SplitLayoutTest implements SplitLayout.Actions {
             if (description.equals(view.getContentDescription())) return view;
         }
         throw new AssertionError(description);
+    }
+
+    @Test
+    public void sideBySideTheIslandStaysOverTheMainPage() {
+        // The left page, then the right one, on a 1920-wide window.
+        assertArrayEquals(new int[] {0, 965}, SplitLayout.islandMargins(0, 955, 1920, 0, 0, 700));
+        assertArrayEquals(new int[] {965, 0}, SplitLayout.islandMargins(965, 1920, 1920, 0, 0, 700));
+        // A side navigation bar keeps its room.
+        assertArrayEquals(new int[] {965, 126}, SplitLayout.islandMargins(965, 1920, 1920, 0, 126, 700));
+        // A page too narrow for the Island lends it room from the next one, never past the bars.
+        assertArrayEquals(new int[] {0, 1220}, SplitLayout.islandMargins(0, 540, 1920, 0, 0, 700));
+        assertArrayEquals(new int[] {1220, 0}, SplitLayout.islandMargins(1380, 1920, 1920, 0, 0, 700));
+        assertArrayEquals(new int[] {0, 0}, SplitLayout.islandMargins(0, 300, 600, 0, 0, 700));
     }
 }

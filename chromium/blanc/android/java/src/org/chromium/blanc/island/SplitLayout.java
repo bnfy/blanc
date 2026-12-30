@@ -14,11 +14,15 @@ import android.view.Gravity;
 import android.view.KeyEvent;
 import android.view.MotionEvent;
 import android.view.View;
+import android.view.WindowInsets;
 import android.view.accessibility.AccessibilityNodeInfo;
 import android.widget.FrameLayout;
 import android.widget.ImageButton;
 import android.widget.SeekBar;
 import android.widget.TextView;
+
+import androidx.core.graphics.Insets;
+import androidx.core.view.WindowInsetsCompat;
 
 import org.chromium.build.annotations.NullMarked;
 import org.chromium.build.annotations.Nullable;
@@ -44,6 +48,10 @@ public final class SplitLayout extends FrameLayout {
     private final TextView mSite;
     private final ImageButton mLeave;
     private final ImageButton mRemove;
+    // The Island's 44, its 10 to the system bar, and 8 between it and a button.
+    private static final int ISLAND_ROW_DP = 62;
+
+    private final Rect mBars = new Rect();
     private final Rect mActive = new Rect();
     private final Rect mOther = new Rect();
     private boolean mFirst;
@@ -119,7 +127,32 @@ public final class SplitLayout extends FrameLayout {
         return Math.round(value * getResources().getDisplayMetrics().density);
     }
 
+    /**
+     * The left and right margins that keep the Island over the main page. A page too narrow for the
+     * Island gives it `min` from its own side of the window.
+     */
+    static int[] islandMargins(int left, int right, int width, int barLeft, int barRight, int min) {
+        int before = Math.max(barLeft, left);
+        int after = Math.max(barRight, width - right);
+        int missing = min - (width - before - after);
+        if (missing > 0) {
+            if (left <= width - right) after = Math.max(barRight, after - missing);
+            else before = Math.max(barLeft, before - missing);
+        }
+        return new int[] {before, after};
+    }
+
     float fraction() { return mFraction; }
+
+    /** The main page's place in the window while the pages are side by side, or null. */
+    @Nullable Rect besidePane() {
+        if (!mAcross || mActive.isEmpty()) return null;
+        int[] at = new int[2];
+        getLocationInWindow(at);
+        Rect pane = new Rect(mActive);
+        pane.offset(at[0], at[1]);
+        return pane;
+    }
 
     void resize(float fraction) {
         if (!Float.isFinite(fraction)) return;
@@ -157,22 +190,45 @@ public final class SplitLayout extends FrameLayout {
         measureExactly(mDivider, dp(mAcross ? 48 : 104), dp(mAcross ? 104 : 48));
         measureExactly(mLeave, dp(48), dp(48));
         measureExactly(mRemove, dp(48), dp(48));
-        mSite.measure(MeasureSpec.makeMeasureSpec(
-                Math.max(dp(48), Math.min(dp(264), mOther.width() - dp(24))), MeasureSpec.AT_MOST),
-                MeasureSpec.makeMeasureSpec(dp(48), MeasureSpec.EXACTLY));
     }
 
     private static void place(View view, int x, int y) {
         view.layout(x, y, x + view.getMeasuredWidth(), y + view.getMeasuredHeight());
     }
 
+    // How far the system bars reach over this view: buttons stand clear of them, as the Island does.
+    private void readBars() {
+        WindowInsets insets = getRootWindowInsets();
+        View window = getRootView();
+        mBars.setEmpty();
+        if (insets == null || window == this) return;
+        Insets bars = WindowInsetsCompat.toWindowInsetsCompat(insets)
+                .getInsets(WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout());
+        int[] at = new int[2];
+        getLocationInWindow(at);
+        mBars.right = Math.max(0, bars.right - (window.getWidth() - at[0] - getWidth()));
+        mBars.bottom = Math.max(0, bars.bottom - (window.getHeight() - at[1] - getHeight()));
+    }
+
+    @Override
+    public WindowInsets onApplyWindowInsets(WindowInsets insets) {
+        requestLayout();
+        return super.onApplyWindowInsets(insets);
+    }
+
     private void corner(Rect pane, ImageButton button, boolean site) {
         // Keep the page heading clear. Leave the Island a row when it floats below the page.
         boolean aboveSeam = pane.bottom < getHeight();
-        int inset = aboveSeam ? 24 : mIslandTop ? 12 : 76;
-        int y = Math.max(pane.top + dp(8), pane.bottom - dp(48 + inset));
-        int edge = pane.right - dp(12);
-        if (site) place(mSite, edge - mSite.getMeasuredWidth(), y);
+        int below = aboveSeam ? dp(24) : mBars.bottom + dp(mIslandTop ? 12 : ISLAND_ROW_DP);
+        int y = Math.max(pane.top + dp(8), pane.bottom - dp(48) - below);
+        int edge = pane.right - dp(12) - (pane.right < getWidth() ? 0 : mBars.right);
+        if (site) {
+            // Measured here, once it's known how much of the page the system bars leave.
+            mSite.measure(MeasureSpec.makeMeasureSpec(
+                    Math.max(dp(48), Math.min(dp(264), edge - pane.left - dp(12))), MeasureSpec.AT_MOST),
+                    MeasureSpec.makeMeasureSpec(dp(48), MeasureSpec.EXACTLY));
+            place(mSite, edge - mSite.getMeasuredWidth(), y);
+        }
         place(button, edge - dp(48), y);
     }
 
@@ -185,6 +241,7 @@ public final class SplitLayout extends FrameLayout {
         place(mGutter, mAcross ? first.right : 0, mAcross ? 0 : first.bottom);
         place(mDivider, mGutter.getLeft() + (mGutter.getWidth() - mDivider.getMeasuredWidth()) / 2,
                 mGutter.getTop() + (mGutter.getHeight() - mDivider.getMeasuredHeight()) / 2);
+        readBars();
         corner(mActive, mLeave, false);
         corner(mOther, mRemove, true);
         if (!mActive.isEmpty()) mActions.position(mActive);

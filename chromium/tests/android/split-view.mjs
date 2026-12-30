@@ -111,6 +111,14 @@ async function main(argv) {
     }
     throw Error(`the phone didn't turn ${sideways ? 'sideways' : 'upright'}`);
   };
+  // Side by side, the Island sits over the main page. Otherwise it's in the middle of the screen. A system
+  // bar at the side, or a page narrower than the Island, moves it a little.
+  const overMain = pane => {
+    const pill = must(nodeBounds(dump(), {id: 'blanc_island_pill'}), 'no Island');
+    must(pill.left >= pane.left - 16 * density && pill.right <= pane.right + 16 * density
+      && Math.abs(pill.left + pill.right - pane.left - pane.right) < (pane.right - pane.left) / 3,
+      `the Island is at ${pill.left} to ${pill.right}, and the main page at ${pane.left} to ${pane.right}`);
+  };
   const focusOther = async () => {
     const pane = must(labelled(all(), 'a.localhost, Split View pane') ?? labelled(all(), 'c.localhost, Split View pane'), 'the split is gone');
     adb('shell', 'input', 'tap', String(pane.left + 200), String(pane.top + 300));
@@ -155,9 +163,38 @@ async function main(argv) {
     });
     await check('turning the phone and back keeps both the right size', async () => {
       try {
-        await turn(true); arranged((await both()).panes, true);
+        await turn(true);
+        const sideways = await both();
+        arranged(sideways.panes, true); overMain(sideways.panes[0]);
+        await focusOther();
+        const other = await both();
+        arranged(other.panes, true); overMain(other.panes[0]);
+        must(other.main !== sideways.main, 'the pages did not trade places');
       } finally { await turn(false); }
-      arranged((await both()).panes, false);
+      arranged((await both()).panes, false); overMain({left: 0, right: Number(/(\d+)x\d+\s*$/.exec(adb('shell', 'wm', 'size').trim())[1])});
+      await focusOther(); await both();
+    });
+    await check('dark mode and back keeps the split, its sides and its divider', async () => {
+      // The lower page is the main one and the divider is off the middle, so neither comes back by default.
+      const start = (await both()).panes;
+      if (start[0].top < start[1].top) await focusOther();
+      const at = center(must(divider(), 'no divider'));
+      adb('shell', 'input', 'swipe', ...at, at[0], String(Number(at[1]) + 150), '500'); await sleep(1000);
+      const before = await both(), height = seen.get(before.main).height, top = before.panes[0].top;
+      must(top > before.panes[1].top, 'the main page is not the lower one');
+      must(seen.get(before.other).height - height > 40, 'the divider is still in the middle');
+      try {
+        for (const night of ['yes', 'no']) {
+          adb('shell', 'cmd', 'uimode', 'night', night); await sleep(4000);
+          const after = await both();
+          must(after.main === before.main && after.panes[0].top === top, `the pages traded places with night ${night}`);
+          must(Math.abs(seen.get(after.main).height - height) < 4, `the divider moved with night ${night}`);
+        }
+        // The window is rebuilt again before the split is back.
+        for (const night of ['yes', 'no', 'yes', 'no']) { adb('shell', 'cmd', 'uimode', 'night', night); await sleep(500); }
+        await sleep(4000);
+        must((await both()).main === before.main, 'the pages traded places after quick changes');
+      } finally { adb('shell', 'cmd', 'uimode', 'night', 'no'); }
       await focusOther(); await both();
     });
     await check('going home and back keeps both drawing', async () => {
