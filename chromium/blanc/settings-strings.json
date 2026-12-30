@@ -634,18 +634,48 @@
       "blancSyncOrType": {
         "from": "Ou digite em Ajustes → Sincronização:",
         "to": "Ou digite em Configurações → Sincronização:"
+      },
+      "blancSyncScanIphone": {
+        "from": "No seu iPhone, abra o Blanc e escolha “Parear com seu Blanc”. Aponte para este código.",
+        "to": "No seu iPhone, abra o Blanc e escolha “Parear com o Blanc no computador”. Aponte para este código."
       }
     },
     "it": {
       "blancSyncConnectedTo": {
         "from": "Connesso a «{name}». Download di preferiti e impostazioni in corso.",
         "to": "Connesso a “{name}”. Download di preferiti e impostazioni in corso."
+      },
+      "blancSyncScanIphone": {
+        "from": "Sull’iPhone apri Blanc e scegli “Abbina al tuo Blanc”. Inquadra questo codice.",
+        "to": "Sull’iPhone apri Blanc e scegli “Abbina a Blanc sul computer”. Inquadra questo codice."
       }
     },
     "es": {
       "blancSyncOrType": {
         "from": "O escríbelo en Ajustes → Sincronización:",
         "to": "O escríbelo en Configuración → Sincronización:"
+      },
+      "blancSyncScanIphone": {
+        "from": "En tu iPhone, abre Blanc y elige «Vincular con tu Blanc». Apunta a este código.",
+        "to": "En tu iPhone, abre Blanc y elige «Vincular con Blanc en el ordenador». Apunta a este código."
+      }
+    },
+    "en": {
+      "blancSyncScanIphone": {
+        "from": "On your iPhone, open Blanc and choose Pair with your Blanc. Point it at this code.",
+        "to": "On your iPhone, open Blanc and choose Pair with desktop Blanc. Point it at this code."
+      }
+    },
+    "de": {
+      "blancSyncScanIphone": {
+        "from": "Öffne Blanc auf deinem iPhone und wähle „Mit deinem Blanc koppeln“. Richte es auf diesen Code.",
+        "to": "Öffne Blanc auf deinem iPhone und wähle „Mit Blanc auf dem Computer koppeln“. Richte es auf diesen Code."
+      }
+    },
+    "fr": {
+      "blancSyncScanIphone": {
+        "from": "Sur votre iPhone, ouvrez Blanc et choisissez « Jumeler avec votre Blanc ». Visez ce code.",
+        "to": "Sur votre iPhone, ouvrez Blanc et choisissez « Jumeler avec Blanc sur ordinateur ». Visez ce code."
       }
     }
   }
