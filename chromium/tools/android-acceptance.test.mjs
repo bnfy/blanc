@@ -68,6 +68,19 @@ test('palette rows are read from the list, above the field (Island at the bottom
   assert.deepEqual(paletteRows(actions(0) + field(140) + scroll(600) + shifted), expected);
 });
 
+test('a typed result reads without its source and the ↵ on the row Enter opens', () => {
+  const text = t => `<node text="${t}" bounds="[0,0][1,1]" />`;
+  const xml = '<node class="android.widget.EditText" text="exa" bounds="[0,0][1,1]" />' + [
+    'news.example', 'Open tabs · news.example', '↵', 'docs.example', 'Favorites · https://docs.example/',
+    'old.example', 'History · https://old.example/', 'Search for “exa”', 'DuckDuckGo'].map(text).join('');
+  assert.deepEqual(paletteRows(xml).map(r => [r.kind, r.title, r.subtitle]), [
+    ['tab', 'news.example', 'news.example'],
+    ['favorite', 'docs.example', 'https://docs.example/'],
+    ['history', 'old.example', 'https://old.example/'],
+    ['tab', 'Search for “exa”', 'DuckDuckGo'],
+  ]);
+});
+
 test('a palette hint holding a double quote, which UI Automator quotes with \', still reads', () => {
   const xml = '<node class="android.widget.ScrollView" bounds="[24,457][1056,649]" />'
     + '<node text="/group" class="android.widget.TextView" bounds="[192,512][990,573]" />'
