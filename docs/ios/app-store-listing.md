@@ -77,6 +77,13 @@ entitlement on 2026-11-04).
 
 **Marketing URL:** https://blanc.day
 
+**What's New in 2.1** (release notes; owner-approved 2026-12-30)
+
+> • Glance comes to iPhone. Hold a link and choose Open Link in Glance to read it in a card over the page you're on. Swipe the top of the card up to open it as a tab, or down to go back.
+> • Customize your Start Page with live previews of your changes.
+> • Find in Page now sits in the Island, and page zoom adjusts right where you are.
+> • Reader Mode, Favorites, History, Spaces, Site Protection and Settings have a refreshed look, and pages that can't load explain why more clearly.
+
 **What's New in 2.0** (release notes approved by the owner)
 
 > Reader Mode now shows article dates in a format that matches your language.
