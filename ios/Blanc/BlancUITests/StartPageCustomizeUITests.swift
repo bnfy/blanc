@@ -11,7 +11,7 @@ final class StartPageCustomizeUITests: XCTestCase {
     app.launch()
   }
 
-  /// Customize is the fork page's sheet; "Widgets" is its first heading.
+  /// The Widgets heading only appears on the main Customize sheet.
   private var customize: XCUIElement { app.webViews.staticTexts["Widgets"] }
 
   /// A tap above the sheet closes it.
@@ -44,5 +44,43 @@ final class StartPageCustomizeUITests: XCTestCase {
     XCTAssertNotNil(item)
     item?.tap()
     XCTAssertTrue(customize.waitForExistence(timeout: 5), "the Sunrise menu opened it")
+  }
+
+  func testWallpaperAndClockPreviews() {
+    func capture(_ name: String) {
+      let image = XCTAttachment(screenshot: app.screenshot())
+      image.name = name
+      image.lifetime = .keepAlways
+      add(image)
+    }
+
+    let web = app.webViews
+    let button = web.buttons["Customize"]
+    XCTAssertTrue(button.waitForExistence(timeout: 15))
+    button.tap()
+    XCTAssertTrue(customize.waitForExistence(timeout: 5))
+    let wallpaper = web.buttons["Wallpaper"]
+    // WebKit can expose aria-haspopup as a pop-up button.
+    let clock = web.descendants(matching: .any).matching(
+      NSPredicate(format: "label BEGINSWITH %@", "Clock font & color")
+    ).firstMatch
+    capture("Customize home")
+    XCTAssertTrue(wallpaper.isHittable)
+    XCTAssertTrue(clock.isHittable)
+    wallpaper.tap()
+    let back = web.buttons["Back to Customize"]
+    XCTAssertTrue(back.waitForExistence(timeout: 5))
+    capture("Customize wallpaper")
+    XCTAssertFalse(customize.exists)
+    XCTAssertTrue(web.staticTexts["Wallpaper"].exists)
+    back.tap()
+    XCTAssertTrue(customize.waitForExistence(timeout: 5))
+    clock.tap()
+    XCTAssertTrue(web.buttons["Done"].waitForExistence(timeout: 5))
+    capture("Customize clock")
+    XCTAssertTrue(web.descendants(matching: .any)["Glass"].exists, web.firstMatch.debugDescription)
+    web.buttons["Done"].tap()
+    XCTAssertTrue(back.waitForNonExistence(timeout: 5))
+    XCTAssertFalse(customize.exists)
   }
 }

@@ -204,7 +204,7 @@ html[data-platform="ios"] body:has(#clockPopover:popover-open) .bb-clock-row {
   transform: none;
 }
 html[data-platform="ios"] body {
-  --ios-clock-panel-top: max(40dvh, calc(28px + var(--ios-island-above) + env(safe-area-inset-top, 0px)
+  --ios-clock-panel-top: max(26dvh, calc(36px + var(--ios-island-above) + env(safe-area-inset-top, 0px)
     + var(--ios-clock-height, 100px)));
 }
 html[data-platform="ios"] #clockPopover:popover-open {
@@ -296,4 +296,241 @@ html[data-platform="ios"] .ledger-body[data-private-start] {
 }
 html[data-platform="ios"]:is(:not([data-visual-theme]), [data-visual-theme="sunrise"], [data-visual-theme="champagne"], [data-visual-theme="golden"]) .ledger-body[data-private-start] {
   --kickturn-paint: #ff641f;
+}
+
+/* The two previews lead to full-size editors. The original controls still
+   own persistence, accessibility state and changes from other open pages. */
+html[data-platform="ios"] {
+  :is(#customizePopover, #clockPopover):popover-open {
+    --control: 44px;
+    --tile-bg: color-mix(in srgb, var(--text) 6%, transparent);
+    --on-ink: var(--surface-raised);
+    --selected-fill: var(--text);
+    border-radius: 28px;
+    padding: 12px 18px 18px;
+    color: var(--text);
+    font-size: 15px;
+    overflow-wrap: anywhere;
+    overscroll-behavior: contain;
+    background: color-mix(in srgb, var(--surface-raised) 93%, transparent);
+    backdrop-filter: blur(28px) saturate(145%);
+    box-shadow: 0 12px 48px rgb(0 0 0 / .2), inset 0 1px rgb(255 255 255 / .12);
+    :focus-visible { outline: 2px solid var(--text); outline-offset: -2px; }
+    .wallpaper-seg:not([hidden]), #wallpaperSourcePicker:not([hidden]) {
+      display: grid;
+      grid-auto-flow: column;
+      grid-auto-columns: minmax(0, 1fr);
+      border-radius: 24px;
+      background: var(--tile-bg);
+      padding: 3px;
+      width: 100%;
+      box-sizing: border-box;
+    }
+    .wallpaper-seg > button {
+      min-width: 0;
+      font-size: 14px;
+      padding: 4px;
+      white-space: normal;
+      text-wrap: balance;
+      min-height: var(--control);
+      border-radius: 22px;
+    }
+    .wallpaper-seg > button[aria-pressed="true"] {
+      background: var(--selected-fill);
+      color: var(--on-ink);
+    }
+  }
+  #customizePopover:popover-open { overflow: hidden; }
+  body.ledger-body:has(#customizePopover:popover-open) {
+    :is(.start-header, #privateCaption, #startDate, #bbFavorites, #bbWidgets, .bb-groups, .bb-blocked) {
+      visibility: hidden;
+    }
+  }
+  body.ledger-body:has(:is(#customizePopover, #clockPopover):popover-open) {
+    --preview-top: calc(var(--ios-island-above) + env(safe-area-inset-top, 0px));
+    --preview-room: calc(100dvh - var(--preview-top) - var(--ios-island-below) - env(safe-area-inset-bottom, 0px) - 8px - var(--customize-height, 72dvh));
+    .bb-clock-row {
+      position: fixed;
+      inset: calc(var(--preview-top) + var(--preview-room) / 2) 16px auto;
+      transform: translateY(-50%);
+      @media (max-height: 480px) { transform: translateY(-50%) scale(.4); }
+      @supports (transform: scale(calc(1px / 1px))) {
+        transform: translateY(-50%) scale(clamp(0, var(--preview-room) / var(--ios-clock-height, 100px) * .62, 1));
+      }
+    }
+  }
+  #customizeCols { padding-block: 3px 5px; mask-image: none; }
+  .customize-head, #clockPopover .clock-popover-head {
+    flex: none;
+    display: grid;
+    grid-template-columns: var(--control) 1fr var(--control);
+    align-items: center;
+    gap: 6px;
+    margin: 0 0 12px;
+  }
+  .customize-head h2, #clockPopoverTitle {
+    grid-column: 2;
+    font: 700 20px/1.15 var(--font-text);
+    letter-spacing: -.02em;
+    text-align: center;
+    margin: 0;
+  }
+  .customize-done, .clock-popover-back:not([hidden]) {
+    display: grid;
+    place-items: center;
+    width: var(--control);
+    height: var(--control);
+    border-radius: 50%;
+    border: none;
+    padding: 0;
+    background: var(--tile-bg);
+    color: var(--text);
+  }
+  .customize-done { background: var(--selected-fill); color: var(--on-ink); }
+  .customize-done::before {
+    content: '';
+    width: 15px;
+    height: 8px;
+    border: solid currentColor;
+    border-width: 0 0 2.5px 2.5px;
+    transform: translateY(-2px) rotate(-45deg);
+  }
+  .customize-previews { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 12px; }
+  [data-private-start] .customize-previews { grid-template-columns: minmax(0,1fr); }
+  .customize-previews > button {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+    padding: 6px 6px 11px;
+    background: var(--tile-bg);
+    font: 620 15px/1.25 var(--font-text);
+    text-align: center;
+    color: var(--text);
+    border: none;
+    border-radius: 20px;
+    min-width: 0;
+  }
+  .customize-previews > button:active { background: var(--selected); }
+  .customize-previews .customize-clock-title { font: inherit; }
+  .customize-previews .customize-clock-chevron { display: none; }
+  #clockStyleSummary {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  #customizePopover .wallpaper-cover, #clockStyleSample {
+    width: 100%;
+    height: clamp(74px, 11dvh, 114px);
+    margin: 0;
+    border-radius: 15px;
+  }
+  #clockStyleSample { background: var(--surface-raised); }
+  #clockStyleSample > span { font-size: 46px; }
+  #customizePopover .wallpaper-cover[data-source="kickturn"] {
+    /* The desktop page hides the cover in favor of its own artwork picker. */
+    display: block !important;
+    background-image: url("start-page-kickturn.png");
+    background-position: center 63%;
+  }
+  body[data-wallpaper-phase="kickturn-night"] #customizePopover .wallpaper-cover[data-source="kickturn"] {
+    background-image: url("start-page-kickturn-night.png");
+  }
+  #customizeWidgetsLabel {
+    font: 660 17px/1.25 var(--font-text);
+    color: var(--text);
+    margin: 20px 0 8px;
+  }
+  #widgetSwitches { display: flex; flex-direction: column; gap: 0; }
+  .widget-tile, #customizePopover .wallpaper-toggle, #customizePopover .customize-row {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    box-sizing: border-box;
+    min-height: 56px;
+    padding: 6px 0;
+    gap: 12px;
+    color: var(--text);
+    font: 500 16px/1.25 var(--font-text);
+    margin: 0;
+  }
+  .widget-tile + .widget-tile, #customizePopover .customize-row, #kickturnOptions button + button {
+    border-top: 1px solid var(--border);
+  }
+  .widget-tile-name, .customize-row-label { white-space: normal; font: inherit; }
+  .widget-tile .widget-thumb { display: none; }
+  #customizePopover .wallpaper-toggle-track {
+    order: 1;
+    width: 51px;
+    height: 31px;
+    box-sizing: border-box;
+    background: color-mix(in srgb, var(--text) 20%, transparent);
+    border: 0;
+  }
+  #customizePopover .wallpaper-toggle-track::after {
+    width: 27px;
+    height: 27px;
+    left: 2px;
+    top: 2px;
+    background: white;
+    box-shadow: 0 1px 4px rgb(0 0 0 / .22);
+  }
+  #customizePopover :is([aria-pressed="true"],[aria-checked="true"]) .wallpaper-toggle-track {
+    background: var(--selected-fill);
+    &::after { left: 22px; background: var(--on-ink); }
+  }
+  #shortcutStepper { align-items: center; height: var(--control); padding: 0; background: var(--tile-bg); }
+  #shortcutStepper button { width: var(--control); height: var(--control); min-height: var(--control); }
+  #shortcutCount { font-size: 17px; font-weight: 650; }
+  #shortcutsHint { font-size: 13px; line-height: 1.35; text-align: start; margin: 0; }
+  #customizePopover .customize-col-wallpaper { margin: 0; border: 0; padding: 0; }
+  #customizePopover .customize-col-wallpaper .wallpaper-cover {
+    height: clamp(100px, 18dvh, 200px);
+    margin-top: 12px;
+  }
+  #customizePopover #kickturnOptions { gap: 0; }
+  #customizePopover .wallpaper-line { flex-wrap: wrap; }
+  #customizePopover .wallpaper-line .wallpaper-seg { flex: 1 1 180px; }
+  #customizePopover .wallpaper-swatches {
+    display: grid;
+    grid-template-columns: repeat(8, minmax(0,1fr));
+    justify-items: center;
+    gap: 0;
+    padding: 6px 0;
+  }
+  #clockPopover .clock-font {
+    height: auto;
+    border-radius: 16px;
+    padding: 6px 3px;
+    border: 2px solid transparent;
+    background: var(--tile-bg);
+    &[aria-pressed="true"] { border-color: var(--text); }
+    &::after { content: attr(title); display: block; font: 550 13px/1.5 var(--font-text); }
+  }
+  #clockPopover .clock-slider-row { font-size: 14px; grid-template-columns: 5em minmax(0,1fr); }
+  #clockColors {
+    display: grid;
+    grid-template-columns: repeat(9, minmax(0,1fr));
+    justify-items: center;
+    align-items: center;
+    gap: 8px 0;
+    padding: 0;
+  }
+  #clockColors .clock-swatch, #customizePopover .wallpaper-swatch {
+    min-width: 0;
+    min-height: 0;
+    width: min(76%, 34px);
+    height: auto;
+    aspect-ratio: 1;
+    position: relative;
+    &::after { content: ''; position: absolute; inset: -4px; }
+  }
+  @media (max-width: 369px) {
+    #clockColors { grid-template-columns: repeat(5, 1fr); gap: 12px 0; }
+    #customizePopover:popover-open #wallpaperSourcePicker:not([hidden]) { grid-template: auto auto / 1fr 1fr; grid-auto-flow: row; }
+  }
 }
