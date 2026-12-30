@@ -59,11 +59,13 @@ export function plan({list, isFile, lastPass, now, keep = KEEP}) {
 export function inUse(target, openPaths) {
   return openPaths.some(open => open === target || open.startsWith(target + path.sep));
 }
-// The absolute paths a command line names, also after an equals sign, such as --apk=/a/b. A gate
+// The paths a command line names, also after an equals sign, such as --apk=/a/b, and where they
+// lead when they go through a link. A gate
 // reads its app, closes it and opens it again minutes later, so what's open now isn't enough.
 export function named(cmdline, cwd) {
-  return cmdline.split('\0').flatMap(arg => [arg, arg.slice(arg.indexOf('=') + 1)]).filter(arg => arg.includes('/'))
-    .map(arg => path.resolve(cwd, arg));
+  return cmdline.split('\0').flatMap(arg => [arg, arg.slice(arg.indexOf('=') + 1)]).filter(Boolean)
+    .map(arg => path.resolve(cwd, arg))
+    .flatMap(file => { try { return [file, fs.realpathSync(file)]; } catch { return [file]; } });
 }
 function openPaths() {
   const found = [];

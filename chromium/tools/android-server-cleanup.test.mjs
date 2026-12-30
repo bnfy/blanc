@@ -171,6 +171,12 @@ test('an app named on a running command line is in use', () => {
     assert.equal(inUse(app, named(line, '/e/android')), true, line);
   }
   assert.equal(inUse(app, named(`node\0${app}.sha256\0`, '/e')), false);
+
+  const root = tree([app.slice(3)]), real = path.join(root, app.slice(3));
+  fs.symlinkSync(path.dirname(real), path.join(root, 'latest'));
+  assert.equal(inUse(real, named('node\0--apk\0ChromePublic.apk\0', path.dirname(real))), true);
+  assert.equal(inUse(real, named(`node\0${path.join(root, 'latest/ChromePublic.apk')}\0`, '/')), true);
+  fs.rmSync(root, {recursive: true});
 });
 
 test('only exact folder names count, and "in use" means at or below', () => {
