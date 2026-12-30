@@ -7,6 +7,6 @@
 // Puts a leftover `.bak` back now, as the next start would. Call it after the force-stop and before
 // reading the file. `runAs`: the debug package, for a file only the app itself may touch.
 export function finishPendingSave(shell, file, runAs = null) {
-  const restore = `if [ -e ${file}.bak ]; then mv -f ${file}.bak ${file}; fi`;
+  const restore = `if [ -e "${file}.bak" ]; then mv -f "${file}.bak" "${file}"; fi`;
   return shell(runAs ? `run-as ${runAs} sh -c '${restore}'` : restore);
 }
