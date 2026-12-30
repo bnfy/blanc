@@ -35,7 +35,7 @@ import org.chromium.build.annotations.Nullable;
 /**
  * Blanc for iPhone's Island as an Android view (ContentView.addressPill, #1682): Back, Forward while
  * there's somewhere to go, the page menu (the site's icon, or the Blanc 2 mark on Blanc's pages), the
- * site, and New tab, which Stop replaces while a page loads. A 44 tall rounded rectangle with 17
+ * site, and New tab, which Stop replaces while a page loads. A 50 tall rounded rectangle with 19
  * corners on the theme's raised surface with a hairline and soft shadow, only as wide as what it
  * holds and at most 600 inside 16 of padding. It only draws {@link State}; IslandCoordinator wires
  * it to the browser.
@@ -236,7 +236,7 @@ public class IslandView extends LinearLayout {
         mNotice.applyStyle(style);
         GradientDrawable surface = new GradientDrawable();
         surface.setColor(style.raised);
-        // 17 at any height, the desktop Island's resting corners (#1682), never a capsule.
+        // The same at any height, the desktop Island's resting corners (#1682), never a capsule.
         surface.setCornerRadius(getResources().getDimension(R.dimen.blanc_island_corner_radius));
         surface.setStroke(
                 getResources().getDimensionPixelSize(R.dimen.blanc_island_border_width),

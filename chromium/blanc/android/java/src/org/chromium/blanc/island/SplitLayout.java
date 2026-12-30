@@ -48,8 +48,8 @@ public final class SplitLayout extends FrameLayout {
     private final TextView mSite;
     private final ImageButton mLeave;
     private final ImageButton mRemove;
-    // The Island's 44, its 10 to the system bar, and 8 between it and a button.
-    private static final int ISLAND_ROW_DP = 62;
+    // The Island's 50, its 10 to the system bar, and 8 between it and a button.
+    private static final int ISLAND_ROW_DP = 68;
 
     private final Rect mBars = new Rect();
     private final Rect mActive = new Rect();
