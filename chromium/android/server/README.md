@@ -222,3 +222,29 @@ cp ~/blanc-nightly/chromium/android/server/blanc-android-nightly.{service,timer}
 systemctl --user daemon-reload && systemctl --user enable --now blanc-android-nightly.timer
 loginctl enable-linger "$USER"
 ```
+
+## Disk cleanup
+
+`cleanup.mjs` runs daily at 00:15 US Eastern (`blanc-server-cleanup.timer`), from the nightly's
+clone, so a change to it takes effect the day after it reaches `main`. In `~/blanc-evidence` it removes:
+
+- `export` in `android/dev-tree/apply-*`, except in the newest three and any from the last day;
+- `attempt/source`, `ChromePublic.apk` and `ChromePublic.aab` in `android/nightly/*`, except in the
+  newest five nights and the one `LAST-PASS` names;
+- the packaged apps of `linux/nightly-*` and `windows/nightly-*` older than 14 days, except in the
+  newest three that have any. (Those nightlies remove their own; this catches what an interrupted one leaves.)
+
+Results, logs, backups, releases, `beta-*`, test builds made by hand and the `out/` folders stay. It
+skips links and anything a running program has open. Look first, or see what it did:
+
+```sh
+~/chromium-android/src/third_party/node/linux/node-linux-x64/bin/node ~/blanc-nightly/chromium/android/server/cleanup.mjs
+journalctl --user -u blanc-server-cleanup.service
+```
+
+To set it up, or after changing its unit files:
+
+```sh
+cp ~/blanc-nightly/chromium/android/server/blanc-server-cleanup.{service,timer} ~/.config/systemd/user/
+systemctl --user daemon-reload && systemctl --user enable --now blanc-server-cleanup.timer
+```
