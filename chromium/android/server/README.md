@@ -234,7 +234,7 @@ clone, so a change to it takes effect the day after it reaches `main`. In `~/bla
 
 Results, logs, backups, releases, test builds made by hand and the `out/` folders stay. So does
 everything in `linux/` and `windows/`: those nightlies remove their own apps, and only the Mac Studio
-knows which night passed last. It skips links and anything a running program has open. Look first, or see what it did:
+knows which night passed last. It skips links and anything a running program has open or names on its command line. Look first, or see what it did:
 
 ```sh
 ~/chromium-android/src/third_party/node/linux/node-linux-x64/bin/node ~/blanc-nightly/chromium/android/server/cleanup.mjs

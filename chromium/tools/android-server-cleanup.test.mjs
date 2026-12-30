@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import {clean, inUse, stamp} from '../android/server/cleanup.mjs';
+import {clean, inUse, named, stamp} from '../android/server/cleanup.mjs';
 
 const now = Date.UTC(2026, 11, 30, 5, 15);
 function tree(files) {
@@ -154,6 +154,23 @@ test('a last pass that did not pass protects nothing, so nothing goes', () => {
     assert.deepEqual(all(root), before);
     fs.rmSync(root, {recursive: true});
   }
+});
+
+test('no night goes once the last pass changes while the cleanup runs', () => {
+  const root = tree([...nights.flatMap(night), 'android/nightly/LAST-PASS']), marker = path.join(root, 'android/nightly/LAST-PASS');
+  fs.writeFileSync(marker, nights[8]);
+  const before = all(root);
+  run(root, {open: () => { fs.writeFileSync(marker, nights[0]); return []; }});
+  assert.deepEqual(all(root), before);
+  fs.rmSync(root, {recursive: true});
+});
+
+test('an app named on a running command line is in use', () => {
+  const app = '/e/android/nightly/20261221-0600/ChromePublic.apk';
+  for (const line of [`node\0gate.mjs\0--apk\0${app}\0`, `node\0--apk=${app}\0`, 'node\0--apk\0nightly/20261221-0600/ChromePublic.apk\0']) {
+    assert.equal(inUse(app, named(line, '/e/android')), true, line);
+  }
+  assert.equal(inUse(app, named(`node\0${app}.sha256\0`, '/e')), false);
 });
 
 test('only exact folder names count, and "in use" means at or below', () => {

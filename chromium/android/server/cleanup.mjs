@@ -55,9 +55,15 @@ export function plan({list, isFile, lastPass, now, keep = KEEP}) {
   return out;
 }
 
-// Whether a running program has a file or folder at or below `target` open.
+// Whether a running program uses something at or below `target`.
 export function inUse(target, openPaths) {
   return openPaths.some(open => open === target || open.startsWith(target + path.sep));
+}
+// The absolute paths a command line names, also after an equals sign, such as --apk=/a/b. A gate
+// reads its app, closes it and opens it again minutes later, so what's open now isn't enough.
+export function named(cmdline, cwd) {
+  return cmdline.split('\0').flatMap(arg => [arg, arg.slice(arg.indexOf('=') + 1)]).filter(arg => arg.includes('/'))
+    .map(arg => path.resolve(cwd, arg));
 }
 function openPaths() {
   const found = [];
@@ -65,6 +71,7 @@ function openPaths() {
     const links = [`/proc/${pid}/cwd`];
     try { links.push(...fs.readdirSync(`/proc/${pid}/fd`).map(fd => `/proc/${pid}/fd/${fd}`)); } catch { /* another user's, or gone */ }
     for (const link of links) try { found.push(fs.readlinkSync(link)); } catch { /* likewise */ }
+    try { found.push(...named(fs.readFileSync(`/proc/${pid}/cmdline`, 'utf8'), fs.readlinkSync(`/proc/${pid}/cwd`))); } catch { /* likewise */ }
   }
   return found;
 }
@@ -84,13 +91,14 @@ export function clean({root, remove, now = Date.now(), open = openPaths, log = c
   };
   const isFile = name => { const target = path.join(root, name); return real(target) && fs.lstatSync(target).isFile(); };
   if (!real(root)) throw Error(`${root} is a link or missing, so nothing is touched`);
-  const marker = 'android/nightly/LAST-PASS';
-  let lastPass = isFile(marker) ? fs.readFileSync(path.join(root, marker), 'utf8').trim() : null;
-  const result = `android/nightly/${lastPass}/result.json`;
-  try {
-    if (stamp(lastPass ?? '', NIGHT) === null || !isFile(result)
-      || JSON.parse(fs.readFileSync(path.join(root, result), 'utf8')).verdict !== 'pass') lastPass = null;
-  } catch { lastPass = null; }
+  const passed = () => {
+    try {
+      const read = name => { if (!isFile(name)) throw Error(name); return fs.readFileSync(path.join(root, name), 'utf8'); };
+      const night = read('android/nightly/LAST-PASS').trim();
+      return stamp(night, NIGHT) !== null && JSON.parse(read(`android/nightly/${night}/result.json`)).verdict === 'pass' ? night : null;
+    } catch { return null; }
+  };
+  const lastPass = passed();
   if (!lastPass) log('LAST-PASS names no Android nightly that passed, so none is touched.');
   let total = 0, failed = 0;
   for (const item of plan({list, isFile, lastPass, now})) {
@@ -102,6 +110,7 @@ export function clean({root, remove, now = Date.now(), open = openPaths, log = c
       // And still what was planned: an app is one file, never a folder.
       const app = /\.(apk|aab)$/.test(item);
       if (app ? !isFile(item) : !list(item).length) { log(`skipped, changed: ${item}`); continue; }
+      if (item.startsWith('android/nightly/') && passed() !== lastPass) { log(`skipped, the last pass changed: ${item}`); continue; }
       if (remove) fs.rmSync(target, {recursive: !app});
       total += bytes;
       log(`${remove ? 'removed' : 'would remove'} ${gb(bytes)}: ${item}`);
