@@ -976,11 +976,9 @@ From the desktop `DEFAULTS`:
   welcome flow. The only accepted event link is `blanc-events://glance`.
   The local page `blanc://glance/` opens in the same browsing mode.
   Both the live card and the expanded tab are titled **Glance**.
-  Until January 19, 2027 at midnight in the device’s time zone, this
-  page shows the Kickturn teaser and launch date. At launch it reveals
-  the interactive introduction in place, including on return to a
-  background tab. On compact cards, start either swipe on the **Glance**
-  title at the top. Swipe up to open as a tab or down to go back.
+  The interactive introduction is available immediately, regardless of
+  the device’s date or time zone. On compact cards, start either swipe on
+  the **Glance** title at the top. Swipe up to open as a tab or down to go back.
   Switching Day and Night changes just the sample scene. Opening as a tab
   keeps that choice. Closing the card leaves the tab available for the next
   visit. If a split is active, the pair stays intact and a Start Page hosts

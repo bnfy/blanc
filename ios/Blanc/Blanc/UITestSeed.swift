@@ -61,13 +61,6 @@ enum UITestSeed {
   /// The second of two tabs in a Glance card over the first (F34).
   static var glance: Bool { ProcessInfo.processInfo.arguments.contains("-BlancUITestGlance") }
   static var glanceLink: Bool { ProcessInfo.processInfo.arguments.contains("-BlancUITestGlanceLink") }
-  /// Freeze only the event document's clock. No launch URL can set this.
-  static var glanceEventClock: String? {
-    let args = ProcessInfo.processInfo.arguments
-    if args.contains("-BlancUITestGlanceTeaser") { return "Date.now = () => new Date(2027, 0, 18).getTime();\n" }
-    if args.contains("-BlancUITestGlanceLive") { return "Date.now = () => new Date(2027, 0, 19).getTime();\n" }
-    return nil
-  }
   static let glanceSourceHTML = """
     <title>Walking routes</title><meta name="viewport" content="width=device-width">
     <body style="font:18px -apple-system;margin:24px;background:#e5ede9;color:#1b3a32">

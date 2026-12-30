@@ -77,6 +77,10 @@ entitlement on 2026-11-04).
 
 **Marketing URL:** https://blanc.day
 
+**What's New in 2.1.1** (draft)
+
+> Open Meet Blanc 2 from the App Store to try Glance right away. Switch between day and night, then open the preview as a tab to see your choice carry over.
+
 **What's New in 2.1** (release notes; owner-approved 2026-12-30)
 
 > • Glance comes to iPhone. Hold a link and choose Open Link in Glance to read it in a card over the page you're on. Swipe the top of the card up to open it as a tab, or down to go back.
