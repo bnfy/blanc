@@ -37,7 +37,15 @@ for (const width of [320, 390, 820, 1440]) {
       assert.equal(await active.locator('strong').innerText(), name);
       assert.equal(await active.locator('li').count(), count);
       assert.equal(await active.locator('li').first().innerText(), first);
-      await active.locator('img').evaluateAll(images => Promise.all(images.map(img => img.decode())));
+      // The icons are lazy, so a newly shown panel's start loading only now, and
+      // Chromium can reject a decode() made before that. Wait for each load first.
+      await active.locator('img').evaluateAll(images => Promise.all(images.map(async img => {
+        if (!img.complete) await new Promise((resolve, reject) => {
+          img.addEventListener('load', resolve, { once: true });
+          img.addEventListener('error', () => reject(new Error(`${img.src} failed to load`)), { once: true });
+        });
+        await img.decode();
+      })));
     }
     const editor = page.locator('.space-editor');
     assert.equal(await editor.getByRole('radio').count(), 24);
