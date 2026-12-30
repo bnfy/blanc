@@ -914,11 +914,13 @@ themselves.
 - **Desktop (macOS):** five icons, `sunrise` standard, chosen in Settings →
   General → App icon and stored as the device-local `appIcon` setting.
 - **iPhone and iPad** use Sunrise 2 (`blanc-2`) as the primary icon.
-  Settings → Appearance → App icon also offers Sunrise and Sunrise Dark.
+  Settings → Appearance → App icon also offers Sunrise, which darkens in Dark.
   The picker and internal pages read the same catalog.
   iOS stores the selection by alternate name.
   If iOS reports a retired name, Settings shows Sunrise 2. Selecting it
   explicitly clears the old name through `setAlternateIconName(nil)`.
+  Sunrise Dark was retired on December 30, 2026, because Sunrise draws the
+  same icon in Dark; whoever had it moves to Sunrise at the next launch.
 - **Android** uses the Sunrise 2 launcher icon.
 
 **Parity contract:** Shared identifiers keep their labels. Every icon is free.

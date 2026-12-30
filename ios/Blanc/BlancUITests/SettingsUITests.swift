@@ -307,7 +307,7 @@ final class SettingsNightlyUITests: SettingsUITestCase {
     }
     private func appIcon(_ id: String) -> XCUIElement { app.buttons["appIcon.\(id)"] }
     func testAppIconPicker() {
-        let ids = ["blanc-2", "sunrise", "sunrise-dark"]
+        let ids = ["blanc-2", "sunrise"]
         launch(reset: true)
         open()
         tap("settings.appIcon")
@@ -321,17 +321,17 @@ final class SettingsNightlyUITests: SettingsUITestCase {
             if icon.isSelected { selected.append(id) }
         }
         XCTAssertEqual(selected, ["blanc-2"])
-        XCTAssertTrue(app.reveal(appIcon("sunrise-dark")))
-        appIcon("sunrise-dark").tap()
-        dismissIconChangedNotice("sunrise-dark")
-        XCTAssertTrue(appIcon("sunrise-dark").waitForSelection(timeout: 15))
+        XCTAssertTrue(app.reveal(appIcon("sunrise")))
+        appIcon("sunrise").tap()
+        dismissIconChangedNotice("sunrise")
+        XCTAssertTrue(appIcon("sunrise").waitForSelection(timeout: 15))
         app.terminate(); launch(reset: false)
         open(); tap("settings.appIcon")
-        XCTAssertTrue(appIcon("sunrise-dark").waitForSelection(), "the choice survives a relaunch")
+        XCTAssertTrue(appIcon("sunrise").waitForSelection(), "the choice survives a relaunch")
         appIcon("blanc-2").tap()
         dismissIconChangedNotice("blanc-2")
         XCTAssertTrue(appIcon("blanc-2").waitForSelection(timeout: 15))
-        XCTAssertFalse(appIcon("sunrise-dark").isSelected)
+        XCTAssertFalse(appIcon("sunrise").isSelected)
     }
 }
 
