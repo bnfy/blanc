@@ -35,6 +35,13 @@ export function labelled(xml, start) {
   return m ? {left: +m[1], top: +m[2], right: +m[3], bottom: +m[4]} : null;
 }
 
+// Bounds of the main page. With an accessibility service on, Android sees the page itself, a WebView;
+// with none, only a view labelled Web View.
+export function webPage(xml) {
+  const m = /<node[^>]*class="android\.webkit\.WebView"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/.exec(xml);
+  return m ? {left: +m[1], top: +m[2], right: +m[3], bottom: +m[4]} : labelled(xml, 'Web View');
+}
+
 async function main(argv) {
   const option = name => { const i = argv.indexOf(name); return i >= 0 ? argv[i + 1] : undefined; };
   const apk = option('--apk'), evidence = option('--evidence');
@@ -76,7 +83,7 @@ async function main(argv) {
   };
   // Both pages draw, and each one's size is its pane's.
   const both = async () => {
-    const xml = all(), pane = must(labelled(xml, 'Web View'), 'no main page'), other = must(/content-desc="([abc])\.localhost, Split View pane"/.exec(xml), 'the split is gone')[1];
+    const xml = all(), pane = must(webPage(xml), 'no main page'), other = must(/content-desc="([abc])\.localhost, Split View pane"/.exec(xml), 'the split is gone')[1];
     const second = labelled(xml, `${other}.localhost, Split View pane`), main = /text="([abc])\.localhost/.exec(xml.slice(xml.indexOf('blanc_island_domain') - 200))[1];
     for (const [id, b] of [[main, pane], [other, second]]) {
       const page = await drawing(id), width = (b.right - b.left) / density, height = (b.bottom - b.top) / density;
@@ -208,7 +215,7 @@ async function main(argv) {
       await tap(labelled(all(), `Remove from Split, ${main}.`), 'no way to leave the split', 2000);
       must(!divider(), 'the split is still there');
       must((await drawing(other)).height > half * 1.5, 'the page kept its pane\'s height');
-      painted(other, must(labelled(all(), 'Web View'), 'no page'));
+      painted(other, must(webPage(all()), 'no page'));
     });
     const crashes = adb('logcat', '-d').split('\n').filter(line => /F DEBUG|F chromium|FATAL EXCEPTION/.test(line));
     results.push({case: 'no crash', problems: crashes.slice(0, 5)});

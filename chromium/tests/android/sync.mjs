@@ -707,7 +707,7 @@ async function main(argv) {
       await until(async () => [...await value('closed.inbox')].some(row => row.id === 'peer-closed-1'), 'the peer\'s close');
       d.tap({id: 'blanc_island_domain'});
       await d.scrollPaletteTo('Recently closed', 'the band');
-      d.tap({text: 'Recently closed  2'});
+      d.tap({desc: /^Recently closed, 2,/});
       await d.waitFor(async () => d.dump().includes('Closed on Closer'), 'the device line', 15);
       d.tap({text: 'Closed there'});
       await d.waitForUrl('https://closed-there.example/', 20);
@@ -738,7 +738,7 @@ async function main(argv) {
       if (onPeer().length !== 2) return [`not both on the peer: ${onPeer().join()}`];
       d.tap({id: 'blanc_island_domain'});
       await d.scrollPaletteTo('Recently closed', 'the band');
-      d.tap({text: 'Recently closed  2'});
+      d.tap({desc: /^Recently closed, 2,/});
       const shown = () => { const xml = d.dump(); return pages.filter(page => xml.includes(new URL(page).host)); };
       await d.waitFor(async () => shown().length === 2, 'both rows', 15);
       d.tap({desc: /Forget closed tab/});
@@ -758,7 +758,7 @@ async function main(argv) {
       await d.relaunch();
       d.tap({id: 'blanc_island_domain'});
       await d.scrollPaletteTo('Recently closed', 'the band');
-      d.tap({text: 'Recently closed  1'});
+      d.tap({desc: /^Recently closed, 1,/});
       await d.waitFor(async () => d.dump().includes('closed-alone.example'), 'the row', 15);
       return [];
     });

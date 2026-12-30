@@ -454,7 +454,7 @@ async function main(argv) {
         must(!/Enter Reader Mode/.test(await dump()), `${name} offers the reader`);
         await key('KEYCODE_BACK');
         await command('/reader');
-        must(await until(async () => /Toast/.test(await adb('shell', 'dumpsys', 'window', 'windows')), 6000), `${name} shows no notice`);
+        must(await until(async () => /text="Reader Mode couldn’t find an article on this page\."/.test(await dump()), 6000), `${name} shows no notice`);
         must(!await readerOpen(), `${name} opened the reader`);
       }
     });
