@@ -19,6 +19,11 @@ final class GlanceIntroUITests: XCTestCase {
     start.press(forDuration: 0.05, thenDragTo: start.withOffset(CGVector(dx: 0, dy: distance)))
   }
 
+  private func assertInteractiveIntro(_ card: XCUIElement) {
+    XCTAssertTrue(card.webViews.descendants(matching: .any)["Night"].firstMatch.waitForExistence(timeout: 10))
+    XCTAssertTrue(card.webViews.staticTexts["Meet Glance"].firstMatch.exists)
+  }
+
   func testGlanceIntroWaitsForWelcome() {
     let app = XCUIApplication()
     app.launchArguments = ["-BlancUITestStartPage", "-BlancUITestWalkthrough"]
@@ -35,7 +40,7 @@ final class GlanceIntroUITests: XCTestCase {
     XCTAssertTrue(app.buttons["welcome.notNow"].waitForExistence(timeout: 5))
     app.buttons["welcome.notNow"].tap()
     XCTAssertTrue(card.waitForExistence(timeout: 10))
-    XCTAssertTrue(card.webViews.staticTexts["Meet Glance"].firstMatch.waitForExistence(timeout: 10))
+    assertInteractiveIntro(card)
   }
 
   func testColdLaunchOpensGlance() {
@@ -46,29 +51,12 @@ final class GlanceIntroUITests: XCTestCase {
     app.open(event)
     let card = app.otherElements["glance.card"]
     XCTAssertTrue(card.waitForExistence(timeout: 15))
-    XCTAssertTrue(card.webViews.staticTexts["Meet Glance"].firstMatch.waitForExistence(timeout: 10))
+    assertInteractiveIntro(card)
   }
 
-  func testTeaserShowsTheDateWithoutTheLessonEvenInATab() {
+  func testInteractiveIntroductionKeepsChosenSceneInFullTab() {
     let app = XCUIApplication()
-    app.launchArguments = ["-BlancUITestStartPage", "-BlancUITestGlanceTeaser", "-AppleLocale", "en_US"]
-    app.launch()
-    app.open(event)
-    let card = app.otherElements["glance.card"]
-    let date = "Coming January 19"
-    XCTAssertTrue(card.webViews.staticTexts[date].firstMatch.waitForExistence(timeout: 15))
-    XCTAssertFalse(card.webViews.descendants(matching: .any)["Night"].firstMatch.exists)
-    XCTAssertFalse(card.webViews.staticTexts["Swipe up to open as a tab"].firstMatch.exists)
-    attach(app, "Glance teaser")
-    app.buttons["glance.openAsTab"].tap()
-    XCTAssertTrue(card.waitForNonExistence(timeout: 5))
-    XCTAssertTrue(app.webViews.staticTexts[date].firstMatch.waitForExistence(timeout: 5))
-    XCTAssertFalse(app.webViews.staticTexts["Now in a tab"].firstMatch.exists)
-  }
-
-  func testAtLaunchKeepsChosenSceneInFullTab() {
-    let app = XCUIApplication()
-    app.launchArguments = ["-BlancUITestStartPage", "-BlancUITestGlanceLive"]
+    app.launchArguments = ["-BlancUITestStartPage"]
     app.launch()
     app.open(event)
     let card = app.otherElements["glance.card"]
@@ -79,7 +67,6 @@ final class GlanceIntroUITests: XCTestCase {
     XCTAssertTrue(card.webViews.staticTexts["Meet Glance"].firstMatch.exists)
     let prompt = card.webViews.staticTexts["Start each swipe on “Glance” at the top of this card."].firstMatch
     XCTAssertEqual(prompt.exists, !wide)
-    XCTAssertFalse(card.webViews.staticTexts["Coming January 19"].firstMatch.exists)
     attach(app, "Meet Glance day")
     let night = app.webViews.descendants(matching: .any)["Night"].firstMatch
     XCTAssertTrue(night.waitForExistence(timeout: 5))
@@ -97,7 +84,7 @@ final class GlanceIntroUITests: XCTestCase {
 
   func testWarmLinkClosesTheGridAndReusesTheDismissedCard() {
     let app = XCUIApplication()
-    app.launchArguments = ["-BlancUITestStartPage", "-BlancUITestGlanceLive"]
+    app.launchArguments = ["-BlancUITestStartPage"]
     app.launch()
     let site = app.buttons["pill.palette"]
     XCTAssertTrue(site.waitForExistence(timeout: 15))
@@ -109,7 +96,7 @@ final class GlanceIntroUITests: XCTestCase {
     XCTAssertTrue(grid.waitForNonExistence(timeout: 5))
     let card = app.otherElements["glance.card"]
     XCTAssertTrue(card.waitForExistence(timeout: 10))
-    XCTAssertTrue(card.webViews.staticTexts["Meet Glance"].firstMatch.waitForExistence(timeout: 10))
+    assertInteractiveIntro(card)
     card.webViews.firstMatch.swipeUp()
     XCTAssertTrue(card.exists)
     if app.buttons["glance.keepAsSplit"].exists { app.buttons["glance.close"].tap() }
@@ -122,6 +109,7 @@ final class GlanceIntroUITests: XCTestCase {
     XCTAssertEqual(site.value as? String, "2 tabs")
     app.open(event)
     XCTAssertTrue(card.waitForExistence(timeout: 5))
+    assertInteractiveIntro(card)
     XCTAssertEqual(site.value as? String, "2 tabs")
   }
 }
