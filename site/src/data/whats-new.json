@@ -65,10 +65,10 @@
           "learnMore": "/features/glance",
           "media": {
             "kind": "image",
-            "src": "/press/blanc-2/blanc-2-ipad-split.png",
-            "width": 2752,
-            "height": 2064,
-            "alt": "Two illustrated stories open side by side in Split View on iPad."
+            "src": "/blanc-2/tour-split.webp",
+            "width": 1720,
+            "height": 1290,
+            "alt": "Split View on iPad with a Nodding Off story on the left and the Blanc Browser website on the right."
           }
         },
         {
