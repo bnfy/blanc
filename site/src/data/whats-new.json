@@ -9,6 +9,86 @@
   ],
   "pages": [
     {
+      "release": "2.0",
+      "highlights": [
+        {
+          "id": "island",
+          "tile": "The Island",
+          "title": "Find your pins.",
+          "body": "Click the address in the Island. Pinned tabs sit above Recently closed. Pins in a group stay with that group.",
+          "steps": ["To switch sets of tabs, open the Spaces menu at the bottom of the Island."],
+          "learnMore": "/features/spaces",
+          "media": {
+            "kind": "image",
+            "src": "/press/blanc-2/blanc-2-island-open-dark.svg",
+            "width": 620,
+            "height": 616,
+            "alt": "The open Island with eight pinned tabs, Recently closed, two tab groups and the Spaces button."
+          }
+        },
+        {
+          "id": "start-page",
+          "tile": "Start Page",
+          "title": "Make it yours.",
+          "body": "Meet Kickturn, the new Start Page wallpaper. Try it in daylight or after dark, or bring your own photo.",
+          "steps": ["Open a new tab and click the pencil in the bottom right to change the wallpaper, clock and shortcuts."],
+          "learnMore": "/features/start-page",
+          "media": {
+            "kind": "image",
+            "src": "/press/blanc-2/blanc-2-start-day.png",
+            "width": 2740,
+            "height": 1716,
+            "alt": "The Start Page with the Island above the clock and a skateboarder on the Kickturn wallpaper."
+          }
+        },
+        {
+          "id": "extensions",
+          "tile": "Extensions",
+          "title": "Bring your extensions.",
+          "body": "We rebuilt Blanc on Chromium. Now you can use Chrome extensions, from your password manager to a color picker.",
+          "steps": ["Click the puzzle piece in the Island. Choose Discover to browse the Chrome Web Store or Installed to manage what you’ve added."],
+          "learnMore": "/#extensions",
+          "media": {
+            "kind": "image",
+            "src": "/blanc-2/Island.svg",
+            "width": 914,
+            "height": 84,
+            "alt": "The puzzle piece in the Island opens Extensions, with Discover and Installed tabs."
+          }
+        },
+        {
+          "id": "split",
+          "tile": "Split View",
+          "title": "Keep both in view.",
+          "body": "Compare two pages side by side, on your computer or on iPad. Drag the divider to give one more room.",
+          "steps": ["On your computer, right-click a tab, choose Split with and pick the tab you want beside it."],
+          "learnMore": "/features/glance",
+          "media": {
+            "kind": "image",
+            "src": "/press/blanc-2/blanc-2-ipad-split.png",
+            "width": 2752,
+            "height": 2064,
+            "alt": "Two illustrated stories open side by side in Split View on iPad."
+          }
+        },
+        {
+          "id": "mobile",
+          "tile": "Mobile",
+          "title": "Blanc to go.",
+          "body": "On iPhone, swipe across the Island to switch tabs. Swipe up to see them all.",
+          "steps": ["On Android, keep the Island at the bottom within thumb’s reach, or move it to the top."],
+          "learnMore": "/#mobile",
+          "media": {
+            "kind": "image",
+            "src": "/press/blanc-2/blanc-2-iphone-start.png",
+            "width": 1320,
+            "height": 2868,
+            "alt": "Blanc on iPhone and Android with the Kickturn wallpaper in light and dark mode."
+          }
+        }
+      ]
+    },
+    {
       "release": "1.54",
       "highlights": [
         {
