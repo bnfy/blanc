@@ -28,12 +28,16 @@ final class LoadFailureUITests: XCTestCase {
         app.launch()
         let retry = app.buttons["page.retry"]
         XCTAssertTrue(retry.waitForExistence(timeout: 15))
+        let window = app.windows.firstMatch
+        let size = window.frame.size
+        let landscape = CGSize(width: max(size.width, size.height), height: min(size.width, size.height))
         device.orientation = .landscapeLeft
+        // XCTest reports the new orientation before the window finishes rotating.
+        XCTAssertTrue(window.wait(for: \.frame.size, toEqual: landscape, timeout: 5))
         let capture = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
         capture.name = "Landscape"
         capture.lifetime = .keepAlways
         add(capture)
-        let window = app.windows.firstMatch
         XCTAssertGreaterThan(window.frame.width, window.frame.height)
         let island = app.buttons["pill.palette"]
         XCTAssertTrue(island.exists)
