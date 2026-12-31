@@ -1,6 +1,6 @@
 {
   "about": "What HairlineIcons.xcassets was built from (inputs) and holds (files), so --check can tell a stale catalog without swift.",
-  "inputs": "1f4c7bc029c164151c5d8a3951ac502d672139b4a408d3ce7acd1189de8a544a",
+  "inputs": "4e07fe6326efa50251ff65c49de390528243e92805d29570561d429f09ea437b",
   "files": {
     "Contents.json": "81c54324c918dd55789178a4a2d951210270d905af16c1428f6192d454f76c8f",
     "hairline.app-window.symbolset/Contents.json": "683b07a82393cd09d35520577665307184a83a6c53ca0fc4de3b612f1cdbf9e2",
@@ -133,8 +133,6 @@
     "hairline.star.symbolset/hairline.star.svg": "84298815999a065c1e91d1e0bcd3eaa832bc2faf5821c35ec244e0ec7f2f7015",
     "hairline.sun.symbolset/Contents.json": "0fc6dc3931437ef178d4057618491568dae059266b993a9bf0991112b102377f",
     "hairline.sun.symbolset/hairline.sun.svg": "db322815a16b02252b8ce5692cee735308f627d2c3dfe755f8059680297a668d",
-    "hairline.sunrise.symbolset/Contents.json": "c26854630ffc00eb44bd66f8bc958ca233a800c497e461228140e0a62d140009",
-    "hairline.sunrise.symbolset/hairline.sunrise.svg": "fb489d0b6aa404b6b19a55ddc113e04ddcab7b66c011ec0ce8c2d75619fba62b",
     "hairline.sync.symbolset/Contents.json": "ff6df66c618f15c5d25840b0b4d1dd4c6772bdd171ce01d970f21b673701d446",
     "hairline.sync.symbolset/hairline.sync.svg": "f7cb94cfabf04c3bb2fa62439a52113bf2ffad22863d6b150f998b4c805eec78",
     "hairline.tablet.symbolset/Contents.json": "34d860d151a47244cc6da96b4582fe1010fac5feb802758a76596e07d0e0befa",

@@ -955,11 +955,14 @@ struct ContentView: View {
                        isLoading: manager.activeTab?.isLoading == true)
     }
 
-    /// The closed Island, in the desktop Island's resting shape: 44 pt, the
-    /// touch minimum, with 17 pt corners rather than a capsule, so it reads as
-    /// Blanc's Island and not a search field (owner, 2026-11-21).
-    static let islandHeight: CGFloat = 44
-    static let islandCornerRadius: CGFloat = 17
+    /// The closed Island, in the desktop Island's resting shape: rounded
+    /// corners rather than a capsule, so it reads as Blanc's Island and not a
+    /// search field (owner, 2026-11-21). It was 44 pt, the touch minimum, with
+    /// 44 pt buttons and 17 pt corners; the owner asked for it slightly taller
+    /// and wider (2026-12-30), and the corners grew with the height.
+    static let islandHeight: CGFloat = 50
+    static let islandButtonWidth: CGFloat = 48
+    static let islandCornerRadius: CGFloat = 19
 
     /// Back (or Reload), Forward when there's somewhere to go, the page menu,
     /// the site, and New Tab (Stop while a page loads). No dividers, no tab
@@ -985,7 +988,7 @@ struct ContentView: View {
                 .lineLimit(1)
                 .truncationMode(onStartPage ? .tail : .middle)
                 .opacity(onStartPage ? 0.55 : 1)
-                .padding(.trailing, 4)
+                .padding(.trailing, 6)
                 .frame(minWidth: 44, minHeight: Self.islandHeight)
                 .pointerHighlight()
                 .contentShape(Rectangle())
@@ -1002,14 +1005,14 @@ struct ContentView: View {
             ZStack {
                 if buttons.trailing == .stop {
                     Button { tab?.stop() } label: {
-                        Image(icon: "stop.circle").frame(width: 44, height: Self.islandHeight).pointerHighlight()
+                        Image(icon: "stop.circle").frame(width: Self.islandButtonWidth, height: Self.islandHeight).pointerHighlight()
                     }
                     .accessibilityLabel(SyncCopy.text("ios.island.stop"))
                     .islandLargeContent(SyncCopy.text("ios.island.stop"), icon: "stop.circle")
                     .transition(.opacity)
                 } else {
                     Button { manager.createTab() } label: {
-                        Image(icon: "plus").frame(width: 44, height: Self.islandHeight).pointerHighlight()
+                        Image(icon: "plus").frame(width: Self.islandButtonWidth, height: Self.islandHeight).pointerHighlight()
                     }
                     .accessibilityLabel(SyncCopy.text("tab.new"))
                     .islandLargeContent(SyncCopy.text("tab.new"), icon: "plus")
@@ -1018,7 +1021,7 @@ struct ContentView: View {
             }
             .animation(reduceMotion ? .easeOut(duration: 0.2) : Self.swipeSpring, value: buttons.trailing)
         }
-        .padding(.horizontal, 4)
+        .padding(.horizontal, 7)
         .font(.system(size: 15, weight: .semibold))
         // The Island keeps its height at the largest text sizes, where the site's
         // name stretched it; its buttons show large on a press and hold instead.
@@ -1050,7 +1053,7 @@ struct ContentView: View {
         let shape = RoundedRectangle(cornerRadius: Self.islandCornerRadius, style: .continuous)
         return HStack(spacing: 0) {
             Button { manager.zoomActive(step: -1) } label: {
-                Image(icon: "minus.magnifyingglass").frame(width: 48, height: Self.islandHeight).pointerHighlight()
+                Image(icon: "minus.magnifyingglass").frame(width: Self.islandButtonWidth, height: Self.islandHeight).pointerHighlight()
             }
             .disabled(level <= TabShortcuts.zoomLevels.first!)
             .accessibilityLabel(SyncCopy.text("menu.zoomOut"))
@@ -1076,7 +1079,7 @@ struct ContentView: View {
             .accessibilityIdentifier("zoom.reset")
             .islandLargeContent(SyncCopy.text("menu.actualSize"), icon: "1.magnifyingglass")
             Button { manager.zoomActive(step: 1) } label: {
-                Image(icon: "plus.magnifyingglass").frame(width: 48, height: Self.islandHeight).pointerHighlight()
+                Image(icon: "plus.magnifyingglass").frame(width: Self.islandButtonWidth, height: Self.islandHeight).pointerHighlight()
             }
             .disabled(level >= TabShortcuts.zoomLevels.last!)
             .accessibilityLabel(SyncCopy.text("menu.zoomIn"))
@@ -1087,7 +1090,7 @@ struct ContentView: View {
                     .foregroundStyle(islandStyle.raised)
                     .frame(width: 36, height: 36)
                     .background(islandStyle.text, in: RoundedRectangle(cornerRadius: 14))
-                    .frame(width: 44, height: Self.islandHeight)
+                    .frame(width: Self.islandButtonWidth, height: Self.islandHeight)
                     .pointerHighlight()
             }
             .keyboardShortcut(.cancelAction)
@@ -1104,7 +1107,7 @@ struct ContentView: View {
     private var reloadButton: some View {
         Button { manager.activeTab?.reload() } label: {
             Image(icon: "arrow.clockwise")
-                .frame(width: 44, height: Self.islandHeight)
+                .frame(width: Self.islandButtonWidth, height: Self.islandHeight)
                 .pointerHighlight()
         }
         .accessibilityLabel(SyncCopy.text("ios.island.reload"))
@@ -1114,7 +1117,7 @@ struct ContentView: View {
     private var backButton: some View {
         let tab = manager.activeTab
         return Button { tab?.goBack() } label: {
-            Image(icon: "chevron.left").frame(width: 44, height: Self.islandHeight)
+            Image(icon: "chevron.left").frame(width: Self.islandButtonWidth, height: Self.islandHeight)
                 .opacity(tab?.canGoBack == true ? 1 : 0.35)
                 .pointerHighlight()
         }
@@ -1127,7 +1130,7 @@ struct ContentView: View {
     /// Shown only while there's somewhere to go (`IslandLayout.buttons`).
     private var forwardButton: some View {
         Button { manager.activeTab?.goForward() } label: {
-            Image(icon: "chevron.right").frame(width: 44, height: Self.islandHeight)
+            Image(icon: "chevron.right").frame(width: Self.islandButtonWidth, height: Self.islandHeight)
                 .pointerHighlight()
         }
         .accessibilityLabel(SyncCopy.text("pill.forward"))
@@ -1147,7 +1150,7 @@ struct ContentView: View {
         IslandMarkButton(glyph: menuGlyph, tint: islandStyle.text,
                          accessibilityValue: isPrivate ? SyncCopy.text("tab.privateLabel") : nil,
                          menu: islandMenuElements)
-            .frame(width: 44, height: Self.islandHeight)
+            .frame(width: Self.islandButtonWidth, height: Self.islandHeight)
             .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { islandMenuFrame = $0 }
     }
 

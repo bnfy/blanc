@@ -177,7 +177,7 @@ struct SettingsSheet: View {
                 // Customize, on the Start Page itself, as on Android.
                 Button { manager.customizeStartPage() } label: {
                     HStack(spacing: 10) {
-                        Image(icon: "sun.horizon")
+                        Image(icon: "house")
                             .font(.system(size: 18)).frame(width: 32, height: 32)
                             .foregroundStyle(style.accent)
                             .background(style.selection, in: RoundedRectangle(cornerRadius: 9))
@@ -207,12 +207,12 @@ struct SettingsSheet: View {
                 Button(SyncCopy.text("ios.welcome.showAgain")) { manager.replayWalkthrough() }
                     .accessibilityIdentifier("settings.showWelcome")
             } header: {
-                // The wordmark is About's header: the app's name once, in place of an "About" label
+                // The Blanc 2 lockup is About's header: the app's name once, in place of an "About" label
                 // above it (branding.md: no repeated logo).
-                Image("WordmarkHorizontal")
-                    .resizable().scaledToFit().frame(height: 26)
+                // Its drawing has room above and below the letters, so it needs no padding here.
+                Image("BlancTwoLockup")
+                    .resizable().scaledToFit().frame(height: 42)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.top, 8).padding(.bottom, 6)
                     .accessibilityLabel(SyncCopy.text("app.title"))
                     .accessibilityAddTraits(.isHeader)
             }

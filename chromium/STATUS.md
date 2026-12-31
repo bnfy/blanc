@@ -32,6 +32,15 @@ hardware stays pending.
   gate, checks the page's height at both Island positions: first launch offline, back online, offline
   later, second launch offline, and a long page scrolled back to its top. Android lane: 40 patches,
   85 files, 235 hunks.
+- **2026-12-30 — Android: a slightly bigger Island, centered shortcuts and the Blanc 2 lockup in Settings;
+  unreleased.** The owner asked for the iPhone's changes of the same day here too. The closed Island is
+  50 dp tall instead of 44, its buttons 48 wide, its ends 7 and its corners 19
+  (`blanc_island_dimens.xml`); the split view's gap and the Start Page's room for the Island grew by the
+  same 6. One to three Start Page shortcuts sit centered, with and without the artwork, and a second row
+  starts at the first one's edge. The shared artwork's top edge no longer shows as a line across the sky.
+  Settings opens with the Blanc 2 lockup in place of the mark and name; TalkBack still reads "Blanc" and
+  the version. The welcome card and Settings → Sync say **Pair with desktop Blanc**. Android has no
+  Sunrise Dark icon to retire and no icon on its Start Page row.
 - **2026-12-29 — Android: a swipe down closes the open Island from anywhere, and Chrome's own bars never
   show; unreleased.** The owner reported both on a Pixel. The panel closed only from a drag that began on
   its address or button row; one from the list now closes it too, once the list is scrolled all the way

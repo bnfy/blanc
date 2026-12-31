@@ -112,11 +112,11 @@ function main(argv) {
     launch();
     let xml = waitFor('Sync your devices', 15);
     shot('welcome');
-    check('a fresh install shows Welcome', xml ? ['Pair with your Blanc', 'Browse without pairing'].filter(t => !bounds(xml, t)).map(t => `no "${t}"`) : ['no Welcome card']);
+    check('a fresh install shows Welcome', xml ? ['Pair with desktop Blanc', 'Browse without pairing'].filter(t => !bounds(xml, t)).map(t => `no "${t}"`) : ['no Welcome card']);
 
     // Pairing is the Sync screen; Back comes back to Welcome.
     let problems = [];
-    if (!tapText('Pair with your Blanc')) problems.push('no Pair button');
+    if (!tapText('Pair with desktop Blanc')) problems.push('no Pair button');
     else {
       xml = waitFor('Other ways to join');
       shot('pair');
@@ -269,7 +269,7 @@ function main(argv) {
     adb('shell', 'cmd', 'connectivity', 'airplane-mode', 'enable');
     sleep(3);
     launch();
-    if (!tapText('Pair with your Blanc', 15)) problems.push('no Pair button');
+    if (!tapText('Pair with desktop Blanc', 15)) problems.push('no Pair button');
     else {
       if (!tapText('Other ways to join')) problems.push('no Other ways to join');
       xml = waitFor('Pairing or recovery code');

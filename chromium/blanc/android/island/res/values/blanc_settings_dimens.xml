@@ -4,9 +4,8 @@
 <resources>
     <dimen name="blanc_settings_header_padding_horizontal">20dp</dimen>
     <dimen name="blanc_settings_header_padding_vertical">20dp</dimen>
-    <dimen name="blanc_settings_header_mark">46dp</dimen>
+    <dimen name="blanc_settings_header_version_gap">4dp</dimen>
     <dimen name="blanc_settings_header_gap">12dp</dimen>
-    <dimen name="blanc_settings_header_title_size">26sp</dimen>
     <dimen name="blanc_settings_header_summary_size">14sp</dimen>
     <dimen name="blanc_settings_scheme_inset">10dp</dimen>
     <dimen name="blanc_settings_scheme_gap">6dp</dimen>

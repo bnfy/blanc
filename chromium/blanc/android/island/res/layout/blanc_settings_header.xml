@@ -1,41 +1,28 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Copyright 2026 Bananify Creative. MIT; see LICENSE. -->
-<!-- The Blanc 2 mark, the name and the version, at the top of Blanc's Settings. -->
+<!-- The Blanc 2 lockup and the version, at the top of Blanc's Settings, as in the iPhone's About.
+     Two views, not one TextView with a drawable, so TalkBack reads the name and then the version. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:gravity="center_vertical"
-    android:orientation="horizontal"
+    android:orientation="vertical"
     android:paddingHorizontal="@dimen/blanc_settings_header_padding_horizontal"
-    android:paddingVertical="@dimen/blanc_settings_header_padding_vertical">
+    android:paddingVertical="@dimen/blanc_settings_header_padding_vertical"
+    tools:ignore="UseCompoundDrawables">
 
     <ImageView
-        android:layout_width="@dimen/blanc_settings_header_mark"
-        android:layout_height="@dimen/blanc_settings_header_mark"
-        android:importantForAccessibility="no"
-        android:src="@drawable/blanc_island_mark" />
-
-    <LinearLayout
-        android:layout_width="0dp"
+        android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginStart="@dimen/blanc_settings_header_gap"
-        android:layout_weight="1"
-        android:orientation="vertical">
+        android:contentDescription="@string/blanc_app_title"
+        android:src="@drawable/blanc_settings_lockup" />
 
-        <TextView
-            style="@style/BlancTextAction"
-            android:id="@android:id/title"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:textColor="?attr/colorOnSurface"
-            android:textSize="@dimen/blanc_settings_header_title_size" />
-
-        <TextView
-            style="@style/BlancTextBody"
-            android:id="@android:id/summary"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:textColor="?attr/colorOnSurfaceVariant"
-            android:textSize="@dimen/blanc_settings_header_summary_size" />
-    </LinearLayout>
+    <TextView
+        style="@style/BlancTextBody"
+        android:id="@android:id/summary"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/blanc_settings_header_version_gap"
+        android:textColor="?attr/colorOnSurfaceVariant"
+        android:textSize="@dimen/blanc_settings_header_summary_size" />
 </LinearLayout>

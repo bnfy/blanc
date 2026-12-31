@@ -257,10 +257,10 @@ public class IslandViewTest {
         assertEquals("New tab", newTab.getContentDescription().toString());
         mView.measure(MeasureSpec.makeMeasureSpec((int) (390 * d), MeasureSpec.EXACTLY),
                 MeasureSpec.makeMeasureSpec((int) (200 * d), MeasureSpec.AT_MOST));
-        assertEquals(Math.round(36 * d), menu.getMeasuredWidth());
-        assertEquals(Math.round(44 * d), newTab.getMeasuredWidth());
-        // #1682: the closed Island is 44 tall.
-        assertEquals(Math.round(44 * d), newTab.getMeasuredHeight());
+        assertEquals(Math.round(40 * d), menu.getMeasuredWidth());
+        assertEquals(Math.round(48 * d), newTab.getMeasuredWidth());
+        // The closed Island is 50 tall.
+        assertEquals(Math.round(50 * d), newTab.getMeasuredHeight());
     }
 
     // #1682: the desktop Island's resting shape, 17 corners at any height, never a capsule, with 4
@@ -275,17 +275,17 @@ public class IslandViewTest {
         mView.bind(state("example.com", false, 1, false));
         mView.measure(MeasureSpec.makeMeasureSpec((int) (390 * d), MeasureSpec.EXACTLY),
                 MeasureSpec.makeMeasureSpec((int) (200 * d), MeasureSpec.AT_MOST));
-        assertEquals(Math.round(44 * d), pill.getMeasuredHeight());
-        assertEquals(17 * d, ((GradientDrawable) pill.getBackground()).getCornerRadius(), 0.5f);
-        assertEquals(Math.round(4 * d), pill.getPaddingStart());
-        assertEquals(Math.round(4 * d), pill.getPaddingEnd());
-        // A large font makes the Island taller; its corners stay 17.
-        ((TextView) mView.findViewById(R.id.blanc_island_domain)).setTextSize(40);
+        assertEquals(Math.round(50 * d), pill.getMeasuredHeight());
+        assertEquals(19 * d, ((GradientDrawable) pill.getBackground()).getCornerRadius(), 0.5f);
+        assertEquals(Math.round(7 * d), pill.getPaddingStart());
+        assertEquals(Math.round(7 * d), pill.getPaddingEnd());
+        // A large font makes the Island taller; its corners stay 19.
+        ((TextView) mView.findViewById(R.id.blanc_island_domain)).setTextSize(60);
         mView.measure(MeasureSpec.makeMeasureSpec((int) (390 * d), MeasureSpec.EXACTLY),
                 MeasureSpec.makeMeasureSpec((int) (200 * d), MeasureSpec.AT_MOST));
         mView.layout(0, 0, mView.getMeasuredWidth(), mView.getMeasuredHeight());
-        assertTrue(pill.getMeasuredHeight() > Math.round(44 * d));
-        assertEquals(17 * d, ((GradientDrawable) pill.getBackground()).getCornerRadius(), 0.5f);
+        assertTrue(pill.getMeasuredHeight() > Math.round(50 * d));
+        assertEquals(19 * d, ((GradientDrawable) pill.getBackground()).getCornerRadius(), 0.5f);
     }
 
     // #1472: the site in SemiBold, as Safari draws its address; the Start Page placeholder stays regular.
@@ -315,7 +315,7 @@ public class IslandViewTest {
         measure(900 * d);
         assertTrue(pill.getMeasuredWidth() <= Math.round(600 * d));
         // Every button stays whole; the site gives way.
-        assertEquals(Math.round(44 * d), mView.findViewById(R.id.blanc_island_new_tab).getMeasuredWidth());
+        assertEquals(Math.round(48 * d), mView.findViewById(R.id.blanc_island_new_tab).getMeasuredWidth());
     }
 
     private void measure(float width) {

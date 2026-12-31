@@ -2,10 +2,12 @@
 <!-- Copyright 2026 Bananify Creative. MIT; see LICENSE.
      Blanc for iPhone's Island measurements (ContentView.swift), in dp. -->
 <resources>
-    <!-- The closed Island, in the desktop Island's resting shape (#1682): 44 tall with 17 corners,
-         a rounded rectangle rather than a capsule. -->
-    <dimen name="blanc_island_height">44dp</dimen>
-    <dimen name="blanc_island_corner_radius">17dp</dimen>
+    <!-- The closed Island, in the desktop Island's resting shape (#1682): a rounded rectangle rather
+         than a capsule. Slightly taller and wider than its first 44, with corners to match (owner,
+         December 30, 2026), as on the iPhone. -->
+    <dimen name="blanc_island_height">50dp</dimen>
+    <dimen name="blanc_island_corner_radius">19dp</dimen>
+    <dimen name="blanc_island_button_width">48dp</dimen>
     <dimen name="blanc_island_max_width">600dp</dimen>
     <dimen name="blanc_island_padding_horizontal">16dp</dimen>
     <dimen name="blanc_island_padding_vertical">10dp</dimen>

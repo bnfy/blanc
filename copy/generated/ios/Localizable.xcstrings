@@ -60200,37 +60200,37 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "On your iPhone, open Blanc and choose Pair with your Blanc. Point it at this code."
+            "value": "On your iPhone, open Blanc and choose Pair with desktop Blanc. Point it at this code."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Öffne Blanc auf deinem iPhone und wähle „Mit deinem Blanc koppeln“. Richte es auf diesen Code."
+            "value": "Öffne Blanc auf deinem iPhone und wähle „Mit Blanc auf dem Computer koppeln“. Richte es auf diesen Code."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "En tu iPhone, abre Blanc y elige «Vincular con tu Blanc». Apunta a este código."
+            "value": "En tu iPhone, abre Blanc y elige «Vincular con Blanc en el ordenador». Apunta a este código."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sur votre iPhone, ouvrez Blanc et choisissez « Jumeler avec votre Blanc ». Visez ce code."
+            "value": "Sur votre iPhone, ouvrez Blanc et choisissez « Jumeler avec Blanc sur ordinateur ». Visez ce code."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sull’iPhone apri Blanc e scegli “Abbina al tuo Blanc”. Inquadra questo codice."
+            "value": "Sull’iPhone apri Blanc e scegli “Abbina a Blanc sul computer”. Inquadra questo codice."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "No seu iPhone, abra o Blanc e escolha “Parear com seu Blanc”. Aponte para este código."
+            "value": "No seu iPhone, abra o Blanc e escolha “Parear com o Blanc no computador”. Aponte para este código."
           }
         }
       }
@@ -105122,43 +105122,43 @@
       }
     },
     "ios.settings.pairWithBlanc": {
-      "comment": "Native iOS Settings → Sync, off state: the main button; opens the camera to scan the computer's pairing code.",
+      "comment": "The main button on the phone's Welcome card and in Settings → Sync while Sync is off; opens the camera to scan the computer's pairing code. settings.sync.sheet.scanIphone names it on the computer.",
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pair with your Blanc"
+            "value": "Pair with desktop Blanc"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mit deinem Blanc koppeln"
+            "value": "Mit Blanc auf dem Computer koppeln"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vincular con tu Blanc"
+            "value": "Vincular con Blanc en el ordenador"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Jumeler avec votre Blanc"
+            "value": "Jumeler avec Blanc sur ordinateur"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Abbina al tuo Blanc"
+            "value": "Abbina a Blanc sul computer"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Parear com seu Blanc"
+            "value": "Parear com o Blanc no computador"
           }
         }
       }

@@ -4,7 +4,7 @@ import VisionKit
 import Vision
 import UIKit
 
-/// Pair with your Blanc (design 2026-10-28 §7.1–§7.2): what the button does,
+/// Pair with desktop Blanc (design 2026-10-28 §7.1–§7.2): what the button does,
 /// kept apart from the camera so it can be tested. Access is asked for before
 /// `isAvailable` is read, because VisionKit reports false until it's granted.
 final class PairScanCoordinator {
