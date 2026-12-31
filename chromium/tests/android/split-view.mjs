@@ -42,6 +42,12 @@ export function webPage(xml) {
   return m ? {left: +m[1], top: +m[2], right: +m[3], bottom: +m[4]} : labelled(xml, 'Web View');
 }
 
+// What Android says of the app's browser window: HAS_DRAWN once its first frame is up.
+export function windowDrawState(dump, name) {
+  const window = dump.split(/^  Window #\d+ /m).find(part => part.split('\n')[0].includes(` ${name}/`) && part.includes('ty=BASE_APPLICATION'));
+  return /mDrawState=(\w+)/.exec(window ?? '')?.[1] ?? null;
+}
+
 async function main(argv) {
   const option = name => { const i = argv.indexOf(name); return i >= 0 ? argv[i + 1] : undefined; };
   const apk = option('--apk'), evidence = option('--evidence');
@@ -216,6 +222,22 @@ async function main(argv) {
       must(!divider(), 'the split is still there');
       must((await drawing(other)).height > half * 1.5, 'the page kept its pane\'s height');
       painted(other, must(webPage(all()), 'no page'));
+    });
+    // With no split: a window rebuilt before its last rebuild has drawn must still draw (patch 0142).
+    // Without the patch about half of these rounds left it blank for good.
+    await check('quick dark mode changes never leave the window blank', async () => {
+      await open('a');
+      // Read once: uiautomator itself can crash while a window is being rebuilt.
+      const pane = must(webPage(all()), 'no page');
+      try {
+        for (let round = 1; round <= 6; round++) {
+          for (const night of ['yes', 'no', 'yes', 'no']) { adb('shell', 'cmd', 'uimode', 'night', night); await sleep(500); }
+          await sleep(4000);
+          const state = windowDrawState(adb('shell', 'dumpsys', 'window', 'windows'), PACKAGE);
+          must(state === 'HAS_DRAWN', `round ${round}: the window's state is ${state}`);
+          painted('a', pane);
+        }
+      } finally { adb('shell', 'cmd', 'uimode', 'night', 'no'); }
     });
     const crashes = adb('logcat', '-d').split('\n').filter(line => /F DEBUG|F chromium|FATAL EXCEPTION/.test(line));
     results.push({case: 'no crash', problems: crashes.slice(0, 5)});
