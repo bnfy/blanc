@@ -108,7 +108,8 @@ final class SettingsPrivacyUITests: SettingsUITestCase {
         XCTAssertTrue(alert.appears(within: 5))
         capture("Native Settings — clear site data")
         alert.buttons["Clear cookies, cache & site data"].tap()
-        XCTAssertTrue(app.staticTexts["settings.clearSiteData.done"].appears(within: 5))
+        // WebKit does the clearing, which has taken over 5 seconds on a busy test Mac.
+        XCTAssertTrue(app.staticTexts["settings.clearSiteData.done"].appears(within: 30))
         // A second clear starts fresh: the old "Cleared." goes when it is asked for.
         tap("settings.clearSiteData")
         XCTAssertTrue(alert.appears(within: 5))
