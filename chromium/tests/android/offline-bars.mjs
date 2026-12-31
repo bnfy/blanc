@@ -3,7 +3,7 @@
 // Island at the bottom and at the top. A first launch offline, coming back online, going offline
 // later, a second launch offline, and a long page scrolled back to its top while offline.
 // (Patch 0140: the strip's own slide-in used to bring back the toolbar's 56 dp, and a debug build's
-// first launch had Chrome's bottom bar.) Takes about a minute and a half for both sides.
+// first launch had Chrome's bottom bar.) Takes about a minute a side.
 //
 //   node chromium/tests/android/offline-bars.mjs --apk <path> --evidence <dir> [--side bottom|top]   (adb on PATH)
 import {execFileSync} from 'node:child_process';
