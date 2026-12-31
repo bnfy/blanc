@@ -13,7 +13,7 @@ import {catalogs} from './menu-strings.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const header = path.join(root, 'blanc/common/settings_strings.h');
-const {ref, commit, appearance, performance: performanceStrings, sync: syncStrings, themeNames, wording} = JSON.parse(fs.readFileSync(path.join(root, 'blanc/settings-strings.json'), 'utf8'));
+const {ref, commit, profiles, appearance, performance: performanceStrings, sync: syncStrings, themeNames, wording} = JSON.parse(fs.readFileSync(path.join(root, 'blanc/settings-strings.json'), 'utf8'));
 // loadTimeData name, shipping message key.
 export const STRINGS = [
   // The import's result list: shipping's own names for what came across.
@@ -240,7 +240,7 @@ export const STRINGS = [
   // the rest are the "sync" strings in blanc/settings-strings.json. A name
   // ending in Mac is the Mac's wording of the name before it.
   ['blancSyncTitle', 'settings.sync.title'],
-  ['blancSyncOffTitle', 'settings.sync.off.title'],
+  ['blancSyncOffTitle', 'settings.sync.syncSetupTitle'],
   ['blancSyncTurnOn', 'settings.sync.off.turnOn'],
   ['blancSyncAddCode', 'settings.sync.off.addWithCode'],
   ['blancSyncOtherWays', 'settings.sync.off.otherWays'],
@@ -409,7 +409,7 @@ export const FORK_STRINGS = [
 ];
 // Settings-only labels stay out of the Island and mobile catalogs. Like
 // Sunrise, the palette names are product names in every language.
-const localized = {...appearance, ...performanceStrings, ...syncStrings};
+const localized = {...profiles, ...appearance, ...performanceStrings, ...syncStrings};
 const SETTINGS_ONLY = [...Object.keys(localized), ...Object.keys(themeNames)];
 const ALL = [...STRINGS, ...FORK_STRINGS, ...SETTINGS_ONLY.map(name => [name])];
 export function withForkStrings(rows) {
@@ -471,6 +471,11 @@ inline std::span<const String> ForLocale(std::string locale) {
   const std::string primary = locale.substr(0, locale.find('-'));
 ${fallback}
   return kStrings_en;
+}
+
+// Native profile UI uses the same localized default as Settings.
+inline std::u16string_view DefaultProfileName(const std::string& locale) {
+  return ForLocale(locale)[${ALL.findIndex(([name]) => name === 'blancDefaultProfileName')}].value;
 }
 
 }  // namespace blanc::settings

@@ -1,6 +1,16 @@
 {
   "ref": "v1.49.1",
   "commit": "673ff2eb052011b1efd14438a397a57d457de241",
+  "profiles": {
+    "blancDefaultProfileName": {
+      "en": "Default profile",
+      "de": "Standardprofil",
+      "es": "Perfil predeterminado",
+      "fr": "Profil par défaut",
+      "it": "Profilo predefinito",
+      "pt-BR": "Perfil padrão"
+    }
+  },
   "appearance": {
     "blancTheme": {
       "en": "Theme",

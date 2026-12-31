@@ -14,7 +14,7 @@ struct String {
   std::string_view name;
   std::u16string_view value;
 };
-inline constexpr std::array<String, 450> kStrings_en = {{
+inline constexpr std::array<String, 451> kStrings_en = {{
     {"blancProfileImportPersonal", u"Personal"},
     {"blancProfileImportFavorites", u"Favorites"},
     {"blancProfileImportHistory", u"History"},
@@ -229,7 +229,7 @@ inline constexpr std::array<String, 450> kStrings_en = {{
     {"blancLanguageRelaunch", u"Relaunch to apply"},
     {"blancUpdatesCheck", u"Check for Updates…"},
     {"blancSyncTitle", u"Sync"},
-    {"blancSyncOffTitle", u"Sync your Blanc"},
+    {"blancSyncOffTitle", u"Set up Sync"},
     {"blancSyncTurnOn", u"Turn on Sync"},
     {"blancSyncAddCode", u"Add this device with a code"},
     {"blancSyncOtherWays", u"Other ways"},
@@ -381,6 +381,7 @@ inline constexpr std::array<String, 450> kStrings_en = {{
     {"blancGesturePadPrompt", u"Draw here"},
     {"blancGestureDrawHint", u"Drag in up to three directions, or press the arrow keys."},
     {"blancGestureSave", u"Save"},
+    {"blancDefaultProfileName", u"Default profile"},
     {"blancTheme", u"Theme"},
     {"blancLight", u"Light"},
     {"blancSystem", u"System"},
@@ -466,7 +467,7 @@ inline constexpr std::array<String, 450> kStrings_en = {{
     {"blancThemeObsidian", u"Obsidian"},
     {"blancThemeMutedBlues", u"Muted Blues"},
 }};
-inline constexpr std::array<String, 450> kStrings_de = {{
+inline constexpr std::array<String, 451> kStrings_de = {{
     {"blancProfileImportPersonal", u"Personal"},
     {"blancProfileImportFavorites", u"Favoriten"},
     {"blancProfileImportHistory", u"Verlauf"},
@@ -681,7 +682,7 @@ inline constexpr std::array<String, 450> kStrings_de = {{
     {"blancLanguageRelaunch", u"Zum Übernehmen neu starten"},
     {"blancUpdatesCheck", u"Nach Updates suchen…"},
     {"blancSyncTitle", u"Synchronisierung"},
-    {"blancSyncOffTitle", u"Synchronisiere dein Blanc"},
+    {"blancSyncOffTitle", u"Synchronisierung einrichten"},
     {"blancSyncTurnOn", u"Synchronisierung aktivieren"},
     {"blancSyncAddCode", u"Dieses Gerät mit einem Code hinzufügen"},
     {"blancSyncOtherWays", u"Andere Möglichkeiten"},
@@ -833,6 +834,7 @@ inline constexpr std::array<String, 450> kStrings_de = {{
     {"blancGesturePadPrompt", u"Hier zeichnen"},
     {"blancGestureDrawHint", u"Ziehe in bis zu drei Richtungen oder drücke die Pfeiltasten."},
     {"blancGestureSave", u"Speichern"},
+    {"blancDefaultProfileName", u"Standardprofil"},
     {"blancTheme", u"Design"},
     {"blancLight", u"Hell"},
     {"blancSystem", u"System"},
@@ -918,7 +920,7 @@ inline constexpr std::array<String, 450> kStrings_de = {{
     {"blancThemeObsidian", u"Obsidian"},
     {"blancThemeMutedBlues", u"Muted Blues"},
 }};
-inline constexpr std::array<String, 450> kStrings_es = {{
+inline constexpr std::array<String, 451> kStrings_es = {{
     {"blancProfileImportPersonal", u"Personal"},
     {"blancProfileImportFavorites", u"Favoritos"},
     {"blancProfileImportHistory", u"Historial"},
@@ -1133,7 +1135,7 @@ inline constexpr std::array<String, 450> kStrings_es = {{
     {"blancLanguageRelaunch", u"Reiniciar para aplicar"},
     {"blancUpdatesCheck", u"Buscar actualizaciones…"},
     {"blancSyncTitle", u"Sincronización"},
-    {"blancSyncOffTitle", u"Sincroniza tu Blanc"},
+    {"blancSyncOffTitle", u"Configurar la sincronización"},
     {"blancSyncTurnOn", u"Activar la sincronización"},
     {"blancSyncAddCode", u"Añadir este dispositivo con un código"},
     {"blancSyncOtherWays", u"Otras formas"},
@@ -1285,6 +1287,7 @@ inline constexpr std::array<String, 450> kStrings_es = {{
     {"blancGesturePadPrompt", u"Dibuja aquí"},
     {"blancGestureDrawHint", u"Arrastra en hasta tres direcciones o pulsa las teclas de flecha."},
     {"blancGestureSave", u"Guardar"},
+    {"blancDefaultProfileName", u"Perfil predeterminado"},
     {"blancTheme", u"Tema"},
     {"blancLight", u"Claro"},
     {"blancSystem", u"Sistema"},
@@ -1370,7 +1373,7 @@ inline constexpr std::array<String, 450> kStrings_es = {{
     {"blancThemeObsidian", u"Obsidian"},
     {"blancThemeMutedBlues", u"Muted Blues"},
 }};
-inline constexpr std::array<String, 450> kStrings_fr = {{
+inline constexpr std::array<String, 451> kStrings_fr = {{
     {"blancProfileImportPersonal", u"Personal"},
     {"blancProfileImportFavorites", u"Favoris"},
     {"blancProfileImportHistory", u"Historique"},
@@ -1585,7 +1588,7 @@ inline constexpr std::array<String, 450> kStrings_fr = {{
     {"blancLanguageRelaunch", u"Redémarrer pour appliquer"},
     {"blancUpdatesCheck", u"Rechercher des mises à jour…"},
     {"blancSyncTitle", u"Synchronisation"},
-    {"blancSyncOffTitle", u"Synchronisez votre Blanc"},
+    {"blancSyncOffTitle", u"Configurer la synchronisation"},
     {"blancSyncTurnOn", u"Activer la synchronisation"},
     {"blancSyncAddCode", u"Ajouter cet appareil avec un code"},
     {"blancSyncOtherWays", u"Autres méthodes"},
@@ -1737,6 +1740,7 @@ inline constexpr std::array<String, 450> kStrings_fr = {{
     {"blancGesturePadPrompt", u"Tracez ici"},
     {"blancGestureDrawHint", u"Faites glisser dans trois directions au plus, ou appuyez sur les touches fléchées."},
     {"blancGestureSave", u"Enregistrer"},
+    {"blancDefaultProfileName", u"Profil par défaut"},
     {"blancTheme", u"Thème"},
     {"blancLight", u"Clair"},
     {"blancSystem", u"Système"},
@@ -1822,7 +1826,7 @@ inline constexpr std::array<String, 450> kStrings_fr = {{
     {"blancThemeObsidian", u"Obsidian"},
     {"blancThemeMutedBlues", u"Muted Blues"},
 }};
-inline constexpr std::array<String, 450> kStrings_it = {{
+inline constexpr std::array<String, 451> kStrings_it = {{
     {"blancProfileImportPersonal", u"Personal"},
     {"blancProfileImportFavorites", u"Preferiti"},
     {"blancProfileImportHistory", u"Cronologia"},
@@ -2037,7 +2041,7 @@ inline constexpr std::array<String, 450> kStrings_it = {{
     {"blancLanguageRelaunch", u"Riavvia per applicare"},
     {"blancUpdatesCheck", u"Controlla aggiornamenti…"},
     {"blancSyncTitle", u"Sincronizzazione"},
-    {"blancSyncOffTitle", u"Sincronizza il tuo Blanc"},
+    {"blancSyncOffTitle", u"Configura la sincronizzazione"},
     {"blancSyncTurnOn", u"Attiva la sincronizzazione"},
     {"blancSyncAddCode", u"Aggiungi questo dispositivo con un codice"},
     {"blancSyncOtherWays", u"Altri modi"},
@@ -2189,6 +2193,7 @@ inline constexpr std::array<String, 450> kStrings_it = {{
     {"blancGesturePadPrompt", u"Disegna qui"},
     {"blancGestureDrawHint", u"Trascina in un massimo di tre direzioni o premi i tasti freccia."},
     {"blancGestureSave", u"Salva"},
+    {"blancDefaultProfileName", u"Profilo predefinito"},
     {"blancTheme", u"Tema"},
     {"blancLight", u"Chiaro"},
     {"blancSystem", u"Sistema"},
@@ -2274,7 +2279,7 @@ inline constexpr std::array<String, 450> kStrings_it = {{
     {"blancThemeObsidian", u"Obsidian"},
     {"blancThemeMutedBlues", u"Muted Blues"},
 }};
-inline constexpr std::array<String, 450> kStrings_pt_BR = {{
+inline constexpr std::array<String, 451> kStrings_pt_BR = {{
     {"blancProfileImportPersonal", u"Personal"},
     {"blancProfileImportFavorites", u"Favoritos"},
     {"blancProfileImportHistory", u"Histórico"},
@@ -2489,7 +2494,7 @@ inline constexpr std::array<String, 450> kStrings_pt_BR = {{
     {"blancLanguageRelaunch", u"Reiniciar para aplicar"},
     {"blancUpdatesCheck", u"Verificar atualizações…"},
     {"blancSyncTitle", u"Sincronização"},
-    {"blancSyncOffTitle", u"Sincronize seu Blanc"},
+    {"blancSyncOffTitle", u"Configurar a sincronização"},
     {"blancSyncTurnOn", u"Ativar a sincronização"},
     {"blancSyncAddCode", u"Adicionar este dispositivo com um código"},
     {"blancSyncOtherWays", u"Outras formas"},
@@ -2641,6 +2646,7 @@ inline constexpr std::array<String, 450> kStrings_pt_BR = {{
     {"blancGesturePadPrompt", u"Desenhe aqui"},
     {"blancGestureDrawHint", u"Arraste em até três direções ou pressione as teclas de seta."},
     {"blancGestureSave", u"Salvar"},
+    {"blancDefaultProfileName", u"Perfil padrão"},
     {"blancTheme", u"Tema"},
     {"blancLight", u"Claro"},
     {"blancSystem", u"Sistema"},
@@ -2739,6 +2745,11 @@ inline std::span<const String> ForLocale(std::string locale) {
   if (primary == "it") return kStrings_it;
   if (primary == "pt") return kStrings_pt_BR;
   return kStrings_en;
+}
+
+// Native profile UI uses the same localized default as Settings.
+inline std::u16string_view DefaultProfileName(const std::string& locale) {
+  return ForLocale(locale)[366].value;
 }
 
 }  // namespace blanc::settings
