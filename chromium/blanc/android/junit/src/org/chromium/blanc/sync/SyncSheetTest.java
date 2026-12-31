@@ -158,7 +158,8 @@ public class SyncSheetTest {
     @Test
     public void offOffersPairingFirst() {
         open();
-        
+
+        assertTrue(shows(R.string.blanc_settings_sync_sync_setup_title));
         assertNotNull(action(R.string.blanc_ios_settings_pair_with_blanc));
         assertNotNull(action(R.string.blanc_ios_settings_other_ways));
         assertEquals(null, field(R.string.blanc_ios_settings_pairing_code));
