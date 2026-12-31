@@ -235,6 +235,9 @@ in the lane file in its place. Numbering starts at 0101.
   connection" strip slides in. The page renderer ended the strip's animation by showing the whole
   toolbar, which took 56 dp from the page until the next launch. `AndroidBottomBar` also defaults to
   off in every build: a debug build's first launch, before 0102's list is cached, had Chrome's bottom bar.
+- `0141-android-island-below-strip.patch`: an Island at the top, its open panel and Reader Mode's top
+  margin clear the "No internet connection" strip, whose height comes from Chrome's browser controls
+  (`TopStrip`).
 
 A Chromium file dropped from the lane keeps its applied edits in an existing
 checkout: restore it with `git checkout` there. A Blanc file the source drops or

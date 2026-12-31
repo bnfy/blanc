@@ -23,8 +23,7 @@ const pause = ms => new Promise(done => setTimeout(done, ms));
 
 // Everything wrong with one settled reading, in device pixels. `strip` is the strip's height, 0 when
 // it isn't there; the page's height can be off by a CSS pixel, since it's reported in whole ones.
-// An Island at the top covers the strip's words: it's placed under the status bar alone, and nothing
-// here checks that.
+// An Island at the top sits 10 dp below the strip, or the status bar without one, so the strip's words show.
 export function problemsFor({offline, side, screen, statusBar, density, page, strip, bottomBar, pill}) {
   const problems = [];
   if (offline && !strip) problems.push('no "No internet connection" strip');
@@ -36,7 +35,10 @@ export function problemsFor({offline, side, screen, statusBar, density, page, st
   }
   if (bottomBar) problems.push("Chrome's bottom bar is there");
   if (!pill) problems.push('no Island on screen');
-  else if (side === 'top' ? pill.top > screen / 4 : pill.bottom < screen * 0.75) problems.push(`the Island isn't at the ${side} (${pill.top} to ${pill.bottom})`);
+  else if (side === 'top') {
+    const place = statusBar + strip + 10 * density;
+    if (Math.abs(pill.top - place) > density) problems.push(`the Island's top is at ${pill.top}, not ${place}`);
+  } else if (pill.bottom < screen * 0.75) problems.push(`the Island isn't at the bottom (${pill.top} to ${pill.bottom})`);
   return problems;
 }
 
@@ -68,6 +70,33 @@ function views() {
   return {strip: strip?.shown ? strip.height : 0, bottomBar: !!box('bottom_bar_container')};
 }
 
+// What UI Automator sees, and where the first match sits.
+function screenNodes() {
+  adb('shell', 'uiautomator', 'dump', '/sdcard/ui.xml');
+  return [...adb('shell', 'cat', '/sdcard/ui.xml').matchAll(/<node [^>]*>/g)].map(m => m[0]);
+}
+function boundsOf(nodes, mark) {
+  const m = /bounds="\[(-?\d+),(-?\d+)\]\[(-?\d+),(-?\d+)\]"/.exec(nodes.find(n => n.includes(mark)) ?? '');
+  return m ? {left: Number(m[1]), top: Number(m[2]), right: Number(m[3]), bottom: Number(m[4])} : null;
+}
+
+// The open Island hangs below the strip as well. At the top its buttons are its first row.
+async function openPanel(geometry, shot) {
+  const {strip} = views(), pill = boundsOf(screenNodes(), ':id/blanc_island_pill"');
+  if (!strip || !pill) return {problems: [`no ${strip ? 'Island' : 'strip'} on screen`]};
+  adb('shell', 'input', 'tap', String((pill.left + pill.right) / 2), String((pill.top + pill.bottom) / 2));
+  await pause(1500);
+  fs.writeFileSync(shot, execFileSync('adb', ['exec-out', 'screencap', '-p'], {maxBuffer: 64 << 20}));
+  const nodes = screenNodes(), field = boundsOf(nodes, 'class="android.widget.EditText"');
+  const first = field && boundsOf(nodes, 'content-desc="New tab"');
+  adb('shell', 'input', 'keyevent', 'BACK');
+  await pause(700);
+  if (boundsOf(screenNodes(), 'class="android.widget.EditText"')) adb('shell', 'input', 'keyevent', 'BACK');
+  const clear = geometry.statusBar + strip;
+  return {seen: {strip, field, first}, problems: !first ? ["the panel didn't open"]
+    : first.top < clear ? [`the open panel (${first.top}) covers the strip (to ${clear})`] : []};
+}
+
 function network(on) {
   adb('shell', on ? 'svc wifi enable; svc data enable' : 'svc wifi disable; svc data disable');
 }
@@ -84,11 +113,9 @@ async function settled(offline, side, geometry, shot) {
     page = now;
   }
   fs.writeFileSync(shot, execFileSync('adb', ['exec-out', 'screencap', '-p'], {maxBuffer: 64 << 20}));
-  adb('shell', 'uiautomator', 'dump', '/sdcard/ui.xml');
-  const nodes = [...adb('shell', 'cat', '/sdcard/ui.xml').matchAll(/<node [^>]*>/g)].map(m => m[0]);
-  const pill = nodes.find(n => n.includes(':id/blanc_island_pill"'));
-  const bounds = pill && /bounds="\[-?\d+,(-?\d+)\]\[-?\d+,(-?\d+)\]"/.exec(pill);
-  const seen = {offline, side, ...geometry, page, ...views(), pill: bounds ? {top: Number(bounds[1]), bottom: Number(bounds[2])} : null};
+  const nodes = screenNodes();
+  const bounds = boundsOf(nodes, ':id/blanc_island_pill"');
+  const seen = {offline, side, ...geometry, page, ...views(), pill: bounds};
   const problems = problemsFor(seen);
   if (offline && seen.strip && !nodes.some(n => STRIP.test(n))) problems.push("the strip doesn't say there is no internet connection");
   return {seen, problems};
@@ -135,6 +162,9 @@ async function main(argv) {
       await step('first launch offline', true, launch);
       await step('back online', false, () => network(true));
       await step('offline later', true, () => network(false));
+      if (side === 'top') {
+        results.push({case: 'Island at the top: the open panel offline', ...await openPanel(geometry, `${evidence}/top-open-panel.png`)});
+      }
       await step('second launch offline', true, () => { adb('shell', 'am', 'force-stop', PACKAGE); launch(); });
       await step('a long page scrolled back to its top offline', true, async () => {
         await cdp('Page.navigate', {url: LONG_PAGE});
