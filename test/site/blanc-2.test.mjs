@@ -382,3 +382,23 @@ for (const consent of ['denied', 'granted']) {
     },
   );
 }
+
+test('the hero skater plays only with motion on, and keeps his still when the clip fails', async (t) => {
+  const clip = /\/blanc-2\/skater-ride\.mp4$/;
+  const quiet = await home(t, 1280);
+  let asked = 0;
+  quiet.on('request', (r) => clip.test(r.url()) && asked++);
+  await quiet.reload({ waitUntil: 'networkidle' });
+  assert.equal(asked, 0, 'reduced motion never downloads the footage');
+
+  const page = await home(t, 1280, { motion: 'no-preference' });
+  await page.route(clip, (route) => route.abort());
+  const request = page.waitForRequest((r) => clip.test(r.url()));
+  await page.reload();
+  await request;
+  const still = page.locator('.skate img');
+  await still.evaluate((image) => image.decode());
+  await page.waitForTimeout(300);
+  assert.equal(await still.evaluate((image) => getComputedStyle(image).visibility), 'visible');
+  assert.equal(await page.locator('.skate canvas').count(), 0);
+});

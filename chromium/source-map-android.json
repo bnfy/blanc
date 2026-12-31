@@ -37,6 +37,8 @@
     "chrome/android/java/src/org/chromium/chrome/browser/tabbed_mode/TabbedNavigationBarColorController.java": "46e1f2968fa372e110e0594635ebeffaef5bb9cea9381d055330cf1669b88219",
     "chrome/android/java/src/org/chromium/chrome/browser/tabbed_mode/TabbedRootUiCoordinator.java": "fc98c14c38308f96823d15fa48750ae3fb80b5cf6e59f4217c2eb586f25158d9",
     "chrome/android/java/src/org/chromium/chrome/browser/tasks/ReturnToChromeUtil.java": "2d0d720e9785ebc886c1c05b0e9df7235d144d313c5c93900a6632a914f0e4ad",
+    "chrome/android/java/src/org/chromium/chrome/browser/ui/AppLaunchDrawBlocker.java": "1b8cfe8ee3d67df15b48954d5c8e58d8f37078af727c0eb6985c53dcb629b3e8",
+    "chrome/android/java/src/org/chromium/chrome/browser/ui/ViewDrawBlocker.java": "094fb8a864d720f4ee278a1abfffad1ea87f4c2970182b2a366d2359a9897919",
     "chrome/android/javatests/src/org/chromium/chrome/browser/AutofillOptionsLauncherTest.java": "577edc315a2ce40bccb616a932dd897af7c643e489bb4335ef11ef69e17d88ab",
     "chrome/browser/BUILD.gn": "781ddab1ee63a93be930c9bfff21643b9b3932322485ca5520610e7075fccdc7",
     "chrome/browser/autofill/android/java/src/org/chromium/chrome/browser/autofill/AutofillClientProviderUtils.java": "3ddd3a5757bab841defba0c0254c2e967190d0db67b7a06a7220ddd322af0459",
