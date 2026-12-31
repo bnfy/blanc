@@ -987,7 +987,7 @@ struct ContentView: View {
                 .tracking(0.15)
                 .lineLimit(1)
                 .truncationMode(onStartPage ? .tail : .middle)
-                .opacity(onStartPage ? 0.55 : 1)
+                .opacity(onStartPage ? 0.65 : 1)
                 .padding(.trailing, 6)
                 .frame(minWidth: 44, minHeight: Self.islandHeight)
                 .pointerHighlight()
