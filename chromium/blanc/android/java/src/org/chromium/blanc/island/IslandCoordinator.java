@@ -29,6 +29,7 @@ import org.chromium.blanc.settings.StartPageCustomize;
 import org.chromium.build.annotations.NullMarked;
 import org.chromium.build.annotations.Nullable;
 import org.chromium.cc.mojom.RootScrollOffsetUpdateFrequency;
+import org.chromium.chrome.browser.browser_controls.BrowserControlsStateProvider;
 import org.chromium.chrome.browser.tab.Tab;
 import org.chromium.chrome.browser.tab.TabLaunchType;
 import org.chromium.chrome.browser.tab.TabObserver;
@@ -115,6 +116,7 @@ public final class IslandCoordinator {
     private final NullableObservableSupplier<Tab> mActiveTab;
     private final TabModelSelector mSelector;
     private final @Nullable InsetObserver mInsets;
+    private final TopStrip mStrip;
     private final Callbacks mCallbacks;
     private final IslandView mView;
     private final IslandTuck mTuck = new IslandTuck();
@@ -275,6 +277,7 @@ public final class IslandCoordinator {
             NullableObservableSupplier<Tab> activeTab,
             TabModelSelector selector,
             @Nullable InsetObserver insets,
+            BrowserControlsStateProvider controls,
             Callbacks callbacks) {
         mActivity = activity;
         mSplit = new SplitCoordinator(activity, selector, callbacks, this::paneMoved);
@@ -388,6 +391,7 @@ public final class IslandCoordinator {
         if (mInsets != null) mInsets.addObserver(mInsetObserver);
         ContextUtils.getAppSharedPreferences().registerOnSharedPreferenceChangeListener(mPositionChanged);
         applyTextWrap();
+        mStrip = new TopStrip(controls, this::stripMoved);
         mActiveTab.addSyncObserverAndCall(mTabChanged);
         applyInsets();
     }
@@ -412,6 +416,15 @@ public final class IslandCoordinator {
 
     public View view() {
         return mView;
+    }
+
+    /** The height of the "No internet connection" strip above the page, in pixels; 0 without it. */
+    public int stripHeight() {
+        return mStrip.height();
+    }
+
+    private void stripMoved() {
+        if (position() == IslandPosition.TOP) applyInsets();
     }
 
     /** Reader Mode opened over the shown tab's page or closed: the Island follows what's on show. */
@@ -462,6 +475,7 @@ public final class IslandCoordinator {
         mCountObserver.destroy();
         mIconObserver.destroy();
         mIcons.clear();
+        mStrip.destroy();
         if (mInsets != null) mInsets.removeObserver(mInsetObserver);
         ViewGroup parent = (ViewGroup) mView.getParent();
         if (parent != null) parent.removeView(mView);
@@ -827,7 +841,7 @@ public final class IslandCoordinator {
         lp.leftMargin = sides[0];
         lp.rightMargin = sides[1];
         boolean top = position() == IslandPosition.TOP;
-        lp.topMargin = top ? bars.top : 0;
+        lp.topMargin = top ? bars.top + mStrip.height() : 0;
         lp.bottomMargin = top ? 0 : bars.bottom;
         mView.setLayoutParams(lp);
     }

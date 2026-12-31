@@ -103,6 +103,11 @@ public final class PaletteSheet extends Dialog {
         /** Opens an address or search in the current tab. */
         void load(String url);
 
+        /** The height of the "No internet connection" strip above the page, in pixels; 0 without it. */
+        default int stripHeight() {
+            return 0;
+        }
+
         /** Opens an address in a new tab. */
         void openTab(String url);
 
@@ -478,7 +483,7 @@ public final class PaletteSheet extends Dialog {
         if (mAtTop) {
             // Hung from the top, it stays clear of the keyboard by giving up the list's height.
             int bottom = Math.max(keyboard, navigation) + dp(SheetPlacement.INSET);
-            lp.setMargins(dp(p.side), dp(p.top), dp(p.side), bottom);
+            lp.setMargins(dp(p.side), dp(p.top) + mCallbacks.stripHeight(), dp(p.side), bottom);
         } else {
             lp.setMargins(dp(p.side), 0, dp(p.side), dp(p.bottom));
         }

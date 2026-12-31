@@ -6,10 +6,11 @@ import {problemsFor} from '../tests/android/offline-bars.mjs';
 const online = {offline: false, side: 'bottom', screen: 1920, statusBar: 72, density: 3, page: 616, strip: 0,
   bottomBar: false, pill: {top: 1680, bottom: 1810}};
 const offline = {...online, offline: true, page: 595, strip: 63};
-const top = {side: 'top', pill: {top: 150, bottom: 280}};
+const top = {side: 'top', pill: {top: 102, bottom: 252}};
+const topOffline = {side: 'top', pill: {top: 165, bottom: 315}};
 
 test('the page has the whole area under the status bar, less the strip while offline', () => {
-  for (const seen of [online, offline, {...online, ...top}, {...offline, ...top}]) assert.deepEqual(problemsFor(seen), []);
+  for (const seen of [online, offline, {...online, ...top}, {...offline, ...topOffline}]) assert.deepEqual(problemsFor(seen), []);
 });
 
 test("the space Chrome's bars took is reported", () => {
@@ -26,5 +27,11 @@ test('a missing strip, page or Island never passes', () => {
   assert.match(problemsFor({...online, strip: 63, page: 595}).join(), /still there/);
   for (const page of [null, undefined, NaN]) assert.match(problemsFor({...online, page}).join(), /no page height/);
   assert.match(problemsFor({...online, pill: null}).join(), /no Island/);
-  assert.match(problemsFor({...online, side: 'top'}).join(), /isn't at the top/);
+  assert.match(problemsFor({...online, side: 'top'}).join(), /Island's top is at 1680, not 102/);
+  assert.match(problemsFor({...online, pill: top.pill}).join(), /isn't at the bottom/);
+});
+
+test("an Island at the top stays clear of the strip's words, and goes back once online", () => {
+  assert.match(problemsFor({...offline, ...top}).join(), /top is at 102, not 165/);
+  assert.match(problemsFor({...online, ...topOffline}).join(), /top is at 165, not 102/);
 });

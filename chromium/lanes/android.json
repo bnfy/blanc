@@ -47,6 +47,7 @@
     "patches/android/0137-android-navigation-bar-color.patch",
     "patches/android/0138-android-no-toolbar-layer.patch",
     "patches/android/0139-android-error-pages.patch",
-    "patches/android/0140-android-locked-controls.patch"
+    "patches/android/0140-android-locked-controls.patch",
+    "patches/android/0141-android-island-below-strip.patch"
   ]
 }

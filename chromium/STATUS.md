@@ -21,6 +21,13 @@ hardware stays pending.
 
 ## Current work
 
+- **2026-12-31 — Android: an Island at the top no longer covers "No internet connection"; unreleased.** The
+  Island was placed below the status bar alone, over the strip's words. It now sits 10 dp below the strip,
+  moves with it as it slides in and out, and goes back once online. The open panel hangs below the strip
+  too, and Reader Mode leaves the strip's height more room at its top (`TopStrip`, patch 0141). Split
+  View takes only the Island's left and right edges, and the Start Page's own room starts at the page's
+  top, which the strip already moves, so neither changed. `tests/android/offline-bars.mjs` checks the
+  Island's place at the top and the open panel's. Android lane: 41 patches, 85 files, 238 hunks.
 - **2026-12-31 — Android: going offline no longer costs the page 56 dp; unreleased.** Starting offline, or
   going offline later, left empty space for Chrome's hidden toolbar under the "No internet connection"
   strip, and the page didn't get it back until Blanc was opened again, even once online. Blanc for Android
