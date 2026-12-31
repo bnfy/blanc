@@ -30,9 +30,14 @@ final class StartAppearanceStore {
             self.saved = saved
             // Earlier builds stored only overrides. Keep the implicit Glass face
             // and weight of an existing custom clock across the change in defaults.
+            // A solid Allo clock with no chosen weight takes the heavy default, as
+            // the shared page (newtab-adapter.js) and Android give it.
             if saved.keys.contains(where: { $0.hasPrefix("newtabClock") }) {
-                self.saved["newtabClockStyle"] = saved["newtabClockStyle"] ?? "glass"
-                self.saved["newtabClockWeight"] = saved["newtabClockWeight"] ?? 450
+                let style = saved["newtabClockStyle"] as? String ?? "glass"
+                self.saved["newtabClockStyle"] = style
+                if saved["newtabClockWeight"] == nil, style == "glass" || saved["newtabClockFont"] as? String == "flex" {
+                    self.saved["newtabClockWeight"] = 450
+                }
             }
             // A clock face saved before the fork's page (Instrument Sans, Inter) reads as Allo.
             if let font = saved["newtabClockFont"] as? String,

@@ -275,8 +275,8 @@ mobile is a single full-screen surface with system insets.
   strip, its own always-on-top overlay view, and traffic-lights / window controls.
 - **Mobile:** a single surface; the island adapts to safe-area insets; no window
   controls; multi-window is a tablet/foldable consideration, not a phone one.
-- **iOS (2026-11-05, owner request, revised 2026-11-21):** the centered
-  44 pt Island fits its contents. Back leads, followed by Forward when available,
+- **iOS (2026-11-05, owner request, revised 2026-11-21 and 2026-12-30):** the centered
+  Island is 50 pt tall (44 pt before December 30) and fits its contents. Back leads, followed by Forward when available,
   the page menu icon, the site and New Tab, with no tab dots (owner,
   2026-11-21: not useful on a phone, where the sideways swipe moves the page).
   The menu shows the favicon, a globe if it has none, or Sunrise on a Blanc page.
@@ -914,11 +914,13 @@ themselves.
 - **Desktop (macOS):** five icons, `sunrise` standard, chosen in Settings →
   General → App icon and stored as the device-local `appIcon` setting.
 - **iPhone and iPad** use Sunrise 2 (`blanc-2`) as the primary icon.
-  Settings → Appearance → App icon also offers Sunrise and Sunrise Dark.
+  Settings → Appearance → App icon also offers Sunrise, which darkens in Dark.
   The picker and internal pages read the same catalog.
   iOS stores the selection by alternate name.
   If iOS reports a retired name, Settings shows Sunrise 2. Selecting it
   explicitly clears the old name through `setAlternateIconName(nil)`.
+  Sunrise Dark was retired on December 30, 2026, because Sunrise draws the
+  same icon in Dark; whoever had it moves to Sunrise at the next launch.
 - **Android** uses the Sunrise 2 launcher icon.
 
 **Parity contract:** Shared identifiers keep their labels. Every icon is free.

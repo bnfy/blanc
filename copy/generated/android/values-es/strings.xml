@@ -1501,7 +1501,7 @@ Puedes reintentarlo con «%2$s» o reinstalar desde blanc.day.</string>
     <string name="settings_sync_sheet_spaces_question">¿Mantener los Spaces y grupos sincronizados con él?</string>
     <string name="settings_sync_sheet_done">Listo</string>
     <string name="settings_sync_connect_iphone">Conectar tu iPhone</string>
-    <string name="settings_sync_sheet_scan_iphone">En tu iPhone, abre Blanc y elige «Vincular con tu Blanc». Apunta a este código.</string>
+    <string name="settings_sync_sheet_scan_iphone">En tu iPhone, abre Blanc y elige «Vincular con Blanc en el ordenador». Apunta a este código.</string>
     <string name="settings_sync_sheet_or_type">O escríbelo en Configuración → Sincronización:</string>
     <string name="settings_sync_sheet_start_body">Esto activa la sincronización en este Mac. No necesitarás nombre ni frase de contraseña.</string>
     <string name="settings_sync_sheet_start_body_generic">Esto activa la sincronización en este ordenador. No necesitarás nombre ni frase de contraseña.</string>
@@ -2653,7 +2653,7 @@ Puedes reintentarlo con «%2$s» o reinstalar desde blanc.day.</string>
     <string name="ios_settings_pairing_help">En un dispositivo que ya se sincroniza, abre Configuración → Sincronización → Añadir otro dispositivo. Introduce su código aquí o pega tu código de recuperación.</string>
     <string name="ios_settings_sync_off_title">Sincronizar con tu Blanc</string>
     <string name="ios_settings_sync_off_body">Trae tus favoritos, ajustes y pestañas abiertas desde tu ordenador.</string>
-    <string name="ios_settings_pair_with_blanc">Vincular con tu Blanc</string>
+    <string name="ios_settings_pair_with_blanc">Vincular con Blanc en el ordenador</string>
     <string name="ios_settings_other_ways">Otras formas de unirte</string>
     <string name="ios_settings_enter_code">Escribir un código de vinculación</string>
     <string name="ios_settings_use_passphrase">Usar un nombre de sincronización y una frase de contraseña</string>

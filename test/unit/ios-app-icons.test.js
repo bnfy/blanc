@@ -12,12 +12,12 @@ const iconDocument = (icon) => JSON.parse(fs.readFileSync(path.join(packageDir(i
 const byName = (name) => IOS_APP_ICONS.find((icon) => icon.nativeName === name);
 
 
-test('Sunrise 2 is the primary iOS icon with two alternates', () => {
+test('Sunrise 2 is the primary iOS icon with one alternate, Sunrise', () => {
   assert.deepEqual(IOS_APP_ICONS.map((icon) => icon.id), [
-    'blanc-2', 'sunrise', 'sunrise-dark',
+    'blanc-2', 'sunrise',
   ]);
   assert.deepEqual(IOS_APP_ICONS.map((icon) => icon.nativeName), [
-    'AppIcon', 'Sunrise', 'SunriseDark',
+    'AppIcon', 'Sunrise',
   ]);
   assert.equal(byName('AppIcon').label, 'Sunrise 2');
   assert.equal(byName('Sunrise').label, 'Sunrise');
@@ -86,9 +86,7 @@ test('the previews lock matches every package', () => {
 test('reused packages match their Mac layers byte for byte', () => {
   const same = (packaged, source) => assert.deepEqual(
     fs.readFileSync(packaged), fs.readFileSync(path.join(ROOT, source)), path.relative(ROOT, packaged));
-  for (const name of ['Sunrise', 'SunriseDark']) {
-    same(path.join(packageDir(byName(name)), 'Assets/sunrise-mark.png'), 'build/app-icons/Icon.icon/Assets/sunrise-mark.png');
-  }
+  same(path.join(packageDir(byName('Sunrise')), 'Assets/sunrise-mark.png'), 'build/app-icons/Icon.icon/Assets/sunrise-mark.png');
 });
 
 test('the Swift catalog and Xcode settings match the brand catalog', () => {
@@ -99,10 +97,12 @@ test('the Swift catalog and Xcode settings match the brand catalog', () => {
   for (const icon of IOS_APP_ICONS.slice(1)) assert.match(swift, new RegExp(`"${icon.nativeName}"`), icon.nativeName);
 
   const project = fs.readFileSync(path.join(ROOT, 'ios/Blanc/Blanc.xcodeproj/project.pbxproj'), 'utf8');
-  const alternates = IOS_APP_ICONS.slice(1).map((icon) => icon.nativeName).join(' ');
+  const names = IOS_APP_ICONS.slice(1).map((icon) => icon.nativeName).join(' ');
+  // Xcode quotes a list, not a single name.
+  const alternates = names.includes(' ') ? `"${names}"` : names;
   assert.equal(IOS_APP_ICONS[0].nativeName, 'AppIcon', 'the standard icon is the primary');
   const count = (needle) => project.split(needle).length - 1;
-  assert.equal(count(`ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES = "${alternates}";`), 2, 'both app configurations');
+  assert.equal(count(`ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES = ${alternates};`), 2, 'both app configurations');
   assert.equal(count('ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;'), 2);
 });
 

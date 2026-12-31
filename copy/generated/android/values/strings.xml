@@ -1469,7 +1469,7 @@ You can retry with “%2$s”, or reinstall from blanc.day.</string>
     <string name="settings_sync_sheet_spaces_question">Keep Spaces and groups in sync with it?</string>
     <string name="settings_sync_sheet_done">Done</string>
     <string name="settings_sync_connect_iphone">Connect your iPhone</string>
-    <string name="settings_sync_sheet_scan_iphone">On your iPhone, open Blanc and choose Pair with your Blanc. Point it at this code.</string>
+    <string name="settings_sync_sheet_scan_iphone">On your iPhone, open Blanc and choose Pair with desktop Blanc. Point it at this code.</string>
     <string name="settings_sync_sheet_or_type">Or type it in Settings → Sync:</string>
     <string name="settings_sync_sheet_start_body">This turns on Sync for this Mac. You won’t need a name or passphrase.</string>
     <string name="settings_sync_sheet_start_body_generic">This turns on Sync for this computer. You won’t need a name or passphrase.</string>
@@ -2573,7 +2573,7 @@ You can retry with “%2$s”, or reinstall from blanc.day.</string>
     <string name="ios_settings_pairing_help">On a device that already syncs, open Settings → Sync → Add another device. Enter its code here, or paste your recovery code.</string>
     <string name="ios_settings_sync_off_title">Sync with your Blanc</string>
     <string name="ios_settings_sync_off_body">Bring your favorites, settings and open tabs from your computer.</string>
-    <string name="ios_settings_pair_with_blanc">Pair with your Blanc</string>
+    <string name="ios_settings_pair_with_blanc">Pair with desktop Blanc</string>
     <string name="ios_settings_other_ways">Other ways to join</string>
     <string name="ios_settings_enter_code">Enter a pairing code</string>
     <string name="ios_settings_use_passphrase">Use a sync name and passphrase</string>

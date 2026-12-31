@@ -9,11 +9,6 @@
       "package": "768dcac39b87aac1dac2d40c53a34cd2abebf2b10dcb31fae3ef3b2298c419ed",
       "light": "1c619663b59f72c2f62cf3c7b8928dc633219e2cf7c51f3f8ba244f6c67297af",
       "dark": "d99f6096021c17eac161c1fe0c415137c117b95ec5a1b3d69a304cc16f54631b"
-    },
-    "SunriseDark": {
-      "package": "0747c86432ce8a8f8210d256bd586172553dca7292ef382c76f0d6a5b80c7926",
-      "light": "7d570b512a3a1ea6a9be2ea3c15b4ae7623cf62fc878d55e089995f1c18ba656",
-      "dark": "d99f6096021c17eac161c1fe0c415137c117b95ec5a1b3d69a304cc16f54631b"
     }
   }
 }

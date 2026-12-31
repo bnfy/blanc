@@ -29,6 +29,7 @@ struct BlancApp: App {
             if phase == .active {
                 engine.startForegroundChecks()
                 Task { await engine.appDidBecomeActive() }
+                Task { await AppIconModel.replaceSunriseDark(switcher: UIApplication.shared) }
             } else {
                 engine.stopForegroundChecks()
                 if phase == .background {

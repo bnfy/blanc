@@ -1,7 +1,7 @@
 'use strict';
 
 // Sunrise 2 keeps the primary icon's stable blanc-2 identifier. The original Sunrise remains selectable.
-// Sunrise and Sunrise Dark reuse the Mac's artwork and layer settings.
+// Sunrise reuses the Mac's artwork and layer settings, its own dark tile included, so iOS offers no Sunrise Dark.
 
 const crypto = require('node:crypto');
 const fs = require('node:fs');
@@ -19,7 +19,6 @@ const SCHEMA_LABELS = new Map(SCHEMA_ICONS.map((icon) => [icon.id, icon.label]))
 const IOS_APP_ICONS = Object.freeze([
   ['blanc-2', 'AppIcon', 'Sunrise 2'],
   ['sunrise', 'Sunrise'],
-  ['sunrise-dark', 'SunriseDark'],
 ].map(([id, nativeName, label = SCHEMA_LABELS.get(id)]) => Object.freeze({ id, nativeName, label })));
 
 const SHARED_PLATFORMS = { circles: ['watchOS'], squares: 'shared' };

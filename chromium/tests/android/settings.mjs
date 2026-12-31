@@ -216,7 +216,7 @@ function main(argv) {
   if (!tapText('Not connected')) problems.push('no Sync row');
   else {
     sleep(1.5);
-    if (!texts(dump()).includes('Pair with your Blanc')) problems.push('the Sync sheet did not open');
+    if (!texts(dump()).includes('Pair with desktop Blanc')) problems.push('the Sync sheet did not open');
     adb('shell', 'input', 'keyevent', 'KEYCODE_BACK');
   }
   check('the Sync row opens the Sync sheet', problems);
@@ -279,7 +279,7 @@ function main(argv) {
   launch();
   problems = [];
   if (!viaPalette('blanc://settings#sync')) problems.push('no palette');
-  else if (!texts(dump()).includes('Pair with your Blanc')) problems.push('the Sync sheet did not open');
+  else if (!texts(dump()).includes('Pair with desktop Blanc')) problems.push('the Sync sheet did not open');
   check('blanc://settings#sync opens the Sync sheet', problems);
 
   launch();

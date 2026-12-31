@@ -26,6 +26,23 @@ final class StartAppearanceTests: XCTestCase {
         XCTAssertEqual(clock["newtabClockStyle"] as? String, "glass")
     }
 
+    /// Solid was only an override before it became the default: a solid Allo clock with no chosen
+    /// weight takes the heavy default, as the shared page gives it. Glass and Flex keep theirs.
+    func testOlderSolidClockTakesTheHeavyDefault() throws {
+        for (saved, weight) in [
+            (["newtabClockStyle": "solid"], 870),
+            (["newtabClockStyle": "solid", "newtabClockFont": "instrument"], 870),
+            (["newtabClockStyle": "solid", "newtabClockWeight": 300], 300),
+            (["newtabClockStyle": "solid", "newtabClockFont": "flex"], 450),
+            (["newtabClockStyle": "glass"], 450),
+        ] as [([String: Any], Int)] {
+            let dir = directory()
+            try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+            try JSONSerialization.data(withJSONObject: saved).write(to: dir.appendingPathComponent("start-appearance.json"))
+            XCTAssertEqual(StartAppearanceStore(directory: dir).clock["newtabClockWeight"] as? Int, weight, "\(saved)")
+        }
+    }
+
     func testClockWritesTheForksFieldsAndPersists() throws {
         let dir = directory()
         let store = StartAppearanceStore(directory: dir)

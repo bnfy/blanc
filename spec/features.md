@@ -461,8 +461,8 @@ From the desktop `DEFAULTS`:
   on a light tile (Arc's graded gray for Spectrum, cream for Amber) that darkens in Dark. Older ids, including the monogram `gold`, are
   retired; any stale or hand-set retired id falls back to `sunrise`.
 - On iPhone and iPad, Settings → Appearance → App icon offers Sunrise 2
-  (`blanc-2`, the default), Sunrise and Sunrise Dark.
-  All three are Icon Composer packages. iOS remembers the choice (D33).
+  (`blanc-2`, the default) and Sunrise, which follows the system appearance.
+  Both are Icon Composer packages. iOS remembers the choice (D33).
 - Patron is optional support and unlocks nothing: Blanc Spaces (F41) is free
   for everyone, and icon variants were never a Patron benefit. Renderers only
   ever see a derived `patronActive` boolean; the entitlement record stays in

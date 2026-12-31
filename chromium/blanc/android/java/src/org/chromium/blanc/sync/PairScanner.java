@@ -38,7 +38,7 @@ import java.util.Arrays;
 import java.util.List;
 
 /**
- * Pair with your Blanc, Blanc for iPhone's PairScanner: asks for the camera, then reads frames on
+ * Pair with desktop Blanc, Blanc for iPhone's PairScanner: asks for the camera, then reads frames on
  * the device until one holds a Blanc pairing link. Anything else is ignored; no frame leaves here.
  */
 @NullMarked
