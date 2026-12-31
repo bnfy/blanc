@@ -432,7 +432,8 @@ with no desktop/Android equivalent.
   tab's dark tint predates this). Where Kickturn's bright ramp hid the orange
   mark, the Start Page shades the ramp behind the Island instead
   (`ios-start.css`), and the closed Island is dark glass there by day too; the
-  open panel, over the light sky, keeps Blanc's own look.
+  open panel, over the light sky, keeps Blanc's own look. An iPhone on its
+  side has the sky behind the Island, so nothing is shaded there.
 - **Android:** token-defined surface (same as desktop). As built in A1
   (2026-11-04), it's the iPhone's pre-26 fallback (`IslandSurface.swift`): the
   raised fill, a 0.5 dp hairline and a soft shadow (Android's elevation shadow
