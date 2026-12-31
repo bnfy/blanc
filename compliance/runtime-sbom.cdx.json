@@ -1643,14 +1643,14 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/js-yaml@4.3.2",
+      "bom-ref": "pkg:npm/js-yaml@4.3.3",
       "name": "js-yaml",
-      "version": "4.3.2",
+      "version": "4.3.3",
       "scope": "required",
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "48534ebd227e0e07fff409fdd38631f828129483c2908a5aa38aa8e7596979edb94c845e8dd1f7ae1478119306a0dc77fd33f73bec335ae893165e2ca9b96dcc"
+          "content": "05af2a0ac357c6f7e7189c84c5bab0b2d9f9205c2af170b61e4cd69896acb6d0f2d01fb00cf859e827f0712a5251c8230a189cf1504f406d32ba6161a1f4f4ad"
         }
       ],
       "licenses": [
@@ -1660,7 +1660,7 @@
           }
         }
       ],
-      "purl": "pkg:npm/js-yaml@4.3.2",
+      "purl": "pkg:npm/js-yaml@4.3.3",
       "properties": [
         {
           "name": "blanc:development",
@@ -1682,7 +1682,7 @@
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/js-yaml/-/js-yaml-4.3.2.tgz"
+          "url": "https://registry.npmjs.org/js-yaml/-/js-yaml-4.3.3.tgz"
         }
       ]
     },
@@ -2383,7 +2383,7 @@
       "dependsOn": [
         "pkg:npm/builder-util-runtime@9.7.0",
         "pkg:npm/fs-extra@10.1.0",
-        "pkg:npm/js-yaml@4.3.2",
+        "pkg:npm/js-yaml@4.3.3",
         "pkg:npm/lazy-val@1.0.5",
         "pkg:npm/lodash.escaperegexp@4.1.2",
         "pkg:npm/lodash.isequal@4.5.0",
@@ -2408,7 +2408,7 @@
       "dependsOn": []
     },
     {
-      "ref": "pkg:npm/js-yaml@4.3.2",
+      "ref": "pkg:npm/js-yaml@4.3.3",
       "dependsOn": [
         "pkg:npm/argparse@2.0.1"
       ]
