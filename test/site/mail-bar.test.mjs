@@ -13,7 +13,7 @@ const WORD_VERSION = createHash('sha256').update(readWord(new URL('../../site/pu
 
 const baseURL = process.env.BLANC_SITE_URL || 'http://127.0.0.1:4322';
 const isWebKit = process.env.BLANC_SITE_BROWSER === 'webkit';
-const pages = ['/mail', '/mail/address', '/mail/compare', '/mail/privacy', '/mail/terms'];
+const pages = ['/mail', '/mail/address', '/mail/compare', '/mail/privacy', '/mail/terms', '/mail/microsoft'];
 let browser;
 before(async () => { browser = await (isWebKit ? webkit : chromium).launch(); });
 after(async () => { await browser?.close(); });

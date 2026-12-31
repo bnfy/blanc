@@ -281,6 +281,9 @@
             "mail": "mail-new-address"
           },
           {
+            "mail": "mail-microsoft"
+          },
+          {
             "mail": "mail-tools"
           },
           {
@@ -315,6 +318,9 @@
         "rows": [
           {
             "mail": "mail-accounts"
+          },
+          {
+            "mail": "mail-microsoft-approval"
           },
           {
             "mail": "mail-uninstall"
