@@ -101,6 +101,27 @@ html[data-platform="ios"] .bb-favs:has(.empty) { display: flex; }
     background-size: var(--crop) calc(var(--crop) * .5625 + 2px), var(--crop) auto;
   }
 }
+/* The Island is clear Liquid Glass, and Kickturn's ramp is as bright and orange as the mark drawn on
+   it. Shade the ramp behind the Island, as the artwork already shades it at its left; the mask
+   is the ramp's outline (in the strokes' 1672 x 940.5 crop), so the sky stays clean. */
+html[data-platform="ios"]:not([data-island="top"]) .start-wallpaper-layer[data-wallpaper-phase^="kickturn"]::before {
+  --shade-top: calc(var(--ios-island-below) + env(safe-area-inset-bottom, 0px));
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, var(--shade, rgb(24 10 4 / .92)) var(--shade-top), transparent calc(var(--shade-top) + 120px));
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1672 940.5'%3E%3Cpath d='M0 681L88 697L176 713L264 727L352 741L440 754L528 767L616 778L704 788L792 795L880 800L968 803L1056 802L1144 798L1232 790L1320 776L1342 772L1364 767L1386 761L1408 755L1430 747L1452 737L1474 725L1496 708L1518 667L1540 627L1562 606L1584 589L1606 573L1628 558L1650 543L1672 529V941H0Z'/%3E%3C/svg%3E") right 54% / cover no-repeat;
+}
+html[data-platform="ios"] .start-wallpaper-layer[data-wallpaper-phase="kickturn-night"] { --shade: rgb(9 4 5 / .84); }
+@media (max-aspect-ratio: 1) {
+  html[data-platform="ios"]:not([data-island="top"]) .start-wallpaper-layer[data-wallpaper-phase^="kickturn"]::before {
+    mask-position: calc(100% + 2px) bottom; /* past the edge, whose last pixel it would miss */
+    mask-size: var(--crop) auto;
+  }
+}
+/* The Island takes light or dark glass from the page's own color (TabModel.pageStyle), which the
+   artwork covers: dark, like the ramp under it. */
+html[data-platform="ios"]:not([data-island="top"]) body.layout-ready[data-wallpaper-phase^="kickturn"] { background-color: #2b190b; }
 html[data-platform="ios"] .bb-site { width: 100%; display: block; min-width: 0; }
 html[data-platform="ios"] .bb-fav .tile { width: 48px; height: 48px; }
 html[data-platform="ios"] .bb-fav .label { max-width: 100%; font-size: 13px; }

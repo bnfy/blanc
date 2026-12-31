@@ -21,6 +21,12 @@ final class IslandSchemeTests: XCTestCase {
         XCTAssertEqual(IslandScheme.resolve(isPrivate: false, pageScheme: nil, appScheme: .dark, glass: true), .dark)
     }
 
+    func testThePanelFollowsTheAppOnTheStartPageOnly() {
+        XCTAssertEqual(IslandScheme.panel(island: .dark, appScheme: .light, isPrivate: false, onStartPage: true), .light)
+        XCTAssertEqual(IslandScheme.panel(island: .dark, appScheme: .light, isPrivate: false, onStartPage: false), .dark)
+        XCTAssertEqual(IslandScheme.panel(island: .dark, appScheme: .light, isPrivate: true, onStartPage: true), .dark)
+    }
+
     /// A private tab is dark in every theme, even with the app in Light.
     func testPrivateIsDarkInEveryTheme() {
         for theme in BlancVisualTheme.allCases {
