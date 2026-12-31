@@ -77,9 +77,11 @@ entitlement on 2026-11-04).
 
 **Marketing URL:** https://blanc.day
 
-**What's New in 2.1.1** (draft)
+**What's New in 2.1.1** (release notes; owner-approved 2026-12-31)
 
-> Open Meet Blanc 2 from the App Store to try Glance right away. Switch between day and night, then open the preview as a tab to see your choice carry over.
+> • The Island is slightly bigger and easier to read over the Start Page artwork.
+> • One to three Start Page shortcuts are now centered.
+> • Sunrise Dark is no longer a separate app icon, because Sunrise already looks the same in Dark.
 
 **What's New in 2.1** (release notes; owner-approved 2026-12-30)
 
