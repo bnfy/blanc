@@ -139,7 +139,10 @@ test('feature hub reaches all sixteen guides and media kit downloads serve their
     assert.ok(bytes.length <= 25 * 1024 * 1024, 'the ZIP fits the Cloudflare Pages asset limit');
     const archive = unzipSync(bytes);
     assert.equal(Object.keys(archive).length, 29);
-    const { mobileCaptures } = JSON.parse(readFileSync(new URL('../../docs/website-blanc-2-media-claims.json', import.meta.url)));
+    const { captures, mobileCaptures } = JSON.parse(readFileSync(new URL('../../docs/website-blanc-2-media-claims.json', import.meta.url)));
+    for (const [name, hash] of Object.entries(captures)) {
+      assert.equal(createHash('sha256').update(archive[name]).digest('hex'), hash, name);
+    }
     for (const [name, capture] of Object.entries(mobileCaptures.files)) {
       assert.equal(createHash('sha256').update(archive[name]).digest('hex'), capture.sha256, name);
     }

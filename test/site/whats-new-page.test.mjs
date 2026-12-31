@@ -78,6 +78,8 @@ test('Explore starts the tour and a screenshot opens and closes from the keyboar
   assert.ok(await viewer.isVisible());
   assert.equal(await viewer.locator('img').getAttribute('src'), page138.highlights[0].media.src);
   assert.equal(await viewer.locator('img').getAttribute('alt'), page138.highlights[0].media.alt);
+  // The dialog clones the image. Its intrinsic size can still be zero when it opens.
+  await viewer.locator('img').evaluate(img => img.decode());
   for (const width of [1280, 390]) {
     await page.setViewportSize({ width, height: 800 });
     const enlarged = await viewer.locator('img').boundingBox();
@@ -335,6 +337,11 @@ test('2.0 is a self-paced upgrade tour that replays from the cover', async () =>
   assert.deepEqual(await rail.locator('button').evaluateAll(tiles => tiles.map(tile => tile.getAttribute('aria-controls'))), chapters);
   assert.ok(await rail.evaluate(el => el.scrollWidth <= el.clientWidth), 'all chapters fit on a phone');
   assert.ok(await page.locator('.tour-scene img').evaluateAll(images => images.every(img => img.naturalWidth > 0)));
+  const mac = page.locator('#start-page .tour-mac img');
+  assert.deepEqual(await mac.evaluateAll(images => images.map(img => new URL(img.currentSrc).pathname)), [
+    '/press/blanc-2/blanc-2-start-day.webp',
+    '/press/blanc-2/blanc-2-start-night.webp',
+  ], 'the day and night transition uses the Media Kit previews in order');
   const split = page.locator('#split .tour-scene');
   assert.match(await split.getAttribute('aria-label'), /Nodding Off.*Blanc Browser/);
   assert.deepEqual(await split.locator('.tour-ipad img').evaluateAll(images => [...new Set(images.map(img => img.getAttribute('src')))]),
