@@ -21,6 +21,12 @@ hardware stays pending.
 
 ## Current work
 
+- **2026-12-31 — Android: quick dark mode changes no longer leave the window blank; unreleased.** Found in
+  the 2.1.1 checks as Split View losing its pages, but a single tab did it too (4 of 9 rounds of four
+  changes, half a second apart, on a busy build server). A memory dump of a stuck app showed the hold on
+  drawing belonged to an activity already destroyed. Patch 0142 brings Chrome 160's fix to 159.
+  `tests/android/split-view.mjs` repeats the changes on one tab, six times. Android lane: 42 patches,
+  87 files, 249 hunks.
 - **2026-12-31 — Android: an Island at the top no longer covers "No internet connection"; unreleased.** The
   Island was placed below the status bar alone, over the strip's words. It now sits 10 dp below the strip,
   moves with it as it slides in and out, and goes back once online. The open panel hangs below the strip
