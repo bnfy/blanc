@@ -1,0 +1,34 @@
+diff --git a/cc/input/browser_controls_offset_manager.cc b/cc/input/browser_controls_offset_manager.cc
+index 3a76f3a..fb5f487 100644
+--- a/cc/input/browser_controls_offset_manager.cc
++++ b/cc/input/browser_controls_offset_manager.cc
+@@ -584,6 +584,14 @@ void BrowserControlsOffsetManager::ApplySnapHint(
+           ? BrowserControlsAnimation::Direction::kHidingControls
+           : BrowserControlsAnimation::Direction::kShowingControls;
+ 
++  // Blanc (patch 0140): never snap controls into view while they're locked
++  // hidden. The "No internet connection" strip changes their height, and the
++  // end of that animation showed the rest of them on a page at its top.
++  if (direction == BrowserControlsAnimation::Direction::kShowingControls &&
++      permitted_state() == BrowserControlsState::kHidden) {
++    return;
++  }
++
+   // Prevent the hide animation from running more than once per scroll until the
+   // user lifts their finger.
+   if (direction == BrowserControlsAnimation::Direction::kHidingControls &&
+diff --git a/chrome/browser/flags/android/java/src/org/chromium/chrome/browser/flags/ChromeFeatureList.java b/chrome/browser/flags/android/java/src/org/chromium/chrome/browser/flags/ChromeFeatureList.java
+index e458f80..3784610 100644
+--- a/chrome/browser/flags/android/java/src/org/chromium/chrome/browser/flags/ChromeFeatureList.java
++++ b/chrome/browser/flags/android/java/src/org/chromium/chrome/browser/flags/ChromeFeatureList.java
+@@ -1031,7 +1031,9 @@ public abstract class ChromeFeatureList {
+     public static final CachedFlag sAndroidAutoProjected =
+             newCachedFlag(ANDROID_AUTO_PROJECTED, false);
+     public static final CachedFlag sAndroidBottomBar =
+-            newCachedFlag(ANDROID_BOTTOM_BAR, false, /* defaultValueInTests= */ true);
++            // Blanc (patch 0140): false in every build. The first launch reads this default, before
++            // patch 0102's disabled features are cached.
++            newCachedFlag(ANDROID_BOTTOM_BAR, false, /* defaultValueInTests= */ false);
+     public static final CachedFlag sAndroidDesktopWebUiHistory =
+             newCachedFlag(
+                     ANDROID_DESKTOP_WEB_UI_HISTORY,

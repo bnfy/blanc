@@ -177,6 +177,6 @@ test('every Android check that edits the settings file finishes a pending save f
   const edits = fs.readdirSync(root, {recursive: true}).filter(name => name.endsWith('.mjs'))
     .map(name => [name, fs.readFileSync(path.join(root, name), 'utf8')])
     .filter(([, text]) => /cat > \$\{(PREFS|prefPath)\}|'push', local, prefs\b/.test(text));
-  assert.equal(edits.length, 7);
+  assert.equal(edits.length, 8);
   for (const [name, text] of edits) assert.match(text, /finishPendingSave\(command/, name);
 });
