@@ -441,6 +441,14 @@
           "windows"
         ],
         "purpose": "release"
+      },
+      {
+        "build": 1005,
+        "sourceCommit": "4fdea2afbba77c387c10ce55b0ab54f854460ed1",
+        "platforms": [
+          "linux"
+        ],
+        "purpose": "proof"
       }
     ]
   }
