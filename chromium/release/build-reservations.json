@@ -449,6 +449,14 @@
           "linux"
         ],
         "purpose": "proof"
+      },
+      {
+        "build": 1006,
+        "sourceCommit": "4fdea2afbba77c387c10ce55b0ab54f854460ed1",
+        "platforms": [
+          "linux"
+        ],
+        "purpose": "release"
       }
     ]
   }
