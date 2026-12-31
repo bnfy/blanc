@@ -24,9 +24,7 @@ export function indexPage(html, path) {
   const documents = [];
   // The bang directory already has its own dedicated search. Thousands of
   // site codes would swamp ordinary website results and the download size.
-  let body = main.replace(/<ol\b[^>]*id="bangs-rows"[^>]*>[\s\S]*?<\/ol>/gi, ' ')
-    // Menus inside the page, such as "On this page", only repeat its headings.
-    .replace(/<nav\b[^>]*>[\s\S]*?<\/nav>/gi, ' ');
+  let body = main.replace(/<ol\b[^>]*id="bangs-rows"[^>]*>[\s\S]*?<\/ol>/gi, ' ');
   // FAQ answers and individual releases get their own deep links.
   const pattern = path === '/changelog' ? /<article\b[^>]*>[\s\S]*?<\/article>/gi : /<details\b[^>]*>[\s\S]*?<\/details>/gi;
   body = body.replace(pattern, block => {
