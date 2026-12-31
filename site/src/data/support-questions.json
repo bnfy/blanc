@@ -192,7 +192,7 @@
     "id": "iphone-pair",
     "q": "How do I pair my iPhone or iPad with Blanc on my computer?",
     "a": [
-      "On your computer, open Blanc’s Settings → Sync → Connect your iPhone. Open Blanc on your iPhone or iPad, choose Pair with your Blanc in Settings → Sync, and point it at the code on your computer.",
+      "On your computer, open Blanc’s Settings → Sync → Connect your iPhone. Open Blanc on your iPhone or iPad, choose Pair with desktop Blanc in Settings → Sync, and point it at the code on your computer.",
       "Pairing needs Blanc 1.45 or later on your computer."
     ]
   },
