@@ -114,6 +114,8 @@ test('every blanc.day link in the browser opens a page the site builds, not a le
     for (const [, pathname = '/'] of read(file).matchAll(/https:\/\/blanc\.day(\/[^"'`#?\s)]*)?/g)) links.add(pathname);
   }
   assert.ok(links.has('/trust') && links.has('/privacy') && links.has('/changelog'), [...links].join(', '));
+  // Data, not a page: scripts/blanc-2-offer.mjs writes it when Blanc 2 is offered.
+  assert.ok(links.delete('/updates/blanc-2/${name}.json'));
   for (const pathname of links) {
     const page = pathname === '/' ? 'index' : pathname.replace(/^\/|\/$/g, '');
     const built = ['.astro', '/index.astro'].some((ext) => fs.existsSync(path.join(ROOT, 'site/src/pages', page + ext)));

@@ -149,7 +149,7 @@ test('download progress is logged to updater.log (throttled)', async () => {
 });
 
 test('manual checks confirm when the installed build is current', async () => {
-  checkResult = { updateInfo: { version: '1.5.0' } };
+  checkResult = { isUpdateAvailable: false, updateInfo: { version: '1.5.0' } };
   await updater.checkForUpdatesManually();
 
   assert.equal(dialogs.at(-1).message, 'You’re up to date');
@@ -157,16 +157,27 @@ test('manual checks confirm when the installed build is current', async () => {
 });
 
 test('manual checks explain that a newer build is downloading', async () => {
-  checkResult = { updateInfo: { version: '1.5.1' } };
+  checkResult = { isUpdateAvailable: true, updateInfo: { version: '1.5.1' } };
   await updater.checkForUpdatesManually();
 
   assert.equal(dialogs.at(-1).message, 'Downloading Blanc 1.5.1');
   assert.match(dialogs.at(-1).detail, /downloading in the background/);
 });
 
+test('a newer version Blanc may not install is not called downloading', async () => {
+  // Outside its rollout, or for another app or system: nothing is downloading.
+  checkResult = { isUpdateAvailable: false, updateInfo: { version: '9.0.0' } };
+  await updater.checkForUpdatesManually();
+  assert.equal(dialogs.at(-1).message, 'You’re up to date');
+
+  checkResult = { isUpdateAvailable: true, updateInfo: { version: '9.0.0' } };
+  await updater.checkForUpdatesManually();
+  assert.equal(dialogs.at(-1).message, 'Downloading Blanc 9.0.0');
+});
+
 test('a user-started download that then fails surfaces a warning and clears the indicator', async () => {
   // Self-contained: start a user-initiated download, then fail it.
-  checkResult = { updateInfo: { version: '1.5.1' } };
+  checkResult = { isUpdateAvailable: true, updateInfo: { version: '1.5.1' } };
   await updater.checkForUpdatesManually();
   progress.length = 0;
   const before = dialogs.length;

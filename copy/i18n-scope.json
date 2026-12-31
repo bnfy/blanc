@@ -257,6 +257,18 @@
       "state": "guarded",
       "allow": []
     },
+    "src/main/blanc-2-move.js": {
+      "state": "guarded",
+      "allow": []
+    },
+    "src/main/blanc-2-linux.js": {
+      "state": "guarded",
+      "allow": []
+    },
+    "src/main/intel-notice.js": {
+      "state": "guarded",
+      "allow": []
+    },
     "src/main/site-security.js": {
       "state": "guarded",
       "allow": []

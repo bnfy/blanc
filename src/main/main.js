@@ -167,7 +167,13 @@ const nativeMediaPermissionOptions = {
   requestNativeMediaAccess: nativeMediaAccess.request,
   nativeMediaAccessState: nativeMediaAccess.state,
 };
-const { setupAutoUpdater, checkForUpdatesManually } = require('./updater');
+const { setupAutoUpdater, checkForUpdatesManually, isBlanc2Offered } = require('./updater');
+const { createBlanc2Move } = require('./blanc-2-move');
+const { createBlanc2Updater } = require('./blanc-2-updater');
+const { createOfferReader } = require('./blanc-2-offer-reader');
+const blanc2Linux = require('./blanc-2-linux');
+const { cleanRelaunchEnvironment } = require('./drm-relaunch');
+const { isIntelMac, shouldShow: shouldShowIntelNotice, showIntelNotice } = require('./intel-notice');
 const {
   sendLaunchPing,
   sendMahjongPlay,
@@ -352,7 +358,7 @@ const {
   setWindowsAppUserModelId,
   windowsDevelopmentIconPath,
 } = require('./app-icon');
-const { shouldMigrateBowserData, isPlayer } = require('./flavor');
+const { FLAVOR, shouldMigrateBowserData, isPlayer } = require('./flavor');
 // What exists in Blanc Player; in Blanc every check allows everything
 // (spec 2026-11-30-blanc-player-reduced-role).
 const playerSurface = require('./player-surface');
@@ -3180,6 +3186,77 @@ function inviteFriendNow() {
     openExternal: (url) => (process.platform === 'linux' ? xdgOpen(url) : shell.openExternal(url)),
     writeClipboard: (text) => clipboard.writeText(text),
   });
+}
+
+// The last Blanc for Intel Macs says so once per version, once startup has
+// settled, and never over a new profile's setup. A check by hand says it again
+// when there is a Blanc 2 this Mac can't run.
+const thisComputer = () => ({
+  platform: process.platform, arch: process.arch, translated: app.runningUnderARM64Translation === true, flavor: FLAVOR,
+});
+const inFrontWindow = (work) => withWindowRuntime(focusedRuntime ?? primaryRuntime, work);
+function askOnFrontWindow(options) {
+  const win = (focusedRuntime ?? primaryRuntime)?.window;
+  return win && !win.isDestroyed() ? dialog.showMessageBox(win, options) : dialog.showMessageBox(options);
+}
+function tellIntelMac() {
+  return showIntelNotice({
+    t: mainI18n.t,
+    showDialog: askOnFrontWindow,
+    openFavorites: () => inFrontWindow(() => openInternalPage('blanc://bookmarks/')),
+  });
+}
+function scheduleIntelNotice() {
+  if (!app.isPackaged || !settings.isFirstRunComplete() || !isIntelMac(thisComputer())) return;
+  const store = new JsonStore('intel-notice', { version: '' });
+  if (!shouldShowIntelNotice({ ...thisComputer(), seen: store.data.version === app.getVersion() })) return;
+  setTimeout(() => {
+    if (isQuitting || !hasLiveWindow()) return;
+    store.update((data) => { data.version = app.getVersion(); });
+    tellIntelMac().catch(() => {});
+  }, REMINDER_DELAY_MS).unref?.();
+}
+
+// Blanc 2 (blanc-2-move.js) on Linux, where it is a package beside this file.
+let blanc2Store = null;
+const ensureBlanc2Store = () => (blanc2Store ??= new JsonStore('blanc-2-move', { place: null, declinedAt: 0, failed: null, installedAskedAt: 0 }));
+const blanc2Installed = () => blanc2Linux.isInstalled();
+function linuxPackageFamily() {
+  for (const file of ['/etc/os-release', '/usr/lib/os-release']) {
+    try { return blanc2Linux.packageFamily(fs.readFileSync(file, 'utf8')); } catch { /* the next one */ }
+  }
+  return null;
+}
+// This Blanc closes first, so Blanc 2 finds everything saved.
+const openBlanc2 = createAppRestarter({
+  app, webContents, onCancelled: endCancelledRestart,
+  relaunch: () => blanc2Linux.openLauncher({ spawn, env: cleanRelaunchEnvironment(process.env) }),
+});
+const tellBlanc2Installed = () => blanc2Linux.showInstalled({
+  t: mainI18n.t, showDialog: askOnFrontWindow, appImage: process.env.APPIMAGE, openBlanc2,
+});
+async function instructBlanc2({ asked, ...words }) {
+  // At launch scheduleBlanc2InstalledNotice says it, whoever's turn it is.
+  if (blanc2Installed()) return asked ? tellBlanc2Installed() : undefined;
+  return blanc2Linux.showInstructions({
+    ...words,
+    family: linuxPackageFamily(),
+    t: mainI18n.t,
+    showDialog: askOnFrontWindow,
+    copy: (text) => clipboard.writeText(text),
+    openDownload: () => inFrontWindow(() => setActiveTab(createTab('https://blanc.day/download'), { focusContent: true })),
+  });
+}
+function scheduleBlanc2InstalledNotice() {
+  if (process.platform !== 'linux' || !app.isPackaged || isPlayer()) return;
+  setTimeout(() => {
+    const store = ensureBlanc2Store();
+    if (isQuitting || !hasLiveWindow() || !blanc2Linux.installedNoticeDue({
+      platform: process.platform, appImage: process.env.APPIMAGE, installed: blanc2Installed(), askedAt: store.data.installedAskedAt, now: Date.now(),
+    })) return;
+    store.update((data) => { data.installedAskedAt = Date.now(); });
+    tellBlanc2Installed().catch(() => {});
+  }, REMINDER_DELAY_MS).unref?.();
 }
 
 // The menu has no palette to show /invite's notice in, so a copied invite
@@ -7025,12 +7102,13 @@ let isQuitting = false;
 // pages it lost. A new main window clears it: Blanc did not quit after all.
 let sessionHeldForQuit = false;
 let sessionPersistenceSuspended = false;
-const restartApp = createAppRestarter({ app, webContents, beforeRelaunch: drmSupport.beforeRelaunch, onCancelled: () => {
+function endCancelledRestart() {
   isQuitting = false;
   for (const runtime of windowRuntimes.all()) {
     if (runtime.window && !runtime.window.isDestroyed()) { runtime.closing = false; runtime.window.show(); }
   }
-} });
+}
+const restartApp = createAppRestarter({ app, webContents, beforeRelaunch: drmSupport.beforeRelaunch, onCancelled: endCancelledRestart });
 app.on('will-quit', () => {
   for (const snapshot of [...sleepSnapshots.values()]) {
     const wc = snapshot.view?.webContents;
@@ -16998,6 +17076,8 @@ app.whenReady().then(bindWindowRuntime(primaryRuntime, async () => {
     // setupPages derives the requesting window before invoking this hook,
     // using the same manual updater flow as the native menu.
     checkForUpdates: checkForUpdatesManually,
+    blanc2Offered: isBlanc2Offered,
+    lastIntelVersion: () => isIntelMac(thisComputer()),
     onDataChanged: refreshBookmarkFlags,
     restoreArchived: (id) => restoreArchivedEntry(id),
     // Start Page pins for the Start Page and the Favorites page. A private
@@ -18734,6 +18814,8 @@ app.whenReady().then(bindWindowRuntime(primaryRuntime, async () => {
     maybeSendLaunchPing();
     scheduleDefaultBrowserReminder();
     maybeOpenWhatsNew().catch(() => {});
+    scheduleIntelNotice();
+    scheduleBlanc2InstalledNotice();
 
     // Patron subscription revalidation — off the critical path, after the
     // navigation gate is released and session restore is done. The model's
@@ -18807,6 +18889,24 @@ app.whenReady().then(bindWindowRuntime(primaryRuntime, async () => {
     t: mainI18n.t,
     // Blanc Player: Restart to Update under the front site window's Island.
     notifyReady: isPlayer() ? playerUpdateReady : null,
+    showIntelNotice: () => { tellIntelMac().catch(() => {}); },
+    // Blanc Player stays Blanc Player: it never becomes Blanc 2.
+    createBlanc2Move: isPlayer() ? null : ({ offerUrl, onProgress, holdBlanc1, reopen, ...deps }) => createBlanc2Move({
+      ...deps,
+      t: mainI18n.t,
+      // Not a persist: partition, so it lives in memory only.
+      readOffer: createOfferReader({ url: offerUrl, getSession: () => session.fromPartition('blanc-2-offer') }),
+      store: ensureBlanc2Store(),
+      instruct: instructBlanc2,
+      makeUpdater: (offer) => createBlanc2Updater({ offer, logger: deps.logger, onProgress, holdBlanc1, reopen }),
+      translated: thisComputer().translated,
+      context: () => ({
+        usesUblock: settings.getSettings().adblockProvider === 'ublock-origin',
+        // Electron can't say whether any passkey was saved, only that this Mac
+        // could save them; the text speaks of "passkeys you saved".
+        hasPasskeys: process.platform === 'darwin',
+      }),
+    }),
   });
   // A macOS update restart closes every window before it emits before-quit
   // (Electron's autoUpdater.quitAndInstall, which electron-updater's MacUpdater

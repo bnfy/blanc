@@ -4,6 +4,8 @@
     searchEngines,
     appIcons,
     appInfo,
+    blanc2Offered,
+    lastIntelVersion,
     capabilities,
     onePasswordAvailable,
     recentTabOrderAvailable,
@@ -155,11 +157,14 @@
       if (value) element.dataset.i18nIgnore = '';
     }
     document.getElementById('appAboutCard').hidden = false;
+    document.getElementById('aboutLastIntel').hidden = !lastIntelVersion;
     const check = document.getElementById('checkForUpdates');
+    // Asking for Blanc 2 is a check by hand: both buttons do the same.
+    const moveToBlanc2 = document.getElementById('updateToBlanc2');
     if (typeof window.bowserPages.settings.checkForUpdates === 'function') {
-      check.hidden = false;
-      check.addEventListener('click', async () => {
-        check.disabled = true;
+      const buttons = [check, moveToBlanc2];
+      const checkNow = async () => {
+        for (const button of buttons) button.disabled = true;
         const status = document.getElementById('updateCheckStatus');
         status.textContent = '';
         try {
@@ -167,9 +172,20 @@
         } catch {
           status.textContent = t('settings.help.updateCheckFailed');
         } finally {
-          check.disabled = false;
+          for (const button of buttons) button.disabled = false;
         }
-      });
+        await followOffer();
+      };
+      // The offer can come or be paused while Settings stays open.
+      const followOffer = async () => {
+        try { moveToBlanc2.hidden = !(await window.bowserPages.settings.get()).blanc2Offered; } catch { /* the page is closing */ }
+      };
+      check.hidden = false;
+      moveToBlanc2.hidden = !blanc2Offered;
+      new IntersectionObserver((entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) followOffer();
+      }).observe(check.parentElement);
+      for (const button of buttons) button.addEventListener('click', checkNow);
     }
   }
 

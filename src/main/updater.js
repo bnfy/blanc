@@ -6,7 +6,8 @@ const { presentUpdateReady } = require('./update-ready-prompt');
 const { createUpdaterLog } = require('./updater-log');
 const { createWindowsSignatureVerifier } = require('./updater-signature');
 const { createWindowsUpdateTrustGate } = require('./windows-update-trust');
-const { FLATPAK_CHANNEL, resolveUpdaterPolicy } = require('./updater-policy');
+const { FLATPAK_CHANNEL, STAGING_CHANNEL, resolveUpdaterPolicy } = require('./updater-policy');
+const { offerUrl } = require('./blanc-2-offer');
 const { updateBelongsTo } = require('./update-flavor');
 const { buildStagingStatus, writeStagingStatus } = require('./updater-staging-status');
 const {
@@ -148,7 +149,56 @@ const updateChecks = createUpdateCheckCoordinator({
     return result;
   },
   isUpdateDownloaded: () => updateDownloaded,
+  onAutomaticResult: async (result) => {
+    if (result?.isUpdateAvailable === false) await blanc2Move?.check({ asked: false });
+  },
 });
+
+// Blanc 2, offered once Blanc 1 has nothing newer of its own (blanc-2-move.js).
+// Null in Blanc Player and in copies that don't update themselves.
+let blanc2Move = null;
+let tellIntelMac = null;
+
+// Blanc 1's own update would otherwise install as Blanc quits for the move:
+// on Windows two installers at once. Returns the way back.
+function holdBlanc1Update() {
+  const installOnQuit = autoUpdater.autoInstallOnAppQuit;
+  if (windowsTrustGate) {
+    // Also stops a check that is still running from arming it again. The next
+    // check verifies the same file and asks once more.
+    windowsTrustGate.invalidate();
+    updateDownloaded = false;
+    downloadedUpdateInfo = null;
+  }
+  autoUpdater.autoInstallOnAppQuit = false;
+  return () => {
+    if (!windowsTrustGate) autoUpdater.autoInstallOnAppQuit = installOnQuit;
+  };
+}
+
+// The packaged smoke (staging only) can't press a native dialog's button: its
+// status file gets the words, and the first button is the answer.
+async function answerForSmoke({ message, buttons }) {
+  noteStagingStatus(buttons ? 'blanc2-asked' : 'blanc2-told', { error: message });
+  return { response: 0 };
+}
+
+function setupBlanc2(createBlanc2Move) {
+  const staging = activePolicy.mode === STAGING_CHANNEL;
+  const url = staging ? activePolicy.blanc2OfferUrl : offerUrl(process.platform);
+  if (typeof createBlanc2Move !== 'function' || !url) return;
+  blanc2Move = createBlanc2Move({
+    offerUrl: url,
+    fileOrigin: staging ? new URL(url).origin : null,
+    showDialog: activePolicy.autoInstall ? answerForSmoke : showDialog,
+    logger: updaterLogger(),
+    onProgress: setDownloadProgress,
+    canStart: () => !updateDownloaded && !activeDownloadCancellation && !downloadVerificationInProgress,
+    tellOwnUpdate: checkForUpdatesManually,
+    holdBlanc1: holdBlanc1Update,
+    reopen: !activePolicy.autoInstall,
+  });
+}
 
 // Blanc Player shows a ready update under its Island (setupAutoUpdater's
 // notifyReady); Blanc asks in a dialog (update-ready-prompt.js).
@@ -167,8 +217,9 @@ function promptRestart(info) {
   });
 }
 
-function setupAutoUpdater({ t: translate, notifyReady = null }) {
+function setupAutoUpdater({ t: translate, notifyReady = null, createBlanc2Move = null, showIntelNotice = null }) {
   t = translate;
+  tellIntelMac = showIntelNotice;
   notifyUpdateReady = typeof notifyReady === 'function' ? notifyReady : null;
   if (!app.isPackaged) return; // dev builds have nothing to update against
 
@@ -327,10 +378,45 @@ function setupAutoUpdater({ t: translate, notifyReady = null }) {
     }
   });
 
+  setupBlanc2(createBlanc2Move);
   noteStagingStatus('configured', { updateVersion: null });
   updateChecks.start();
   app.on('browser-window-focus', updateChecks.checkOnFocus);
 }
+
+function sayUpToDate() {
+  showDialog({
+    type: 'info',
+    message: t('update.current.message'),
+    detail: t('update.current.detail', { version: app.getVersion() }),
+  });
+}
+
+// The end of a check by hand: Blanc 1 has nothing newer. Blanc 2 asks for
+// itself; anything else gets one dialog here.
+async function checkForBlanc2() {
+  const answer = await blanc2Move?.check({ asked: true });
+  if (answer === 'asked-person' || answer === 'instructions') return;
+  if (answer === 'downloading') {
+    await showDialog({
+      type: 'info',
+      message: t('update.downloading.message', { version: '2' }),
+      detail: t('update.downloading.detail'),
+    });
+    return;
+  }
+  if (answer === 'intel' && tellIntelMac) {
+    tellIntelMac();
+    return;
+  }
+  if (answer === 'failed') {
+    showDialog({ type: 'warning', message: t('update.checkFailed.message') });
+    return;
+  }
+  sayUpToDate();
+}
+
+const isBlanc2Offered = () => blanc2Move?.isOffered() ?? false;
 
 /** Menu-triggered check with visible feedback. */
 async function checkForUpdatesManually() {
@@ -372,12 +458,12 @@ async function checkForUpdatesManually() {
   try {
     const result = await updateChecks.checkForUpdates();
     if (updateDownloaded) return; // the downloaded handler already prompted
-    if (!result?.updateInfo || result.updateInfo.version === app.getVersion()) {
-      showDialog({
-        type: 'info',
-        message: t('update.current.message'),
-        detail: t('update.current.detail', { version: app.getVersion() }),
-      });
+    // Not the version numbers: a newer version Blanc may not install (outside
+    // its rollout, or another app's) is on the feed and nothing is downloading.
+    if (result?.isUpdateAvailable !== true) {
+      // Null: this copy doesn't update itself, so it isn't offered Blanc 2.
+      if (result) await checkForBlanc2();
+      else sayUpToDate();
       return;
     }
     // A newer version is available and autoDownload has started fetching it.
@@ -396,6 +482,7 @@ async function checkForUpdatesManually() {
 
 module.exports = {
   setupAutoUpdater,
+  isBlanc2Offered,
   checkForUpdatesManually,
   installWindowsSignatureVerifier,
   DOWNLOAD_STALL_MS,

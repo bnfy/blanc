@@ -28,10 +28,10 @@ function production() {
   };
 }
 
-function parseStagingUrl(raw, allowHttp) {
+function parseStagingUrl(raw, allowHttp, { name = 'BLANC_UPDATE_STAGING_URL', folder = true } = {}) {
   let url;
   try { url = new URL(raw); } catch {
-    throw new Error('BLANC_UPDATE_STAGING_URL must be an absolute URL');
+    throw new Error(`${name} must be an absolute URL`);
   }
   const loopbackHttp = url.protocol === 'http:' && LOOPBACK_HOSTS.has(url.hostname) && allowHttp;
   if (url.protocol !== 'https:' && !loopbackHttp) {
@@ -39,7 +39,7 @@ function parseStagingUrl(raw, allowHttp) {
   }
   if (url.username || url.password) throw new Error('the staging feed URL must not contain credentials');
   if (url.search || url.hash) throw new Error('the staging feed URL must not contain a query or fragment');
-  url.pathname = `${url.pathname.replace(/\/+$/, '')}/`;
+  if (folder) url.pathname = `${url.pathname.replace(/\/+$/, '')}/`;
   return url.toString();
 }
 
@@ -69,9 +69,16 @@ function resolveUpdaterPolicy({
 
   const rawUrl = String(env.BLANC_UPDATE_STAGING_URL || '').trim();
   if (!rawUrl) return disabled('BLANC_UPDATE_STAGING_URL is required for staging');
+  const allowHttp = env.BLANC_UPDATE_STAGING_ALLOW_HTTP === '1';
+  // A rehearsal's own Blanc 2 offer. Without one a staging copy is offered
+  // nothing, so it never reads the public file.
+  const rawOfferUrl = String(env.BLANC_2_OFFER_URL || '').trim();
   let url;
-  try { url = parseStagingUrl(rawUrl, env.BLANC_UPDATE_STAGING_ALLOW_HTTP === '1'); }
-  catch (error) { return disabled(error.message); }
+  let blanc2OfferUrl = null;
+  try {
+    url = parseStagingUrl(rawUrl, allowHttp);
+    if (rawOfferUrl) blanc2OfferUrl = parseStagingUrl(rawOfferUrl, allowHttp, { name: 'BLANC_2_OFFER_URL', folder: false });
+  } catch (error) { return disabled(error.message); }
 
   const autoInstall = env.BLANC_UPDATE_STAGING_AUTO_INSTALL === '1';
   const statusFile = String(env.BLANC_UPDATE_STAGING_STATUS_FILE || '').trim();
@@ -93,6 +100,7 @@ function resolveUpdaterPolicy({
     allowPrerelease: true,
     autoInstall,
     statusFile: statusFile || null,
+    blanc2OfferUrl,
   };
 }
 

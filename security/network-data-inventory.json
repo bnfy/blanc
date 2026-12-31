@@ -120,6 +120,16 @@
       "code": ["src/main/updater.js", "package.json"]
     },
     {
+      "id": "blanc-2-offer",
+      "surface": "desktop",
+      "trigger": "a packaged Blanc 1 update check that finds nothing newer: startup, periodic, or explicit",
+      "default": "on in packaged builds that update themselves; never in Blanc Player",
+      "recipient": "blanc.day website host",
+      "data": ["platform, in the address", "ordinary network metadata"],
+      "retentionByBlanc": "no cookie, identifier or rollout number is sent; the rollout number, the last answer and the last failed file stay on the device; the offered file is downloaded from GitHub Releases",
+      "code": ["src/main/blanc-2-offer-reader.js", "src/main/blanc-2-move.js"]
+    },
+    {
       "id": "secure-dns",
       "surface": "desktop",
       "trigger": "DNS resolution under selected resolver mode",

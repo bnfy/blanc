@@ -10,6 +10,7 @@ function createUpdateCheckCoordinator({
   isUpdateDownloaded,
   now = Date.now,
   scheduleInterval = setInterval,
+  onAutomaticResult = () => {},
   onAutomaticError = (err) => console.warn('[updater]', err.message),
 }) {
   let checkInFlight = null;
@@ -29,7 +30,7 @@ function createUpdateCheckCoordinator({
   }
 
   function runAutomaticCheck() {
-    runCheck().catch(onAutomaticError);
+    runCheck().then(onAutomaticResult).catch(onAutomaticError);
   }
 
   function start() {
