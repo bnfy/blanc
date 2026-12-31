@@ -256,6 +256,23 @@
           "editId": "11090800085170205434"
         }
       ]
+    },
+    {
+      "versionCode": 18,
+      "versionName": "2.1.1",
+      "tag": "android-v2.1.1-18",
+      "commit": "f3ac4e014e3f27f11be48372869f9c0e844d4d25",
+      "state": "uploaded",
+      "date": "2026-12-31T21:58:56.017Z",
+      "note": "Signed bundle and network review verified. All 35 scenarios and the split install check passed on the Android 16 emulator. The first upload failed at the commit and published nothing; the second went through. No physical phone test.",
+      "published": [
+        {
+          "track": "production",
+          "status": "completed",
+          "date": "2026-12-31T23:13:37.424Z",
+          "editId": "03711936269385846646"
+        }
+      ]
     }
   ]
 }
