@@ -16,8 +16,8 @@ import {finishPendingSave} from './support/prefs-file.mjs';
 
 const PACKAGE = 'me.bnfy.blanc.dev';
 const SETTINGS = `${PACKAGE}/org.chromium.chrome.browser.settings.SettingsActivity`;
-// In order, top to bottom, down the root.
-const ROWS = ['Blanc', 'Browsing', 'Search engine', 'Default browser',
+// In order, top to bottom, down the root, under the header.
+const ROWS = ['Browsing', 'Search engine', 'Default browser',
   'Autofill passwords', 'Choose password manager', 'Appearance', 'Theme', 'Island position', 'Text wrap',
   'Privacy', 'Blanc Blocker', 'Allowed sites', 'Clear cookies, cache & site data', 'Measure usage', 'Sync', 'More',
   'Site settings', 'Notifications', 'Downloads', 'Language', 'About', 'Version', 'Website', 'Privacy policy', 'Support',
@@ -103,6 +103,9 @@ function main(argv) {
     '-c', 'android.intent.category.APP_BROWSER', '-c', 'android.intent.category.PREFERENCE', '-p', PACKAGE);
   sleep(4);
   shot('root-top');
+  // The Blanc 2 lockup is a picture, so its name is a description, above every row.
+  const top = dump(), lockup = byDescription(top, 'Blanc'), first = bounds(top, 'Browsing');
+  check('the root opens with the Blanc 2 lockup', lockup && first && lockup.bottom <= first.top ? [] : ['no lockup above the rows']);
 
   // The root: every row in order, nothing from Chrome's Google side.
   const seen = [];
