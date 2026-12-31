@@ -20,7 +20,7 @@ test('the built /pair page runs nothing: no scripts, analytics or chat', async (
   assert.doesNotMatch(html, /\son[a-z]+=/i, 'no inline event handlers');
   assert.match(html, /<meta[^>]+name="robots"[^>]+content="[^"]*\bnoindex\b/i);
   assert.match(html, /<link[^>]+rel="canonical"[^>]+href="https:\/\/blanc\.day\/pair"/i);
-  assert.match(html, /Pair with your Blanc/);
+  assert.match(html, /Pair with desktop Blanc/);
   assert.match(html, /Settings → Sync/);
   assert.match(html, /href="https:\/\/apps\.apple\.com\/app\/id6828027794"/, 'links the App Store listing');
   assert.doesNotMatch(html, /TestFlight/, 'Blanc for iPhone and iPad is on the App Store, not only a beta');
