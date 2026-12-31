@@ -17,10 +17,21 @@ ADB=$(command -v adb)
 mkdir -p "$EVIDENCE"
 # An earlier install (the gate's own APK) would let a broken split set look installed.
 adb -s "$SERIAL" uninstall "$PACKAGE" >/dev/null 2>&1 || true
+# bundletool opens the console of every emulator its adb server lists before it looks at the one
+# named here, so another emulator whose console has stopped answering makes it give up after a
+# minute ("Timed out while waiting for ADB"), as emulator-5556 did on December 30 and 31, 2026.
+# It therefore gets its own adb server, which looks for emulators no further than this one.
+OWN_ADB=(env)
+if [[ "$SERIAL" =~ ^emulator-([0-9]+)$ ]]; then
+  OWN_ADB=(env ANDROID_ADB_SERVER_PORT=5041 "ADB_LOCAL_TRANSPORT_MAX_PORT=$((BASH_REMATCH[1] + 1))")
+  trap '"${OWN_ADB[@]}" adb kill-server >/dev/null 2>&1 || true' EXIT
+  "${OWN_ADB[@]}" adb kill-server >/dev/null 2>&1 || true
+  "${OWN_ADB[@]}" adb start-server
+fi
 # Chromium's debug key signs the set, as it signs the gates APK; Play re-signs the real one.
-"$JAVA" -jar "$BUNDLETOOL" build-apks --bundle="$AAB" --output="$EVIDENCE/gates.apks" --connected-device --device-id="$SERIAL" \
+"${OWN_ADB[@]}" "$JAVA" -jar "$BUNDLETOOL" build-apks --bundle="$AAB" --output="$EVIDENCE/gates.apks" --connected-device --device-id="$SERIAL" \
   --adb="$ADB" --ks="$SRC/build/android/chromium-debug.keystore" --ks-pass=pass:chromium --ks-key-alias=chromiumdebugkey --key-pass=pass:chromium --overwrite
-"$JAVA" -jar "$BUNDLETOOL" install-apks --apks="$EVIDENCE/gates.apks" --device-id="$SERIAL" --adb="$ADB"
+"${OWN_ADB[@]}" "$JAVA" -jar "$BUNDLETOOL" install-apks --apks="$EVIDENCE/gates.apks" --device-id="$SERIAL" --adb="$ADB"
 # The set is ~340 MB and can be rebuilt from the bundle, whose digest the gate records.
 rm -f "$EVIDENCE/gates.apks"
 adb -s "$SERIAL" shell pm path "$PACKAGE" | tee "$EVIDENCE/pm-path.txt"
