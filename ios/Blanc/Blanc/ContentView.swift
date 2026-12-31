@@ -287,7 +287,7 @@ struct ContentView: View {
         .sheet(isPresented: paletteSheetPresented,
                onDismiss: { if !manager.isPalettePresented { paletteClosed() } }) {
             PaletteSheet(manager: manager, islandAtTop: islandAtTop)
-                .environment(\.colorScheme, islandScheme)
+                .environment(\.colorScheme, panelScheme)
         }
     }
 
@@ -362,6 +362,10 @@ struct ContentView: View {
 
     private var panelAnimation: Animation {
         reduceMotion ? .easeOut(duration: 0.2) : Self.swipeSpring
+    }
+
+    private var panelScheme: ColorScheme {
+        IslandScheme.panel(island: islandScheme, appScheme: colorScheme, isPrivate: isPrivate, onStartPage: onStartPage)
     }
 
     private var islandStyle: BrowserStyle { BrowserStyle(scheme: islandScheme, visualTheme: visualTheme, isPrivate: isPrivate) }
@@ -484,11 +488,11 @@ struct ContentView: View {
                 // Only the interactive content should determine the panel's
                 // accessibility frame as results appear and disappear.
                 .background {
-                    Color.clear.islandSurface(islandStyle, in: shape)
+                    Color.clear.islandSurface(BrowserStyle(scheme: panelScheme, visualTheme: visualTheme, isPrivate: isPrivate), in: shape)
                         .accessibilityHidden(true)
                         .allowsHitTesting(false)
                 }
-                .environment(\.colorScheme, islandScheme)
+                .environment(\.colorScheme, panelScheme)
                 .environment(\.islandGlassTint, isPrivate ? BrowserStyle.privateGlassTint(visualTheme) : nil)
                 .islandGeometry(in: islandSpace, isSource: isPalettePanelOpen, reduceMotion: reduceMotion)
                 .frame(maxHeight: 520, alignment: islandAtTop ? .top : .bottom)
