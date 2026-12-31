@@ -62,7 +62,7 @@
         "docs/website-blanc-2-sync-claims.json",
         "site/src/pages/features/sync.astro"
       ],
-      "qualification": "Add device requires an already connected computer. Keep the current beta qualification for iPhone and iPad."
+      "qualification": "Add device requires an already connected computer. Keep the current beta qualification for iPhone and iPad. The phones’ button was renamed from Pair with your Blanc to Pair with desktop Blanc (owner, December 30, 2026); publish this wording only once the iPhone and Android updates that carry the new name are out."
     },
     "local": {
       "evidence": [
@@ -99,7 +99,7 @@
     {
       "id": "pair-scan",
       "source": "site/src/pages/pair.astro",
-      "exactWording": "Use Blanc’s built-in scanner on your iPhone, iPad or Android device. Open Settings → Sync in the Blanc app on your phone or tablet. Tap Pair with your Blanc and scan the QR code on your computer.",
+      "exactWording": "Use Blanc’s built-in scanner on your iPhone, iPad or Android device. Open Settings → Sync in the Blanc app on your phone or tablet. Tap Pair with desktop Blanc and scan the QR code on your computer.",
       "subject": "Blanc",
       "evidenceGroups": [
         "mobile",

@@ -36,7 +36,7 @@
       ]
     },
     "desktopPairing": {
-      "qualification": "Desktop Settings → Sync → Connect your iPhone, shipped since Blanc 1.45 (current public v1.52.0).",
+      "qualification": "Desktop Settings → Sync → Connect your iPhone, shipped since Blanc 1.45 (current public v1.52.0). The phones’ button was renamed from Pair with your Blanc to Pair with desktop Blanc (owner, December 30, 2026); publish this wording only once the iPhone and Android updates that carry the new name are out.",
       "evidence": [
         "copy/messages/en.json",
         "docs/website-ipad-1.0.3-claims.json"
@@ -331,7 +331,7 @@
     {
       "id": "support-1123-035",
       "source": "site/src/data/support-questions.json",
-      "exactWording": "On your computer, open Blanc’s Settings → Sync → Connect your iPhone. Open Blanc on your iPhone or iPad, choose Pair with your Blanc in Settings → Sync, and point it at the code on your computer.",
+      "exactWording": "On your computer, open Blanc’s Settings → Sync → Connect your iPhone. Open Blanc on your iPhone or iPad, choose Pair with desktop Blanc in Settings → Sync, and point it at the code on your computer.",
       "evidenceGroups": [
         "desktopPairing",
         "iosLedgers"

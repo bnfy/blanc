@@ -63,7 +63,7 @@
     "copy/messages/en.json",
     "docs/press/release-notes/v1.45.0.md"
    ],
-   "qualification": "Since desktop v1.45.0 (IPHONE_PAIRING_FROM is 1.45) Settings → Sync → Connect your iPhone, and Add device when Sync is on, show a QR code that Blanc for iPhone scans with Pair with your Blanc to join the same Sync, bringing Favorites and the other devices’ tabs. Android has no Blanc app."
+   "qualification": "Since desktop v1.45.0 (IPHONE_PAIRING_FROM is 1.45) Settings → Sync → Connect your iPhone, and Add device when Sync is on, show a QR code that Blanc for iPhone scans with Pair with your Blanc to join the same Sync, bringing Favorites and the other devices’ tabs. Android has no Blanc app. The phones’ button was renamed from Pair with your Blanc to Pair with desktop Blanc (owner, December 30, 2026); publish this wording only once the iPhone and Android updates that carry the new name are out."
   },
   "syncWithoutPassphrase": {
    "ref": "v1.45.0",
@@ -100,7 +100,7 @@
   {
    "id": "ipad103-009r",
    "source": "site/src/pages/pair.astro",
-   "exactWording": "Open Settings → Sync in the Blanc app on your phone or tablet. Tap Pair with your Blanc and scan the QR code on your computer.",
+   "exactWording": "Open Settings → Sync in the Blanc app on your phone or tablet. Tap Pair with desktop Blanc and scan the QR code on your computer.",
    "subject": "Blanc",
    "evidenceGroups": [
     "ipadAppStore",

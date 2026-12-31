@@ -35,7 +35,7 @@ entitlement on 2026-11-04).
 >
 > PAIR IN A FEW SECONDS
 > On your computer, open Blanc's Settings → Sync → Connect your iPhone. In
-> Blanc for iPhone, tap Pair with your Blanc and scan the code. You can also
+> Blanc for iPhone, tap Pair with desktop Blanc and scan the code. You can also
 > type a code or use a sync name and passphrase. Sync is end-to-end
 > encrypted: Blanc stores only data it can't read.
 >
