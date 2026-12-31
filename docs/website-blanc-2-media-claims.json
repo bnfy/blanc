@@ -1,5 +1,5 @@
 {
-  "reviewed": "2026-12-30",
+  "reviewed": "2026-12-31",
   "scope": "Media kit for the three published desktop betas and the mobile apps. The Mac Start Page captures depict the Mac beta. Island artwork and launch posters are promotional illustrations. The legacy captures, original press materials and benchmark remain labeled separately.",
   "releases": {
     "mac": {
@@ -44,7 +44,7 @@
         "site/public/press/blanc-2/blanc-2-island-dark.svg",
         "site/public/press/blanc-2/blanc-2-island-light.svg"
       ],
-      "qualification": "Desktop beta. The floating Island groups address, search, tabs and page controls. The open Island compositions show sample pins, Recently closed, two expanded tab groups and the footer controls from the Mac beta. The unedited day and night PNGs are Mac first-launch captures from December 23, 2026, not screenshots of every build."
+      "qualification": "Desktop beta. The floating Island groups address, search, tabs and page controls. The open Island compositions show sample pins, Recently closed, two expanded tab groups and the footer controls from the Mac beta."
     },
     "extensions": {
       "evidence": [
@@ -86,7 +86,12 @@
       "evidence": [
         "chromium/blanc/browser/ui/blanc_prototype_ui.cc"
       ],
-      "qualification": "The original Mac icons and Start Page captures are pinned to the public release below. The current press icons are approved artwork for Blanc 2, not a claim that every published build already includes this revision."
+      "qualification": "The original Mac icon files come from beta 31. The current press icons are approved artwork for Blanc 2. The Media Kit and the 2.0 tour share the day and night Start Page captures from Mac beta 36. Both are native window screenshots from a clean profile with Liquid Glass enabled and the orange Blancmail Ping visible.",
+      "references": [
+        "docs/website-blanc-beta-2.0.0-beta.36-claims.json",
+        "site/src/data/media-kit.mjs",
+        "site/src/components/Blanc2Tour.astro"
+      ]
     },
     "mobile": {
       "evidence": [
@@ -106,8 +111,8 @@
     "blanc-2-cream-dock.png": "Blanc2Cream-light.png"
   },
   "captures": {
-    "blanc-2-start-day.png": "7d615e53dcdaa88b8a95994583f557642734a0014992d74c84615921c148b8c6",
-    "blanc-2-start-night.png": "07191c5338fe0c00c27c86373466c596c2c60b33718d6212e82681d197291ca6"
+    "blanc-2-start-day.png": "bb844c84103e08a972e413271856eb05ad4377d616475049891663909ad0408d",
+    "blanc-2-start-night.png": "eac1f35231b9816393d83360995abb480664b53acdd21be94a26d4918a1a387e"
   },
   "retiredFrom": "site/src/pages/media.astro",
   "retiredWording": [
@@ -233,5 +238,11 @@
         "sha256": "76d5deb280a8f633adfaf94f4c9230c8b3266f5aa3156adb95cf6828405e29d3"
       }
     }
+  },
+  "macCaptureSource": {
+    "date": "2026-12-31",
+    "publicRelease": "chromium-beta-2.0.0-beta.36",
+    "releaseEvidence": "docs/website-blanc-beta-2.0.0-beta.36-claims.json",
+    "sourceSha": "dc96898d364352c7c4b09883df8306f8045a9689"
   }
 }

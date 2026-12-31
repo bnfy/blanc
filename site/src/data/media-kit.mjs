@@ -46,8 +46,8 @@ function screenshot(id, name, width, height, alt) {
 }
 
 export const macCaptures = [
-  screenshot('start-day', 'Mac · Start Page', 2740, 1716, 'The desktop Island above the Kickturn wallpaper in daylight.'),
-  screenshot('start-night', 'Mac · Night', 2740, 1716, 'The Mac Start Page with a bright clock against a dark skate park.'),
+  screenshot('start-day', 'Mac · Start Page', 2740, 1716, 'The Liquid Glass Island above a sunlit skate park, with the orange Blancmail Ping at lower left.'),
+  screenshot('start-night', 'Mac · Night', 2740, 1716, 'The dark Liquid Glass Island, a bright clock over the skate park at night and the orange Blancmail Ping at lower left.'),
 ];
 
 export const mobileCaptures = {
