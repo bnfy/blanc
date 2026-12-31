@@ -13,7 +13,7 @@ import {loadIcons, loadMap} from './hairline.mjs';
 const tools = path.dirname(fileURLToPath(import.meta.url));
 const drawables = path.join(tools, '../blanc/android/island/res/drawable');
 // Drawables Android draws that aren't icons, which the map leaves alone.
-const NOT_ICONS = ['blanc_sync_card', 'blanc_sync_divider', 'blanc_sync_entry', 'blanc_walkthrough_close_circle', 'blanc_walkthrough_primary', 'blanc_walkthrough_sheet'];
+const NOT_ICONS = ['blanc_settings_lockup', 'blanc_sync_card', 'blanc_sync_divider', 'blanc_sync_entry', 'blanc_walkthrough_close_circle', 'blanc_walkthrough_primary', 'blanc_walkthrough_sheet'];
 
 test('every icon drawable is generated and current', () => {
   const generated = Object.keys(files()).sort();
