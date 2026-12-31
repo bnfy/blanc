@@ -425,6 +425,8 @@ async function main(argv) {
       await tap({text: 'Letters from a lighthouse'});
       must(await until(async () => await reader.evaluate('document.visibilityState') === 'visible'), 'the reader never came back');
       must(await reader.evaluate('Math.round(scrollY)') === 500, 'it lost its place');
+      // Back pressed the moment the panel closes can go nowhere, so wait until it's gone.
+      must(await until(async () => !/EditText/.test(await dump())), 'the panel never closed');
       await key('KEYCODE_BACK');
       must(await left(), 'Back didn\'t leave it');
     });

@@ -227,13 +227,15 @@ async function main(argv) {
     // Without the patch about half of these rounds left it blank for good.
     await check('quick dark mode changes never leave the window blank', async () => {
       await open('a');
+      // Read once: uiautomator itself can crash while a window is being rebuilt.
+      const pane = must(webPage(all()), 'no page');
       try {
         for (let round = 1; round <= 6; round++) {
           for (const night of ['yes', 'no', 'yes', 'no']) { adb('shell', 'cmd', 'uimode', 'night', night); await sleep(500); }
           await sleep(4000);
           const state = windowDrawState(adb('shell', 'dumpsys', 'window', 'windows'), PACKAGE);
           must(state === 'HAS_DRAWN', `round ${round}: the window's state is ${state}`);
-          painted('a', must(webPage(all()), `round ${round}: no page`));
+          painted('a', pane);
         }
       } finally { adb('shell', 'cmd', 'uimode', 'night', 'no'); }
     });
