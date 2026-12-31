@@ -276,6 +276,7 @@ import WebKit
             return SyncCopy.catalog(try String(contentsOf: url, encoding: .utf8)).own
         }
         let english = try catalog("en")
+        XCTAssertEqual(english[try XCTUnwrap(SettingsCopy.aliases["syncOffTitle"])], "Set up Sync")
         let native = english.keys.filter { $0.hasPrefix("ios.settings.") }
         XCTAssertGreaterThan(native.count, 40)
         let keys = Set(native).union(SettingsCopy.aliases.values)

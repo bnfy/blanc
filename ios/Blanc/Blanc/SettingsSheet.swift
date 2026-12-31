@@ -69,6 +69,7 @@ enum SettingsCopy {
         "connect": "settings.sync.switch.connect",
         "handle": "settings.sync.syncName",
         "cancel": "fill.setupEnable.cancelLabel",
+        "syncOffTitle": "settings.sync.syncSetupTitle",
         "syncNow": "settings.sync.syncNow",
         "pairDevice": "settings.sync.addAnotherDevice",
         "copyRecovery": "settings.sync.recovery.copy",
