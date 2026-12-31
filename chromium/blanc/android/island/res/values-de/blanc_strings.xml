@@ -161,7 +161,7 @@
     <string name="blanc_ios_settings_sync_help">Synchronisiere Favoriten und unterstützte Einstellungen Ende-zu-Ende-verschlüsselt. Verlauf, private Tabs und Hintergrundfotos bleiben auf diesem Gerät.</string>
     <string name="blanc_ios_settings_pairing_help">Öffne auf einem bereits synchronisierten Gerät Einstellungen → Synchronisierung → Weiteres Gerät hinzufügen. Gib den Code hier ein oder füge deinen Wiederherstellungscode ein.</string>
     <string name="blanc_app_title">Blanc</string>
-    <string name="blanc_ios_settings_sync_off_title">Mit deinem Blanc synchronisieren</string>
+    <string name="blanc_settings_sync_sync_setup_title">Synchronisierung einrichten</string>
     <string name="blanc_ios_settings_sync_off_body">Hol dir deine Favoriten, Einstellungen und offenen Tabs von deinem Computer.</string>
     <string name="blanc_ios_settings_pair_with_blanc">Mit Blanc auf dem Computer koppeln</string>
     <string name="blanc_ios_settings_other_ways">Andere Wege zum Beitreten</string>
