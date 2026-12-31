@@ -14,7 +14,7 @@ struct String {
   std::string_view name;
   std::u16string_view value;
 };
-inline constexpr std::array<String, 451> kStrings_en = {{
+inline constexpr std::array<String, 454> kStrings_en = {{
     {"blancProfileImportPersonal", u"Personal"},
     {"blancProfileImportFavorites", u"Favorites"},
     {"blancProfileImportHistory", u"History"},
@@ -382,6 +382,9 @@ inline constexpr std::array<String, 451> kStrings_en = {{
     {"blancGestureDrawHint", u"Drag in up to three directions, or press the arrow keys."},
     {"blancGestureSave", u"Save"},
     {"blancDefaultProfileName", u"Default profile"},
+    {"blancPickerTitle", u"Choose a profile"},
+    {"blancPickerSubtitle", u"Each profile keeps its own tabs, favorites, and history."},
+    {"blancPickerAdd", u"Add profile"},
     {"blancTheme", u"Theme"},
     {"blancLight", u"Light"},
     {"blancSystem", u"System"},
@@ -467,7 +470,7 @@ inline constexpr std::array<String, 451> kStrings_en = {{
     {"blancThemeObsidian", u"Obsidian"},
     {"blancThemeMutedBlues", u"Muted Blues"},
 }};
-inline constexpr std::array<String, 451> kStrings_de = {{
+inline constexpr std::array<String, 454> kStrings_de = {{
     {"blancProfileImportPersonal", u"Personal"},
     {"blancProfileImportFavorites", u"Favoriten"},
     {"blancProfileImportHistory", u"Verlauf"},
@@ -835,6 +838,9 @@ inline constexpr std::array<String, 451> kStrings_de = {{
     {"blancGestureDrawHint", u"Ziehe in bis zu drei Richtungen oder drücke die Pfeiltasten."},
     {"blancGestureSave", u"Speichern"},
     {"blancDefaultProfileName", u"Standardprofil"},
+    {"blancPickerTitle", u"Profil auswählen"},
+    {"blancPickerSubtitle", u"Jedes Profil hat eigene Tabs, Favoriten und einen eigenen Verlauf."},
+    {"blancPickerAdd", u"Profil hinzufügen"},
     {"blancTheme", u"Design"},
     {"blancLight", u"Hell"},
     {"blancSystem", u"System"},
@@ -920,7 +926,7 @@ inline constexpr std::array<String, 451> kStrings_de = {{
     {"blancThemeObsidian", u"Obsidian"},
     {"blancThemeMutedBlues", u"Muted Blues"},
 }};
-inline constexpr std::array<String, 451> kStrings_es = {{
+inline constexpr std::array<String, 454> kStrings_es = {{
     {"blancProfileImportPersonal", u"Personal"},
     {"blancProfileImportFavorites", u"Favoritos"},
     {"blancProfileImportHistory", u"Historial"},
@@ -1288,6 +1294,9 @@ inline constexpr std::array<String, 451> kStrings_es = {{
     {"blancGestureDrawHint", u"Arrastra en hasta tres direcciones o pulsa las teclas de flecha."},
     {"blancGestureSave", u"Guardar"},
     {"blancDefaultProfileName", u"Perfil predeterminado"},
+    {"blancPickerTitle", u"Elige un perfil"},
+    {"blancPickerSubtitle", u"Cada perfil tiene sus propias pestañas, favoritos e historial."},
+    {"blancPickerAdd", u"Añadir perfil"},
     {"blancTheme", u"Tema"},
     {"blancLight", u"Claro"},
     {"blancSystem", u"Sistema"},
@@ -1373,7 +1382,7 @@ inline constexpr std::array<String, 451> kStrings_es = {{
     {"blancThemeObsidian", u"Obsidian"},
     {"blancThemeMutedBlues", u"Muted Blues"},
 }};
-inline constexpr std::array<String, 451> kStrings_fr = {{
+inline constexpr std::array<String, 454> kStrings_fr = {{
     {"blancProfileImportPersonal", u"Personal"},
     {"blancProfileImportFavorites", u"Favoris"},
     {"blancProfileImportHistory", u"Historique"},
@@ -1741,6 +1750,9 @@ inline constexpr std::array<String, 451> kStrings_fr = {{
     {"blancGestureDrawHint", u"Faites glisser dans trois directions au plus, ou appuyez sur les touches fléchées."},
     {"blancGestureSave", u"Enregistrer"},
     {"blancDefaultProfileName", u"Profil par défaut"},
+    {"blancPickerTitle", u"Choisir un profil"},
+    {"blancPickerSubtitle", u"Chaque profil possède ses propres onglets, favoris et historique."},
+    {"blancPickerAdd", u"Ajouter un profil"},
     {"blancTheme", u"Thème"},
     {"blancLight", u"Clair"},
     {"blancSystem", u"Système"},
@@ -1826,7 +1838,7 @@ inline constexpr std::array<String, 451> kStrings_fr = {{
     {"blancThemeObsidian", u"Obsidian"},
     {"blancThemeMutedBlues", u"Muted Blues"},
 }};
-inline constexpr std::array<String, 451> kStrings_it = {{
+inline constexpr std::array<String, 454> kStrings_it = {{
     {"blancProfileImportPersonal", u"Personal"},
     {"blancProfileImportFavorites", u"Preferiti"},
     {"blancProfileImportHistory", u"Cronologia"},
@@ -2194,6 +2206,9 @@ inline constexpr std::array<String, 451> kStrings_it = {{
     {"blancGestureDrawHint", u"Trascina in un massimo di tre direzioni o premi i tasti freccia."},
     {"blancGestureSave", u"Salva"},
     {"blancDefaultProfileName", u"Profilo predefinito"},
+    {"blancPickerTitle", u"Scegli un profilo"},
+    {"blancPickerSubtitle", u"Ogni profilo ha le proprie schede, i preferiti e la cronologia."},
+    {"blancPickerAdd", u"Aggiungi profilo"},
     {"blancTheme", u"Tema"},
     {"blancLight", u"Chiaro"},
     {"blancSystem", u"Sistema"},
@@ -2279,7 +2294,7 @@ inline constexpr std::array<String, 451> kStrings_it = {{
     {"blancThemeObsidian", u"Obsidian"},
     {"blancThemeMutedBlues", u"Muted Blues"},
 }};
-inline constexpr std::array<String, 451> kStrings_pt_BR = {{
+inline constexpr std::array<String, 454> kStrings_pt_BR = {{
     {"blancProfileImportPersonal", u"Personal"},
     {"blancProfileImportFavorites", u"Favoritos"},
     {"blancProfileImportHistory", u"Histórico"},
@@ -2647,6 +2662,9 @@ inline constexpr std::array<String, 451> kStrings_pt_BR = {{
     {"blancGestureDrawHint", u"Arraste em até três direções ou pressione as teclas de seta."},
     {"blancGestureSave", u"Salvar"},
     {"blancDefaultProfileName", u"Perfil padrão"},
+    {"blancPickerTitle", u"Escolha um perfil"},
+    {"blancPickerSubtitle", u"Cada perfil tem suas próprias guias, favoritos e histórico."},
+    {"blancPickerAdd", u"Adicionar perfil"},
     {"blancTheme", u"Tema"},
     {"blancLight", u"Claro"},
     {"blancSystem", u"Sistema"},
@@ -2747,9 +2765,21 @@ inline std::span<const String> ForLocale(std::string locale) {
   return kStrings_en;
 }
 
-// Native profile UI uses the same localized default as Settings.
+// Native profile UI uses the same localized strings as Settings.
 inline std::u16string_view DefaultProfileName(const std::string& locale) {
   return ForLocale(locale)[366].value;
+}
+
+inline std::u16string_view PickerTitle(const std::string& locale) {
+  return ForLocale(locale)[367].value;
+}
+
+inline std::u16string_view PickerSubtitle(const std::string& locale) {
+  return ForLocale(locale)[368].value;
+}
+
+inline std::u16string_view PickerAdd(const std::string& locale) {
+  return ForLocale(locale)[369].value;
 }
 
 }  // namespace blanc::settings

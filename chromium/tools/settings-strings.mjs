@@ -473,10 +473,10 @@ ${fallback}
   return kStrings_en;
 }
 
-// Native profile UI uses the same localized default as Settings.
-inline std::u16string_view DefaultProfileName(const std::string& locale) {
-  return ForLocale(locale)[${ALL.findIndex(([name]) => name === 'blancDefaultProfileName')}].value;
-}
+// Native profile UI uses the same localized strings as Settings.
+${Object.keys(profiles).map(name => `inline std::u16string_view ${name.slice('blanc'.length)}(const std::string& locale) {
+  return ForLocale(locale)[${ALL.findIndex(([key]) => key === name)}].value;
+}`).join('\n\n')}
 
 }  // namespace blanc::settings
 

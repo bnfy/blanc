@@ -9,6 +9,30 @@
       "fr": "Profil par défaut",
       "it": "Profilo predefinito",
       "pt-BR": "Perfil padrão"
+    },
+    "blancPickerTitle": {
+      "en": "Choose a profile",
+      "de": "Profil auswählen",
+      "es": "Elige un perfil",
+      "fr": "Choisir un profil",
+      "it": "Scegli un profilo",
+      "pt-BR": "Escolha um perfil"
+    },
+    "blancPickerSubtitle": {
+      "en": "Each profile keeps its own tabs, favorites, and history.",
+      "de": "Jedes Profil hat eigene Tabs, Favoriten und einen eigenen Verlauf.",
+      "es": "Cada perfil tiene sus propias pestañas, favoritos e historial.",
+      "fr": "Chaque profil possède ses propres onglets, favoris et historique.",
+      "it": "Ogni profilo ha le proprie schede, i preferiti e la cronologia.",
+      "pt-BR": "Cada perfil tem suas próprias guias, favoritos e histórico."
+    },
+    "blancPickerAdd": {
+      "en": "Add profile",
+      "de": "Profil hinzufügen",
+      "es": "Añadir perfil",
+      "fr": "Ajouter un profil",
+      "it": "Aggiungi profilo",
+      "pt-BR": "Adicionar perfil"
     }
   },
   "appearance": {
