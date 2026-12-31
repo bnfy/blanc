@@ -21,6 +21,17 @@ hardware stays pending.
 
 ## Current work
 
+- **2026-12-31 — Android: going offline no longer costs the page 56 dp; unreleased.** Starting offline, or
+  going offline later, left empty space for Chrome's hidden toolbar under the "No internet connection"
+  strip, and the page didn't get it back until Blanc was opened again, even once online. Blanc for Android
+  2.1.0 on Google Play has this too. The strip's slide-in changes the hidden bars' height, and when that
+  animation ended on a page at its top, the renderer snapped the bars fully into view though they are
+  locked hidden (`BrowserControlsOffsetManager::ApplySnapHint`); 0140 refuses that. A debug build's first
+  launch also had Chrome's bottom bar: 0102's list isn't cached yet then, and the flag's default was on
+  outside official builds, so release builds never had it. `tests/android/offline-bars.mjs`, in the A5c
+  gate, checks the page's height at both Island positions: first launch offline, back online, offline
+  later, second launch offline, and a long page scrolled back to its top. Android lane: 40 patches,
+  85 files, 235 hunks.
 - **2026-12-29 — Android: a swipe down closes the open Island from anywhere, and Chrome's own bars never
   show; unreleased.** The owner reported both on a Pixel. The panel closed only from a drag that began on
   its address or button row; one from the list now closes it too, once the list is scrolled all the way

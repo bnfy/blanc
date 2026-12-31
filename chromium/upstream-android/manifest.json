@@ -85,6 +85,7 @@
     "content/browser/loader/url_loader_factory_utils.h": "f4c778e83c328b694e484d4f2e72d18403aa5ca441bcdf6a2f1f9782bcd3229b",
     "content/browser/renderer_host/render_frame_host_impl.cc": "c392157e7dd6a0228bb906854d37e27037d90754d30ffe54f4f44d366be5a91b",
     "content/browser/websockets/websocket_connector_impl.cc": "c0835e70e30ca2698c20a32e7197c05013dd58afaab68197d56ba58b6c6d0b74",
-    "content/public/browser/BUILD.gn": "d657518409cf48f6945717130c00343052b1b90760530dbfa9638339babcabfd"
+    "content/public/browser/BUILD.gn": "d657518409cf48f6945717130c00343052b1b90760530dbfa9638339babcabfd",
+    "cc/input/browser_controls_offset_manager.cc": "117b0a34f51ce5678340364ba68b720d4970ff514362ea8d7933e15ef4ce3628"
   }
 }
