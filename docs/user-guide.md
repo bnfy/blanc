@@ -1,145 +1,156 @@
-# Using Blanc
+# Using Blanc 2
 
-This guide describes public **v1.21.0**. `Cmd/Ctrl` means Command on macOS and
-Control on Windows or Linux.
+[Download the beta](https://blanc.day/download#betas) · [Take the animated tour](https://blanc.day/whats-new/2.0) · [See all shortcuts](https://blanc.day/features/command-palette) · [Get support](https://blanc.day/support)
 
-## Install and get started
+This guide covers **Blanc Beta on Mac, Windows and Linux**. If you already have Blanc 1, you can keep using it. The beta installs as a separate app with its own data.
 
-Download the artifact for your operating system and processor from the
-[official release](https://github.com/bnfy/blanc/releases/tag/v1.21.0).
-On macOS, open the DMG and copy Blanc to Applications. On Windows, run the
-installer. On Linux, make the AppImage executable and launch it.
+**Jump to** [Import](#bring-your-tabs) · [Organize](#organize-your-tabs) · [Glance and Split View](#compare-two-pages) · [Start Page](#make-the-start-page-yours) · [Extensions](#extensions) · [Privacy](#private-tabs) · [Sync](#sync-two-computers) · [Help](#updates-and-help)
 
-Review the first-run choices before continuing, including search suggestions
-and usage measurement. Open `/settings` later to change preferences. General
-settings also offer **Make default…** and **Show welcome tour**.
+## Install the beta
 
-## Browse and switch tabs
+| Computer | What to do |
+| --- | --- |
+| [Mac](https://blanc.day/download#beta) | On an Apple silicon Mac with macOS 13 or later, open the disk image and drag Blanc Beta into Applications. On Intel, use [Blanc 1](https://blanc.day/download#legacy). |
+| [Windows](https://blanc.day/download#beta-windows) | Download and run the setup program for x64 PCs. The beta has been tested on Windows 11. |
+| [Linux](https://blanc.day/download#beta-linux) | Choose the package for your processor. Install the `.deb` on Debian or Ubuntu, or the `.rpm` on Fedora, with your package manager. Both formats support x64 and arm64. |
 
-Press `Cmd/Ctrl+L`, enter an address or search, and press Enter. The Island
-panel also finds open tabs, favorites, history, and named groups. Use the
-arrow keys to choose a result. Escape closes the panel.
+On Mac, the beta keeps its own passkeys. If you use Touch ID with Blanc 1, keep another way to sign in while you set up the beta.
 
-Click a tab dot to switch tabs, or open the panel for the complete list.
-`Cmd/Ctrl+T` opens a regular tab; `Cmd/Ctrl+W` closes the current tab.
-`Cmd/Ctrl+Shift+T` reopens an eligible recently closed tab. Reopening may
-reload the page; private tabs are excluded from this history.
+## Meet the Island
 
-Type `/` in the address field to discover commands. Useful starting points
-are `/find`, `/favorites`, `/history`, `/downloads`, and `/settings`.
-Open **Help → Keyboard Shortcuts → Show All Shortcuts…** for the shortcut list.
-General settings let you choose Island or Vertical tabs.
+The floating bar at the top of the window is the **Island**. Click the address or press **⌘L** on Mac or **Ctrl+L** on Windows and Linux. Type a page title to find an open tab, a Favorite or a history entry. Choose a result with the arrow keys and press Enter. Press Esc to return to the page.
 
-## Keep tabs organized
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="../site/public/press/blanc-2/blanc-2-island-open-dark.svg">
+    <img width="450" src="../site/public/press/blanc-2/blanc-2-island-open-light.svg" alt="Example Island with pinned sites across the top, Recently closed, and two groups of tabs. New tab and Private are at the bottom.">
+  </picture>
+</p>
 
-Use `/group <name>` or a tab row's group picker to explicitly organize tabs
-into named groups. `/ungroup` removes the current tab from its group;
-`/close-group` closes its group. `/pin` changes the current tab's pinned state.
+**Try a command.** Open a site you visit often. Focus the address, type `/pin` and press Enter. Open the Island again to see its tile or find it at the top of its group. Repeat the command to unpin it. Type just `/` to browse available commands.
 
-Under General, **Quiet inactive tabs** controls when eligible background tabs
-can free renderer memory. Choose Off, 30 minutes, 1 hour, or 6 hours. A quiet
-tab reloads when revisited; exact live page state is not guaranteed. Tabs with
-protected activity or uncertain eligibility remain awake.
+| Action | Mac | Windows and Linux |
+| --- | --- | --- |
+| Open the Island | ⌘L | Ctrl+L |
+| New tab | ⌘T | Ctrl+T |
+| Close tab | ⌘W | Ctrl+W |
+| Reopen last closed tab | ⇧⌘T | Ctrl+Shift+T |
+| New private tab | ⇧⌘N | Ctrl+Shift+N |
+| Switch between recent tabs | Control+Tab | Ctrl+Tab |
+| Toggle vertical tabs | ⌥⌘V | Ctrl+Alt+V |
+| Open or close Glance | ⇧⌘G | Ctrl+Shift+G |
+| Find on the page | ⌘F | Ctrl+F |
+| Show keyboard shortcuts | ⌘/ | Ctrl+/ |
 
-Blanc Spaces are an optional Patron feature, available through
-`/space` (the older `/workspace` still works). Creating one requires an active
-subscription. Existing spaces can still be renamed or removed after a
-subscription lapses.
+On Mac, ⌘ means Command, ⇧ means Shift and ⌥ means Option.
 
-## Favorites, imports, history, and downloads
+## Bring your tabs
 
-Use the heart control or `/save` to save the current page. In `/favorites`,
-choose **Look for other browsers**, select a detected profile, and use
-**Import from browser**, or choose **Import HTML…** for a bookmarks file.
+### From Blanc 1 on Mac
 
-Open `/history` to find previously visited pages, and `/downloads` to see
-download records. `/clear` clears browsing history. To remove cookies and
-cached site data, use **Clear cookies, cache & site data** in Settings;
-clearing this data signs you out of sites.
+Quit Blanc 1. In Blanc Beta, open **Settings** and select **About** at the bottom of the sidebar. Find **Bring your data from the released Blanc app** and choose **Import**. This copies data from Blanc 1.40 or later on the same Mac, including Favorites, history, Spaces and open tabs. Review the results for anything that couldn’t be copied. You may need to sign in to some sites again.
 
-### Bring tabs from another browser
+The Windows and Linux betas don’t offer this profile import. To bring over open tabs from a supported browser, use the steps below.
 
-Two complementary entry paths are available. **Bring Your Tabs** starts
-inside Blanc and reads a selected Chromium profile's saved session on the
-device. It is the main migration and organization experience: users can select
-tabs, preserve eligible source groups and pins, and edit Named Groups before
-applying the import transactionally. Open it with `/bring-tabs`, the start-page
-**Bring Your Tabs** link, or onboarding's
-**Bring your open tabs…** action. It adds the selected tabs to that window;
-it does not change the source browser or add Favorites.
+### From another browser
 
-The **one-time handoff** starts in ChatGPT or a Firefox/Safari toolbar. It copies
-the live metadata from one current source window without reading browser profile
-files, lets the user select up to 100 eligible tabs, and then shows a simpler
-authoritative review at `blanc://tab-handoff/` before adding the tabs to the
-current window. It reuses Bring Your Tabs' transactional quiet-tab batch
-creation, so only the source-active tab wakes initially.
+1. Type `/bring-tabs` in the Island and press Enter.
+2. Choose a browser and profile on this computer. Blanc can read saved sessions from Chrome, Edge, Brave, Chromium and Vivaldi.
+3. Select the tabs you want, organize them into groups and review the selection before opening it.
 
-The handoff transfers only URL, title, order, and active-tab status. Private
-tabs, browser-internal pages, cookies, logins, page contents, history, form
-state, back stacks, groups, pins, and favicons do not transfer on this path.
-Canceling a claimed handoff discards it; repeat the source-browser flow to try
-again.
+**Missing your latest tabs?** Quit the other browser so it can finish saving its session, then try again. What Blanc can recover depends on what that browser saved.
 
-Opening one import screen in place of the other cancels the previous review.
-For a canceled handoff, create a new link from the source browser; for a canceled
-local migration, select the browser profile again.
+**Switching from Arc?** Choose Arc in Bring Your Tabs and select the Spaces you want. On Linux you’ll need the Arc sidebar file from a Mac or Windows PC. [See the Arc walkthrough](https://blanc.day/arc-alternative).
 
-## Private browsing, blocking, and permissions
+**Have a one-time import link?** [Open it in Blanc 1](https://blanc.day/import-tabs). The Blanc 2 beta uses the saved-session flow above.
 
-Use `/private` or `Cmd/Ctrl+Shift+N` to open a private tab. Private tabs use
-temporary browsing storage and are excluded from history, saved sessions,
-sync, and Recently Closed. Files you download remain on disk. Private browsing
-does not hide your network activity from sites or your network provider.
+## Organize your tabs
 
-The Island's blocker count reports blocked requests. `/allow-ads` creates
-an exception for the current site; manage exceptions in Settings. Blocking
-uses the reviewed lists bundled with the installed release. If blocking
-cannot start, the start page offers Retry or an explicit choice to continue
-without it.
+| If you want to… | Use | Try this |
+| --- | --- | --- |
+| Keep a page within reach | **Pin** | Run `/pin`. A grouped pin stays at the top of its group. Ungrouped pins sit below the address bar. |
+| Keep related pages together | **Tab group** | Run `/group Trip` on each page. The first command creates the group. Run `/ungroup` to take one tab out. |
+| Switch an entire set of tabs | **Space** | Run `/space Weekend`. Choose **This window** to keep your current tabs or **Empty** to start fresh, then **Create space**. |
+| Sign in to one site with two accounts | **Profile** | Open `/settings`, choose **Profiles** in the sidebar, click the **Profiles** row, then **Add**. Name the profile and choose **Done**. |
 
-Respond to site permission prompts according to what you want that site to
-access. Review remembered decisions under **Site permissions** in Settings.
-Do not assume granting a permission once grants every site access.
+Type `/space` to see your Spaces, or `/space Weekend` to return to that one. **Spaces in the same profile share site sign-ins.** A different profile opens its own window with separate sign-ins, Favorites and history. Anyone using your computer account can open the profile picker.
 
-When a site asks to share your screen, Blanc opens a centered confirmation
-before capture begins. Choose a screen or window, decide whether to include
-computer audio, and use the Island's **Stop sharing** control to end an active
-share even when its tab is in the background. Linux may open its system sharing
-chooser after Blanc's confirmation. Direct and legacy desktop-capture requests
-remain denied.
+For a list that stays visible, turn on [vertical tabs](https://blanc.day/features/vertical-tabs). Drag a tab or a group heading to move it.
 
-## Profiles and sync
+### Save a page or find it again
 
-In Settings, name a profile and choose **Create profile window**. Named
-profiles separate cookies, site data, favorites, history, download metadata,
-and remembered permissions. Device preferences and Patron remain shared.
-Profile Sync is limited to Personal.
+- **Favorites** — Click the heart on a regular page. To file it directly, try `/save Travel > Hotels`. Open `/favorites` to find it later.
+- **Recently closed** — Expand **Recently closed** in the Island to pick a page. The section appears when there are entries. Use `/reopen` for the newest one.
+- **History and Tab Archive** — Use `/history` for visits or `/archive` for tabs Blanc archived. To find a file you downloaded, open `/downloads`.
 
-To enable sync for Personal, enter a sync name and passphrase in Settings
-and choose **Turn on sync**. Use the same credentials on your other device.
-Keep the passphrase safe: it cannot be recovered. **Sync now** requests a
-sync; sharing open tabs has its own checkbox. **Turn off sync** also offers
-an option to delete synced data. Sync does not include private tabs or every
-device preference.
+### Free up memory
 
-## Customize the start page
+Run `/sleep` to unload eligible background tabs in this window. They keep their place and reload when selected. Blanc skips pinned tabs, tabs playing audio and pages where it detects unsaved edits. Save your work before relying on a reload.
 
-General settings offer Ledger, Billboard, Shelf, and Tally layouts. Every
-start-page footer opens Mahjong in its own managed tab. Mahjong includes eight
-layouts, a Daily board, device-local records and
-streaks, unfinished-game resumption across tabs, and undoable Shuffle.
+By default, eligible tabs go quiet after an hour of inactivity. On **Mac**, open **Settings → Performance → Advanced → Quiet Tabs** to change the delay or turn it off. **Windows and Linux** use Chromium’s standard Performance settings. [How Quiet Tabs work](https://blanc.day/features/quiet-tabs).
+
+## Compare two pages
+
+**Glance** floats a reference over your current page. **Split View** gives both pages their own space.
+
+1. Right-click a link and choose **Open Link in Glance**. For a page already open in this window, type `/glance` and pick its tab.
+2. Drag the card by its header. Drag an edge or corner to resize it. Closing the card leaves its tab open.
+3. To keep two unpinned tabs side by side, choose **Keep as split** in the card. You can also right-click a tab in the Island, choose **Split with**, then pick the other tab.
+4. Drag the divider to adjust the widths. To separate the pages again, right-click a tab in the pair and choose **Remove from Split View**.
+
+[Try the interactive Glance demo](https://blanc.day/features/glance).
+
+## Make the Start Page yours
+
+Open a new tab and click the **pencil** in the lower-right corner.
+
+- **Wallpaper** — Choose **Kickturn** and try **Auto** for daylight and night scenes. Choose **Your image** to use a local photo.
+- **Clock** — Open **Font & color** to choose a face, weight, color and Glass or Solid finish.
+- **Shortcuts** — Click the pin on a shortcut to keep it beneath the clock. Blanc fills the remaining spots with frequently visited sites.
+
+In **Extras** at the bottom left, click the paintbrush for Blanc Canvas or the dragon tile for Mahjong. [Explore Start Page options](https://blanc.day/features/start-page).
+
+## Extensions
+
+Click the **puzzle piece** in the Island. Choose **Discover** to search the Chrome Web Store. Review the access an extension requests before installing it. Return to **Installed** to turn it off or change which sites it can read.
+
+## Site controls
+
+Click the **shield** in the Island to see the number of requests Blanc Blocker has blocked on this page. Blocking is on by default.
+
+If a page breaks, save any work first. Turn off **Ad & tracker blocking** for that site and the page reloads. Return to the shield to switch it back on. A site exception also applies in private tabs in that profile. If the switch is missing, open **Blocking settings** and check **Block ads & trackers**.
+
+For a camera, microphone or location request, check which site is asking before you allow access. To see which tabs are using your camera or microphone, click the camera or microphone indicator in the Island. If you’re sharing your screen through Blanc, click the sharing indicator and choose **Stop sharing**.
+
+## Private tabs
+
+Choose **Private** at the bottom of the open Island or type `/private`. You can keep regular and private tabs in the same window.
+
+Private tabs stay out of history, session restore, Recently closed and Sync. They share temporary site data within a profile. **Quit Blanc to end the private session**, even if you’ve closed every private tab. Files you download remain on disk. Websites and your network provider can still see network activity.
+
+[More about private tabs](https://blanc.day/features/private-tabs) · [Privacy and security](https://blanc.day/trust)
+
+## Sync two computers
+
+**Sync is optional and still being tested in the desktop beta.** Keep a separate copy of important data. If you depend on pairing with an iPhone or iPad, keep using Blanc 1 on your computer for now.
+
+1. In a regular window of your default profile, run `/sync`. On the first computer choose **Turn on Sync**, or skip this step if it’s connected.
+2. Choose **Add device** on the connected computer. The code lasts ten minutes.
+3. On the other computer, open **Settings → Sync → Add this device with a code**. Enter the code and choose **Connect**.
+4. To share open tabs, enable **Open tabs — From this device** under **What syncs** on each computer you want to share from.
+
+Open the Island and choose **Other devices** to find a shared page. This control stays hidden when there’s nothing to show. To send one page, type `/send Laptop` on a regular web page, replacing `Laptop` with the paired computer’s name.
+
+Favorites and eligible settings can sync. Sharing Spaces and groups is a separate choice. Cookies and site sign-ins stay local, so a page opened on another computer may ask you to sign in again. [Choose what to share](https://blanc.day/features/sync).
 
 ## Updates and help
 
-Installed builds check for updates. Use **Check for Updates…** in the app
-menu to check manually, and follow the offered restart action when an update
-is ready. Development runs do not auto-update.
+- **Mac** — Choose **Check for Updates** from the app menu.
+- **Windows** — Open **Settings → About Blanc Beta** to check for updates.
+- **Linux** — The standard package installation adds Blanc’s repository. Use your system updater, APT or DNF, then restart Blanc when prompted.
 
-For help, contact support@blanc.day with your version, operating
-system, and reproduction steps. Settings offers **Export diagnostics…**;
-review a diagnostic file before sharing it. Report suspected vulnerabilities
-through [SECURITY.md](../SECURITY.md), rather than a public bug report.
+**Netflix or Spotify won’t play?** Some streaming services require protected playback. On an Apple silicon Mac or x64 Windows PC, [install Blanc Player](https://blanc.day/player) and sign in to the service there. Linux has no Blanc Player build.
 
-The [source evidence record](user-guide-evidence.md) identifies the release
-files behind this guide.
+For other issues, [contact support](https://blanc.day/support) with your version, operating system and the steps that led to the problem. [Report security issues privately](../SECURITY.md).
+
+[Which builds does this guide cover?](user-guide-evidence.md) · [Back to the README](../README.md)
