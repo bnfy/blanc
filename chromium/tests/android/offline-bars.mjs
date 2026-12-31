@@ -80,20 +80,21 @@ function boundsOf(nodes, mark) {
   return m ? {left: Number(m[1]), top: Number(m[2]), right: Number(m[3]), bottom: Number(m[4])} : null;
 }
 
-// The open Island (its address field) hangs below the strip as well.
+// The open Island hangs below the strip as well. At the top its buttons are its first row.
 async function openPanel(geometry, shot) {
   const {strip} = views(), pill = boundsOf(screenNodes(), ':id/blanc_island_pill"');
   if (!strip || !pill) return {problems: [`no ${strip ? 'Island' : 'strip'} on screen`]};
   adb('shell', 'input', 'tap', String((pill.left + pill.right) / 2), String((pill.top + pill.bottom) / 2));
   await pause(1500);
   fs.writeFileSync(shot, execFileSync('adb', ['exec-out', 'screencap', '-p'], {maxBuffer: 64 << 20}));
-  const field = boundsOf(screenNodes(), 'class="android.widget.EditText"');
+  const nodes = screenNodes(), field = boundsOf(nodes, 'class="android.widget.EditText"');
+  const first = field && boundsOf(nodes, 'content-desc="New tab"');
   adb('shell', 'input', 'keyevent', 'BACK');
   await pause(700);
   if (boundsOf(screenNodes(), 'class="android.widget.EditText"')) adb('shell', 'input', 'keyevent', 'BACK');
   const clear = geometry.statusBar + strip;
-  return {seen: {strip, field}, problems: !field ? ["the panel didn't open"]
-    : field.top < clear ? [`the open panel (${field.top}) covers the strip (to ${clear})`] : []};
+  return {seen: {strip, field, first}, problems: !first ? ["the panel didn't open"]
+    : first.top < clear ? [`the open panel (${first.top}) covers the strip (to ${clear})`] : []};
 }
 
 function network(on) {
