@@ -21,6 +21,19 @@ hardware stays pending.
 
 ## Current work
 
+- **2027-01-01 — The closed Island's icons open their own tab menu, and it can move a tab into a group;
+  unreleased.** The owner couldn't right-click an open tab or pinned tile in the Island and send it to an
+  existing group. The closed Island always opened the current tab's menu, whichever icon was clicked, and
+  opened none at all while the current tab was in a folded group, because the menu looked for the tab's row
+  in the panel. An icon or tile now names its own tab, and a tab with no row there (a folded group, a
+  split's second pane) gets its menu too. New Group… and Ungroup Tab became Move to Group, as in Electron
+  Blanc: the window's groups with the current one checked, Remove from Group, and New Group…. Native's
+  `canGroup` is false for any pinned tab although native moves one into a group and keeps its pin, so
+  joining an existing group needs only `canMove`; New Group… still follows `canGroup`, and stays off for
+  pins. Private tabs and tabs that are recording, playing sound or holding a pop-up can't be moved, as
+  before. Checked on the real Island documents in `tools/launch-controls.test.mjs`, in light and dark.
+  `tests/native-tab-menu-groups.mjs` (an open icon, a pinned tile, a folded group's tab) is written and has
+  not run on a built prototype yet.
 - **2027-01-01 — The link rules test follows the first profile's new name (V43).** f0987ed32 shows the
   automatic first profile as Default profile, and Settings' link rules with it. F60-2 still expected
   "open in Personal", which failed the Mac, Windows and Linux nights of January 1 on that one case. V43
