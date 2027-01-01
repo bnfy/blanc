@@ -7256,7 +7256,6 @@ std::optional<base::DictValue> MatchingLinkRoute(const GURL& url, const std::set
   return std::nullopt;
 }
 std::string RouteProfileName(ProfileAttributesEntry* entry) {
-  if (entry->GetPath().BaseName().AsUTF8Unsafe() == "Default" && entry->IsUsingDefaultName()) return "Personal";
   return base::UTF16ToUTF8(entry->GetLocalProfileName());
 }
 base::DictValue LinkRouteSettings(Profile* profile) {

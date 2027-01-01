@@ -1076,6 +1076,75 @@
       "checksumsSigstoreSha256": "e7a9eb7e3571254de145f0f4dc3716d139e28d1ebc1f680b1622d566008dccbb",
       "publishedAt": "2026-12-28T16:00:22Z",
       "note": "The Blanc 2 look across the browser with Blanc as the default theme, the private Start Page, profile photos, Opera and packaged-browser imports, the Sync settings, Favorites folders and recovery code changes, narrower protected-media notices and no Google lookup when a page fails; the same source as Windows 992. From night 20261228-0400 (637 suite cases on x64 and on arm64). Native checks on the night's prototypes, x64 then arm64: imports 52311802183 and 52311808286 (counted as failed only because native-import-installed needs real installed browsers), Sync 52311813372 and 52311818569, look and notices 52311823234 and 52311828861 (native-island-backdrop read the seam before the artwork had loaded; with the wait added in f229ebe79 it passed, 52314384242 and 52314389867). The VM hand check moved the public 982 to 994 through Restart to update."
+    },
+    {
+      "build": 996,
+      "version": "161.0.8219.996",
+      "date": "2026-12-29",
+      "sourceCommit": "b4a3a80229ee26ca1246a8122ee82b5b3a54afb1",
+      "proofOnly": true,
+      "purpose": "proof",
+      "candidates": {
+        "x64": {
+          "id": "linux-x64-55cae7d617372a85",
+          "tarSha256": "fc261d8e9b97ee7236de9d9475e5ea0de499c203df50036f806e0117c4a344b7"
+        },
+        "arm64": {
+          "id": "linux-arm64-e7b42ead0114d6a3",
+          "tarSha256": "44c621eb1c9408d5d3edc02c30426252c0d889433e72349a868aaaaf2b57309a"
+        }
+      },
+      "packages": {
+        "blanc-beta-161.0.8219.996-1.aarch64.rpm": "b1d1986f0df2d476061a23528fb0404ba7e5562a0b2acef5468875d2cd4ca54e",
+        "blanc-beta-161.0.8219.996-1.x86_64.rpm": "5a3a0cd8073ab2091130b350c818ed83626ae23a93b299e36b5e3afa0f4ca614",
+        "blanc-beta_161.0.8219.996-1_amd64.deb": "b9205b2efd6e076dc4163ca9192eab11fc0812904c3dde295f617a10cc52a481",
+        "blanc-beta_161.0.8219.996-1_arm64.deb": "7d7f40d85978ab121ff94fa68d9a7dcb0b728040d4730efabf94d8a22d1d19b1"
+      },
+      "buildCheckRuns": {
+        "x64": 52455837653,
+        "arm64": 52456210722
+      },
+      "note": "Proof-only N-1 for 997's update proof; never published."
+    },
+    {
+      "build": 997,
+      "version": "161.0.8219.997",
+      "tag": "chromium-beta-linux-161.0.8219.997",
+      "date": "2026-12-29",
+      "sourceCommit": "b4a3a80229ee26ca1246a8122ee82b5b3a54afb1",
+      "chromiumVersion": "161.0.8219.4",
+      "candidates": {
+        "x64": {
+          "id": "linux-x64-54cfd19cb7db65cb",
+          "tarSha256": "7ea49fb2c3d1ae3c0ab307a47e8a9aa16602ac09a1fcbbecf0c7ae50a6c24f93"
+        },
+        "arm64": {
+          "id": "linux-arm64-276c893ced24c2db",
+          "tarSha256": "2e469d2bd5992c26a1435a81dd8e196192df94472f9be218cc8744f9b0696213"
+        }
+      },
+      "packages": {
+        "blanc-beta-161.0.8219.997-1.aarch64.rpm": "61407ea5a58456415439c2ab428da1ed53e4275d7d6f17dd8a222b99d494b2d5",
+        "blanc-beta-161.0.8219.997-1.x86_64.rpm": "56ce8a625bc6c19e4caba092e1f442e63846864846ca82b3ae2fa7a94b11be30",
+        "blanc-beta_161.0.8219.997-1_amd64.deb": "bc8120bc7bc293694eee283811b41f2a6a7e7011c31e141c75009ecc67fe770c",
+        "blanc-beta_161.0.8219.997-1_arm64.deb": "66e2af8c9769f893beb88971c62ee3bc412001b2bb81ed69fed0141b59523159"
+      },
+      "tarballs": {
+        "blanc-beta-161.0.8219.997-linux-x64.tar.gz": "e54be38b71b4e0792267f787b7c8f044f5ffe2eaca602f9927bdf04892f92939",
+        "blanc-beta-161.0.8219.997-linux-arm64.tar.gz": "f9fe34fec107a733b0a082be080bb4b5a3bfe6284aef68cd375f02d5c2abd251"
+      },
+      "buildCheckRuns": {
+        "x64": 52456570678,
+        "arm64": 52456984754
+      },
+      "repositoryGeneration": 997,
+      "repositoryDigest": "9cc44d2083a1f1dffc66e8d03401149d5e8da8a11aa39bbe62ed46c0a7bb9c32",
+      "updateProofRun": 52530438493,
+      "repoLifecycleRun": 52531159687,
+      "verifyPublicRun": 52536281523,
+      "checksumsSigstoreSha256": "d590f5706447607ebc969128121f602e30ce3537c9d10f0901bd587a16e24c1f",
+      "publishedAt": "2026-12-29T14:00:02Z",
+      "note": "The Sunrise 2 icon on a white tile, Ping back in the Start Page's small Blancmail button, and a blocker that misses its start tried again instead of leaving every page blocked; the same source as Windows 995. From night 20261228-1615 (637 suite cases on x64 and on arm64, none rerun). Native checks on the night's prototypes, x64 then arm64: 52419551268 and 52419555162 (native-blocker-slow-start 13 of 13 and native-blancmail-crowded on each, its pictures looked at, light theme only). The VM hand check moved the public 994 to 997 through Restart to update."
     }
   ]
 }

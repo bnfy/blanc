@@ -13,6 +13,18 @@ test('the committed header is the generated one', () => {
   assert.equal(fs.readFileSync(path.join(root, 'blanc/common/settings_strings.h'), 'utf8'), generate());
 });
 
+test('the native profile label resolves in every language and Sync uses the setup heading', () => {
+  const header = generate();
+  const index = Number(header.match(/ForLocale\(locale\)\[(\d+)\]\.value/)[1]);
+  const {profiles} = JSON.parse(fs.readFileSync(path.join(root, 'blanc/settings-strings.json'), 'utf8'));
+  for (const [code, label] of Object.entries(profiles.blancDefaultProfileName)) {
+    const table = header.split(`kStrings_${code.replace('-', '_')} = {{`)[1].split('}};')[0].trim().split('\n');
+    assert.equal(table[index].trim(), `{"blancDefaultProfileName", u"${label}"},`, code);
+  }
+  assert.match(header, /"blancDefaultProfileName", u"Default profile"/);
+  assert.match(header, /"blancSyncOffTitle", u"Set up Sync"/);
+});
+
 test('the Settings catalog ref resolves to its recorded commit', () => {
   const {ref, commit} = JSON.parse(fs.readFileSync(path.join(root, 'blanc/settings-strings.json'), 'utf8'));
   assert.match(commit, /^[0-9a-f]{40}$/);

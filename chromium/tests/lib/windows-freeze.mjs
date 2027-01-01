@@ -21,7 +21,8 @@ public static class BlancFreeze {
   [DllImport("ntdll.dll")] public static extern int NtResumeProcess(IntPtr handle);
 }
 "@
-[System.Diagnostics.Process]::EnterDebugMode()
+# Only an administrator has this; a person's own browser doesn't need it.
+try { [System.Diagnostics.Process]::EnterDebugMode() } catch { }
 $held = @{}; $refused = @{}
 $until = (Get-Date).AddMinutes(5)
 try {

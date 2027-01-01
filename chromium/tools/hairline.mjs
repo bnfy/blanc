@@ -44,6 +44,30 @@ export function mapIconNames(map = loadMap()) {
   return [...new Set(names)].sort();
 }
 
+const round2 = n => String(Math.round(n * 100) / 100);
+
+// A drawing the map scales about its box's center and moves, so it fills the
+// box like its neighbors (`optical` on an android drawable or a markup entry, with its reason).
+// The coordinates move, not the stroke, so the line keeps the map's weight.
+// Only absolute M, L, C, A and Z, as Hairline draws its paths.
+export function optical(d, {scale, dy = 0}, grid) {
+  const c = grid / 2, x = v => round2(c + (v - c) * scale), y = v => round2(c + (v - c) * scale + dy);
+  return [...d.matchAll(/([A-Za-z])([^A-Za-z]*)/g)].map(([, op, args]) => {
+    if (!'MLCAZ'.includes(op)) throw Error(`can't scale path data with ${op}: ${d.slice(0, 60)}…`);
+    const n = (args.match(/-?\d*\.?\d+/g) ?? []).map(Number);
+    if (op === 'Z') return 'Z';
+    if (op === 'A') {
+      const out = [];
+      for (let i = 0; i < n.length; i += 7)
+        out.push(round2(n[i] * scale), round2(n[i + 1] * scale), n[i + 2], n[i + 3], n[i + 4], x(n[i + 5]), y(n[i + 6]));
+      return `A${out.join(' ')}`;
+    }
+    const out = [];
+    for (let i = 0; i < n.length; i += 2) out.push(x(n[i]), y(n[i + 1]));
+    return `${op}${out.join(' ')}`;
+  }).join(' ');
+}
+
 // A drawing's markup is collapsed between tags, so a source's formatting
 // (one shape per line in HTML, one string in a script) doesn't matter.
 export const normalize = markup => markup.replace(/>\s+</g, '><').trim();
@@ -93,23 +117,43 @@ function lookup(map) {
   return byMarkup;
 }
 
+// An entry's drawing, moved and scaled on its box when the entry says so.
+function adjustedDrawing(entry, icons) {
+  const grid = entry.grid ?? 16;
+  const inner = drawing(entry.icon, {grid, variant: entry.variant, icons});
+  if (!entry.optical) return inner;
+  if (/<(mask|g|circle|rect)\b/.test(inner)) throw Error(`${entry.icon}: optical needs a drawing of paths only`);
+  return inner.replace(/\bd="([^"]*)"/g, (_, d) => `d="${optical(d, entry.optical, grid)}"`);
+}
+
 // Replaces every mapped <svg> in a file's text, in HTML or inside a script's
 // string (where its quotes may be escaped). Returns the new text, the map
 // entries it used and every <svg> it left as it was.
 export function swapIcons(text, {map = loadMap(), icons = loadIcons()} = {}) {
   const byMarkup = lookup(map);
+  const byPlain = new Map(map.markup.filter(entry => entry.optical).map(entry =>
+    [normalize(drawing(entry.icon, {grid: entry.grid ?? 16, variant: entry.variant, icons})), entry]));
   const used = new Set();
   const left = [];
   const out = text.replace(/<svg\b([^>]*)>([\s\S]*?)<\/svg>/g, (whole, rawAttrs, rawInner) => {
     const escaped = whole.includes('\\"');
     const unescape = s => (escaped ? s.replaceAll('\\"', '"') : s);
     // Already Hairline: swapped earlier, or drawn by a generator's own edit.
-    if (/\bdata-hl="/.test(unescape(rawAttrs))) return whole;
+    if (/\bdata-hl="/.test(unescape(rawAttrs))) {
+      // An entry's optical adjustment applies to a drawing swapped before it
+      // was added, and is a no-op once applied.
+      const plain = byPlain.get(normalize(unescape(rawInner)));
+      if (!plain) return whole;
+      const adjusted = adjustedDrawing(plain, icons);
+      const svg = unescape(whole).replace(/>[\s\S]*<\/svg>$/, `>${adjusted}</svg>`);
+      used.add(plain);
+      return escaped ? svg.replaceAll('"', '\\"') : svg;
+    }
     const entry = byMarkup.get(normalize(unescape(rawInner)));
     if (!entry) { left.push(unescape(whole)); return whole; }
     used.add(entry);
     const grid = entry.grid ?? 16;
-    const inner = drawing(entry.icon, {grid, variant: entry.variant, icons});
+    const inner = adjustedDrawing(entry, icons);
     let attrs = unescape(rawAttrs).replace(/\s*\bdata-hl="[^"]*"/, '');
     // A box that isn't square (a drag handle) keeps its proportions.
     const box = attrs.match(/\bviewBox="([^"]*)"/)?.[1].split(/\s+/).map(Number);
@@ -633,6 +677,8 @@ export function check(map = loadMap(), icons = loadIcons()) {
   if (extra.length) throw Error(`Hairline icons vendored but unused: ${extra.join(', ')}; run --vendor`);
   for (const entry of map.markup) {
     if (!entry.what || !entry.icon || !entry.from?.length) throw Error(`hairline-map.json entry needs what, icon and from: ${JSON.stringify(entry)}`);
+    if (entry.optical && (!(entry.optical.scale > 0) || typeof (entry.optical.dy ?? 0) !== 'number' || !entry.optical.why))
+      throw Error(`hairline-map.json markup ${entry.icon}.optical needs a scale above 0, a numeric dy and why`);
     if (entry.grid && !(String(entry.grid) in map.weight)) throw Error(`${entry.icon}: no weight for grid ${entry.grid}`);
   }
   for (const [served, spec] of Object.entries(map.files ?? {}))

@@ -744,4 +744,14 @@ export const DIVERGENCES = new Map([
       .all((actions) => actions.filter((action) => action.checkVisibility()).length);
     assert.equal(shown, 0);
   }}],
+  // V43 (2026-12-31, patch 0176): the automatic first profile shows as Default
+  // profile, not Personal. The saved rule still points at the same profile.
+  ['the rule is saved for the routed site pointing at Personal', {divergence: 'V43', async run() {
+    const routes = await this.waitFor(() => this.native('linkRoutes'),
+      (stored) => stored.length === 1 && stored[0].destination.profileId === 'default', 'saved rule');
+    assert.deepEqual(routes[0].match, {kind: 'domain', value: 'insecure.test'});
+    assert.deepEqual({...routes[0].destination}, {profileId: 'default', spaceId: null, private: false});
+    const [row] = (await this.call('settingsLinkRoutes', 'state')).rows;
+    assert.equal(row.label, 'Links to insecure.test open in Default profile');
+  }}],
 ]);

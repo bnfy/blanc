@@ -14,7 +14,7 @@ struct String {
   std::string_view name;
   std::u16string_view value;
 };
-inline constexpr std::array<String, 450> kStrings_en = {{
+inline constexpr std::array<String, 454> kStrings_en = {{
     {"blancProfileImportPersonal", u"Personal"},
     {"blancProfileImportFavorites", u"Favorites"},
     {"blancProfileImportHistory", u"History"},
@@ -229,7 +229,7 @@ inline constexpr std::array<String, 450> kStrings_en = {{
     {"blancLanguageRelaunch", u"Relaunch to apply"},
     {"blancUpdatesCheck", u"Check for Updates…"},
     {"blancSyncTitle", u"Sync"},
-    {"blancSyncOffTitle", u"Sync your Blanc"},
+    {"blancSyncOffTitle", u"Set up Sync"},
     {"blancSyncTurnOn", u"Turn on Sync"},
     {"blancSyncAddCode", u"Add this device with a code"},
     {"blancSyncOtherWays", u"Other ways"},
@@ -301,7 +301,7 @@ inline constexpr std::array<String, 450> kStrings_en = {{
     {"blancSyncPairingAddThisFirstMac", u"Add this Mac with a code first"},
     {"blancSyncNotReady", u"Sync is on, but couldn’t reach the server yet. Blanc will keep trying."},
     {"blancSyncMakingCode", u"Making a code…"},
-    {"blancSyncScanIphone", u"On your iPhone, open Blanc and choose Pair with your Blanc. Point it at this code."},
+    {"blancSyncScanIphone", u"On your iPhone, open Blanc and choose Pair with desktop Blanc. Point it at this code."},
     {"blancSyncOrType", u"Or type it in Settings → Sync:"},
     {"blancSyncExpiresIn", u"Expires in {time}"},
     {"blancSyncPairExpired", u"That code expired. Make a new one when you’re ready."},
@@ -381,6 +381,10 @@ inline constexpr std::array<String, 450> kStrings_en = {{
     {"blancGesturePadPrompt", u"Draw here"},
     {"blancGestureDrawHint", u"Drag in up to three directions, or press the arrow keys."},
     {"blancGestureSave", u"Save"},
+    {"blancDefaultProfileName", u"Default profile"},
+    {"blancPickerTitle", u"Choose a profile"},
+    {"blancPickerSubtitle", u"Each profile keeps its own tabs, favorites, and history."},
+    {"blancPickerAdd", u"Add profile"},
     {"blancTheme", u"Theme"},
     {"blancLight", u"Light"},
     {"blancSystem", u"System"},
@@ -466,7 +470,7 @@ inline constexpr std::array<String, 450> kStrings_en = {{
     {"blancThemeObsidian", u"Obsidian"},
     {"blancThemeMutedBlues", u"Muted Blues"},
 }};
-inline constexpr std::array<String, 450> kStrings_de = {{
+inline constexpr std::array<String, 454> kStrings_de = {{
     {"blancProfileImportPersonal", u"Personal"},
     {"blancProfileImportFavorites", u"Favoriten"},
     {"blancProfileImportHistory", u"Verlauf"},
@@ -681,7 +685,7 @@ inline constexpr std::array<String, 450> kStrings_de = {{
     {"blancLanguageRelaunch", u"Zum Übernehmen neu starten"},
     {"blancUpdatesCheck", u"Nach Updates suchen…"},
     {"blancSyncTitle", u"Synchronisierung"},
-    {"blancSyncOffTitle", u"Synchronisiere dein Blanc"},
+    {"blancSyncOffTitle", u"Synchronisierung einrichten"},
     {"blancSyncTurnOn", u"Synchronisierung aktivieren"},
     {"blancSyncAddCode", u"Dieses Gerät mit einem Code hinzufügen"},
     {"blancSyncOtherWays", u"Andere Möglichkeiten"},
@@ -753,7 +757,7 @@ inline constexpr std::array<String, 450> kStrings_de = {{
     {"blancSyncPairingAddThisFirstMac", u"Diesen Mac zuerst mit einem Code hinzufügen"},
     {"blancSyncNotReady", u"Die Synchronisierung ist aktiv, aber der Server war noch nicht erreichbar. Blanc versucht es weiter."},
     {"blancSyncMakingCode", u"Code wird erstellt …"},
-    {"blancSyncScanIphone", u"Öffne Blanc auf deinem iPhone und wähle „Mit deinem Blanc koppeln“. Richte es auf diesen Code."},
+    {"blancSyncScanIphone", u"Öffne Blanc auf deinem iPhone und wähle „Mit Blanc auf dem Computer koppeln“. Richte es auf diesen Code."},
     {"blancSyncOrType", u"Oder gib ihn unter Einstellungen → Synchronisierung ein:"},
     {"blancSyncExpiresIn", u"Läuft ab in {time}"},
     {"blancSyncPairExpired", u"Der Code ist abgelaufen. Erzeuge einen neuen, wenn du so weit bist."},
@@ -833,6 +837,10 @@ inline constexpr std::array<String, 450> kStrings_de = {{
     {"blancGesturePadPrompt", u"Hier zeichnen"},
     {"blancGestureDrawHint", u"Ziehe in bis zu drei Richtungen oder drücke die Pfeiltasten."},
     {"blancGestureSave", u"Speichern"},
+    {"blancDefaultProfileName", u"Standardprofil"},
+    {"blancPickerTitle", u"Profil auswählen"},
+    {"blancPickerSubtitle", u"Jedes Profil hat eigene Tabs, Favoriten und einen eigenen Verlauf."},
+    {"blancPickerAdd", u"Profil hinzufügen"},
     {"blancTheme", u"Design"},
     {"blancLight", u"Hell"},
     {"blancSystem", u"System"},
@@ -918,7 +926,7 @@ inline constexpr std::array<String, 450> kStrings_de = {{
     {"blancThemeObsidian", u"Obsidian"},
     {"blancThemeMutedBlues", u"Muted Blues"},
 }};
-inline constexpr std::array<String, 450> kStrings_es = {{
+inline constexpr std::array<String, 454> kStrings_es = {{
     {"blancProfileImportPersonal", u"Personal"},
     {"blancProfileImportFavorites", u"Favoritos"},
     {"blancProfileImportHistory", u"Historial"},
@@ -1133,7 +1141,7 @@ inline constexpr std::array<String, 450> kStrings_es = {{
     {"blancLanguageRelaunch", u"Reiniciar para aplicar"},
     {"blancUpdatesCheck", u"Buscar actualizaciones…"},
     {"blancSyncTitle", u"Sincronización"},
-    {"blancSyncOffTitle", u"Sincroniza tu Blanc"},
+    {"blancSyncOffTitle", u"Configurar la sincronización"},
     {"blancSyncTurnOn", u"Activar la sincronización"},
     {"blancSyncAddCode", u"Añadir este dispositivo con un código"},
     {"blancSyncOtherWays", u"Otras formas"},
@@ -1205,7 +1213,7 @@ inline constexpr std::array<String, 450> kStrings_es = {{
     {"blancSyncPairingAddThisFirstMac", u"Añade primero este Mac con un código"},
     {"blancSyncNotReady", u"La sincronización está activada, pero aún no se ha podido conectar con el servidor. Blanc seguirá intentándolo."},
     {"blancSyncMakingCode", u"Creando un código…"},
-    {"blancSyncScanIphone", u"En tu iPhone, abre Blanc y elige «Vincular con tu Blanc». Apunta a este código."},
+    {"blancSyncScanIphone", u"En tu iPhone, abre Blanc y elige «Vincular con Blanc en el ordenador». Apunta a este código."},
     {"blancSyncOrType", u"O escríbelo en Configuración → Sincronización:"},
     {"blancSyncExpiresIn", u"Caduca en {time}"},
     {"blancSyncPairExpired", u"Ese código ha caducado. Crea uno nuevo cuando quieras."},
@@ -1285,6 +1293,10 @@ inline constexpr std::array<String, 450> kStrings_es = {{
     {"blancGesturePadPrompt", u"Dibuja aquí"},
     {"blancGestureDrawHint", u"Arrastra en hasta tres direcciones o pulsa las teclas de flecha."},
     {"blancGestureSave", u"Guardar"},
+    {"blancDefaultProfileName", u"Perfil predeterminado"},
+    {"blancPickerTitle", u"Elige un perfil"},
+    {"blancPickerSubtitle", u"Cada perfil tiene sus propias pestañas, favoritos e historial."},
+    {"blancPickerAdd", u"Añadir perfil"},
     {"blancTheme", u"Tema"},
     {"blancLight", u"Claro"},
     {"blancSystem", u"Sistema"},
@@ -1370,7 +1382,7 @@ inline constexpr std::array<String, 450> kStrings_es = {{
     {"blancThemeObsidian", u"Obsidian"},
     {"blancThemeMutedBlues", u"Muted Blues"},
 }};
-inline constexpr std::array<String, 450> kStrings_fr = {{
+inline constexpr std::array<String, 454> kStrings_fr = {{
     {"blancProfileImportPersonal", u"Personal"},
     {"blancProfileImportFavorites", u"Favoris"},
     {"blancProfileImportHistory", u"Historique"},
@@ -1585,7 +1597,7 @@ inline constexpr std::array<String, 450> kStrings_fr = {{
     {"blancLanguageRelaunch", u"Redémarrer pour appliquer"},
     {"blancUpdatesCheck", u"Rechercher des mises à jour…"},
     {"blancSyncTitle", u"Synchronisation"},
-    {"blancSyncOffTitle", u"Synchronisez votre Blanc"},
+    {"blancSyncOffTitle", u"Configurer la synchronisation"},
     {"blancSyncTurnOn", u"Activer la synchronisation"},
     {"blancSyncAddCode", u"Ajouter cet appareil avec un code"},
     {"blancSyncOtherWays", u"Autres méthodes"},
@@ -1657,7 +1669,7 @@ inline constexpr std::array<String, 450> kStrings_fr = {{
     {"blancSyncPairingAddThisFirstMac", u"Ajoutez d’abord ce Mac avec un code"},
     {"blancSyncNotReady", u"La synchronisation est activée, mais le serveur n’a pas encore pu être joint. Blanc continuera d’essayer."},
     {"blancSyncMakingCode", u"Création du code…"},
-    {"blancSyncScanIphone", u"Sur votre iPhone, ouvrez Blanc et choisissez « Jumeler avec votre Blanc ». Visez ce code."},
+    {"blancSyncScanIphone", u"Sur votre iPhone, ouvrez Blanc et choisissez « Jumeler avec Blanc sur ordinateur ». Visez ce code."},
     {"blancSyncOrType", u"Ou saisissez-le dans Réglages → Synchronisation :"},
     {"blancSyncExpiresIn", u"Expire dans {time}"},
     {"blancSyncPairExpired", u"Ce code a expiré. Créez-en un nouveau quand vous serez prêt."},
@@ -1737,6 +1749,10 @@ inline constexpr std::array<String, 450> kStrings_fr = {{
     {"blancGesturePadPrompt", u"Tracez ici"},
     {"blancGestureDrawHint", u"Faites glisser dans trois directions au plus, ou appuyez sur les touches fléchées."},
     {"blancGestureSave", u"Enregistrer"},
+    {"blancDefaultProfileName", u"Profil par défaut"},
+    {"blancPickerTitle", u"Choisir un profil"},
+    {"blancPickerSubtitle", u"Chaque profil possède ses propres onglets, favoris et historique."},
+    {"blancPickerAdd", u"Ajouter un profil"},
     {"blancTheme", u"Thème"},
     {"blancLight", u"Clair"},
     {"blancSystem", u"Système"},
@@ -1822,7 +1838,7 @@ inline constexpr std::array<String, 450> kStrings_fr = {{
     {"blancThemeObsidian", u"Obsidian"},
     {"blancThemeMutedBlues", u"Muted Blues"},
 }};
-inline constexpr std::array<String, 450> kStrings_it = {{
+inline constexpr std::array<String, 454> kStrings_it = {{
     {"blancProfileImportPersonal", u"Personal"},
     {"blancProfileImportFavorites", u"Preferiti"},
     {"blancProfileImportHistory", u"Cronologia"},
@@ -2037,7 +2053,7 @@ inline constexpr std::array<String, 450> kStrings_it = {{
     {"blancLanguageRelaunch", u"Riavvia per applicare"},
     {"blancUpdatesCheck", u"Controlla aggiornamenti…"},
     {"blancSyncTitle", u"Sincronizzazione"},
-    {"blancSyncOffTitle", u"Sincronizza il tuo Blanc"},
+    {"blancSyncOffTitle", u"Configura la sincronizzazione"},
     {"blancSyncTurnOn", u"Attiva la sincronizzazione"},
     {"blancSyncAddCode", u"Aggiungi questo dispositivo con un codice"},
     {"blancSyncOtherWays", u"Altri modi"},
@@ -2109,7 +2125,7 @@ inline constexpr std::array<String, 450> kStrings_it = {{
     {"blancSyncPairingAddThisFirstMac", u"Aggiungi prima questo Mac con un codice"},
     {"blancSyncNotReady", u"La sincronizzazione è attiva, ma il server non è ancora raggiungibile. Blanc continuerà a provare."},
     {"blancSyncMakingCode", u"Creazione del codice…"},
-    {"blancSyncScanIphone", u"Sull’iPhone apri Blanc e scegli “Abbina al tuo Blanc”. Inquadra questo codice."},
+    {"blancSyncScanIphone", u"Sull’iPhone apri Blanc e scegli “Abbina a Blanc sul computer”. Inquadra questo codice."},
     {"blancSyncOrType", u"Oppure inseriscilo in Impostazioni → Sincronizzazione:"},
     {"blancSyncExpiresIn", u"Scade tra {time}"},
     {"blancSyncPairExpired", u"Quel codice è scaduto. Creane uno nuovo quando vuoi."},
@@ -2189,6 +2205,10 @@ inline constexpr std::array<String, 450> kStrings_it = {{
     {"blancGesturePadPrompt", u"Disegna qui"},
     {"blancGestureDrawHint", u"Trascina in un massimo di tre direzioni o premi i tasti freccia."},
     {"blancGestureSave", u"Salva"},
+    {"blancDefaultProfileName", u"Profilo predefinito"},
+    {"blancPickerTitle", u"Scegli un profilo"},
+    {"blancPickerSubtitle", u"Ogni profilo ha le proprie schede, i preferiti e la cronologia."},
+    {"blancPickerAdd", u"Aggiungi profilo"},
     {"blancTheme", u"Tema"},
     {"blancLight", u"Chiaro"},
     {"blancSystem", u"Sistema"},
@@ -2274,7 +2294,7 @@ inline constexpr std::array<String, 450> kStrings_it = {{
     {"blancThemeObsidian", u"Obsidian"},
     {"blancThemeMutedBlues", u"Muted Blues"},
 }};
-inline constexpr std::array<String, 450> kStrings_pt_BR = {{
+inline constexpr std::array<String, 454> kStrings_pt_BR = {{
     {"blancProfileImportPersonal", u"Personal"},
     {"blancProfileImportFavorites", u"Favoritos"},
     {"blancProfileImportHistory", u"Histórico"},
@@ -2489,7 +2509,7 @@ inline constexpr std::array<String, 450> kStrings_pt_BR = {{
     {"blancLanguageRelaunch", u"Reiniciar para aplicar"},
     {"blancUpdatesCheck", u"Verificar atualizações…"},
     {"blancSyncTitle", u"Sincronização"},
-    {"blancSyncOffTitle", u"Sincronize seu Blanc"},
+    {"blancSyncOffTitle", u"Configurar a sincronização"},
     {"blancSyncTurnOn", u"Ativar a sincronização"},
     {"blancSyncAddCode", u"Adicionar este dispositivo com um código"},
     {"blancSyncOtherWays", u"Outras formas"},
@@ -2561,7 +2581,7 @@ inline constexpr std::array<String, 450> kStrings_pt_BR = {{
     {"blancSyncPairingAddThisFirstMac", u"Adicione primeiro este Mac com um código"},
     {"blancSyncNotReady", u"A sincronização está ativada, mas ainda não deu para alcançar o servidor. O Blanc vai continuar tentando."},
     {"blancSyncMakingCode", u"Criando um código…"},
-    {"blancSyncScanIphone", u"No seu iPhone, abra o Blanc e escolha “Parear com seu Blanc”. Aponte para este código."},
+    {"blancSyncScanIphone", u"No seu iPhone, abra o Blanc e escolha “Parear com o Blanc no computador”. Aponte para este código."},
     {"blancSyncOrType", u"Ou digite em Configurações → Sincronização:"},
     {"blancSyncExpiresIn", u"Expira em {time}"},
     {"blancSyncPairExpired", u"Esse código expirou. Crie um novo quando quiser."},
@@ -2641,6 +2661,10 @@ inline constexpr std::array<String, 450> kStrings_pt_BR = {{
     {"blancGesturePadPrompt", u"Desenhe aqui"},
     {"blancGestureDrawHint", u"Arraste em até três direções ou pressione as teclas de seta."},
     {"blancGestureSave", u"Salvar"},
+    {"blancDefaultProfileName", u"Perfil padrão"},
+    {"blancPickerTitle", u"Escolha um perfil"},
+    {"blancPickerSubtitle", u"Cada perfil tem suas próprias guias, favoritos e histórico."},
+    {"blancPickerAdd", u"Adicionar perfil"},
     {"blancTheme", u"Tema"},
     {"blancLight", u"Claro"},
     {"blancSystem", u"Sistema"},
@@ -2739,6 +2763,23 @@ inline std::span<const String> ForLocale(std::string locale) {
   if (primary == "it") return kStrings_it;
   if (primary == "pt") return kStrings_pt_BR;
   return kStrings_en;
+}
+
+// Native profile UI uses the same localized strings as Settings.
+inline std::u16string_view DefaultProfileName(const std::string& locale) {
+  return ForLocale(locale)[366].value;
+}
+
+inline std::u16string_view PickerTitle(const std::string& locale) {
+  return ForLocale(locale)[367].value;
+}
+
+inline std::u16string_view PickerSubtitle(const std::string& locale) {
+  return ForLocale(locale)[368].value;
+}
+
+inline std::u16string_view PickerAdd(const std::string& locale) {
+  return ForLocale(locale)[369].value;
 }
 
 }  // namespace blanc::settings

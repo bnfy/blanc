@@ -3167,7 +3167,9 @@
     // Open Link in Glance: the link becomes a background tab, then the Glance.
     openLinkInGlance: async url => {
       const open = snapshot.glanceTabId != null;
-      const main = open ? glance.mainId : snapshot.activeTabId;
+      // nativeMainId, not mainId: that one waits for the card's first layout, and a
+      // link opened from a Glance that has only just appeared would have no main page.
+      const main = open ? glance.nativeMainId : snapshot.activeTabId;
       const isPrivate = !!snapshot.tabs.find(tab => tab.id === main)?.private;
       if (open) { glance.closing = true; await request('closeGlance'); glance.closing = false; }
       const created = await request('createTab', [String(url), isPrivate]);

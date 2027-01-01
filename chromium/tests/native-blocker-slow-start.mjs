@@ -88,6 +88,8 @@ try{
  await f.stop();hits.length=0;
  freezer=await freezeEngines();const {frozen}=freezer;
  began=Date.now();await f.start(at('first'),{waitBlocker:false});
+ // On a slow machine the window can be there before its page can answer.
+ await waitFor(health,h=>typeof h==='string','the window to answer');
  const first=(await f.targets()).find(t=>t.url===at('first'))?.id;
  await waitFor(async()=>frozen.size,n=>n>0,'an engine process to freeze');
  const from=Date.now(),ids=[first];

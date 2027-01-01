@@ -5,7 +5,7 @@
   "upstream": "3dacba2955826493d51e29f0f3ef29a9812225af",
   "upstreamDir": "upstream",
   "sourceMap": "source-map.json",
-  "fileCount": 515,
+  "fileCount": 532,
   "patches": [
     "patches/baseline/0001-foundation-baseline.patch",
     "patches/0002-canonical-layout.patch",
@@ -172,6 +172,9 @@
     "patches/0172-blanc-documents-and-updates.patch",
     "patches/0173-blanc-protected-media-asks.patch",
     "patches/0174-blanc-no-google-error-probe.patch",
-    "patches/0175-blanc-windows-moved-from-blanc-1.patch"
+    "patches/0175-blanc-windows-moved-from-blanc-1.patch",
+    "patches/0176-blanc-default-profile-name.patch",
+    "patches/0177-blanc-profile-picker-appearance.patch",
+    "patches/0178-blanc-password-manager.patch"
   ]
 }

@@ -21,6 +21,10 @@ hardware stays pending.
 
 ## Current work
 
+- **2027-01-01 — The link rules test follows the first profile's new name (V43).** f0987ed32 shows the
+  automatic first profile as Default profile, and Settings' link rules with it. F60-2 still expected
+  "open in Personal", which failed the Mac, Windows and Linux nights of January 1 on that one case. V43
+  checks the new name and that the rule is still saved for the same profile. No app code changed.
 - **2026-12-31 — Android: quick dark mode changes no longer leave the window blank; in 2.1.1 (18).** Found in
   the 2.1.1 checks as Split View losing its pages, but a single tab did it too (4 of 9 rounds of four
   changes, half a second apart, on a busy build server). A memory dump of a stuck app showed the hold on
@@ -92,8 +96,13 @@ hardware stays pending.
   (`tests/lib/windows-freeze.mjs`). On hosted Windows Server 2025 x64 it fails on last night's
   prototype `windows-x64-3be48a9057a134c1` ("unavailable" at 31 s, all six pages refused, run
   52379767805) and passes 13 of 13 on `windows-x64-2bff0806553a18e8` from `fb3938893` (ready at 47 s,
-  run 52381272457); the changed check still passes on Linux and has not been rerun on a Mac. Not
-  checked on Windows on Arm, where this was first seen. No patch changed.
+  run 52381272457); the changed check still passes on Linux and has not been rerun on a Mac. In
+  the Windows 11 on Arm VM where this was first seen, the old build fails the same way
+  ("unavailable" at 41 s) and the fixed one passed 13 of 13 three times running, after five tries
+  the slow VM spoiled: four stopped in the harness before the test proper (the old build did that
+  too), and one passed 12 of 13 with a page that stopped answering the test tool. Its general waits
+  were 90 s there, not 20. With nothing frozen, the engine took about 10 to 25 s to start in that VM,
+  so the old 30-second limit was close even on a quiet machine. No patch changed.
 - **2026-12-28 — Moving a Windows PC from Blanc 1 to Blanc 2: the installer, and Blanc 2 knowing it took over; unreleased.**
   Blanc 1.57 (bnfy/blanc#2238) downloads one file and runs it. That file is `windows/move`: it
   closes Blanc 1, installs Blanc 2 with its updater and no network (`windows/offline-setup.ps1`,
@@ -6091,6 +6100,22 @@ The Washington Post (a 1 px border above the row read) and Instagram in dark.
 top-to-bottom gradient; with `native-tint-idle.mjs` it passed on night `20261210-0400`'s Windows
 prototype (run 48549913021; no page copies from styles, none while idle).
 
+**Twenty-first Windows beta public (2026-12-29):** Blanc Beta 161.0.8219.995, GitHub
+pre-release `chromium-beta-windows-161.0.8219.995` at `b4a3a8022` (never latest;
+v1.56.1 stayed latest), published 05:03 UTC (12:03 a.m. EST) through
+`windows-beta-prep.mjs` and `windows-release.mjs`, all ten stages: night
+`20261228-1615` passed 636 suite cases with none rerun, signing run 52448428508
+(owner-approved), owner-signed package `c95fbb17…`, staging gate 52451749970,
+Sigstore-signed `SHA256SUMS`, verify-public 52453765396. Candidate
+`windows-x64-e5031e1120343759`. It carries Mac beta.36's two fixes and the Sunrise 2
+icon (`ea07f9e46`): 992 still had Ink's dark tile, so the notes call it a new icon.
+Before the notes, run 52419487842 passed `native-blocker-slow-start.mjs` (13 checks) and
+`native-blancmail-crowded.mjs` on the night's prototype, with Ping seen in `capsule.png`
+(light theme only). Before publishing, the signed installer updated 992 in the Windows 11
+VM: 13 signed files valid, a website and the new taskbar icon looked at; the setup screen
+covered the two Settings pages the script opens. Website: bnfy/blanc#2264, Production
+`eb0cf552` (`33e4bd9aa`), blanc-ping `5bca930e`.
+
 **Twentieth Windows beta public (2026-12-28):** Blanc Beta 161.0.8219.992, GitHub
 pre-release `chromium-beta-windows-161.0.8219.992` at `5cbe83327` (never latest;
 v1.56.1 stayed latest), published 13:49 UTC (8:49 a.m. EST) through
@@ -6588,6 +6613,18 @@ Blanc's ink under GTK (`chromium/linux/hand-checks-l3.md`); verify-public 503133
 six legs. Production pkg.blanc.day is on generation 960; latest stayed v1.56.1. Website #2037.
 Ledger: `chromium/release/linux-ledger.json`. Linux 960 was the last desktop platform on
 161.0.8219.4, so the move's row in `chromium/rebase-ledger.json` is finished (73.3 hours).
+
+**Blanc Beta for Linux 161.0.8219.997 is public (December 29, 2026)**, published at 14:00 UTC from
+`b4a3a8022`, the same source as Windows 995, with 996 as its proof-only N-1, from night
+`20261228-1615` (637 suite cases on x64 and on arm64, none rerun). It brings the Sunrise 2 icon on a
+white tile, Ping back in the Start Page's small Blancmail button, and a blocker that misses its start
+tried again instead of leaving every page blocked. Update proof 52530438493 and repository lifecycle
+52531159687 passed on all six legs; the VM hand check moved the public 994 to 997 through Restart to
+update (`chromium/linux/hand-checks-l3.md`); verify-public 52536281523 passed on all six legs. The
+sign stage's first round asked for Touch ID once (`1daaf071c`). One build-check run (52453945886)
+stayed queued on GitHub with no jobs and couldn't be cancelled; the stage was run again. Production
+pkg.blanc.day is on generation 997; latest stayed v1.56.1. Website #2271. Ledger:
+`chromium/release/linux-ledger.json`.
 
 **Blanc Beta for Linux 161.0.8219.994 is public (December 28, 2026)**, published at 16:00 UTC from
 `5cbe83327`, the same source as Windows 992, with 993 as its proof-only N-1, from night

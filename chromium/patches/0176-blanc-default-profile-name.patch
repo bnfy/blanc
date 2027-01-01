@@ -1,0 +1,28 @@
+diff --git a/chrome/browser/profiles/profile_attributes_entry.cc b/chrome/browser/profiles/profile_attributes_entry.cc
+--- a/chrome/browser/profiles/profile_attributes_entry.cc
++++ b/chrome/browser/profiles/profile_attributes_entry.cc
+@@ -13,4 +13,5 @@
+ #include "base/strings/string_util.h"
+ #include "base/strings/utf_string_conversions.h"
++#include "blanc/common/settings_strings.h"
+ #include "build/build_config.h"
+ #include "build/chromeos_buildflags.h"
+@@ -21,4 +22,5 @@
+ #include "chrome/browser/signin/signin_util.h"
+ #include "chrome/browser/ui/profiles/profile_colors_util.h"
++#include "chrome/common/chrome_constants.h"
+ #include "chrome/common/pref_names.h"
+ #include "components/policy/core/browser/browser_policy_connector.h"
+@@ -218,4 +220,12 @@
+     return GetEnterpriseProfileLabel();
+   }
++  // Blanc: display the first profile's automatic name in the UI language.
++  // Leave the stored name and default flag intact, including on upgrade.
++  if (IsUsingDefaultName() &&
++      profile_path_.BaseName().MaybeAsASCII() == chrome::kInitialProfile &&
++      g_browser_process) {
++    return std::u16string(blanc::settings::DefaultProfileName(
++        g_browser_process->GetApplicationLocale()));
++  }
+   return GetString16(kNameKey);
+ }
