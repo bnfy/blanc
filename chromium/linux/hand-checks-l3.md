@@ -349,3 +349,21 @@ with a fresh profile. Staging generation 994, digest
 read the state back before suspending the VM.
 
 Screens: `chromium/reports/l3-hand-check-994/`.
+
+## 997: the update from 994 (December 29, 2026)
+
+The same VM, by real kernel input (`vin.py`) with read-only captures, for release
+`chromium-beta-linux-161.0.8219.997` (Chromium 161.0.8219.4, source `b4a3a8022`). The hosted update
+proof moves its proof-only `B-1`, 996, to 997; this check started from the VM's 994, launched with a
+fresh profile. Staging generation 997, digest
+`9cc44d2083a1f1dffc66e8d03401149d5e8da8a11aa39bbe62ed46c0a7bb9c32`.
+
+| # | Check | Result |
+|---|---|---|
+| 1 | Offered over the public 994, staging source | Pass. apt verified staging's `InRelease` and offered `161.0.8219.997-1`; PackageKit offered `blanc-beta;161.0.8219.997-1;arm64`; AppStream listed `blanc-beta.desktop`. |
+| 2 | Restart to update | Pass. With 994 running on blanc.day, apt installed 997 from staging; the Island showed **Restart to update**; a real click relaunched Blanc into 997 (a new browser process running the installed 997 binary), the page restored, with no update button. |
+| 3 | The new icon | Pass. Ubuntu's dock changed from the dark tile to the orange Sunrise on a white tile as soon as the package was installed, and kept it after the relaunch. |
+| 4 | Setup screen and commands by keyboard | Pass. The first setup screen drew correctly at 1024x768. On the blanc.day tab, Ctrl+L, `/` and two Down presses moved the highlight to the third command. Setup was not finished, so the Start Page's small Blancmail button and launch reports were not looked at here; the button was checked on the night's prototypes (runs 52419551268 and 52419555162). |
+| 5 | Restore | Test profile deleted; Blanc Beta's source pointed back at production pkg.blanc.day, leaving 997 installed; the prototype's source put back; the VM suspended again. |
+
+Screens: `chromium/reports/l3-hand-check-997/`.

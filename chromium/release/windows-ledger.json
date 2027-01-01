@@ -300,6 +300,21 @@
       "signingRun": 52304080445,
       "stagingGateRun": 52307414628,
       "note": "Twentieth Windows Blanc Beta (Chromium 161.0.8219.4), from night 20261228-0400 (636 suite cases, sync.feature:13 passing only on its rerun), published 2026-12-28 13:49 UTC (8:49 a.m. EST) as its own GitHub pre-release (not latest) through windows-release.mjs: Blanc 2's new look and the Blanc theme, the private Start Page, shortcut search, a profile photo, imports from Opera and more browsers, easier Sync setup with Favorites folders, Sync fixes, and a menu button that can be seen on the daytime wallpaper in dark mode. Its staging gate installed it on a clean runner from the staging update server, and the signed installer updated 977 on Windows 11. Signed by Bananify Creative, owner-signed update package, Sigstore-signed checksums; verify-public run 52308688764 installed the public setup on a clean runner."
+    },
+    {
+      "build": 995,
+      "version": "161.0.8219.995",
+      "tag": "chromium-beta-windows-161.0.8219.995",
+      "date": "2026-12-29",
+      "sourceCommit": "b4a3a80229ee26ca1246a8122ee82b5b3a54afb1",
+      "candidate": "windows-x64-e5031e1120343759",
+      "candidateZipSha256": "b0e0190847ac2bb8e2c6605ff18a415de13c8eddec2b91a6f811b545df0133c7",
+      "setupSHA256": "80e6a75047f9ce58fc66700fc9f1b79775e002bb9b7557f084000ab121f93b05",
+      "installerSHA256": "c201839f2617657fcfc1d1e0a23090628297d4156c6955add5a9051b59be41b5",
+      "packageSHA256": "c95fbb17f05d564a8299883fb36632e094cf50b18c04dcc281eca2278a19cec5",
+      "signingRun": 52448428508,
+      "stagingGateRun": 52451749970,
+      "note": "Twenty-first Windows Blanc Beta (Chromium 161.0.8219.4), from night 20261228-1615 (636 suite cases, none rerun), published 2026-12-29 05:03 UTC (12:03 a.m. EST) as its own GitHub pre-release (not latest) through windows-release.mjs: the Sunrise 2 icon on a white tile, Ping in the minimized Blancmail pill, and a blocker that misses its start is started again. Its staging gate installed it on a clean runner from the staging update server, and the signed installer updated 992 on Windows 11. Signed by Bananify Creative, owner-signed update package, Sigstore-signed checksums; verify-public run 52453765396 installed the public setup on a clean runner."
     }
   ]
 }

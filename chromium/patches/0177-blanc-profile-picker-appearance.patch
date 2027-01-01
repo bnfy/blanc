@@ -1,0 +1,716 @@
+diff --git a/chrome/browser/resources/signin/profile_picker/profile_card.css b/chrome/browser/resources/signin/profile_picker/profile_card.css
+--- a/chrome/browser/resources/signin/profile_picker/profile_card.css
++++ b/chrome/browser/resources/signin/profile_picker/profile_card.css
+@@ -82,24 +82,6 @@
+   font-weight: normal;
+ }
+ 
+-/* Leave the same space on both sides of the name so it stays centered
+- * over the avatar without sharing the menu's hit target. */
+-#profileNameInputWrapper:has(+ profile-card-menu:not([hidden])) {
+-  --name-inset: 32px;
+-
+-  #nameInput {
+-    --cr-input-padding-end: 4px;
+-    --cr-input-padding-start: 4px;
+-    inset-inline: var(--name-inset);
+-    padding-inline: 0;
+-    width: auto;
+-  }
+-
+-  #hoverUnderline {
+-    max-width: calc(100% - 2 * var(--name-inset));
+-  }
+-}
+-
+ cr-input {
+   --cr-input-background-color: none;
+   --cr-input-hover-background-color: transparent;
+@@ -154,3 +136,63 @@
+     border-color: var(--google-grey-700);
+   }
+ }
++
++/* Reserve a line below the name for account details or a sign-in prompt. */
++:host-context([app-mode_='regular']),
++:host-context([app-mode_='regular-refreshed']) {
++  --cr-primary-text-color: var(--blanc-ink);
++  --cr-secondary-text-color: var(--blanc-secondary);
++  --cr-input-color: var(--blanc-ink);
++
++  #iconContainer {
++    background-color: var(--blanc-card);
++    border-color: var(--blanc-card);
++
++    cr-icon {
++      --iron-icon-fill-color: var(--blanc-focus);
++    }
++  }
++
++  #avatarContainer:has(img[src^='chrome://theme/current-channel-logo']) {
++    background: var(--blanc-soft);
++    border-radius: 50%;
++  }
++
++  img[src^='chrome://theme/current-channel-logo'] {
++    box-sizing: border-box;
++    padding: 13px;
++  }
++
++  #avatarContainer {
++    translate: 0 -23px;
++  }
++
++  #nameInput {
++    --cr-input-font-size: 16px;
++    --cr-input-padding-end: 4px;
++    --cr-input-padding-start: 4px;
++    bottom: 25px;
++    font-family: inherit;
++    font-size: 16px;
++    font-weight: 650;
++    inset-inline: 8px;
++    padding: 10px 0;
++    top: auto;
++    width: auto;
++  }
++
++  #hoverUnderline {
++    border-color: var(--blanc-focus);
++    bottom: 31px;
++    max-width: calc(100% - 16px);
++    top: auto;
++  }
++
++  .profile-card-info.secondary-text {
++    bottom: 9px;
++    color: var(--blanc-secondary);
++    font-size: 13px;
++    line-height: 20px;
++    padding-block: 0;
++  }
++}
+diff --git a/chrome/browser/resources/signin/profile_picker/profile_card_menu.css b/chrome/browser/resources/signin/profile_picker/profile_card_menu.css
+--- a/chrome/browser/resources/signin/profile_picker/profile_card_menu.css
++++ b/chrome/browser/resources/signin/profile_picker/profile_card_menu.css
+@@ -16,11 +16,11 @@
+   --cr-icon-button-icon-size: 14px;
+   --cr-icon-button-margin-end: 0;
+   --cr-icon-button-margin-start: 0;
+-  --cr-icon-button-size: 24px;
+-  /* Center the 24px button on the editable name's text line. */
++  --cr-icon-button-size: 28px;
++  --cr-icon-button-fill-color: var(--blanc-secondary);
+   inset-inline-end: 8px;
+   position: absolute;
+-  top: 12px;
++  top: 10px;
+ }
+ 
+ cr-action-menu {
+@@ -150,3 +150,89 @@
+     --cr-button-hover-on-prominent-background-color: transparent;
+   }
+ }
++
++:host-context([app-mode_='regular']),
++:host-context([app-mode_='regular-refreshed']) {
++  --cr-primary-text-color: var(--blanc-ink);
++  --cr-secondary-text-color: var(--blanc-secondary);
++  --cr-menu-background-color: var(--blanc-card);
++  --cr-hover-background-color: var(--blanc-soft);
++
++  #actionMenu::part(dialog) {
++    background: var(--blanc-card);
++    border: 1px solid var(--blanc-edge);
++    border-radius: 18px;
++    color: var(--blanc-ink);
++    padding: 5px;
++  }
++
++  #actionMenu button {
++    border-radius: 12px;
++    color: var(--blanc-ink);
++    font-family: inherit;
++
++    &:focus-visible {
++      outline: 2px solid var(--blanc-focus);
++      outline-offset: -2px;
++    }
++  }
++
++  #actionMenu cr-icon {
++    --iron-icon-fill-color: var(--blanc-secondary);
++  }
++
++  #removeConfirmationDialog::part(dialog) {
++    background: var(--blanc-card);
++    border: 1px solid var(--blanc-edge);
++    border-radius: var(--blanc-radius);
++    color: var(--blanc-ink);
++    font-family: inherit;
++  }
++
++  [slot='title'] {
++    color: var(--blanc-ink);
++    font-family: inherit;
++    font-size: 22px;
++    font-weight: 750;
++    line-height: 1.25;
++  }
++
++  .count,
++  .warning-message {
++    color: var(--blanc-secondary);
++  }
++
++  #removeActionDialogBody {
++    border-color: var(--blanc-edge);
++    border-radius: 18px;
++    overflow: hidden;
++  }
++
++  #profileCardContainer {
++    background: var(--blanc-canvas);
++    border-radius: 0;
++  }
++
++  #profileName {
++    font-weight: 650;
++  }
++
++  .profile-avatar[src^='chrome://theme/current-channel-logo'] {
++    background: var(--blanc-soft);
++    box-sizing: border-box;
++    padding: 13px;
++  }
++
++  cr-button {
++    --cr-focus-outline-color: var(--blanc-focus);
++    border-radius: 100px;
++    font-family: inherit;
++    font-weight: 650;
++    min-height: 36px;
++  }
++
++  .cancel-button {
++    --cr-button-border-color: var(--blanc-edge);
++    --cr-button-text-color: var(--blanc-ink);
++  }
++}
+diff --git a/chrome/browser/resources/signin/profile_picker/profile_picker.html b/chrome/browser/resources/signin/profile_picker/profile_picker.html
+--- a/chrome/browser/resources/signin/profile_picker/profile_picker.html
++++ b/chrome/browser/resources/signin/profile_picker/profile_picker.html
+@@ -3,7 +3,7 @@
+   <head>
+     <base href="chrome://profile-picker">
+     <meta charset="utf-8">
+-    <meta name="color-scheme" content="light dark">
++    <meta name="color-scheme" content="$i18n{blancPickerScheme}">
+     <link rel="stylesheet" href="chrome://resources/css/md_colors.css">
+     <link rel="stylesheet" href="chrome://resources/css/text_defaults_md.css">
+     <title>$i18n{mainViewTitle}</title>
+@@ -23,7 +23,7 @@
+         }
+       }
+     </style>
+-    <profile-picker-app></profile-picker-app>
++    <profile-picker-app data-palette="$i18n{blancPickerPalette}"></profile-picker-app>
+     <script type="module" src="profile_picker.js"></script>
+   </body>
+ </html>
+diff --git a/chrome/browser/resources/signin/profile_picker/profile_picker_app.css b/chrome/browser/resources/signin/profile_picker/profile_picker_app.css
+--- a/chrome/browser/resources/signin/profile_picker/profile_picker_app.css
++++ b/chrome/browser/resources/signin/profile_picker/profile_picker_app.css
+@@ -50,15 +50,95 @@
+ 
+ :host([app-mode_='regular']),
+ :host([app-mode_='regular-refreshed']) {
++  --blanc-canvas: light-dark(#f5efe1, #120e08);
+   --blanc-ink: light-dark(#231c11, #f8f3e8);
+   --blanc-secondary: light-dark(#645740, #c1b49c);
+-  --blanc-card: light-dark(#fff, #231c12);
+-  --blanc-edge: light-dark(#e5dcc9, #443823);
+-  --blanc-focus: light-dark(#825e16, #ffc159);
+-  --blanc-radius: 24px;
+-  background: light-dark(#f5efe1, #120e08);
++  --blanc-card: light-dark(#fff, #221c11);
++  --blanc-edge: light-dark(#eae3d3, #3a2f1c);
++  --blanc-focus: light-dark(#825e16, #e5c57b);
++
++  &:host([data-palette='golden']) {
++    --blanc-canvas: light-dark(#fcfcfb, #151411);
++    --blanc-ink: light-dark(#231c11, #f5efe1);
++    --blanc-secondary: light-dark(#605648, #c9bead);
++    --blanc-card: light-dark(#fff, #26241f);
++    --blanc-edge: light-dark(#d5d7db, #433f38);
++    --blanc-focus: light-dark(#231c11, #ffbd56);
++  }
++
++  &:host([data-palette='monochrome']) {
++    --blanc-canvas: light-dark(#f1f1f2, #121212);
++    --blanc-ink: light-dark(#1b1b1b, #f5f5f5);
++    --blanc-secondary: light-dark(#5d5d5d, #b5b5b5);
++    --blanc-card: light-dark(#fff, #1e1e1e);
++    --blanc-edge: light-dark(#e4e4e4, #343434);
++    --blanc-focus: light-dark(#252525, #efefef);
++  }
++
++  &:host([data-palette='midnight']) {
++    --blanc-canvas: light-dark(#eaeff6, #0b111b);
++    --blanc-ink: light-dark(#141e2e, #eff3fa);
++    --blanc-secondary: light-dark(#4b586b, #9baac0);
++    --blanc-card: light-dark(#fff, #141d2c);
++    --blanc-edge: light-dark(#dce3ee, #26354b);
++    --blanc-focus: light-dark(#1f3a60, #9bb8e8);
++  }
++
++  &:host([data-palette='sage']) {
++    --blanc-canvas: light-dark(#ecefe9, #0e140e);
++    --blanc-ink: light-dark(#1b241b, #f1f5f0);
++    --blanc-secondary: light-dark(#505d4f, #a2b3a0);
++    --blanc-card: light-dark(#fff, #171f17);
++    --blanc-edge: light-dark(#dfe5dc, #2c382b);
++    --blanc-focus: light-dark(#3c5b40, #9ec29b);
++  }
++
++  &:host([data-palette='terracotta']) {
++    --blanc-canvas: light-dark(#f4ece6, #140e0b);
++    --blanc-ink: light-dark(#261813, #f7f1ee);
++    --blanc-secondary: light-dark(#665048, #beaca4);
++    --blanc-card: light-dark(#fff, #241915);
++    --blanc-edge: light-dark(#eae0d9, #3b2922);
++    --blanc-focus: light-dark(#9a4930, #e6a388);
++  }
++
++  &:host([data-palette='obsidian']) {
++    --blanc-canvas: light-dark(#eeedeb, #080807);
++    --blanc-ink: light-dark(#151412, #f6f4f0);
++    --blanc-secondary: light-dark(#595651, #b2aea7);
++    --blanc-card: light-dark(#fff, #161514);
++    --blanc-edge: light-dark(#e4e2de, #2b2926);
++    --blanc-focus: light-dark(#1e1c19, #e0bd74);
++  }
++
++  &:host([data-palette='muted-blues']) {
++    --blanc-canvas: light-dark(#e8edf4, #0b1117);
++    --blanc-ink: light-dark(#1e252e, #eef2f7);
++    --blanc-secondary: light-dark(#676c71, #a3adb6);
++    --blanc-card: light-dark(#fff, #1b242b);
++    --blanc-edge: light-dark(#dde3ec, #2a3644);
++    --blanc-focus: light-dark(#2b55ec, #8ba4ff);
++  }
++
++  --blanc-radius: 26px;
++  --blanc-action: var(--blanc-focus);
++  --blanc-soft: color-mix(in srgb, var(--blanc-action) 12%, var(--blanc-card));
++  --blanc-shadow: light-dark(#231c110a, #0003);
++  background: radial-gradient(ellipse at center,
++      color-mix(in srgb, var(--blanc-card) 42%, transparent),
++      transparent 75%), var(--blanc-canvas);
+   color: var(--blanc-ink);
+   font-family: ui-rounded, 'SF Pro Rounded', system-ui, sans-serif;
++
++  &:host(:is([data-palette='champagne'], [data-palette='golden'])) {
++    --blanc-action: light-dark(#ed490b, #ff783a);
++  }
++
++  /* Zoom can make the viewport smaller than the native window minimum. */
++  #mainView {
++    min-height: min(var(--view-min-size), 100vh);
++    min-width: min(var(--view-min-size), 100vw);
++  }
+ 
+   #banner-right,
+   #banner-left {
+diff --git a/chrome/browser/resources/signin/profile_picker/profile_picker_main_view.css b/chrome/browser/resources/signin/profile_picker/profile_picker_main_view.css
+--- a/chrome/browser/resources/signin/profile_picker/profile_picker_main_view.css
++++ b/chrome/browser/resources/signin/profile_picker/profile_picker_main_view.css
+@@ -188,52 +188,59 @@
+ }
+ 
+ /* Keep Chromium's card dimensions and grid spacing for drag and keyboard moves. */
+-:host(:not([is-glic_])) {
++:host-context([app-mode_='regular']),
++:host-context([app-mode_='regular-refreshed']) {
+   --cr-primary-text-color: var(--blanc-ink);
+   --cr-secondary-text-color: var(--blanc-secondary);
+   --cr-checked-color: var(--blanc-focus);
++  --cr-focus-outline-color: var(--blanc-focus);
++  --cr-checkbox-checked-box-color: var(--blanc-focus);
++  --cr-checkbox-mark-color: var(--blanc-card);
+   --footer-spacing: clamp(16px, 4vh, 36px);
+   --scrollbar-background: var(--blanc-edge);
+   --profile-item-background: var(--blanc-card);
+   --profile-card-hover-color: var(--blanc-card);
+ 
+   .flex-container {
++    height: calc(100% - 38px - 2 * var(--footer-spacing));
+     justify-content: safe center;
+     overflow-y: auto;
+-    row-gap: clamp(12px, 4vh, 32px);
++    row-gap: clamp(16px, 4.5vh, 40px);
+   }
+ 
+   .title-container {
+-    margin-block-start: clamp(8px, 3vh, 24px);
+-    max-width: 540px;
++    margin-block-start: clamp(10px, 5vh, 40px);
++    max-width: 560px;
+     padding-inline: 24px;
+   }
+ 
+   #pickerLogo {
+-    height: clamp(40px, 9vh, 66px);
++    height: clamp(42px, 9vh, 72px);
+     margin-inline: auto;
+-    width: clamp(40px, 9vh, 66px);
++    width: clamp(42px, 9vh, 72px);
+   }
+ 
+   .title {
+-    font-size: clamp(28px, 4vw, 40px);
++    font-size: clamp(30px, 4.6vw, 46px);
+     font-weight: 800;
+     letter-spacing: normal;
+     line-height: 1.1;
+-    margin-block: 12px 0;
++    margin-block: 14px 0;
+     text-wrap: balance;
+   }
+ 
+   .subtitle {
++    color: var(--blanc-secondary);
++    font-size: 16px;
++    font-weight: 500;
+     line-height: 1.45;
+     margin-block: 10px 0;
+-    text-wrap: pretty;
++    text-wrap: balance;
+   }
+ 
+   #profilesWrapper {
+-    margin-inline: clamp(12px, 6vw, 100px);
+-
+-    /* Give the scrollable grid one full row in short windows. */
++    margin-inline: clamp(8px, 5vw, 90px);
++
+     @media (max-height: 520px) {
+       max-height: calc(var(--profile-item-height) + 2 * var(--profile-item-margin)
+           + 2 * var(--profile-item-border-width));
+@@ -242,25 +249,52 @@
+ 
+   .profile-item {
+     border-radius: var(--blanc-radius);
+-    box-shadow: inset 0 0 0 1px var(--blanc-edge), 0 2px 4px #231c110a;
++    box-shadow: inset 0 0 0 1px var(--blanc-edge),
++        0 2px 3px var(--blanc-shadow);
++
++    @media (prefers-reduced-motion: no-preference) {
++      transition: box-shadow 150ms ease, background-color 150ms ease;
++    }
+   }
+ 
+   #addProfile.profile-item {
+-    background: #ffc159;
+-    border: none;
++    background: color-mix(in srgb, var(--blanc-card) 45%, transparent);
++    border: 1.5px dashed color-mix(in srgb, var(--blanc-secondary) 42%, transparent);
++    box-shadow: none;
++
++    &:hover:not([disabled]) {
++      background: var(--blanc-card);
++      border-color: var(--blanc-action);
++    }
+   }
+ 
+   #addProfileButtonLabel {
+-    color: #231c11;
+-    font-weight: 700;
++    bottom: 19px;
++    box-sizing: border-box;
++    color: var(--blanc-ink);
++    font-family: inherit;
++    font-size: 16px;
++    font-weight: 650;
++    height: auto;
++    inset-inline: 0;
++    line-height: 20px;
++    padding: 16px 6px;
++    top: auto;
++    width: auto;
+   }
+ 
+   cr-icon[icon='profiles:add-custom'] {
+-    --iron-icon-fill-color: #ffda9a;
+-    --iron-icon-stroke-color: #231c11;
+-  }
+-
+-  .profile-item:is(:focus-within, :hover) {
++    --iron-icon-fill-color: var(--blanc-soft);
++    --iron-icon-stroke-color: var(--blanc-action);
++    translate: 0 -23px;
++  }
++
++  .profile-item:hover:not([disabled]) {
++    box-shadow: inset 0 0 0 1.5px var(--blanc-action),
++        0 2px 4px var(--blanc-shadow);
++  }
++
++  .profile-item:focus-within {
+     outline: 2px solid var(--blanc-focus);
+     outline-offset: 1px;
+   }
+@@ -270,10 +304,58 @@
+     border: 1px solid var(--blanc-edge);
+     border-radius: 100px;
+     color: var(--blanc-ink);
++    font-family: inherit;
+     font-weight: 650;
++    min-height: 38px;
+   }
+ 
+   .footer.division-line {
+     border-color: var(--blanc-edge);
+   }
+-}
++
++  @media (min-width: 410px) and (max-width: 800px) {
++    #profilesContainer:has(> .profile-item:nth-child(4):last-child:not([hidden])) {
++      /* A final Add tile should not sit alone on a third column's next row.
++       * Leave space for the scrollbar without losing a column when zoomed. */
++      grid-template-columns: repeat(2, calc(var(--profile-item-width)
++          + 2 * var(--profile-item-margin)));
++    }
++  }
++
++  @media (max-height: 680px) {
++    --footer-spacing: 14px;
++
++    .flex-container {
++      row-gap: 12px;
++    }
++
++    .subtitle {
++      font-size: 14px;
++      margin-block-start: 5px;
++    }
++
++    .title-container {
++      margin-block-start: 8px;
++    }
++
++    #pickerLogo {
++      height: 32px;
++      width: 32px;
++    }
++
++    .title {
++      font-size: 28px;
++      margin-block-start: 4px;
++    }
++  }
++
++  @media (forced-colors: active) {
++    .profile-item {
++      outline: 1px solid ButtonText;
++    }
++
++    .profile-item:focus-within {
++      outline: 3px solid Highlight;
++    }
++  }
++}
+diff --git a/chrome/browser/ui/webui/signin/profile_picker_handler.cc b/chrome/browser/ui/webui/signin/profile_picker_handler.cc
+--- a/chrome/browser/ui/webui/signin/profile_picker_handler.cc
++++ b/chrome/browser/ui/webui/signin/profile_picker_handler.cc
+@@ -166,8 +166,12 @@
+     const ProfileAttributesEntry* entry,
+     int avatar_icon_size_dip,
+     const ui::ColorProvider* color_provider,
+-    float scale) {
++    float scale,
++    bool use_blanc_avatar) {
+   int avatar_icon_size = avatar_icon_size_dip * scale;
++  // Uploaded pictures can share the placeholder index. Resolve the actual
++  // image once, just as Settings does, before choosing the Sunrise 2 mark.
++  auto [avatar, type] = entry->GetAvatarIconWithType(avatar_icon_size);
+   bool has_gradient_ring = false;
+   if (GetAvatarAiDecorationForTier(entry->GetAiSubscriptionTier())
+           .show_decoration &&
+@@ -181,7 +185,7 @@
+     has_gradient_ring = true;
+ 
+     gfx::ImageSkia avatar_skia = gfx::ImageSkia::CreateFromBitmap(
+-        entry->GetAvatarIcon(avatar_icon_size).AsBitmap(), scale);
++        avatar.AsBitmap(), scale);
+     ui::ImageModel avatar_model = ui::ImageModel::FromImageSkia(avatar_skia);
+ 
+     avatar_skia = AddLinearGradientRingToAvatar(avatar_model, *color_provider,
+@@ -190,9 +194,11 @@
+     SkBitmap bitmap = avatar_skia.GetRepresentation(scale).GetBitmap();
+     return {webui::GetBitmapDataUrl(bitmap), has_gradient_ring};
+   }
++  if (use_blanc_avatar && type == AvatarIconType::kPlaceholder) {
++    return {"chrome://theme/current-channel-logo@2x", false};
++  }
+   gfx::Image icon =
+-      profiles::GetSizedAvatarIcon(entry->GetAvatarIcon(avatar_icon_size),
+-                                   avatar_icon_size, avatar_icon_size);
++      profiles::GetSizedAvatarIcon(avatar, avatar_icon_size, avatar_icon_size);
+   return {webui::GetBitmapDataUrl(icon.AsBitmap()), has_gradient_ring};
+ }
+ 
+@@ -202,7 +208,8 @@
+ base::DictValue CreateProfileState(const ProfileAttributesEntry* entry,
+                                    int avatar_icon_size_dip,
+                                    const ui::ColorProvider* color_provider,
+-                                   float scale) {
++                                   float scale,
++                                   bool use_blanc_avatar) {
+   base::DictValue profile_entry;
+   profile_entry.Set("profilePath", base::FilePathToValue(entry->GetPath()));
+   profile_entry.Set("localProfileName", entry->GetLocalProfileName());
+@@ -232,7 +239,7 @@
+     profile_entry.Set("avatarBadge", "");
+   }
+   auto [icon_url, has_gradient_ring] = GetAvatarIconUrlAndAvatarRingStatus(
+-      entry, avatar_icon_size_dip, color_provider, scale);
++      entry, avatar_icon_size_dip, color_provider, scale, use_blanc_avatar);
+   if (has_gradient_ring && !profileCardButtonLabel.empty()) {
+     profileCardButtonLabel = l10n_util::GetStringFUTF16(
+         IDS_PROFILE_AVATAR_NAME_WITH_AI_MEMBERSHIP, profileCardButtonLabel);
+@@ -732,8 +739,9 @@
+       web_ui()->GetWebContents()
+           ? &web_ui()->GetWebContents()->GetColorProvider()
+           : nullptr;
+-  base::DictValue dict =
+-      CreateProfileState(entry, kProfileCardAvatarSize, color_provider, scale);
++  base::DictValue dict = CreateProfileState(entry, kProfileCardAvatarSize,
++                                            color_provider, scale,
++                                            version_ == Version::kRegular);
+   ResolveJavascriptCallback(callback_id, dict);
+ }
+ 
+@@ -1087,7 +1095,8 @@
+           : nullptr;
+   for (const ProfileAttributesEntry* entry : entries) {
+     profiles_list.Append(CreateProfileState(entry, kProfileCardAvatarSize,
+-                                            color_provider, scale));
++                                            color_provider, scale,
++                                            version_ == Version::kRegular));
+   }
+   return profiles_list;
+ }
+diff --git a/chrome/browser/ui/webui/signin/profile_picker_ui.cc b/chrome/browser/ui/webui/signin/profile_picker_ui.cc
+--- a/chrome/browser/ui/webui/signin/profile_picker_ui.cc
++++ b/chrome/browser/ui/webui/signin/profile_picker_ui.cc
+@@ -11,6 +11,8 @@
+ #include "base/files/file_path.h"
+ #include "base/strings/stringprintf.h"
+ #include "base/strings/utf_string_conversions.h"
++#include "blanc/common/settings_strings.h"
++#include "blanc/common/visual_theme.h"
+ #include "build/buildflag.h"
+ #include "chrome/browser/browser_process.h"
+ #include "chrome/browser/enterprise/browser_management/management_identity.h"
+@@ -20,10 +22,12 @@
+ #include "chrome/browser/policy/chrome_browser_policy_connector.h"
+ #include "chrome/browser/profiles/profile.h"
+ #include "chrome/browser/profiles/profile_avatar_icon_util.h"
++#include "chrome/browser/profiles/profile_manager.h"
+ #include "chrome/browser/profiles/profiles_state.h"
+ #include "chrome/browser/regional_capabilities/regional_capabilities_service_factory.h"
+ #include "chrome/browser/signin/account_consistency_mode_manager.h"
+ #include "chrome/browser/signin/signin_util.h"
++#include "chrome/browser/themes/theme_service.h"
+ #include "chrome/browser/ui/browser_element_identifiers.h"
+ #include "chrome/browser/ui/managed_ui.h"
+ #include "chrome/browser/ui/profiles/profile_picker.h"
+@@ -120,10 +124,8 @@
+ }
+ 
+ void AddStrings(content::WebUIDataSource* html_source,
+-                bool is_glic_version,
+                 bool is_first_run_desktop_refresh_enabled) {
+   constexpr webui::LocalizedString kLocalizedStrings[] = {
+-      {"addSpaceButton", IDS_PROFILE_PICKER_ADD_SPACE_BUTTON},
+       {"askOnStartupText", IDS_PROFILE_PICKER_ASK_ON_STARTUP},
+       {"openAllProfilesButtonText",
+        IDS_PROFILE_PICKER_OPEN_ALL_PROFILES_BUTTON},
+@@ -177,13 +179,6 @@
+   html_source->AddLocalizedString("declineSignInButtonLabel",
+                                   GetProfileTypeChoiceNotNowButtonLabelId(
+                                       is_first_run_desktop_refresh_enabled));
+-  html_source->AddLocalizedString("mainViewTitle",
+-                                  GetMainViewTitleId(is_glic_version));
+-  html_source->AddLocalizedString(
+-      "mainViewSubtitle", is_glic_version
+-                              ? IDS_PROFILE_PICKER_MAIN_VIEW_SUBTITLE_GLIC
+-                              : IDS_PROFILE_PICKER_MAIN_VIEW_SUBTITLE);
+-
+   html_source->AddLocalizedString(
+       "profileTypeChoiceSubtitle",
+       IDS_PROFILE_PICKER_PROFILE_CREATION_FLOW_PROFILE_TYPE_CHOICE_SUBTITLE_UNO_BOOKMARKS);
+@@ -330,16 +325,57 @@
+   // to the one obtained from `NavigationEntry::GetTitleForDisplay()` (which
+   // ends up being the URL) when we try to get it on startup for a11y purposes.
+   const bool is_glic_version = version == ProfilePickerHandler::Version::kGlic;
+-  web_ui->OverrideTitle(
+-      l10n_util::GetStringUTF16(GetMainViewTitleId(is_glic_version)));
++  const bool regular = version == ProfilePickerHandler::Version::kRegular;
++  const auto& locale = g_browser_process->GetApplicationLocale();
++  const auto title = regular
++                         ? std::u16string(blanc::settings::PickerTitle(locale))
++                         : l10n_util::GetStringUTF16(
++                               GetMainViewTitleId(is_glic_version));
++  web_ui->OverrideTitle(title);
++  html_source->AddString("mainViewTitle", title);
++  if (regular) {
++    html_source->AddString("mainViewSubtitle",
++                           std::u16string(blanc::settings::PickerSubtitle(locale)));
++    html_source->AddString("addSpaceButton",
++                           std::u16string(blanc::settings::PickerAdd(locale)));
++  } else {
++    html_source->AddLocalizedString(
++        "mainViewSubtitle", is_glic_version
++                                ? IDS_PROFILE_PICKER_MAIN_VIEW_SUBTITLE_GLIC
++                                : IDS_PROFILE_PICKER_MAIN_VIEW_SUBTITLE);
++    html_source->AddLocalizedString("addSpaceButton",
++                                    IDS_PROFILE_PICKER_ADD_SPACE_BUTTON);
++  }
++
++  // The picker belongs to the system profile. Reuse the last open browser's
++  // appearance without loading a profile (or its tabs) during cold startup.
++  std::string_view scheme = "light dark";
++  std::string_view palette = "champagne";
++  if (regular) {
++    Profile* last = ProfileManager::GetLastUsedProfileIfLoaded();
++    if (last && last->IsRegularProfile()) {
++      PrefService* profile_prefs = last->GetPrefs();
++      palette = blanc::PageVisualThemeId(profile_prefs);
++      using Scheme = ThemeService::BrowserColorScheme;
++      const auto mode =
++          static_cast<Scheme>(profile_prefs->GetInteger(
++              prefs::kBrowserColorScheme));
++      if (mode == Scheme::kDark) {
++        scheme = "dark";
++      } else if (mode == Scheme::kLight) {
++        scheme = "light";
++      }
++    }
++  }
++  html_source->AddString("blancPickerScheme", scheme);
++  html_source->AddString("blancPickerPalette", palette);
+ 
+   const bool is_first_run_desktop_refresh_enabled =
+       switches::IsFirstRunDesktopRefreshEnabled(
+           regional_capabilities::RegionalCapabilitiesServiceFactory::
+               IsInSearchEngineChoiceScreenRegionForSystemProfile(profile));
+   // Add all resources.
+-  AddStrings(html_source, is_glic_version,
+-             is_first_run_desktop_refresh_enabled);
++  AddStrings(html_source, is_first_run_desktop_refresh_enabled);
+   AddFlags(html_source, version, is_first_run_desktop_refresh_enabled);
+   AddResourcePaths(html_source, is_glic_version);
+ 
