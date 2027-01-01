@@ -1,7 +1,7 @@
 {
   "note": "Edit Island assets directly in blanc/island/. manifest records the SHA-256 of every file. brandFiles also follow the shared Browser artwork in this checkout. island_resources/served.txt is the allowlist for disk and embedded serving. Check with tools/assets.mjs.",
   "manifest": {
-    "adapter.js": "4d4bd1a10bad73e1d995e7c949bedf75bc0955e07ba29efc8bea976992f68ac1",
+    "adapter.js": "2a3331f821593e16027d1204e62d29ce65f29106e1abcd4c88a5e21e3717e110",
     "address-input.js": "7d6e1c7c9294cc135379e6ad69794e120dfb58002c20ce16d548b1f7e65ad609",
     "band-backdrop.js": "0780d73a62cc830fa6a68ebc2b6065b7cda37f99f825cca2c515bb2f2bc2e1ef",
     "blocker-shield-bronze.webp": "eca877c4bed2cd88d526fd969ba2f89005fbb80cff29244fd2cbece247cb1878",
