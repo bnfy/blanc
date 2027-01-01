@@ -21,6 +21,10 @@ hardware stays pending.
 
 ## Current work
 
+- **2027-01-01 — The vertical tabs test follows the tab menu's Move to Group (V44).** F28-8 still looked
+  for New Group… and Ungroup Tab in the tab menu itself, which cedb6259d's menu keeps inside Move to Group.
+  It was the one failing case of 638 in the Mac night 20270101-1938 (`25b670f12`). V44 opens Move to Group
+  and requires New Group… there. No app code changed.
 - **2027-01-01 — Settings' Password Manager button no longer stops Blanc (patch 0179); unreleased.** The
   owner hit it in beta.37; beta.16, .23, .36 and .37 all crash the same way. Blanc shows Settings in a
   sheet, which is no tab, and Chromium's handler looks up the window by tab and CHECKs the result.
