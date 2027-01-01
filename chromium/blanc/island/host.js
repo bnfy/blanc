@@ -3076,7 +3076,7 @@
       const revision = selectionRevision;
       if (action === 'batch-group-new' || action === 'batch-space-new') {
         const rules = await request('batchTabsMenuState', [ids.map(nativeId)]);
-        if (!(action === 'batch-group-new' ? rules.canGroup : rules.canPlace)) { glanceSay('tabsSelection.failed'); return false; }
+        if (!(action === 'batch-group-new' ? rules.canMove : rules.canPlace)) { glanceSay('tabsSelection.failed'); return false; }
         if (selectionRevision !== revision) { glanceSay('tabsSelection.failed'); return false; }
         if (action === 'batch-group-new') await show('/group ', 'panel', null, { beginGroupTabIds: ids });
         else await show('', 'spaces', null, { newSpaceTabIds: ids });

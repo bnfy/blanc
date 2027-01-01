@@ -1828,15 +1828,15 @@ test('Move to Group lists the window\'s groups and moves the clicked tab', async
     .getElementById('addressInput').value.startsWith('/group'));
 });
 
-test('A pinned tile can join an existing group, and a tab Blanc can\'t move cannot', async t => {
+test('A pinned tile can join a group or start one, and a tab Blanc can\'t move cannot', async t => {
   await t.test('pinned', async t => {
-    // Native answers canGroup: false for any pin, but moves one into a group.
+    // Native answers canGroup: false for any pin, but groups one and keeps its pin.
     const {page, menu} = await openTabActions(t, {resting: true, fixture: groupedTabs, rules: {canGroup: false}});
     await recordGroupCalls(page);
     await page.frameLocator('#strip').locator('#islandPill .mini-pin-tile').click({button: 'right'});
     await menu.getByRole('menuitem', {name: 'Move to Group'}).click();
     assert.equal(await menu.getByRole('menuitem', {name: 'Remove from Group'}).count(), 0);
-    assert.equal(await menu.getByRole('menuitem', {name: 'New Group…'}).isDisabled(), true);
+    assert.equal(await menu.getByRole('menuitem', {name: 'New Group…'}).isDisabled(), false);
     await menu.getByRole('menuitemradio', {name: 'Work'}).click();
     await page.waitForFunction(() => window.groupCalls.length === 1);
     assert.deepEqual(await page.evaluate(() => window.groupCalls), [[1, 'work']]);
@@ -1848,12 +1848,16 @@ test('A pinned tile can join an existing group, and a tab Blanc can\'t move cann
     await row.click({button: 'right'});
     assert.equal(await menu.getByRole('menuitem', {name: 'Move to Group'}).isDisabled(), true);
   });
-  await t.test('pinned with no groups to join', async t => {
-    const {menu, row} = await openTabActions(t, {fixture: {tabs: [
+  await t.test('pinned with no groups yet', async t => {
+    const {page, menu, row} = await openTabActions(t, {fixture: {tabs: [
       {id: '1', title: 'Start Page', url: 'blanc://newtab/'},
       {id: '2', title: 'Mail', url: 'https://mail.test/', pinned: true}]}, rules: {canGroup: false}});
     await row.click({button: 'right'});
-    assert.equal(await menu.getByRole('menuitem', {name: 'Move to Group'}).isDisabled(), true);
+    await menu.getByRole('menuitem', {name: 'Move to Group'}).click();
+    assert.equal(await menu.getByRole('menuitemradio').count(), 0);
+    await menu.getByRole('menuitem', {name: 'New Group…'}).click();
+    await page.waitForFunction(() => document.getElementById('overlay').contentDocument
+      .getElementById('addressInput').value.startsWith('/group'));
   });
 });
 
