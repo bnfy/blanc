@@ -17,8 +17,8 @@ const parent = fs.mkdtempSync(path.join(os.tmpdir(), 'blanc-screens-'));
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const deep = `const all=(s,r=document)=>[...r.querySelectorAll('*')].flatMap(e=>[...(e.matches(s)?[e]:[]),...(e.shadowRoot?all(s,e.shadowRoot):[])]);`;
 const target = (re) => waitFor(async () => (await f.targets()).find((t) => re.test(t.url)), Boolean, String(re), 15000);
-async function shots(page, name, sizes) {
-  for (const [label, width, height] of sizes) for (const scheme of ['light', 'dark']) {
+async function shots(page, name, sizes, schemes = ['light', 'dark']) {
+  for (const [label, width, height] of sizes) for (const scheme of schemes) {
     if (width) await page.send('Emulation.setDeviceMetricsOverride', {width, height, deviceScaleFactor: 1, mobile: false});
     // The browser's own Light or Dark: its color page doesn't follow an emulated one.
     await w.call('setAppearance', scheme);
@@ -50,9 +50,16 @@ try {
   });
   await part('picker', async () => {
     await createProfile(w, 'Work');
-    await picker(w);
-    const page = await f.connectTarget(await target(/^(chrome|blanc):\/\/profile-picker/)); await sleep(2000);
-    await shots(page, 'picker', [['normal', 800, 600], ['small', 480, 560]]);
+    // The window takes light or dark when it opens, so each has its own.
+    for (const scheme of ['light', 'dark']) {
+      await w.call('setAppearance', scheme);
+      for (const t of (await f.targets()).filter((t) => t.url.startsWith('chrome://profile-picker')))
+        await f.host.send('Target.closeTarget', {targetId: t.id ?? t.targetId});
+      await waitFor(async () => !(await f.targets()).some((t) => t.url.startsWith('chrome://profile-picker')), Boolean, 'the old profile window to close', 10000);
+      await picker(w);
+      const page = await f.connectTarget(await target(/^(chrome|blanc):\/\/profile-picker/)); await sleep(2000);
+      await shots(page, 'picker', [['normal', 800, 600], ['small', 480, 560]], [scheme]);
+    }
   });
 } catch (error) { result.errors.push(String(error.stack || error).slice(0, 900)); process.exitCode = 1; }
 finally { await f.close().catch(() => 0); fs.rmSync(parent, {recursive: true, force: true, maxRetries: 5, retryDelay: 200});

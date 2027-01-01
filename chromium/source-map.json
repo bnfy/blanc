@@ -1510,7 +1510,7 @@
     "chrome/browser/resources/signin/profile_picker/profile_card_menu.css": "a58c69c588e2fbba8f80a58f86756970d6ba26d7955c4aa80c14abc1eaed803d",
     "chrome/browser/resources/signin/profile_picker/profile_picker.html": "1846e027e2b289df6a95831c4eb62a08ae55360f72903a157e078ff2fe157807",
     "chrome/browser/resources/signin/profile_picker/profile_picker_app.css": "59e2b5a49bd842b23ca4743c98059a9fb2e607763f7e5464e682a550ed60a601",
-    "chrome/browser/resources/signin/profile_picker/profile_picker_main_view.css": "c68abf823d5040b9f1361a3ce7e5822a93bf36afb6bed25c17391874baedafce",
+    "chrome/browser/resources/signin/profile_picker/profile_picker_main_view.css": "5a0f7962b554e3646e6e5150abe01e78512735892ad3f9d0499021bf8a06c8c8",
     "chrome/browser/resources/signin/profile_picker/profile_picker_main_view.html.ts": "7c4129fc5ec7c02a7d4401c8c6124b89d107184e902902822a96d97e9fec98ad",
     "chrome/browser/resources/signin/profile_picker/profile_switch.css": "d1174faaf85331a039b5d11db9bb9c01baf8c2bb10a84024e4cbda7fc3e4b6b4",
     "chrome/browser/search/search.cc": "ebe80431fbc11b935484e884bffbe79f2b8a219d77d90fe0c3d58c3f7ecc2993",
