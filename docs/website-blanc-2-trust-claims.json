@@ -3,9 +3,9 @@
   "scope": "Privacy & Security for the three published Blanc 2 desktop betas. Only the prior Trust page wording listed below is retired.",
   "releases": {
     "mac": {
-      "publicRelease": "chromium-beta-2.0.0-beta.36",
-      "sourceSha": "dc96898d364352c7c4b09883df8306f8045a9689",
-      "releaseEvidence": "docs/website-blanc-beta-2.0.0-beta.36-claims.json"
+      "publicRelease": "chromium-beta-2.0.0-beta.37",
+      "sourceSha": "5b9301711a73964cc24f5da69550af40a0133184",
+      "releaseEvidence": "docs/website-blanc-beta-2.0.0-beta.37-claims.json"
     },
     "windows": {
       "publicRelease": "chromium-beta-windows-161.0.8219.995",
@@ -70,7 +70,7 @@
         "chromium/patches/0028-blanc-first-run.patch",
         "chromium/patches/0030-blanc-tour-telemetry.patch"
       ],
-      "qualification": "Mac 36, Windows 995 and Linux 997 use TelemetryVersion for the beta launch and disable feature-use and first-day events (the same telemetry.inc). This distinction is specific to the published tags. The collector separates beta counts and excludes them from the Google Analytics mirror.",
+      "qualification": "Mac 37, Windows 995 and Linux 997 use TelemetryVersion for the beta launch and disable feature-use and first-day events (the same telemetry.inc). This distinction is specific to the published tags. The collector separates beta counts and excludes them from the Google Analytics mirror.",
       "references": [
         "cloudflare/ping-worker/src/index.js",
         "site/src/data/beta-releases.json"
@@ -198,7 +198,7 @@
     {"id": "trust-2-27", "source": "site/src/pages/trust.astro", "subject": "page", "exactWording": "Some connections come from the pages you open. Others depend on your settings or the version you installed.", "evidenceGroups": ["page", "network"], "verdict": "verified"},
     {"id": "trust-2-28", "source": "site/src/pages/trust.astro", "subject": "launch", "exactWording": "Help improve Blanc", "evidenceGroups": ["launch"], "verdict": "verified"},
     {"id": "trust-2-29", "source": "site/src/pages/trust.astro", "subject": "launch", "exactWording": "“Help improve Blanc” is on by default in setup. You can turn it off before saving or later in Settings → Privacy and security.", "evidenceGroups": ["launch"], "verdict": "verified"},
-    {"id": "trust-2-30", "source": "site/src/pages/trust.astro", "subject": "launch", "exactWording": "After setup, Mac beta 36, Windows build 995 and Linux build 997 can send one launch event per session to Blanc’s Cloudflare service if you leave this on. All three builds leave out feature usage counts.", "evidenceGroups": ["launch"], "verdict": "qualified"},
+    {"id": "trust-2-30", "source": "site/src/pages/trust.astro", "subject": "launch", "exactWording": "After setup, Mac beta 37, Windows build 995 and Linux build 997 can send one launch event per session to Blanc’s Cloudflare service if you leave this on. All three builds leave out feature usage counts.", "evidenceGroups": ["launch"], "verdict": "qualified"},
     {"id": "trust-2-31", "source": "site/src/pages/trust.astro", "subject": "launch", "exactWording": "The event includes random installation and session IDs, the beta channel, version, platform, processor architecture and major OS version. It excludes URLs, searches and page content. Blanc counts beta launches separately and doesn’t forward them to Google Analytics.", "evidenceGroups": ["launch"], "verdict": "verified"},
     {"id": "trust-2-32", "source": "site/src/pages/trust.astro", "subject": "page", "exactWording": "For this website, use Privacy choices in the footer.", "evidenceGroups": ["page"], "verdict": "verified"},
     {"id": "trust-2-33", "source": "site/src/pages/trust.astro", "subject": "network", "exactWording": "Websites and shortcuts", "evidenceGroups": ["network"], "verdict": "verified"},

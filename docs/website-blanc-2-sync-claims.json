@@ -2,9 +2,9 @@
   "reviewed": "2026-12-27",
   "releases": {
     "mac": {
-      "publicRelease": "chromium-beta-2.0.0-beta.36",
-      "sourceSha": "dc96898d364352c7c4b09883df8306f8045a9689",
-      "releaseEvidence": "docs/website-blanc-beta-2.0.0-beta.36-claims.json"
+      "publicRelease": "chromium-beta-2.0.0-beta.37",
+      "sourceSha": "5b9301711a73964cc24f5da69550af40a0133184",
+      "releaseEvidence": "docs/website-blanc-beta-2.0.0-beta.37-claims.json"
     },
     "windows": {
       "publicRelease": "chromium-beta-windows-161.0.8219.995",
@@ -53,7 +53,7 @@
         "chromium/patches/0060-blanc-sync-layout.patch",
         "chromium/tests/fork-steps/sync.mjs"
       ],
-      "qualification": "English desktop labels. Add device generates a temporary pairing code. Only Mac beta 36 offers export among these builds. A separate name and passphrase setup is available under Other ways."
+      "qualification": "English desktop labels. Add device generates a temporary pairing code. Only Mac beta 37 offers export among these builds. A separate name and passphrase setup is available under Other ways."
     },
     "tabs": {
       "evidence": [
@@ -113,7 +113,7 @@
       "references": [
         "docs/website-blanc-2-roadmap-claims.json"
       ],
-      "qualification": "Mac beta 36 (patch 0160, checked against the Mac tag) includes Copy recovery code for accounts created without a passphrase."
+      "qualification": "Mac beta 37 (patch 0160, checked against the Mac tag) includes Copy recovery code for accounts created without a passphrase."
     }
   },
   "retiredFrom": "site/src/pages/features/sync.astro",
@@ -215,7 +215,7 @@
     {
       "id": "guide-7",
       "source": "site/src/pages/features/sync.astro",
-      "exactWording": "Sync is off by default. Mac beta 36, Windows build 995 and Linux build 997 keep your local settings when you first turn it on.",
+      "exactWording": "Sync is off by default. Mac beta 37, Windows build 995 and Linux build 997 keep your local settings when you first turn it on.",
       "subject": "Blanc 2 desktop",
       "evidenceGroups": [
         "desktop",
@@ -309,8 +309,8 @@
     {
       "id": "recovery-preview",
       "source": "site/src/pages/features/sync.astro",
-      "exactWording": "On Mac beta 36, Windows build 995 or Linux build 997, open Settings → Sync and choose Copy recovery code if you set up Sync without a passphrase. Keep the code private.",
-      "subject": "Mac beta 36",
+      "exactWording": "On Mac beta 37, Windows build 995 or Linux build 997, open Settings → Sync and choose Copy recovery code if you set up Sync without a passphrase. Keep the code private.",
+      "subject": "Mac beta 37",
       "evidenceGroups": [
         "recoveryPreview"
       ],
