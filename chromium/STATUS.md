@@ -32,8 +32,10 @@ hardware stays pending.
   joining an existing group needs only `canMove`; New Group… still follows `canGroup`, and stays off for
   pins. Private tabs and tabs that are recording, playing sound or holding a pop-up can't be moved, as
   before. Checked on the real Island documents in `tools/launch-controls.test.mjs`, in light and dark.
-  `tests/native-tab-menu-groups.mjs` (an open icon, a pinned tile, a folded group's tab) is written and has
-  not run on a built prototype yet.
+  `tests/native-tab-menu-groups.mjs` right-clicks an open icon, a pinned tile and a folded group's tab: it
+  passes on the Mac prototype `macos-1359bdf972a5b051` (from `5b9301711`) serving this change's Island
+  pages from disk, and fails on the same prototype with the old `adapter.js` ("Menu current", not "Menu
+  open"). A prototype with the pages compiled in, Windows and Linux have not been checked.
 - **2027-01-01 — The link rules test follows the first profile's new name (V43).** f0987ed32 shows the
   automatic first profile as Default profile, and Settings' link rules with it. F60-2 still expected
   "open in Personal", which failed the Mac, Windows and Linux nights of January 1 on that one case. V43

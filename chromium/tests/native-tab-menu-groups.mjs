@@ -45,21 +45,19 @@ try{
  await installDriver(f.host);await assertRendering(e=>f.host.eval(e));await w.reset();
  f.server.removeAllListeners('request');
  f.server.on('request',(q,r)=>{r.writeHead(200,{'content-type':'text/html'});r.end(`<title>Menu ${q.url.slice(1)}</title><body></body>`);});
- const ids={};for(const p of ['pin','work','folded','open','trip'])ids[p]=await w.call('openTab',f.base+'/'+p);
+ const ids={};for(const p of ['pin','work','folded','open','current','trip'])ids[p]=await w.call('openTab',f.base+'/'+p);
  await w.call('pinTab',ids.pin);
  for(const p of ['work','folded'])await w.call('groupTabByName',ids[p],'Work');
  await w.call('groupTabByName',ids.trip,'Trip');
  const front=async id=>{await w.call('activateTab',id);await (await tabPage(w,id)).bringToFront();
   await w.waitFor(()=>w.snapshot(),s=>s.windowActive===true&&String(s.activeTabId)===String(id),'the test window in front',4000);};
- // The closed Island shows the pins and the current tab's section, so the
- // current tab is the loose Start Page beside the open icon.
- const loose=(await w.state()).tabs.find(t=>!t.groupId&&!t.pinned&&String(t.id)!==String(ids.open));
- const current=loose?.id??await w.call('openTab',f.base+'/loose');
- await front(current);result.realPointer=await avoidRealPointer(f);
+ // The closed Island shows the pins and the current tab's run of loose tabs, so
+ // the two loose pages sit side by side between the groups.
+ await front(ids.current);result.realPointer=await avoidRealPointer(f);
 
  await openMenu(ids.open,'Menu open');await choose('group');await shot('open-groups');await chooseGroup('Trip');
  await w.waitFor(()=>groupName(ids.open),name=>name==='Trip','the open tab in Trip',4000);
- assert.equal(String((await w.snapshot()).activeTabId),String(current),'the current tab stays current');
+ assert.equal(String((await w.snapshot()).activeTabId),String(ids.current),'the current tab stays current');
  result.checks.push('an open icon that is not the current tab joins an existing group');
  await closeIsland();
 
