@@ -38,15 +38,16 @@ hardware stays pending.
   opened none at all while the current tab was in a folded group, because the menu looked for the tab's row
   in the panel. An icon or tile now names its own tab, and a tab with no row there (a folded group, a
   split's second pane) gets its menu too. New Group… and Ungroup Tab became Move to Group, as in Electron
-  Blanc: the window's groups with the current one checked, Remove from Group, and New Group…. Native's
-  `canGroup` is false for any pinned tab although native moves one into a group and keeps its pin, so
-  joining an existing group needs only `canMove`; New Group… still follows `canGroup`, and stays off for
-  pins. Private tabs and tabs that are recording, playing sound or holding a pop-up can't be moved, as
-  before. Checked on the real Island documents in `tools/launch-controls.test.mjs`, in light and dark.
-  `tests/native-tab-menu-groups.mjs` right-clicks an open icon, a pinned tile and a folded group's tab: it
-  passes on the Mac prototype `macos-1359bdf972a5b051` (from `5b9301711`) serving this change's Island
-  pages from disk, and fails on the same prototype with the old `adapter.js` ("Menu current", not "Menu
-  open"). A prototype with the pages compiled in, Windows and Linux have not been checked.
+  Blanc: the window's groups with the current one checked, Remove from Group, and New Group…. New Group…
+  works for pinned tabs too, in this menu and in the one for several selected tabs (owner, the same day):
+  native groups a pin and keeps it pinned, but its `canGroup` is false for any pin, so the Island now goes
+  by `canMove` for every group action and nothing reads `canGroup`. Private tabs and tabs that are
+  recording, playing sound or holding a pop-up can't be moved, as before. Checked on the real Island
+  documents in `tools/launch-controls.test.mjs`, in light and dark. `tests/native-tab-menu-groups.mjs`
+  right-clicks an open icon, a pinned tile (joining a group and starting one) and a folded group's tab, and
+  groups a selection with a pin: it passes on a Mac prototype (`macos-ba0a22d5af48e578`) serving these
+  Island pages from disk, and fails there with the pages before each change. A prototype with the pages
+  compiled in, Windows and Linux have not been checked.
 - **2027-01-01 — The link rules test follows the first profile's new name (V43).** f0987ed32 shows the
   automatic first profile as Default profile, and Settings' link rules with it. F60-2 still expected
   "open in Personal", which failed the Mac, Windows and Linux nights of January 1 on that one case. V43

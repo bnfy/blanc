@@ -33,6 +33,7 @@ const chooseGroup=async name=>click(await middle('overlay',`[...d.querySelectorA
 const shot=async name=>{const s=await f.host.send('Page.captureScreenshot',{format:'png'});fs.writeFileSync(path.join(out,name+'.png'),Buffer.from(s.data,'base64'));};
 const closeIsland=async()=>{await w.hostEval("window.BlancPrototypeHost.api.closeOverlay('escape')");
  await w.waitFor(()=>w.hostEval("document.getElementById('overlay').hidden"),Boolean,'the closed Island',4000);};
+const api=(name,...args)=>w.hostEval(`window.BlancPrototypeHost.api[${jsLiteral(name)}](...${jsLiteral(args)})`);
 const tab=async id=>(await w.state()).tabs.find(t=>String(t.id)===String(id));
 const groupName=async id=>{const s=await w.state(),t=s.tabs.find(t=>String(t.id)===String(id));return s.groups.find(g=>g.id===t.groupId)?.name??null;};
 // Right-click the tab's icon in the closed Island; the menu must name that tab.
@@ -69,6 +70,24 @@ try{
  assert.equal((await tab(ids.pin)).pinned,true,'the tab keeps its pin in the group');
  result.checks.push('a pinned tile joins an existing group and stays pinned');
  await closeIsland();
+
+ // New Group… from a pin: the name prompt is bound to that tab, which keeps its pin.
+ await api('setTabGroup',String(ids.pin),null);
+ await w.waitFor(()=>tab(ids.pin),t=>t.pinned&&!t.groupId,'the pin as a tile again',4000);
+ await openMenu(ids.pin,'Menu pin');await choose('group');await shot('pin-new-group');await choose('group-new');
+ await w.waitFor(()=>w.hostEval(`${OV}.querySelector('#addressInput').value`),v=>v.startsWith('/group'),'the group name prompt',4000);
+ await f.host.send('Input.insertText',{text:'Mail'});
+ for(const type of ['keyDown','keyUp'])await f.host.send('Input.dispatchKeyEvent',{type,key:'Enter',code:'Enter',windowsVirtualKeyCode:13,...(type==='keyDown'?{text:'\r'}:{})});
+ await w.waitFor(()=>groupName(ids.pin),name=>name==='Mail','the pinned tab in a new group',4000);
+ assert.equal((await tab(ids.pin)).pinned,true,'the tab keeps its pin in the new group');
+ assert.equal(await groupName(ids.current),null,'the current tab joins nothing');
+ result.checks.push('New Group… on a pinned tile makes a group and keeps the pin');
+ await closeIsland();
+ // Several tabs, one of them pinned: a selection's New Group….
+ assert.equal(await api('groupTabsByName',[String(ids.pin),String(ids.current)],'Both'),true);
+ for(const id of [ids.pin,ids.current])await w.waitFor(()=>groupName(id),name=>name==='Both','both tabs in the new group',4000);
+ assert.deepEqual([(await tab(ids.pin)).pinned,(await tab(ids.current)).pinned],[true,false],'only the pin stays pinned');
+ result.checks.push('a selection with a pin makes a group and keeps the pin');
 
  await front(ids.work);
  const work=(await w.state()).groups.find(g=>g.name==='Work');

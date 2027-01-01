@@ -224,12 +224,12 @@ if (location.origin === 'chrome://blanc-prototype' && parent !== window) {
     item('folder', localized('tabMenu.moveToGroup', 'Move to Group'), () => {
       for (const group of state.groups ?? []) {
         item('folder', group.name, run('group-move', {groupId: group.id}),
-          {disabled: !rules.canGroup, checked: members.every(tab => tab.groupId === group.id), id: 'batch-group-move'});
+          {checked: members.every(tab => tab.groupId === group.id), id: 'batch-group-move'});
       }
       if (state.groups?.length) separator();
       if (grouped) batch('group-none', 'minus', 'tabMenu.removeFromGroup', 'Remove from Group', rules.canMove);
-      batch('group-new', 'folder-plus', 'tabMenu.newGroup', 'New Group…', rules.canGroup);
-    }, {disabled: !rules.canMove || (!rules.canGroup && !grouped), list: true, id: 'batch-group'});
+      batch('group-new', 'folder-plus', 'tabMenu.newGroup', 'New Group…', rules.canMove);
+    }, {disabled: !rules.canMove, list: true, id: 'batch-group'});
     batch('new-window', 'app-window', 'tabsMenu.newWindow', 'Move Tabs to New Window', rules.canMove);
     separator();
     batch('close', 'x', 'tabsMenu.close', 'Close Tabs', rules.canMutate);
@@ -389,8 +389,8 @@ if (location.origin === 'chrome://blanc-prototype' && parent !== window) {
         }
       }, {disabled: !shown.length, list: true});
     }
-    // canGroup is false for every pinned tab, but native moves a pin into an
-    // existing group and keeps it pinned, so joining one needs only canMove.
+    // Not canGroup, which is false for every pinned tab: native groups a pin
+    // and keeps it pinned, so grouping needs only canMove.
     const groups = state.groups ?? [];
     item('folder', localized('tabMenu.moveToGroup', 'Move to Group'), () => {
       for (const group of groups) {
@@ -401,8 +401,8 @@ if (location.origin === 'chrome://blanc-prototype' && parent !== window) {
       if (tab.groupId) item('minus', localized('tabMenu.removeFromGroup', 'Remove from Group'),
         () => window.browserAPI.setTabGroup(id, null), {id: 'group-none'});
       item('folder-plus', localized('tabMenu.newGroup', 'New Group…'), () => window.browserAPI.beginNewGroupForTab(id),
-        {disabled: !groupRules.canGroup, id: 'group-new'});
-    }, {disabled: !groupRules.canMove || (!groups.length && !groupRules.canGroup), list: true, id: 'group'});
+        {id: 'group-new'});
+    }, {disabled: !groupRules.canMove, list: true, id: 'group'});
     if (spaces?.items?.length) {
       const canMove = state.tabs.length > 1 && !tab.asleep && !tab.audible && !tab.capturing && /^https?:\/\//.test(tab.url || '');
       const canCreate = spaces.items.length < 25;
