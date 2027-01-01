@@ -21,6 +21,37 @@ hardware stays pending.
 
 ## Current work
 
+- **2027-01-01 — The vertical tabs test follows the tab menu's Move to Group (V44).** F28-8 still looked
+  for New Group… and Ungroup Tab in the tab menu itself, which cedb6259d's menu keeps inside Move to Group.
+  It was the one failing case of 638 in the Mac night 20270101-1938 (`25b670f12`). V44 opens Move to Group
+  and requires New Group… there. No app code changed.
+- **2027-01-01 — Settings' Password Manager button no longer stops Blanc (patch 0179); unreleased.** The
+  owner hit it in beta.37; beta.16, .23, .36 and .37 all crash the same way. Blanc shows Settings in a
+  sheet, which is no tab, and Chromium's handler looks up the window by tab and CHECKs the result.
+  **Get help with Blanc** in About crashed too (and led to Google's Chrome help; it now opens
+  blanc.day/support), and the password check, the bookmarks-file import and the passkeys page used the
+  same lookup. They now ask `SettingsWindow()` or `OpenFromSettings()`. `FindBrowserWithTab` itself is
+  unchanged, because 138 Chromium files use its empty answer to mean "not a tab".
+  `native-settings-sheet-buttons.mjs` opens Settings in the sheet and uses each one but the passkeys page:
+  on the January 1 prototype Blanc dies at the first, and on `macos-ba0a22d5af48e578` all four pass. Not
+  run on Windows or Linux yet. Patch totals: 170 desktop patches touching 549 files (918 file diffs, 1,726
+  hunks), counted with `patches/baseline/`.
+- **2027-01-01 — The closed Island's icons open their own tab menu, and it can move a tab into a group;
+  unreleased.** The owner couldn't right-click an open tab or pinned tile in the Island and send it to an
+  existing group. The closed Island always opened the current tab's menu, whichever icon was clicked, and
+  opened none at all while the current tab was in a folded group, because the menu looked for the tab's row
+  in the panel. An icon or tile now names its own tab, and a tab with no row there (a folded group, a
+  split's second pane) gets its menu too. New Group… and Ungroup Tab became Move to Group, as in Electron
+  Blanc: the window's groups with the current one checked, Remove from Group, and New Group…. New Group…
+  works for pinned tabs too, in this menu and in the one for several selected tabs (owner, the same day):
+  native groups a pin and keeps it pinned, but its `canGroup` is false for any pin, so the Island now goes
+  by `canMove` for every group action and nothing reads `canGroup`. Private tabs and tabs that are
+  recording, playing sound or holding a pop-up can't be moved, as before. Checked on the real Island
+  documents in `tools/launch-controls.test.mjs`, in light and dark. `tests/native-tab-menu-groups.mjs`
+  right-clicks an open icon, a pinned tile (joining a group and starting one) and a folded group's tab, and
+  groups a selection with a pin: it passes on a Mac prototype (`macos-ba0a22d5af48e578`) serving these
+  Island pages from disk, and fails there with the pages before each change. A prototype with the pages
+  compiled in, Windows and Linux have not been checked.
 - **2027-01-01 — The link rules test follows the first profile's new name (V43).** f0987ed32 shows the
   automatic first profile as Default profile, and Settings' link rules with it. F60-2 still expected
   "open in Personal", which failed the Mac, Windows and Linux nights of January 1 on that one case. V43

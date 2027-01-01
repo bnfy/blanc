@@ -224,12 +224,12 @@ if (location.origin === 'chrome://blanc-prototype' && parent !== window) {
     item('folder', localized('tabMenu.moveToGroup', 'Move to Group'), () => {
       for (const group of state.groups ?? []) {
         item('folder', group.name, run('group-move', {groupId: group.id}),
-          {disabled: !rules.canGroup, checked: members.every(tab => tab.groupId === group.id), id: 'batch-group-move'});
+          {checked: members.every(tab => tab.groupId === group.id), id: 'batch-group-move'});
       }
       if (state.groups?.length) separator();
       if (grouped) batch('group-none', 'minus', 'tabMenu.removeFromGroup', 'Remove from Group', rules.canMove);
-      batch('group-new', 'folder-plus', 'tabMenu.newGroup', 'New Group…', rules.canGroup);
-    }, {disabled: !rules.canMove || (!rules.canGroup && !grouped), list: true, id: 'batch-group'});
+      batch('group-new', 'folder-plus', 'tabMenu.newGroup', 'New Group…', rules.canMove);
+    }, {disabled: !rules.canMove, list: true, id: 'batch-group'});
     batch('new-window', 'app-window', 'tabsMenu.newWindow', 'Move Tabs to New Window', rules.canMove);
     separator();
     batch('close', 'x', 'tabsMenu.close', 'Close Tabs', rules.canMutate);
@@ -248,7 +248,8 @@ if (location.origin === 'chrome://blanc-prototype' && parent !== window) {
       placeMenu(event); return;
     }
     const row = event.target.closest('[data-tab-id]');
-    if (!row && !event.target.closest('#islandPill')) return;
+    // blancTabId: the strip sent its menu here (below), naming the tab.
+    if (!row && !event.blancTabId && !event.target.closest('#islandPill')) return;
     if (event.target.closest('input,textarea')) return;
     event.preventDefault();
     const origin = document.activeElement;
@@ -256,7 +257,9 @@ if (location.origin === 'chrome://blanc-prototype' && parent !== window) {
     const requestEpoch = menuEpoch;
     const state = await window.browserAPI.getAllTabs();
     if (requestEpoch !== menuEpoch) return;
-    const id = event.target.closest('#islandPill') ? state.activeTabId : row?.dataset.tabId || state.activeTabId;
+    // A site icon or pinned tile on the closed Island names its own tab; the
+    // rest of the Island means the current one.
+    const id = event.blancTabId || row?.dataset.tabId || state.activeTabId;
     const tabIndex = state.tabs.findIndex(item => item.id === id);
     if (tabIndex < 0) return;
     const tab = state.tabs[tabIndex];
@@ -264,7 +267,7 @@ if (location.origin === 'chrome://blanc-prototype' && parent !== window) {
     const canCloseBelow = state.tabs.slice(tabIndex + 1).some(item => !item.pinned);
     const split = state.splits?.find(s => s.tabIds.includes(id));
     const selectable = !!row?.closest('.vertical-tab-row,.tab-row,.split-row');
-    const single = event.blancSingleTabMenu === true || !selectable;
+    const single = event.blancSingleTabMenu ?? !selectable;
     const selected = (state.selectedTabIds ?? []).includes(id);
     if (split && row?.closest('.vertical-tab-row') && !selected) return;
     const batch = !single && !state.contextMenuSelection && selected && state.selectedTabIds.length > 1;
@@ -278,12 +281,14 @@ if (location.origin === 'chrome://blanc-prototype' && parent !== window) {
       setTimeout(() => {
         if (requestEpoch !== menuEpoch) return;
         const frame = parent.document.getElementById('overlay');
-        const target = [...frame.contentDocument.querySelectorAll('[data-tab-id]')].find(el => el.dataset.tabId === id);
-        if (!target) return;
+        // The panel has no row for a tab in a folded group or a split's second
+        // pane, so the event carries the tab and its row is only the target.
+        const target = [...frame.contentDocument.querySelectorAll('[data-tab-id]')].find(el => el.dataset.tabId === id)
+          ?? frame.contentDocument.body;
         const overlayRect = frame.getBoundingClientRect();
         target.dispatchEvent(Object.assign(new frame.contentWindow.MouseEvent('contextmenu', {
           bubbles: true, cancelable: true, clientX: x - overlayRect.left, clientY: y - overlayRect.top,
-        }), {blancSingleTabMenu: single}));
+        }), {blancSingleTabMenu: single, blancTabId: id}));
       }, 100);
       return;
     }
@@ -384,10 +389,20 @@ if (location.origin === 'chrome://blanc-prototype' && parent !== window) {
         }
       }, {disabled: !shown.length, list: true});
     }
-    item('folder-plus', localized('tabMenu.newGroup', 'New Group…'), () => window.browserAPI.beginNewGroupForTab(id),
-      {disabled: !groupRules.canGroup});
-    item('minus', localized('menu.ungroupTab', 'Ungroup Tab'), () => window.browserAPI.setTabGroup(id, null),
-      {disabled: !tab.groupId || !groupRules.canMove});
+    // Not canGroup, which is false for every pinned tab: native groups a pin
+    // and keeps it pinned, so grouping needs only canMove.
+    const groups = state.groups ?? [];
+    item('folder', localized('tabMenu.moveToGroup', 'Move to Group'), () => {
+      for (const group of groups) {
+        item('folder', group.name, () => window.browserAPI.setTabGroup(id, group.id),
+          {checked: tab.groupId === group.id, id: 'group-move'});
+      }
+      if (groups.length) separator();
+      if (tab.groupId) item('minus', localized('tabMenu.removeFromGroup', 'Remove from Group'),
+        () => window.browserAPI.setTabGroup(id, null), {id: 'group-none'});
+      item('folder-plus', localized('tabMenu.newGroup', 'New Group…'), () => window.browserAPI.beginNewGroupForTab(id),
+        {id: 'group-new'});
+    }, {disabled: !groupRules.canMove, list: true, id: 'group'});
     if (spaces?.items?.length) {
       const canMove = state.tabs.length > 1 && !tab.asleep && !tab.audible && !tab.capturing && /^https?:\/\//.test(tab.url || '');
       const canCreate = spaces.items.length < 25;

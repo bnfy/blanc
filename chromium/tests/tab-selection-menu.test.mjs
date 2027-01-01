@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 
 const source=fs.readFileSync(new URL('../blanc/island/adapter.js',import.meta.url),'utf8');
-function fixture({selected=['a','b','c'],target='a',pill=false,split=false,rules={}}={}) {
+function fixture({selected=['a','b','c'],target='a',pill=false,split=false,rules={},groups=[]}={}) {
  class Element {
   constructor(tag){this.tag=tag;this.children=[];this.dataset={};this.style={};this.attrs={};this.listeners={};this.offsetWidth=200;this.offsetHeight=300;}
   contains(el){return this.children.includes(el);}
@@ -21,7 +21,7 @@ function fixture({selected=['a','b','c'],target='a',pill=false,split=false,rules
   querySelector(){return this.querySelectorAll()[0];}
  }
  const listeners={},body=new Element('body'),calls=[];
- const state={tabs:['a','b','c'].map(id=>({id,title:id,url:'https://example.test/'+id})),groups:[],splits:split?[{id:'s',tabIds:['a','b']}]:[],activeTabId:'c',selectedTabIds:selected};
+ const state={tabs:['a','b','c'].map(id=>({id,title:id,url:'https://example.test/'+id})),groups,splits:split?[{id:'s',tabIds:['a','b']}]:[],activeTabId:'c',selectedTabIds:selected};
  const hostContext=vm.createContext({snapshot:state,selectionRevision:0,refresh:async()=>{},selectionTabs:()=>state.tabs,emit:()=>{}});
  for(const file of ['selection-tab-sections.js','tab-selection.js'])
   vm.runInContext(fs.readFileSync(new URL('../blanc/island/'+file,import.meta.url),'utf8'),hostContext);
@@ -102,6 +102,14 @@ test('memory-only placement stays enabled when a Space cannot store the selectio
  assert.equal(menu.children.find(b=>b.dataset.action==='batch-space').disabled,true);
  assert.equal(menu.children.find(b=>b.dataset.action==='batch-new-window').disabled,false);
  assert.equal(menu.children.find(b=>b.dataset.action==='batch-group').disabled,false);
+});
+test('a selection with a pinned tab can join a group or start one',async()=>{
+ const f=fixture({groups:[{id:'work',name:'Work'}],rules:{canMove:true,canGroup:false}});await f.open();
+ assert.equal(f.body.children.at(-1).children.find(b=>b.dataset.action==='batch-group').disabled,false);
+ f.body.children.at(-1).children.find(b=>b.dataset.action==='batch-group').listeners.click();
+ const items=f.body.children.at(-1).children;
+ for(const action of ['batch-group-move','batch-group-new'])
+  assert.ok(items.filter(b=>b.dataset.action===action).every(b=>!b.disabled)&&items.some(b=>b.dataset.action===action),action);
 });
 test('closing the menu of an unselected row leaves no selection behind',async()=>{
  const f=fixture({selected:['b','c']});await f.open();

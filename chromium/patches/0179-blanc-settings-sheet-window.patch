@@ -1,0 +1,109 @@
+diff --git a/chrome/browser/ui/webui/settings/about_handler.cc b/chrome/browser/ui/webui/settings/about_handler.cc
+index 6d28801..cd65761 100644
+--- a/chrome/browser/ui/webui/settings/about_handler.cc
++++ b/chrome/browser/ui/webui/settings/about_handler.cc
+@@ -4,6 +4,8 @@
+ 
+ #include "chrome/browser/ui/webui/settings/about_handler.h"
+ 
++#include "blanc/browser/ui/blanc_prototype_ui.h"
++
+ #include <stddef.h>
+ 
+ #include <limits>
+@@ -521,6 +523,11 @@ void AboutHandler::HandleOpenFeedbackDialog(const base::ListValue& args) {
+ 
+ void AboutHandler::HandleOpenHelpPage(const base::ListValue& args) {
+   CHECK(args.empty(), base::NotFatalUntil::M162);
++  // Blanc's own help, from the sheet Blanc shows Settings in or from a tab.
++  if (blanc_prototype::OpenFromSettings(web_ui()->GetWebContents(),
++                                        GURL("https://blanc.day/support"))) {
++    return;
++  }
+   BrowserWindowInterface* browser =
+       GlobalBrowserCollection::GetInstance()->FindBrowserWithTab(
+           web_ui()->GetWebContents());
+diff --git a/chrome/browser/ui/webui/settings/import_data_handler.cc b/chrome/browser/ui/webui/settings/import_data_handler.cc
+index 9e8523e..3d52937 100644
+--- a/chrome/browser/ui/webui/settings/import_data_handler.cc
++++ b/chrome/browser/ui/webui/settings/import_data_handler.cc
+@@ -4,6 +4,8 @@
+ 
+ #include "chrome/browser/ui/webui/settings/import_data_handler.h"
+ 
++#include "blanc/browser/ui/blanc_prototype_ui.h"
++
+ #include <stddef.h>
+ 
+ #include <string>
+@@ -196,9 +198,12 @@ void ImportDataHandler::HandleImportFromBookmarksFile(
+   file_type_info.extensions.resize(1);
+   file_type_info.extensions[0].push_back(FILE_PATH_LITERAL("html"));
+ 
++  // Blanc shows Settings in a sheet, which is no tab of a window.
+   BrowserWindowInterface* browser =
+-      GlobalBrowserCollection::GetInstance()->FindBrowserWithTab(
+-          web_ui()->GetWebContents());
++      blanc_prototype::SettingsWindow(web_ui()->GetWebContents());
++  if (!browser) {
++    return;
++  }
+ 
+   select_file_dialog_->SelectFile(
+       ui::SelectFileDialog::SELECT_OPEN_FILE, std::u16string(),
+diff --git a/chrome/browser/ui/webui/settings/password_manager_handler.cc b/chrome/browser/ui/webui/settings/password_manager_handler.cc
+index 5309869..42e6374 100644
+--- a/chrome/browser/ui/webui/settings/password_manager_handler.cc
++++ b/chrome/browser/ui/webui/settings/password_manager_handler.cc
+@@ -4,9 +4,12 @@
+ 
+ #include "chrome/browser/ui/webui/settings/password_manager_handler.h"
+ 
++#include "blanc/browser/ui/blanc_prototype_ui.h"
++
+ #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
+ #include "chrome/browser/ui/browser_window/public/global_browser_collection.h"
+ #include "chrome/browser/ui/chrome_pages.h"
++#include "chrome/common/webui_url_constants.h"
+ 
+ namespace settings {
+ 
+@@ -38,6 +41,15 @@ void PasswordManagerHandler::HandleShowPasswordManager(
+   CHECK_EQ(1U, args.size());
+   int page = args[0].GetInt();
+ 
++  // Blanc shows Settings in a sheet, which is no tab of a window.
++  if (blanc_prototype::OpenFromSettings(
++          web_ui()->GetWebContents(),
++          GURL(PasswordManagerPage(page) == PasswordManagerPage::kCheckup
++                   ? chrome::kChromeUIPasswordManagerCheckupURL
++                   : chrome::kChromeUIPasswordManagerURL))) {
++    return;
++  }
++
+   BrowserWindowInterface* const current_browser =
+       GlobalBrowserCollection::GetInstance()->FindBrowserWithTab(
+           web_ui()->GetWebContents());
+diff --git a/chrome/browser/ui/webui/settings/settings_security_key_handler.cc b/chrome/browser/ui/webui/settings/settings_security_key_handler.cc
+index 22984f4..9b7a9ca 100644
+--- a/chrome/browser/ui/webui/settings/settings_security_key_handler.cc
++++ b/chrome/browser/ui/webui/settings/settings_security_key_handler.cc
+@@ -4,6 +4,8 @@
+ 
+ #include "chrome/browser/ui/webui/settings/settings_security_key_handler.h"
+ 
++#include "blanc/browser/ui/blanc_prototype_ui.h"
++
+ #include <algorithm>
+ #include <optional>
+ #include <string>
+@@ -1050,8 +1052,7 @@ void PasskeysHandler::HandleManagePasskeys(const base::ListValue& args) {
+ 
+   // If no system management exists, fall back to Chrome's own settings UI.
+   chrome::ShowSettingsSubPage(
+-      GlobalBrowserCollection::GetInstance()->FindBrowserWithTab(
+-          web_ui()->GetWebContents()),
++      blanc_prototype::SettingsWindow(web_ui()->GetWebContents()),
+       chrome::kPasskeysSubPage);
+ }
+ 
