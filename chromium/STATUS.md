@@ -21,6 +21,17 @@ hardware stays pending.
 
 ## Current work
 
+- **2027-01-01 — Settings' Password Manager button no longer stops Blanc (patch 0179); unreleased.** The
+  owner hit it in beta.37; beta.16, .23, .36 and .37 all crash the same way. Blanc shows Settings in a
+  sheet, which is no tab, and Chromium's handler looks up the window by tab and CHECKs the result.
+  **Get help with Blanc** in About crashed too (and led to Google's Chrome help; it now opens
+  blanc.day/support), and the password check, the bookmarks-file import and the passkeys page used the
+  same lookup. They now ask `SettingsWindow()` or `OpenFromSettings()`. `FindBrowserWithTab` itself is
+  unchanged, because 138 Chromium files use its empty answer to mean "not a tab".
+  `native-settings-sheet-buttons.mjs` opens Settings in the sheet and uses each one but the passkeys page:
+  on the January 1 prototype Blanc dies at the first, and on `macos-ba0a22d5af48e578` all four pass. Not
+  run on Windows or Linux yet. Patch totals: 170 desktop patches touching 549 files (918 file diffs, 1,726
+  hunks), counted with `patches/baseline/`.
 - **2027-01-01 — The link rules test follows the first profile's new name (V43).** f0987ed32 shows the
   automatic first profile as Default profile, and Settings' link rules with it. F60-2 still expected
   "open in Personal", which failed the Mac, Windows and Linux nights of January 1 on that one case. V43

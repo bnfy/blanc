@@ -17180,6 +17180,19 @@ bool IsIslandWindow(const BrowserWindowInterface* browser) {
       browser->GetType() == BrowserWindowInterface::Type::TYPE_NORMAL;
 }
 
+BrowserWindowInterface* SettingsWindow(content::WebContents* contents) {
+  if (auto* owner = SettingsSheetOwner(contents)) return owner->browser.get();
+  return GlobalBrowserCollection::GetInstance()->FindBrowserWithTab(contents);
+}
+bool OpenFromSettings(content::WebContents* contents, const GURL& url) {
+  if (auto* owner = SettingsSheetOwner(contents)) {
+    OpenFromSettingsSheet(owner, url);
+    return true;
+  }
+  auto* browser = SettingsWindow(contents);
+  return browser && chrome::AddAndReturnTabAt(browser, url, -1, true);
+}
+
 bool IsHoldWindow(BrowserWindowInterface* browser) {
   if (!browser || browser->GetType() != BrowserWindowInterface::Type::TYPE_POPUP) return false;
   auto* hold = SpaceHold::Get(browser->GetProfile());
