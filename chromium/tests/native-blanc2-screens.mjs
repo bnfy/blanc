@@ -50,14 +50,14 @@ try {
   });
   await part('picker', async () => {
     await createProfile(w, 'Work');
-    // The window takes light or dark when it opens, so each has its own.
+    await picker(w);
+    const page = await f.connectTarget(await target(/^(chrome|blanc):\/\/profile-picker/));
+    const address = await page.eval('location.href');
+    // The page takes light or dark when it loads, so each has its own load.
     for (const scheme of ['light', 'dark']) {
       await w.call('setAppearance', scheme);
-      for (const t of (await f.targets()).filter((t) => t.url.startsWith('chrome://profile-picker')))
-        await f.host.send('Target.closeTarget', {targetId: t.id ?? t.targetId});
-      await waitFor(async () => !(await f.targets()).some((t) => t.url.startsWith('chrome://profile-picker')), Boolean, 'the old profile window to close', 10000);
-      await picker(w);
-      const page = await f.connectTarget(await target(/^(chrome|blanc):\/\/profile-picker/)); await sleep(2000);
+      await page.send('Page.navigate', {url: 'about:blank'}); await sleep(800);
+      await page.send('Page.navigate', {url: address}); await sleep(2500);
       await shots(page, 'picker', [['normal', 800, 600], ['small', 480, 560]], [scheme]);
     }
   });
