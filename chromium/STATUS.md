@@ -21,6 +21,10 @@ hardware stays pending.
 
 ## Current work
 
+- **2027-01-01 — The link rules test follows the first profile's new name (V43).** f0987ed32 shows the
+  automatic first profile as Default profile, and Settings' link rules with it. F60-2 still expected
+  "open in Personal", which failed the Mac, Windows and Linux nights of January 1 on that one case. V43
+  checks the new name and that the rule is still saved for the same profile. No app code changed.
 - **2026-12-29 — Android: a swipe down closes the open Island from anywhere, and Chrome's own bars never
   show; unreleased.** The owner reported both on a Pixel. The panel closed only from a drag that began on
   its address or button row; one from the list now closes it too, once the list is scrolled all the way
