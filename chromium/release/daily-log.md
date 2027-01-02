@@ -40,3 +40,4 @@ runbook and `ledger.json`.
 - 2026-12-28 2.0.0-beta.35 (build 35) from `02d60a642`, candidate `macos-b58b1c49f856c0e6`, DMG `991f9d6902fc…`; checks run again: desktop-sync.
 - 2026-12-28 2.0.0-beta.36 (build 36) from `dc96898d3`, candidate `macos-b2871ab61834e734`, DMG `72562f828e77…`; checks run again: none.
 - 2027-01-01 2.0.0-beta.37 (build 37) from `5b9301711`, candidate `macos-762b2598145d4be4`, DMG `908e50be73b2…`; checks run again: none.
+- 2027-01-02 2.0.0-beta.38 (build 38) from `06b2bfacd`, candidate `macos-896002a005510320`, DMG `462479bf430c…`; checks run again: none.

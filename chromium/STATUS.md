@@ -21,6 +21,12 @@ hardware stays pending.
 
 ## Current work
 
+- **2027-01-01 — The profile window's Show on startup switch has Blanc's colors (patch 0177); unreleased.**
+  Windows shows a switch there, where the Mac has a checkbox, and only the checkbox had been colored, so
+  the switch was Chrome's blue in the Windows night 20270101-1444. Seen right in light and dark on a Mac
+  prototype with Chromium's FirstRunDesktopRefresh turned on; not yet on a Windows build. The window takes
+  light or dark when its page loads, so `native-blanc2-screens.mjs` (new) loads it once for each. Pictures
+  taken before this, on the Mac and Windows, showed it only in dark.
 - **2027-01-01 — The vertical tabs test follows the tab menu's Move to Group (V44).** F28-8 still looked
   for New Group… and Ungroup Tab in the tab menu itself, which cedb6259d's menu keeps inside Move to Group.
   It was the one failing case of 638 in the Mac night 20270101-1938 (`25b670f12`). V44 opens Move to Group
