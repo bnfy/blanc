@@ -1,5 +1,321 @@
 [
   {
+    "tag": "chromium-beta-linux-161.0.8219.1009",
+    "product": "beta",
+    "platform": "linux",
+    "version": "161.0.8219.1009",
+    "name": "Blanc Beta 161.0.8219.1009 for Linux",
+    "publishedAt": "2027-01-02T16:42:09.000Z",
+    "humanDate": "January 2, 2027",
+    "machineDate": "2027-01-02",
+    "url": "https://github.com/bnfy/blanc/releases/tag/chromium-beta-linux-161.0.8219.1009",
+    "anchor": "beta-linux-161-0-8219-1009",
+    "compareUrl": null,
+    "sections": [
+      {
+        "heading": "New",
+        "blocks": [
+          {
+            "type": "list",
+            "items": [
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Password Manager has a new look"
+                  },
+                  {
+                    "type": "text",
+                    "value": " that matches the rest of Blanc, in light and dark, and its menu adapts to narrow windows."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "The Choose a profile window"
+                  },
+                  {
+                    "type": "text",
+                    "value": " has Blanc's look too, and shows the photo you picked for each profile."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Your first profile is now called Default profile,"
+                  },
+                  {
+                    "type": "text",
+                    "value": " unless you gave it a name of your own."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Right-click any tab icon or pinned tile in the closed Island"
+                  },
+                  {
+                    "type": "text",
+                    "value": " for that tab's menu, including Move to Group."
+                  }
+                ],
+                "url": null
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "heading": "Fixed",
+        "blocks": [
+          {
+            "type": "list",
+            "items": [
+              {
+                "spans": [
+                  {
+                    "type": "text",
+                    "value": "Blanc could close when you opened Password Manager or Get help with Blanc from Settings. It no longer does."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "text",
+                    "value": "Opening a link from a Glance that has only just appeared now works."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "text",
+                    "value": "The Reader button in the Ctrl+L panel is the same size as the buttons beside it."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "text",
+                    "value": "The pairing hint in Settings → Sync uses the phone button's new name, Pair with desktop Blanc. Blanc 2.1 for iPhone still shows the old name, Pair with your Blanc; it's the same button."
+                  }
+                ],
+                "url": null
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "heading": "Not in this beta yet",
+        "blocks": [
+          {
+            "type": "list",
+            "items": [
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Protected video"
+                  },
+                  {
+                    "type": "text",
+                    "value": " (such as Netflix or Spotify) doesn't play."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Sync"
+                  },
+                  {
+                    "type": "text",
+                    "value": " is included but still being checked against the live service, so don't rely on it yet."
+                  }
+                ],
+                "url": null
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "tag": "chromium-beta-windows-161.0.8219.1007",
+    "product": "beta",
+    "platform": "windows",
+    "version": "161.0.8219.1007",
+    "name": "Blanc Beta 161.0.8219.1007 for Windows",
+    "publishedAt": "2027-01-02T12:53:32.000Z",
+    "humanDate": "January 2, 2027",
+    "machineDate": "2027-01-02",
+    "url": "https://github.com/bnfy/blanc/releases/tag/chromium-beta-windows-161.0.8219.1007",
+    "anchor": "beta-windows-161-0-8219-1007",
+    "compareUrl": null,
+    "sections": [
+      {
+        "heading": "New.",
+        "blocks": [
+          {
+            "type": "list",
+            "items": [
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Password Manager has a new look"
+                  },
+                  {
+                    "type": "text",
+                    "value": " that matches the rest of Blanc, in light and dark, and its menu adapts to narrow windows."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "The Choose a profile window"
+                  },
+                  {
+                    "type": "text",
+                    "value": " has Blanc's look too, and shows the photo you picked for each profile."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Your first profile is now called Default profile,"
+                  },
+                  {
+                    "type": "text",
+                    "value": " unless you gave it a name of your own."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Right-click any tab icon or pinned tile in the closed Island"
+                  },
+                  {
+                    "type": "text",
+                    "value": " for that tab's menu, including Move to Group."
+                  }
+                ],
+                "url": null
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "heading": "Fixed.",
+        "blocks": [
+          {
+            "type": "list",
+            "items": [
+              {
+                "spans": [
+                  {
+                    "type": "text",
+                    "value": "Fixed a fault that could close Blanc when you opened Password Manager or Get help with Blanc from Settings."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "text",
+                    "value": "Opening a link from a Glance that has only just appeared now works."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "text",
+                    "value": "The Reader button in the Ctrl+L panel is the same size as the buttons beside it."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "text",
+                    "value": "The pairing hint in Settings → Sync uses the phone button's new name, Pair with desktop Blanc. Blanc 2.1 for iPhone still shows the old name, Pair with your Blanc; it's the same button."
+                  }
+                ],
+                "url": null
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "type": "strong",
+                "value": "Updating."
+              },
+              {
+                "type": "text",
+                "value": " If you have 161.0.8219.995, Blanc Beta updates itself through Blanc's updater; About Blanc Beta checks right away. To install fresh, download "
+              },
+              {
+                "type": "code",
+                "value": "Blanc-Beta-Setup-161.0.8219.1007.exe"
+              },
+              {
+                "type": "text",
+                "value": " and run it. Made for x64 Windows PCs and tested on Windows 11."
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "type": "strong",
+                "value": "Not yet."
+              },
+              {
+                "type": "text",
+                "value": " Protected video (Netflix, Spotify and similar) doesn't play in Blanc Beta itself; it offers to open the page in Blanc Player. Sync is still being checked against the live service, so don't rely on it yet. Some Blanc features still behave differently on Windows."
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
     "tag": "chromium-beta-2.0.0-beta.38",
     "product": "beta",
     "platform": "mac",
