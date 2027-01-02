@@ -315,6 +315,21 @@
       "signingRun": 52448428508,
       "stagingGateRun": 52451749970,
       "note": "Twenty-first Windows Blanc Beta (Chromium 161.0.8219.4), from night 20261228-1615 (636 suite cases, none rerun), published 2026-12-29 05:03 UTC (12:03 a.m. EST) as its own GitHub pre-release (not latest) through windows-release.mjs: the Sunrise 2 icon on a white tile, Ping in the minimized Blancmail pill, and a blocker that misses its start is started again. Its staging gate installed it on a clean runner from the staging update server, and the signed installer updated 992 on Windows 11. Signed by Bananify Creative, owner-signed update package, Sigstore-signed checksums; verify-public run 52453765396 installed the public setup on a clean runner."
+    },
+    {
+      "build": 1007,
+      "version": "161.0.8219.1007",
+      "tag": "chromium-beta-windows-161.0.8219.1007",
+      "date": "2027-01-02",
+      "sourceCommit": "a22f853f4eb873bf8f96ea056ab4dc80c5b86424",
+      "candidate": "windows-x64-83b2e0c4a24d9284",
+      "candidateZipSha256": "dd57774a5c4fc53fbc05e9274c2905d1b8945daac7f6f65ce149d5e7d02efbe3",
+      "setupSHA256": "1616c139d329e3f7cdbd852bc02248365b7f091ab83e04a8d39f7e62905cde85",
+      "installerSHA256": "4a28d1e1dd93fdcc7f0b37a48c6013185cb09186e6a031c41ffd1074f0963536",
+      "packageSHA256": "0fb0284ad309b0a9374e234d81d59af5c45d96ecdb24241c7b92fbcc900addba",
+      "signingRun": 53296468353,
+      "stagingGateRun": 53299379602,
+      "note": "Twenty-second Windows Blanc Beta (Chromium 161.0.8219.4), from night 20270102-0400 (636 suite cases, none rerun), published 2027-01-02 12:53 UTC (7:53 a.m. EST) as its own GitHub pre-release (not latest) through windows-release.mjs: the new Password Manager and profile window, the closed Island's tab menu on every icon and pinned tile, Settings buttons that no longer close Blanc, links from a Glance that has just appeared, and the Default profile name. Its staging gate installed it on a clean runner from the staging update server, and the signed installer updated 995 on Windows 11. Signed by Bananify Creative, owner-signed update package, Sigstore-signed checksums; verify-public run 53300210594 installed the public setup on a clean runner."
     }
   ]
 }

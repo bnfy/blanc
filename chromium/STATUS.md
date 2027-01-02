@@ -6137,6 +6137,23 @@ The Washington Post (a 1 px border above the row read) and Instagram in dark.
 top-to-bottom gradient; with `native-tint-idle.mjs` it passed on night `20261210-0400`'s Windows
 prototype (run 48549913021; no page copies from styles, none while idle).
 
+**Twenty-second Windows beta public (2027-01-02):** Blanc Beta 161.0.8219.1007, GitHub
+pre-release `chromium-beta-windows-161.0.8219.1007` at `a22f853f4` (never latest;
+v1.56.1 stayed latest), published 12:53 UTC (7:53 a.m. EST) through
+`windows-beta-prep.mjs` and `windows-release.mjs`, all ten stages: night
+`20270102-0400` passed 636 suite cases with none rerun, signing run 53296468353
+(owner-approved), owner-signed package `0fb0284a…`, staging gate 53299379602,
+Sigstore-signed `SHA256SUMS`, verify-public 53300210594. Candidate
+`windows-x64-83b2e0c4a24d9284`. It carries Mac beta.37's and beta.38's changes: the
+Settings sheet crash (patch 0179), the closed Island's tab menu, the new Password
+Manager and profile window, and the Glance link fix (`eb92dccad`). Nobody reproduced the
+crash on public 995, so the notes say a fault that could close Blanc.
+Before the draft, run 53296378190 passed `native-settings-sheet-buttons.mjs`,
+`native-tab-menu-groups.mjs`, `native-split-corners.mjs` and `native-blanc2-screens.mjs`
+on the night's prototype; the profile window's startup switch was looked at in light and
+dark (patch 0177). The signed installer updated 995 in the Windows 11 VM: 13 signed files
+valid and a website looked at; the setup screen covered the other pages the script opens.
+
 **Twenty-first Windows beta public (2026-12-29):** Blanc Beta 161.0.8219.995, GitHub
 pre-release `chromium-beta-windows-161.0.8219.995` at `b4a3a8022` (never latest;
 v1.56.1 stayed latest), published 05:03 UTC (12:03 a.m. EST) through
