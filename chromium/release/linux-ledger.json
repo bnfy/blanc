@@ -1145,6 +1145,75 @@
       "checksumsSigstoreSha256": "d590f5706447607ebc969128121f602e30ce3537c9d10f0901bd587a16e24c1f",
       "publishedAt": "2026-12-29T14:00:02Z",
       "note": "The Sunrise 2 icon on a white tile, Ping back in the Start Page's small Blancmail button, and a blocker that misses its start tried again instead of leaving every page blocked; the same source as Windows 995. From night 20261228-1615 (637 suite cases on x64 and on arm64, none rerun). Native checks on the night's prototypes, x64 then arm64: 52419551268 and 52419555162 (native-blocker-slow-start 13 of 13 and native-blancmail-crowded on each, its pictures looked at, light theme only). The VM hand check moved the public 994 to 997 through Restart to update."
+    },
+    {
+      "build": 1008,
+      "version": "161.0.8219.1008",
+      "date": "2027-01-02",
+      "sourceCommit": "a22f853f4eb873bf8f96ea056ab4dc80c5b86424",
+      "proofOnly": true,
+      "purpose": "proof",
+      "candidates": {
+        "x64": {
+          "id": "linux-x64-f1d35073d4aad667",
+          "tarSha256": "5d335d1a0ed7ae425459f1b5af99baa045d9bc8621f8cadbdd8a5a3a32f83ae5"
+        },
+        "arm64": {
+          "id": "linux-arm64-9385be6934344c29",
+          "tarSha256": "f427c5b2527624af81483b9165f73b4b5b57034c182b2e14e4c62fa9847e6a81"
+        }
+      },
+      "packages": {
+        "blanc-beta-161.0.8219.1008-1.aarch64.rpm": "616c8bbfa03505e85fe116b6d17ad8b3f1b7ca465924940223c897b1be57ee84",
+        "blanc-beta-161.0.8219.1008-1.x86_64.rpm": "8f926d35157d73a44f872fe118b941d176ee502a6066e5a9c8e0f2abcc6654ce",
+        "blanc-beta_161.0.8219.1008-1_amd64.deb": "9e7e1a6175c7bdb1841903fd3e03d5a690cc1fb83e6d8d6cc510667596ec6335",
+        "blanc-beta_161.0.8219.1008-1_arm64.deb": "425689181a671054489aa87699fa4bffccc5644d8ff73adb4163eb51a9b99d65"
+      },
+      "buildCheckRuns": {
+        "x64": 53296654114,
+        "arm64": 53297016705
+      },
+      "note": "Proof-only N-1 for 1009's update proof; never published."
+    },
+    {
+      "build": 1009,
+      "version": "161.0.8219.1009",
+      "tag": "chromium-beta-linux-161.0.8219.1009",
+      "date": "2027-01-02",
+      "sourceCommit": "a22f853f4eb873bf8f96ea056ab4dc80c5b86424",
+      "chromiumVersion": "161.0.8219.4",
+      "candidates": {
+        "x64": {
+          "id": "linux-x64-673c78c0fcd41180",
+          "tarSha256": "9aa71beaef2a8df1a1dbd101f659034260414628d78b7593472fc1fa7de3ef93"
+        },
+        "arm64": {
+          "id": "linux-arm64-7edced6be91960bd",
+          "tarSha256": "a1ce8fa571ce764912e3df12760b170fcd7622446efffb60ac4c1dcca6e22dd8"
+        }
+      },
+      "packages": {
+        "blanc-beta-161.0.8219.1009-1.aarch64.rpm": "4201b97d5f7c7daacdbf160c47add45639589f2474722fbac318c26d8f016ab0",
+        "blanc-beta-161.0.8219.1009-1.x86_64.rpm": "d7e865d380ec7ee1a8de714220a8eae8c96d6501510dbd09950758717cf6a54b",
+        "blanc-beta_161.0.8219.1009-1_amd64.deb": "dfc0ffa86458b821206b2aea3b9ae1af18e36d1077628de193105956e94f2381",
+        "blanc-beta_161.0.8219.1009-1_arm64.deb": "a5ba64b5cf17efb9b14d0507f29840eba4babaefe628cbcdc2776d21da8a5a1f"
+      },
+      "tarballs": {
+        "blanc-beta-161.0.8219.1009-linux-x64.tar.gz": "fd38baba1b85972ba3c0052c409a3e35ae102bc6ba02d4e428ba2796aa47e392",
+        "blanc-beta-161.0.8219.1009-linux-arm64.tar.gz": "0b88eac392328811248dd84c6533c7135acc77dbe04381c15443f00d76a161bd"
+      },
+      "buildCheckRuns": {
+        "x64": 53297289242,
+        "arm64": 53297678295
+      },
+      "repositoryGeneration": 1009,
+      "repositoryDigest": "7060401631d00d85e4a4bce0d49a8acc23b9b2e33a52aad6c3d94c46a8ba3ed6",
+      "updateProofRun": 53300045304,
+      "repoLifecycleRun": 53300394201,
+      "verifyPublicRun": 53326488653,
+      "checksumsSigstoreSha256": "169d903ff67051c0e04571ad0a7766c5f90f9af1b59d5f603c5c3ac2f36649ce",
+      "publishedAt": "2027-01-02T16:42:09Z",
+      "note": "The new Password Manager and profile window, the closed Island's tab menu on every icon and pinned tile, Settings buttons that no longer close Blanc, links from a Glance that has just appeared, and the Default profile name; the same source as Windows 1007. From night 20270102-0400 (637 suite cases on x64 and on arm64, none rerun). Native checks ran on byte-identical prototypes from the night before: 53216005539 (x64) and 53216013736 (arm64), native-settings-sheet-buttons, native-tab-menu-groups, native-split-corners and native-blanc2-screens. The VM hand check moved the public 997 to 1009 through Restart to update."
     }
   ]
 }

@@ -6668,6 +6668,16 @@ six legs. Production pkg.blanc.day is on generation 960; latest stayed v1.56.1. 
 Ledger: `chromium/release/linux-ledger.json`. Linux 960 was the last desktop platform on
 161.0.8219.4, so the move's row in `chromium/rebase-ledger.json` is finished (73.3 hours).
 
+**Blanc Beta for Linux 161.0.8219.1009 is public (January 2, 2027)**, published at 16:42 UTC from
+`a22f853f4`, the same source as Windows 1007, with 1008 as its proof-only N-1, from night
+`20270102-0400` (637 suite cases on x64 and on arm64, none rerun). It brings the new Password Manager
+and profile window, the closed Island's tab menu, and the Settings crash fix (patch 0179), which
+nobody had reproduced on the public 997. Update proof 53300045304 and repository lifecycle 53300394201
+passed on all six legs; the VM hand check moved the public 997 to 1009 through Restart to update
+(`chromium/linux/hand-checks-l3.md`); verify-public 53326488653 passed on all six legs. Production
+pkg.blanc.day is on generation 1009; latest stayed v1.56.1. Website #2360. Ledger:
+`chromium/release/linux-ledger.json`.
+
 **Blanc Beta for Linux 161.0.8219.997 is public (December 29, 2026)**, published at 14:00 UTC from
 `b4a3a8022`, the same source as Windows 995, with 996 as its proof-only N-1, from night
 `20261228-1615` (637 suite cases on x64 and on arm64, none rerun). It brings the Sunrise 2 icon on a
