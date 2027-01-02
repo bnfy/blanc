@@ -367,3 +367,20 @@ fresh profile. Staging generation 997, digest
 | 5 | Restore | Test profile deleted; Blanc Beta's source pointed back at production pkg.blanc.day, leaving 997 installed; the prototype's source put back; the VM suspended again. |
 
 Screens: `chromium/reports/l3-hand-check-997/`.
+
+## 1009: the update from 997 (January 2, 2027)
+
+The same VM, by real kernel input (`vin.py`) with read-only captures, for release
+`chromium-beta-linux-161.0.8219.1009` (Chromium 161.0.8219.4, source `a22f853f4`). The hosted update
+proof moves its proof-only `B-1`, 1008, to 1009; this check started from the VM's 997, launched with a
+fresh profile. Staging generation 1009, digest
+`7060401631d00d85e4a4bce0d49a8acc23b9b2e33a52aad6c3d94c46a8ba3ed6`.
+
+| # | Check | Result |
+|---|---|---|
+| 1 | Offered over the public 997, staging source | Pass. apt verified staging's `InRelease` and offered `161.0.8219.1009-1`; PackageKit offered `blanc-beta;161.0.8219.1009-1;arm64`; AppStream listed `blanc-beta.desktop`. |
+| 2 | Restart to update | Pass. With 997 running on blanc.day, apt installed 1009 from staging; the Island showed **Restart to update**; a real click relaunched Blanc into 1009 (a new browser process running the installed 1009 binary), the page restored, with no update button. |
+| 3 | Setup screen and commands by keyboard | Pass. The first setup screen drew correctly at 1024x768. On the blanc.day tab, Ctrl+L, `/` and two Down presses moved the highlight to the third command. Setup was not finished, so Settings, Password Manager and the profile window were not looked at here; yesterday's night built the same prototypes (the same candidate ids), and runs 53216005539 (x64) and 53216013736 (arm64) checked them there. |
+| 4 | Restore | Test profile deleted; Blanc Beta's source pointed back at production pkg.blanc.day, leaving 1009 installed; the prototype's source put back; the VM suspended again. |
+
+Screens: `chromium/reports/l3-hand-check-1009/`.
