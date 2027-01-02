@@ -1,5 +1,124 @@
 [
   {
+    "tag": "ios-2.1.1",
+    "product": "ios",
+    "devices": [
+      "iphone",
+      "ipad"
+    ],
+    "version": "2.1.1",
+    "name": "2.1.1",
+    "publishedAt": "2027-01-01T17:00:00.000Z",
+    "humanDate": "January 1, 2027",
+    "machineDate": "2027-01-01",
+    "url": "https://apps.apple.com/app/id6828027794",
+    "anchor": "ios-2-1-1",
+    "compareUrl": null,
+    "sections": [
+      {
+        "heading": null,
+        "blocks": [
+          {
+            "type": "list",
+            "items": [
+              {
+                "spans": [
+                  {
+                    "type": "text",
+                    "value": "The Island is slightly bigger and easier to read over the Start Page artwork."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "text",
+                    "value": "One to three Start Page shortcuts are now centered."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "text",
+                    "value": "Sunrise Dark is no longer a separate app icon, because Sunrise already looks the same in Dark."
+                  }
+                ],
+                "url": null
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "tag": "ios-2.1",
+    "product": "ios",
+    "devices": [
+      "iphone",
+      "ipad"
+    ],
+    "version": "2.1",
+    "name": "2.1",
+    "publishedAt": "2026-12-30T17:00:00.000Z",
+    "humanDate": "December 30, 2026",
+    "machineDate": "2026-12-30",
+    "url": "https://apps.apple.com/app/id6828027794",
+    "anchor": "ios-2-1",
+    "compareUrl": null,
+    "sections": [
+      {
+        "heading": null,
+        "blocks": [
+          {
+            "type": "list",
+            "items": [
+              {
+                "spans": [
+                  {
+                    "type": "text",
+                    "value": "Glance comes to iPhone. Hold a link and choose Open Link in Glance to read it in a card over the page you're on. Swipe the top of the card up to open it as a tab, or down to go back."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "text",
+                    "value": "Customize your Start Page with live previews of your changes."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "text",
+                    "value": "Find in Page now sits in the Island, and page zoom adjusts right where you are."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "text",
+                    "value": "Reader Mode, Favorites, History, Spaces, Site Protection and Settings have a refreshed look, and pages that can't load explain why more clearly."
+                  }
+                ],
+                "url": null
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
     "tag": "ios-2.0",
     "product": "ios",
     "devices": [
