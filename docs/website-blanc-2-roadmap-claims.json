@@ -4,7 +4,7 @@
   "page": "site/src/pages/roadmap.astro",
   "scope": "Desktop source paths refer to the published tags below. Latest releases use the public changelog data, one per desktop beta platform and one per stable channel.",
   "desktopBetaTags": [
-    "chromium-beta-2.0.0-beta.37",
+    "chromium-beta-2.0.0-beta.38",
     "chromium-beta-windows-161.0.8219.995",
     "chromium-beta-linux-161.0.8219.997"
   ],
@@ -89,7 +89,7 @@
       "title": "Sync recovery codes",
       "exactWording": "In Settings → Sync, copy a recovery code for a Sync account without a passphrase. Keep it private.",
       "verdict": "qualified",
-      "qualification": "Mac beta 37, Windows 995 and Linux 997 include recovery code copying.",
+      "qualification": "Mac beta 38, Windows 995 and Linux 997 include recovery code copying.",
       "evidence": [
         "chromium/patches/0160-blanc-sync-recovery-code.patch",
         "chromium/tests/native-sync-page-faults.mjs"
