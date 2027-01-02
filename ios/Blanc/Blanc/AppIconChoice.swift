@@ -3,17 +3,10 @@ import SwiftUI
 import UIKit
 
 /// iOS icons in picker order. AppIcon.icon holds the primary Sunrise 2 mark. The
-/// alternates use their Icon Composer package names.
+/// alternate uses its Icon Composer package name. Sunrise follows Light and Dark.
 enum AppIconChoice: String, CaseIterable, Identifiable {
     case blancTwo = "blanc-2"
     case sunrise
-    case sunriseAmberGlass = "sunrise-amber-glass"
-    case sunriseBronze = "sunrise-bronze"
-    case sunriseGold = "sunrise-gold"
-    case sunriseDawn = "sunrise-dawn"
-    case sunriseDark = "sunrise-dark"
-    case sunriseSpectrum = "sunrise-spectrum"
-    case sunriseAmber = "sunrise-amber"
 
     var id: String { rawValue }
 
@@ -22,24 +15,13 @@ enum AppIconChoice: String, CaseIterable, Identifiable {
         switch self {
         case .blancTwo: return nil
         case .sunrise: return "Sunrise"
-        case .sunriseAmberGlass: return "SunriseAmberGlass"
-        case .sunriseBronze: return "SunriseBronze"
-        case .sunriseGold: return "SunriseGold"
-        case .sunriseDawn: return "SunriseDawn"
-        case .sunriseDark: return "SunriseDark"
-        case .sunriseSpectrum: return "SunriseSpectrum"
-        case .sunriseAmber: return "SunriseAmber"
         }
     }
 
-    /// Product names, untranslated as on desktop; shared ones come from the
-    /// settings schema, the iPhone-only ones are here.
+    /// The alternate icon shares its name with the desktop catalog.
     var label: String {
         switch self {
         case .blancTwo: return "Sunrise 2"
-        case .sunriseAmberGlass: return "Sunrise Amber Glass"
-        case .sunriseDawn: return "Sunrise Dawn"
-        case .sunriseBronze: return "Sunrise Bronze"
         default: return BlancAppIcon(rawValue: rawValue)?.label ?? rawValue
         }
     }
@@ -72,6 +54,13 @@ extension UIApplication: AlternateIconSwitching {}
     }
 
     func refresh() { current = AppIconChoice.current(alternateIconName: switcher.alternateIconName) }
+
+    /// Sunrise Dark went (owner, December 30, 2026): Sunrise draws the same icon in Dark. Whoever
+    /// had chosen it moves to Sunrise, not to the primary; iOS confirms the change with its alert.
+    static func replaceSunriseDark(switcher: AlternateIconSwitching) async {
+        guard switcher.alternateIconName == "SunriseDark" else { return }
+        try? await switcher.setAlternateIconName(AppIconChoice.sunrise.alternateIconName)
+    }
 
     /// iOS confirms a change with its own alert. On failure nothing changes.
     func choose(_ choice: AppIconChoice) async {

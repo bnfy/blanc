@@ -430,14 +430,6 @@
     "message": "Conheça o Glance",
     "source": "sha256:58f14ac6f94f2a45f2c780026eaf01dee93a42650b0a55df5228ad1995b07c7c"
   },
-  "ios.glanceIntro.coming": {
-    "message": "A partir de {date}",
-    "source": "sha256:9afef65ec5db8c37b841f62b914aa8ea37635ee0db8aee7063501c40a0d4ead5"
-  },
-  "ios.glanceIntro.teaser": {
-    "message": "Visualize links sem sair da página. Volte aqui para experimentar o Glance no Blanc 2.",
-    "source": "sha256:87eeac51c782c4ec5ca7ada9f3d307875d003e5c834333c0ec719c48ddc75c86"
-  },
   "ios.glanceIntro.scene": {
     "message": "Veja um link sem sair da página. Experimente mudar do dia para a noite.",
     "source": "sha256:793870b984f044ed5fc14c05d8c56fa85f8e07f02e0439f1db83b8a1f9ddd406"
@@ -5468,8 +5460,8 @@
     "source": "sha256:03770d3610fc1335f37f37b540f2d905e8b1fb7ffafd8487d76d56b5e5bdfa0e"
   },
   "settings.sync.sheet.scanIphone": {
-    "message": "No seu iPhone, abra o Blanc e escolha “Parear com seu Blanc”. Aponte para este código.",
-    "source": "sha256:fdfb75ff413994792e20e48f33eba71a511e56cd82fd5356b858d8174e4a8c78"
+    "message": "No seu iPhone, abra o Blanc e escolha “Parear com o Blanc no computador”. Aponte para este código.",
+    "source": "sha256:7dc018ab6848c1e6ec567649028fce054aaac07d0671bd2f307a6571c779a93c"
   },
   "settings.sync.sheet.orType": {
     "message": "Ou digite em Configurações → Sincronização:",
@@ -9308,8 +9300,8 @@
     "source": "sha256:fe55388bda49ae7e2a1948ad03ede009f05d3077218347f03c6af7a91be925ec"
   },
   "ios.settings.pairWithBlanc": {
-    "message": "Parear com seu Blanc",
-    "source": "sha256:f4ff507108240b130e35c0d09e4a9e365f97ae91750be478393ca843c5acd495"
+    "message": "Parear com o Blanc no computador",
+    "source": "sha256:75509e611954b0e49931f344bc18eec4ca20159f3dc24190c4256cc5e6f5dcb4"
   },
   "ios.settings.otherWays": {
     "message": "Outras formas de entrar",

@@ -126,11 +126,13 @@ android_library("reader_ui_java") {
     ":reader_java",
     ":reader_model_java",
     ":settings_model_java",
+    ":top_strip_java",
     "//base:base_java",
     "//base:callback_java",
     "//base:supplier_java",
     "//base/version_info/android:version_constants_java",
     "//build/android:build_java",
+    "//chrome/browser/browser_controls/android:java",
     "//chrome/browser/profiles/android:java",
     "//chrome/browser/tab:java",
     "//chrome/browser/tabmodel:java",
@@ -506,6 +508,7 @@ android_resources("island_view_resources") {
     "island/res/drawable/blanc_palette_sent.xml",
     "island/res/drawable/blanc_palette_settings.xml",
     "island/res/drawable/blanc_palette_trash.xml",
+    "island/res/drawable/blanc_settings_lockup.xml",
     "island/res/drawable/blanc_settings_open_elsewhere.xml",
     "island/res/drawable/blanc_island_chevron_left.xml",
     "island/res/drawable/blanc_island_chevron_right.xml",
@@ -518,6 +521,12 @@ android_resources("island_view_resources") {
     "island/res/drawable/blanc_walkthrough_close_circle.xml",
     "island/res/drawable/blanc_walkthrough_primary.xml",
     "island/res/drawable/blanc_walkthrough_sheet.xml",
+    "island/res/font/blanc_allo_action.xml",
+    "island/res/font/blanc_allo_body.xml",
+    "island/res/font/blanc_allo_display.xml",
+    "island/res/font/blanc_allo_label.xml",
+    "island/res/font/blanc_allo_section.xml",
+    "island/res/font/blanc_allo_variable.ttf",
     "island/res/layout/blanc_island.xml",
     "island/res/layout/blanc_settings_allowed.xml",
     "island/res/layout/blanc_settings_allowed_site.xml",
@@ -543,8 +552,10 @@ android_resources("island_view_resources") {
     "island/res/layout/blanc_walkthrough_row.xml",
     "island/res/layout/blanc_walkthrough_title.xml",
     "island/res/values/blanc_action_menu.xml",
+    "island/res/values/blanc_typography.xml",
     "island/res/values/blanc_grid_ids.xml",
     "island/res/values/blanc_island_dimens.xml",
+    "island/res/values/blanc_lockup_colors.xml",
     "island/res/values/blanc_settings_colors.xml",
     "island/res/values/blanc_settings_dimens.xml",
     "island/res/values/blanc_settings_theme.xml",
@@ -552,6 +563,7 @@ android_resources("island_view_resources") {
     "island/res/values/blanc_walkthrough_dimens.xml",
     "island/res/xml/blanc_locales_config.xml",
     "island/res/raw/blanc_lint_keep.xml",
+    "island/res/values-night/blanc_lockup_colors.xml",
     "island/res/values-night/blanc_settings_colors.xml",
     "island/res/values/blanc_split.xml",
     "island/res/values-de/blanc_split.xml",
@@ -634,6 +646,15 @@ android_library("island_view_java") {
   ]
 }
 
+# The height of Chromium's "No internet connection" strip, which the Island and Reader Mode clear.
+android_library("top_strip_java") {
+  sources = [ "java/src/org/chromium/blanc/island/TopStrip.java" ]
+  deps = [
+    "//build/android:build_java",
+    "//chrome/browser/browser_controls/android:java",
+  ]
+}
+
 # Puts the Island over the page and wires it to Chromium's tabs, scrolling and
 # insets. chrome_java depends on it (patch 0104), so it uses Chromium's smaller
 # targets, never chrome_java itself.
@@ -652,11 +673,13 @@ android_library("island_ui_java") {
     ":settings_model_java",
     ":island_view_java",
     ":tabs_java",
+    ":top_strip_java",
     "//base:base_java",
     "//base:callback_java",
     "//base:supplier_java",
     "//build/android:build_java",
     "//cc/mojom:android_mojo_bindings_java",
+    "//chrome/browser/browser_controls/android:java",
     "//chrome/browser/tab:java",
     "//chrome/browser/tabmodel:java",
     "//components/url_formatter/android:url_formatter_java",
@@ -688,6 +711,7 @@ robolectric_binary("blanc_android_junit_tests") {
     "junit/src/org/chromium/blanc/island/IslandMenuPopupTest.java",
     "junit/src/org/chromium/blanc/island/TopColorSamplerTest.java",
     "junit/src/org/chromium/blanc/island/TopColorTest.java",
+    "junit/src/org/chromium/blanc/island/TopStripTest.java",
     "junit/src/org/chromium/blanc/palette/RowSwipeTest.java",
     "junit/src/org/chromium/blanc/palette/PanelDragTest.java",
     "junit/src/org/chromium/blanc/palette/SheetPlacementTest.java",
@@ -755,10 +779,12 @@ robolectric_binary("blanc_android_junit_tests") {
     ":settings_model_java",
     ":sync_java",
     ":tabs_java",
+    ":top_strip_java",
     ":zxing_java",
     "//base:base_java_test_support",
     "//base:base_junit_test_support",
     "//base:callback_java",
+    "//chrome/browser/browser_controls/android:java",
     "//chrome/browser/preferences:java",
     "//chrome/browser/preferences:pref_service_java",
     # Since Chromium 159 the resources this suite reaches (the browser_ui theme, tab and bookmark

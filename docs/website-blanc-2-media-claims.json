@@ -1,6 +1,6 @@
 {
-  "reviewed": "2026-12-28",
-  "scope": "Media kit for the three published desktop betas. The Start Page captures depict the Mac beta. Island artwork and launch posters are promotional illustrations. The legacy captures, original press materials and benchmark remain labeled separately.",
+  "reviewed": "2026-12-31",
+  "scope": "Media kit for the three published desktop betas and the mobile apps. The Mac Start Page captures depict the Mac beta. Island artwork and launch posters are promotional illustrations. The legacy captures, original press materials and benchmark remain labeled separately.",
   "releases": {
     "mac": {
       "publicRelease": "chromium-beta-2.0.0-beta.31",
@@ -44,7 +44,7 @@
         "site/public/press/blanc-2/blanc-2-island-dark.svg",
         "site/public/press/blanc-2/blanc-2-island-light.svg"
       ],
-      "qualification": "Desktop beta. The floating Island groups address, search, tabs and page controls. The open Island compositions show sample pins, Recently closed, two expanded tab groups and the footer controls from the Mac beta. The unedited day and night PNGs are Mac first-launch captures from December 23, 2026, not screenshots of every build."
+      "qualification": "Desktop beta. The floating Island groups address, search, tabs and page controls. The open Island compositions show sample pins, Recently closed, two expanded tab groups and the footer controls from the Mac beta."
     },
     "extensions": {
       "evidence": [
@@ -86,7 +86,23 @@
       "evidence": [
         "chromium/blanc/browser/ui/blanc_prototype_ui.cc"
       ],
-      "qualification": "The original Mac icons and Start Page captures are pinned to the public release below. The current press icons are approved artwork for Blanc 2, not a claim that every published build already includes this revision."
+      "qualification": "The original Mac icon files come from beta 31. The current press icons are approved artwork for Blanc 2. The Media Kit and the 2.0 tour share the day and night Start Page captures from Mac beta 36. Both are native window screenshots from a clean profile with Liquid Glass enabled and the orange Blancmail Ping visible.",
+      "references": [
+        "docs/website-blanc-beta-2.0.0-beta.36-claims.json",
+        "site/src/data/media-kit.mjs",
+        "site/src/components/Blanc2Tour.astro"
+      ]
+    },
+    "mobile": {
+      "evidence": [
+        "site/src/pages/media.astro"
+      ],
+      "references": [
+        "site/src/data/media-kit.mjs",
+        "site/src/components/MobileShowcase.astro",
+        "chromium/android/release/ledger.json"
+      ],
+      "qualification": "The mobile showcase and Media Kit use Blanc 2.1 screenshots with sample browsing activity. The tour shares their iPad capture. The iPhone and iPad simulator images show a 2.1.1 preview with optional navigation buttons off. The iPhone Start Page has the Island at the top. Android captures show the 2.1.0 (17) release on Android 15. The Android tab grid features Nodding Off. For the website, Split View was captured in landscape with the simulator status bar hidden, showing a Nodding Off story beside blanc.day. The PNGs preserve the original pixels with orientation applied and metadata stripped."
     }
   },
   "macIcons": {
@@ -95,8 +111,8 @@
     "blanc-2-cream-dock.png": "Blanc2Cream-light.png"
   },
   "captures": {
-    "blanc-2-start-day.png": "7d615e53dcdaa88b8a95994583f557642734a0014992d74c84615921c148b8c6",
-    "blanc-2-start-night.png": "07191c5338fe0c00c27c86373466c596c2c60b33718d6212e82681d197291ca6"
+    "blanc-2-start-day.png": "bb844c84103e08a972e413271856eb05ad4377d616475049891663909ad0408d",
+    "blanc-2-start-night.png": "eac1f35231b9816393d83360995abb480664b53acdd21be94a26d4918a1a387e"
   },
   "retiredFrom": "site/src/pages/media.astro",
   "retiredWording": [
@@ -158,11 +174,12 @@
     {
       "id": "media-2-6",
       "source": "site/src/pages/media.astro",
-      "exactWording": "Blanc 2 desktop beta on Mac. Download the original full-resolution PNGs.",
+      "exactWording": "Full-resolution PNGs from the iPhone and iPad preview, Android 2.1.0 and the Mac beta.",
       "verdict": "qualified",
       "evidenceGroups": [
         "mac",
-        "island"
+        "island",
+        "mobile"
       ]
     },
     {
@@ -173,6 +190,15 @@
       "evidenceGroups": [
         "studio"
       ]
+    },
+    {
+      "id": "media-2-8",
+      "source": "site/src/components/MobileShowcase.astro",
+      "exactWording": "iPhone and iPad shown with a preview build.",
+      "verdict": "qualified",
+      "evidenceGroups": [
+        "mobile"
+      ]
     }
   ],
   "pressIcons": {
@@ -180,5 +206,43 @@
     "sunrise-2-dark.png": "d2dc4d1f558b0d32afa929ccb4c0d4af7e142c7d135293bbdedbec4a16456a0e",
     "blanc-2-dock.png": "8410f6cf627aa5cfa9c35f4dd5cc2ca203c09a413cb49e77314657ec2400d17a",
     "blanc-2-white-dock.png": "81bcddcf709b272c79255ba8d53117fd6f4173008275ad7a89ee2f637d74b63e"
+  },
+  "mobileCaptures": {
+    "applePreview": "22f2ddd681f83d3dabee51537663b67949d55fdd",
+    "androidRelease": "android-v2.1.0-17",
+    "androidSource": "855b60ef97bef59b99b2d32291e33f11e6827f18",
+    "files": {
+      "blanc-2-iphone-start.png": {
+        "source": "iPhone/cover-top.png",
+        "sourceSha256": "3e4e6240e20d156ebd09274213094bd1b819ff6b11d71fe45b24b4ee028369e1",
+        "sha256": "aa6a106738ed714b503bcb4e92cccdb2ec5754ca52b9c511fa19ee1105cbc9de"
+      },
+      "blanc-2-iphone-island.png": {
+        "source": "iPhone/cover-open.png",
+        "sourceSha256": "0ee7dca4e9ee41b2a015a73b87abaf43ce528d448fe38fe9d5935d6e4a4128dd",
+        "sha256": "d0c2422909ccb1d8ad70bfe8307ae60a097f7bb0d01f738793202d0432eec5af"
+      },
+      "blanc-2-android-tabs.png": {
+        "source": "Android/grid-light.png",
+        "sourceSha256": "c95d63b63d2e807c56e18a8d94336e730f32959ff19b7249be35860793cb8d9d",
+        "sha256": "8d49291c764c38bc00f4c1f4732d3b1128729ac753f38d6a6e9c5f88bd701410"
+      },
+      "blanc-2-android-night.png": {
+        "source": "Android/dusk.png",
+        "sourceSha256": "aadb951c291eef51a3cb9968ef49b76d33a8ef39077f7d19bfd1292634b2b004",
+        "sha256": "b3ea4fad2b69a8ae4523180ddbde95645a36ff27e43b6bcfd15a9641ef99f534"
+      },
+      "blanc-2-ipad-split.png": {
+        "source": "iPad/nodding-off-blanc.png",
+        "sourceSha256": "25034abdd0cd784b163fae0ac457a943c2e0a0d82fc83bd69ecdc6f15fd75588",
+        "sha256": "76d5deb280a8f633adfaf94f4c9230c8b3266f5aa3156adb95cf6828405e29d3"
+      }
+    }
+  },
+  "macCaptureSource": {
+    "date": "2026-12-31",
+    "publicRelease": "chromium-beta-2.0.0-beta.36",
+    "releaseEvidence": "docs/website-blanc-beta-2.0.0-beta.36-claims.json",
+    "sourceSha": "dc96898d364352c7c4b09883df8306f8045a9689"
   }
 }

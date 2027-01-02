@@ -66,7 +66,7 @@ enum BlancPageResolver {
         let range = NSRange(basename.startIndex..., in: basename)
         guard filenamePattern.firstMatch(in: basename, range: range) != nil else { return nil }
         if host == "glance", !glanceIntroScenes.contains(basename),
-           !["glance.html", "glance.css", "ios-glance.js", "strings.js", "i18n.js", "ios-pages.css",
+           !["glance.html", "glance.css", "strings.js", "i18n.js", "ios-pages.css",
              "visual-themes.css", "allo-variable-latin.woff2"].contains(basename) { return nil }
         return basename
     }
@@ -95,7 +95,6 @@ enum BlancPageResolver {
     /// Page's own files, nil for the bundle's root, `pages` for every other page.
     static func subdirectory(host: String, filename: String) -> String? {
         if host == "glance", glanceIntroScenes.contains(filename) { return "start" }
-        if host == "glance", filename == "ios-glance.js" { return nil }
         guard host == "newtab" else { return pageRootFiles.contains(filename) ? nil : "pages" }
         return startRootFiles.contains(filename) ? nil : "start"
     }
@@ -211,15 +210,6 @@ final class BlancSchemeHandler: NSObject, WKURLSchemeHandler {
                                         withExtension: (filename as NSString).pathExtension,
                                         subdirectory: BlancPageResolver.subdirectory(host: host, filename: filename)),
               let data = try? Data(contentsOf: url) else { return nil }
-        if host == "glance", filename == "glance.html", let html = String(data: data, encoding: .utf8) {
-            let page = html.replacingOccurrences(of: "</head>", with: #"<script src="ios-glance.js"></script></head>"#)
-            return Data(page.utf8)
-        }
-        #if DEBUG
-        if host == "glance", filename == "ios-glance.js", let clock = UITestSeed.glanceEventClock {
-            return Data(clock.utf8) + data
-        }
-        #endif
         // Keep the desktop bundle intact. Only the two library documents get
         // the mobile presentation, after the shared sheet styles.
         if (host == "bookmarks" || host == "history"), filename == host + ".html",

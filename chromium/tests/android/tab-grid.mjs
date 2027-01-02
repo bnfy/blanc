@@ -13,6 +13,7 @@ import {execFileSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 import {gridSwipe, nodeBounds} from './island-menu.mjs';
 import {matching} from './palette.mjs';
+import {finishPendingSave} from './support/prefs-file.mjs';
 
 const PACKAGE = 'me.bnfy.blanc.dev';
 const PREFS = `shared_prefs/${PACKAGE}_preferences.xml`;
@@ -41,6 +42,7 @@ function main(argv) {
   const back = () => { adb('shell', 'input', 'keyevent', 'KEYCODE_BACK'); sleep(1); };
   const setPosition = value => {
     adb('shell', 'am', 'force-stop', PACKAGE);
+    finishPendingSave(command => adb('shell', command), PREFS, PACKAGE);
     const xml = adb('shell', 'run-as', PACKAGE, 'cat', PREFS).replace(/\s*<string name="blanc\.island_position">[^<]*<\/string>/, '');
     adb('shell', `run-as ${PACKAGE} sh -c 'cat > ${PREFS}' <<'EOF'\n${xml.replace('</map>', `    <string name="blanc.island_position">${value}</string>\n</map>`)}\nEOF`);
     adb('shell', 'monkey', '-p', PACKAGE, '-c', 'android.intent.category.LAUNCHER', '1'); sleep(6);

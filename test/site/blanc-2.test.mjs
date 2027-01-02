@@ -58,6 +58,8 @@ for (const [device, userAgent, touch] of [
     assert.equal(await page.locator('.bar .button').getAttribute('href'), '#mobile');
     await preview.scrollIntoViewIfNeeded();
     await preview.locator('.mobile-frame > img').evaluateAll(images => Promise.all(images.map(i => i.decode())));
+    const shots = { iphone: 'iphone-start', ipad: 'ipad-split', android: 'android-night' };
+    assert.equal(await preview.locator('.android-island').count(), 0, 'Android controls are in the capture');
     const height = (await preview.boundingBox()).height;
     for (const id of ['iphone', 'ipad', 'android']) {
       const name = { iphone: 'iPhone', ipad: 'iPad', android: 'Android' }[id];
@@ -68,6 +70,14 @@ for (const [device, userAgent, touch] of [
         ? 'https://play.google.com/store/apps/details?id=me.bnfy.blanc'
         : 'https://apps.apple.com/app/id6828027794');
       assert.equal((await preview.boundingBox()).height, height);
+      const screen = preview.locator('.mobile-frame.' + id + ' img');
+      assert.equal(await screen.getAttribute('src'), '/press/blanc-2/blanc-2-' + shots[id] + '.webp');
+      const { landscape, distortion } = await screen.evaluate(img => ({
+        landscape: img.naturalWidth > img.naturalHeight,
+        distortion: Math.abs(img.clientWidth - img.clientHeight * img.naturalWidth / img.naturalHeight),
+      }));
+      assert.equal(landscape, id === 'ipad');
+      assert.ok(distortion < 1.5, id + ' retains the original proportions');
       const frame = await preview.locator('.mobile-frame.' + id).boundingBox();
       assert.ok(frame.x >= 0 && frame.x + frame.width <= page.viewportSize().width);
     }
@@ -75,7 +85,7 @@ for (const [device, userAgent, touch] of [
     await page.keyboard.press('ArrowLeft');
     assert.ok(await page.locator('#mobile-ipad').isChecked());
     assert.ok(await preview.getByText(/Split View/).isVisible());
-    assert.ok(await preview.getByText(/design preview/).isVisible());
+    assert.ok(await preview.getByText(/iPhone and iPad shown with a preview build/).isVisible());
   });
 }
 
@@ -372,3 +382,23 @@ for (const consent of ['denied', 'granted']) {
     },
   );
 }
+
+test('the hero skater plays only with motion on, and keeps his still when the clip fails', async (t) => {
+  const clip = /\/blanc-2\/skater-ride\.mp4$/;
+  const quiet = await home(t, 1280);
+  let asked = 0;
+  quiet.on('request', (r) => clip.test(r.url()) && asked++);
+  await quiet.reload({ waitUntil: 'networkidle' });
+  assert.equal(asked, 0, 'reduced motion never downloads the footage');
+
+  const page = await home(t, 1280, { motion: 'no-preference' });
+  await page.route(clip, (route) => route.abort());
+  const request = page.waitForRequest((r) => clip.test(r.url()));
+  await page.reload();
+  await request;
+  const still = page.locator('.skate img');
+  await still.evaluate((image) => image.decode());
+  await page.waitForTimeout(300);
+  assert.equal(await still.evaluate((image) => getComputedStyle(image).visibility), 'visible');
+  assert.equal(await page.locator('.skate canvas').count(), 0);
+});

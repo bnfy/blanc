@@ -114,6 +114,29 @@ final class ReaderModeTests: XCTestCase {
         XCTAssertTrue(exited)
     }
 
+    func testSavedSansUsesAlloWhenReaderReopens() async throws {
+        let saved = ReaderAppearance(["font": "sans", "size": 28, "theme": "sepia", "width": "wide"])
+        let reader = ReaderController(article: ["title": "Saved Reader", "content": "<p>Sample article</p>"],
+            sourceURL: try XCTUnwrap(URL(string: "https://reader.example/article")), appearance: saved,
+            saveAppearance: { _ in XCTFail("Opening Reader must not rewrite saved preferences") },
+            onExit: {}, openLink: { _, _ in })
+        defer { reader.dispose() }
+        let web = try XCTUnwrap(reader.webView)
+        for _ in 0..<80 {
+            if (try? await web.evaluateJavaScript("document.documentElement.dataset.font")) as? String == "sans" { break }
+            try await Task.sleep(for: .milliseconds(100))
+        }
+        let restored = try await web.callAsyncJavaScript("""
+            const faces = await document.fonts.load('28px Allo');
+            const p = getComputedStyle(document.querySelector('#article p'));
+            const root = document.documentElement.dataset;
+            return faces.length > 0 && p.fontFamily.includes('Allo') && p.fontSize === '28px' &&
+                root.theme === 'sepia' && root.width === 'wide' && root.font === 'sans' &&
+                getComputedStyle(document.getElementById('fontSelected')).fontFamily.includes('Allo');
+            """, arguments: [:], in: nil, contentWorld: .page)
+        XCTAssertEqual(restored as? Bool, true)
+    }
+
     func testAppearanceValidationAndPrivateWrites() throws {
         let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         defer { try? FileManager.default.removeItem(at: directory) }
@@ -208,20 +231,22 @@ final class ReaderModeTests: XCTestCase {
         XCTAssertLessThan(try XCTUnwrap(menu["last"]).doubleValue, try XCTUnwrap(menu["height"]).doubleValue)
         _ = try await reader.webView.evaluateJavaScript("document.getElementById('fontToggle').click()")
 
-        for (font, family) in [("inter", "Inter"), ("mono", "JetBrains Mono")] {
+        for (font, family) in [("sans", "Allo"), ("inter", "Inter"), ("mono", "JetBrains Mono"), ("serif", "Source Serif 4")] {
             let result = try await reader.webView.callAsyncJavaScript("""
             if (document.getElementById('appearance').hidden) document.getElementById('appearanceToggle').click();
             document.getElementById('fontToggle').click();
             document.querySelector('.font-option input[value=' + font + ']').click();
-            await document.fonts.load('20px "' + family + '"');
+            const faces = await document.fonts.load('20px "' + family + '"');
             return { family: getComputedStyle(document.getElementById('reading')).fontFamily,
-                     loaded: document.fonts.check('20px "' + family + '"'),
+                     loaded: faces.length > 0 && document.fonts.check('20px "' + family + '"'),
+                     preview: getComputedStyle(document.querySelector('.font-option input:checked + .font-preview')).fontFamily,
                      selectedFamily: getComputedStyle(document.getElementById('fontSelected')).fontFamily,
                      closed: document.getElementById('fontOptions').hidden };
             """, arguments: ["font": font, "family": family], in: nil, contentWorld: .page)
             let rendered = try XCTUnwrap(result as? [String: Any])
             XCTAssertTrue((rendered["family"] as? String)?.contains(family) == true)
-            XCTAssertEqual(rendered["loaded"] as? Bool, true)
+            XCTAssertEqual(rendered["loaded"] as? Bool, true, "Reader should load \(family) for \(font)")
+            XCTAssertTrue((rendered["preview"] as? String)?.contains(family) == true)
             XCTAssertTrue((rendered["selectedFamily"] as? String)?.contains(family) == true)
             XCTAssertEqual(rendered["closed"] as? Bool, true)
         }

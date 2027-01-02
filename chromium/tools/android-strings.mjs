@@ -60,7 +60,9 @@ export const ANDROID_KEYS = [
   'ios.settings.lastSynced', 'ios.settings.pairingCode', 'ios.settings.switchAccount', 'ios.settings.passphrase',
   'ios.settings.signIn', 'ios.settings.deviceName', 'ios.settings.saveName', 'ios.settings.saved',
   'ios.settings.disconnect', 'ios.settings.working', 'ios.settings.syncHelp', 'ios.settings.pairingHelp',
-  'ios.settings.syncOffTitle', 'ios.settings.syncOffBody', 'ios.settings.pairWithBlanc', 'ios.settings.otherWays',
+  // The Blanc 2 lockup's name for TalkBack.
+  'app.title',
+  'settings.sync.syncSetupTitle', 'ios.settings.syncOffBody', 'ios.settings.pairWithBlanc', 'ios.settings.otherWays',
   'ios.settings.enterCode', 'ios.settings.usePassphrase', 'ios.settings.typeCodeShown', 'ios.settings.disconnectHelp',
   'settings.nav.sync', 'settings.sync.switch.connect', 'settings.sync.syncName', 'fill.setupEnable.cancelLabel',
   'settings.sync.syncNow', 'settings.sync.addAnotherDevice', 'settings.sync.recovery.copy', 'settings.sync.recovery.dialogMessage',

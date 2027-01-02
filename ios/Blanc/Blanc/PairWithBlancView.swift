@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Pair with your Blanc (design 2026-10-28 §7.1): the camera first, every
+/// Pair with desktop Blanc (design 2026-10-28 §7.1): the camera first, every
 /// other way one level deeper. Form sections, shared by Settings → Sync and
 /// the first-minute walkthrough (M18 §3.2), so pairing behaves the same in
 /// both. Switching to another sync reuses the code field; asking before the
@@ -91,8 +91,7 @@ struct PairWithBlancSections: View {
                                 .textInputAutocapitalization(.never).autocorrectionDisabled()
                                 .focused($editingCode)
                                 .multilineTextAlignment(.center)
-                                .blancFont(model.code.isEmpty || model.code.count > 9 ? 16 : 23,
-                                           semibold: !model.code.isEmpty)
+                                .blancFont(model.code.isEmpty || model.code.count > 9 ? 16 : 23, role: .code)
                                 .padding(.horizontal, 12).frame(minHeight: 54)
                                 .background(style.background, in: RoundedRectangle(cornerRadius: 16))
                                 .overlay {

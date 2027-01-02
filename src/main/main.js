@@ -1994,9 +1994,9 @@ const swipeGates = new WeakMap();
 function swipeGateFor(wc) {
   let gate = swipeGates.get(wc);
   if (!gate) {
-    gate = createSwipeGate(Date.now());
+    gate = createSwipeGate();
     swipeGates.set(wc, gate);
-    wc.on('input-event', (_event, input) => { if (input.type === 'mouseWheel') gate.wheel(Date.now()); });
+    wc.on('input-event', (_event, input) => { if (input.type === 'mouseWheel') gate.wheel(); });
   }
   return gate;
 }

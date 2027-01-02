@@ -15,6 +15,7 @@ import {gridSwipe, nodeBounds} from './island-menu.mjs';
 import {matching} from './palette.mjs';
 import {hostPort} from './support/host-ports.mjs';
 import {androidPackage} from './release-gate.mjs';
+import {finishPendingSave} from './support/prefs-file.mjs';
 
 const PACKAGE = 'me.bnfy.blanc.dev';
 const PREFS = `shared_prefs/${PACKAGE}_preferences.xml`;
@@ -70,6 +71,7 @@ async function main(argv) {
   adb('shell', 'pm', 'clear', PACKAGE);
   launch();
   adb('shell', 'am', 'force-stop', PACKAGE);
+  finishPendingSave(command => adb('shell', command), PREFS, PACKAGE);
   const prefs = adb('shell', 'run-as', PACKAGE, 'cat', PREFS).replace(/\s*<long name="blanc\.quiet_delay_ms"[^>]*\/>/, '');
   adb('shell', `run-as ${PACKAGE} sh -c 'cat > ${PREFS}' <<'EOF'\n${prefs.replace('</map>', '    <long name="blanc.quiet_delay_ms" value="20000" />\n</map>')}\nEOF`);
   launch();

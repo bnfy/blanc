@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright 2026 Bananify Creative. MIT; see LICENSE. -->
+<resources>
+    <!-- The Blanc 2 lockup's letters, as blanc-2-wordmark-dark.svg draws them. -->
+    <color name="blanc_lockup_letters">#F8F2E8</color>
+</resources>

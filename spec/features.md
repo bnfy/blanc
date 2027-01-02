@@ -460,10 +460,9 @@ From the desktop `DEFAULTS`:
   lines in coral over blue) and `sunrise-amber` (the same in gold and bronze); the last two sit
   on a light tile (Arc's graded gray for Spectrum, cream for Amber) that darkens in Dark. Older ids, including the monogram `gold`, are
   retired; any stale or hand-set retired id falls back to `sunrise`.
-- iPhone Settings → Appearance → App icon offers those five plus
-  `sunrise-amber-glass` (Sunrise Amber Glass),
-  `sunrise-bronze` (Sunrise Bronze) and `sunrise-dawn` (Sunrise Dawn). All eight are
-  Icon Composer packages, and iOS itself remembers the choice (D33).
+- On iPhone and iPad, Settings → Appearance → App icon offers Sunrise 2
+  (`blanc-2`, the default) and Sunrise, which follows the system appearance.
+  Both are Icon Composer packages. iOS remembers the choice (D33).
 - Patron is optional support and unlocks nothing: Blanc Spaces (F41) is free
   for everyone, and icon variants were never a Patron benefit. Renderers only
   ever see a derived `patronActive` boolean; the entitlement record stays in
@@ -977,11 +976,9 @@ From the desktop `DEFAULTS`:
   welcome flow. The only accepted event link is `blanc-events://glance`.
   The local page `blanc://glance/` opens in the same browsing mode.
   Both the live card and the expanded tab are titled **Glance**.
-  Until January 19, 2027 at midnight in the device’s time zone, this
-  page shows the Kickturn teaser and launch date. At launch it reveals
-  the interactive introduction in place, including on return to a
-  background tab. On compact cards, start either swipe on the **Glance**
-  title at the top. Swipe up to open as a tab or down to go back.
+  The interactive introduction is available immediately, regardless of
+  the device’s date or time zone. On compact cards, start either swipe on
+  the **Glance** title at the top. Swipe up to open as a tab or down to go back.
   Switching Day and Night changes just the sample scene. Opening as a tab
   keeps that choice. Closing the card leaves the tab available for the next
   visit. If a split is active, the pair stays intact and a Start Page hosts

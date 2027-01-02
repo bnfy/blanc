@@ -80,8 +80,8 @@
       const shortcuts = document.getElementById('bbFavorites');
       // Kickturn puts the date below the clock and the weekly count in Customize.
       const kickturn = document.body.dataset.kickturn !== undefined;
-      const caption = kickturn
-        ? document.getElementById('startDate') : document.getElementById('bbBlocked');
+      const caption = document.getElementById('privateCaption') ||
+        document.getElementById(kickturn ? 'startDate' : 'bbBlocked');
       const footer = document.querySelector('.ledger-footer');
       const header = document.querySelector('.start-header');
       // The clock is placed from the page's top, Billboard's content from its own, under the date.
@@ -98,6 +98,9 @@
         // What lies between the clock's bottom and the shortcuts (the line under it and a gap); it
         // doesn't change as the clock moves or scales.
         const gap = rows.top - drawn.bottom;
+        if (caption?.id === 'privateCaption') {
+          nudge -= (gap + rows.height) / 2;
+        }
         const top = (header ? header.getBoundingClientRect().bottom + scrollY : 0) + 8;
         // The rider enters the lower 36% of the portrait crop. Keep the
         // shortcut rows in the clear sky above it, even after rotation.
@@ -122,7 +125,7 @@
       new ResizeObserver(place).observe(shortcuts);
     }
     // Watch both lines so changing wallpapers remeasures the newly visible one.
-    for (const id of ['bbBlocked', 'startDate']) {
+    for (const id of ['bbBlocked', 'startDate', 'privateCaption']) {
       const blocked = document.getElementById(id);
       if (!blocked) continue;
       new MutationObserver(place).observe(blocked, {attributes: true, attributeFilter: ['hidden'], childList: true, characterData: true, subtree: true});
@@ -209,7 +212,113 @@
     if (item && openShortcutMenu(item)) event.preventDefault();
   });
 
+  // Keep the page's controls (including their save handlers and translated
+  // names). Move the live cover between the summary and the wallpaper editor.
+  function setupCustomize() {
+    const cols = document.getElementById('customizeCols');
+    if (!cols) return;
+    const sheet = document.getElementById('customizePopover');
+    const home = cols.firstElementChild;
+    const wallpaper = cols.querySelector('.customize-col-wallpaper');
+    const cover = document.getElementById('customWallpaperCover');
+    const picker = document.getElementById('wallpaperSourcePicker');
+    const clock = document.getElementById('clockStyleOpen');
+    const clockSheet = document.getElementById('clockPopover');
+    // Center the clock in the space above the sheet, even when a
+    // translated label wraps or the Island changes sides.
+    const editorSize = new ResizeObserver(entries => {
+      for (const {target} of entries) {
+        if (!target.matches(':popover-open')) continue;
+        root.style.setProperty('--customize-height', target.offsetHeight + 'px');
+      }
+    });
+    editorSize.observe(sheet);
+    editorSize.observe(clockSheet);
+    const t = window.blancI18n.t;
+    const isPrivate = root.dataset.theme === 'private';
+    const header = document.createElement('div');
+    header.className = 'customize-head';
+    const title = document.createElement('h2');
+    const back = document.getElementById('clockPopoverBack').cloneNode(true);
+    back.removeAttribute('id');
+    function doneButton(popover) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'customize-done';
+      button.setAttribute('aria-label', t('shield.done'));
+      button.addEventListener('click', () => popover.hidePopover());
+      return button;
+    }
+    header.append(back, title, doneButton(sheet));
+    sheet.prepend(header);
+    clockSheet.querySelector('.clock-popover-head').lastElementChild.replaceWith(doneButton(clockSheet));
+
+    const previews = document.createElement('div');
+    previews.className = 'customize-previews';
+    const edit = document.createElement('button');
+    edit.type = 'button';
+    edit.className = 'edit-wallpaper';
+    const label = document.getElementById('customizeWallpaperLabel');
+    label.hidden = true;
+    edit.append(label.textContent);
+    if (!isPrivate) previews.append(edit);
+    clock.closest('.customize-clock-section').remove();
+    previews.append(clock);
+    home.prepend(previews);
+    // The private page offers just its time-of-day toggle, never a photo.
+    if (isPrivate) home.append(wallpaper);
+    for (const tile of home.querySelectorAll('.widget-tile')) {
+      const track = document.createElement('span');
+      track.className = 'wallpaper-toggle-track';
+      track.setAttribute('aria-hidden', 'true');
+      tile.append(track);
+    }
+
+    function showWallpaper(open) {
+      home.hidden = open;
+      wallpaper.hidden = !open && !isPrivate;
+      back.hidden = !open;
+      title.textContent = open ? label.textContent : t('newtab.customize.button');
+      sheet.setAttribute('aria-label', open ? label.textContent : t('newtab.customize.label'));
+      if (open) picker.after(cover);
+      else if (!isPrivate) edit.prepend(cover);
+      cols.scrollTop = 0;
+    }
+    function goBack() {
+      showWallpaper(false);
+      edit.focus({preventScroll: true});
+    }
+    edit.addEventListener('click', () => {
+      showWallpaper(true);
+      back.focus({preventScroll: true});
+    });
+    back.addEventListener('click', goBack);
+    sheet.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && home.hidden) {
+        event.preventDefault();
+        goBack();
+      }
+    });
+    sheet.addEventListener('beforetoggle', event => {
+      if (event.newState === 'open') showWallpaper(false);
+    });
+    showWallpaper(false);
+  }
+
   document.addEventListener('DOMContentLoaded', () => {
+    setupCustomize();
+    // Use the Blanc 2 clock and move the live date out of the old masthead.
+    // The shared page rewrites the statistics line on every refresh, so keep
+    // the mobile disclosure separate from it and from the desktop quit hint.
+    if (root.dataset.theme === 'private') {
+      document.body.dataset.privateStart = '';
+      const caption = document.createElement('div');
+      caption.id = 'privateCaption';
+      const notice = document.getElementById('footerLeft');
+      notice.textContent = window.blancI18n.t('hint.private');
+      caption.append(document.getElementById('startDate'), notice);
+      document.getElementById('bbBlocked').before(caption);
+    }
     const clock = document.getElementById('bbClock');
     if (clock) {
       measureClock(clock.closest('.bb-clock-row') || clock);

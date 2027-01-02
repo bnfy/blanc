@@ -4,6 +4,7 @@
      draws with no card, holding what had been a switch row's long summary. Body-small in
      colorOnSurfaceVariant, so it reads as an explanation and not as another row. -->
 <TextView xmlns:android="http://schemas.android.com/apk/res/android"
+    style="@style/BlancTextBody"
     android:id="@android:id/summary"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"

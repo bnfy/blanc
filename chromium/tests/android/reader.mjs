@@ -18,6 +18,7 @@ import {findCount} from './find.mjs';
 import {nodeBounds} from './island-menu.mjs';
 import {jsLiteral} from '../lib/js-literal.mjs';
 import {hostPort} from './support/host-ports.mjs';
+import {finishPendingSave} from './support/prefs-file.mjs';
 
 const PORT = 8960;  // on the device
 const SITE = `http://localhost:${PORT}`;
@@ -424,6 +425,8 @@ async function main(argv) {
       await tap({text: 'Letters from a lighthouse'});
       must(await until(async () => await reader.evaluate('document.visibilityState') === 'visible'), 'the reader never came back');
       must(await reader.evaluate('Math.round(scrollY)') === 500, 'it lost its place');
+      // Back pressed the moment the panel closes can go nowhere, so wait until it's gone.
+      must(await until(async () => !/EditText/.test(await dump())), 'the panel never closed');
       await key('KEYCODE_BACK');
       must(await left(), 'Back didn\'t leave it');
     });
@@ -448,12 +451,17 @@ async function main(argv) {
     await check('a page without an article says so, and a boxed-in page is left alone', async () => {
       for (const name of ['/login', '/sandboxed']) {
         await open(name);
-        await tap({id: 'blanc_island_menu'});
-        must(await until(async () => /text="Share"/.test(await dump())), 'the menu never opened');
+        // A busy emulator can lose a tap, so up to three.
+        let shown = null;
+        for (let tries = 0; tries < 3 && !shown; tries++) {
+          await tap({id: 'blanc_island_menu'});
+          shown = await until(async () => /text="Share"/.test(await dump()), 6000);
+        }
+        must(shown, 'the menu never opened');
         must(!/Enter Reader Mode/.test(await dump()), `${name} offers the reader`);
         await key('KEYCODE_BACK');
         await command('/reader');
-        must(await until(async () => /Toast/.test(await adb('shell', 'dumpsys', 'window', 'windows')), 6000), `${name} shows no notice`);
+        must(await until(async () => /text="Reader Mode couldn’t find an article on this page\."/.test(await dump()), 6000), `${name} shows no notice`);
         must(!await readerOpen(), `${name} opened the reader`);
       }
     });
@@ -503,6 +511,12 @@ async function main(argv) {
       await command('/reader');
       reader = await reading();
       const kept = await reader.evaluate('({...document.documentElement.dataset, size: getComputedStyle(document.documentElement).getPropertyValue("--size")})');
+      const sans = await reader.evaluate(`(async () => {
+        const loaded = await document.fonts.load('24px Allo');
+        const selectors = ['#article p', '#fontSelected', '.font-option .font-preview[data-font="sans"]'];
+        return loaded.length > 0 && selectors.every(s => getComputedStyle(document.querySelector(s)).fontFamily.includes('Allo'));
+      })()`);
+      must(sans, 'Reader should reopen with Allo in both the article and the Sans-serif previews');
       must(kept.theme === 'sepia' && kept.font === 'sans' && kept.size === '24px', `it came back as ${JSON.stringify(kept)}`);
       await reader.evaluate('scrollTo(0, 1e6)');
       await nap(400);
@@ -545,6 +559,7 @@ async function main(argv) {
     await check('with the Island at the top, nothing is under it', async () => {
       await open('/article');
       await adb('shell', 'am', 'force-stop', PACKAGE);
+      await finishPendingSave(command => adb('shell', command), PREFS, PACKAGE);
       const prefs = (await file(PREFS)).replace(/\s*<string name="blanc\.island_position">[^<]*<\/string>/, '');
       must(prefs.includes('</map>'), "Blanc's preferences weren't read");
       await adb('shell', `run-as ${PACKAGE} sh -c 'cat > ${PREFS}' <<'EOF'\n${prefs.replace('</map>', '    <string name="blanc.island_position">top</string>\n</map>')}\nEOF`);

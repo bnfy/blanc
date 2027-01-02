@@ -343,7 +343,7 @@ struct WalkthroughArrived: View {
     }
 
     private func count(_ n: Int) -> some View {
-        Text("\(n)").blancFont(15, semibold: true).monospacedDigit()
+        Text("\(n)").blancFont(15, role: .count)
     }
 }
 

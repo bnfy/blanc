@@ -14,7 +14,6 @@ import android.graphics.Canvas;
 import android.graphics.Paint;
 import android.graphics.Path;
 import android.graphics.RectF;
-import android.graphics.Typeface;
 import android.graphics.drawable.BitmapDrawable;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Build;
@@ -36,7 +35,7 @@ import org.chromium.build.annotations.Nullable;
 /**
  * Blanc for iPhone's Island as an Android view (ContentView.addressPill, #1682): Back, Forward while
  * there's somewhere to go, the page menu (the site's icon, or the Blanc 2 mark on Blanc's pages), the
- * site, and New tab, which Stop replaces while a page loads. A 44 tall rounded rectangle with 17
+ * site, and New tab, which Stop replaces while a page loads. A 50 tall rounded rectangle with 19
  * corners on the theme's raised surface with a hairline and soft shadow, only as wide as what it
  * holds and at most 600 inside 16 of padding. It only draws {@link State}; IslandCoordinator wires
  * it to the browser.
@@ -193,7 +192,7 @@ public class IslandView extends LinearLayout {
         mDomain.setAlpha(state.startPage ? PLACEHOLDER_ALPHA : 1f);
         // #1472: the site in SemiBold, as Safari draws its address, so it holds up over busy pages;
         // the Start Page's placeholder stays regular.
-        mDomain.setTypeface(Typeface.create(Typeface.DEFAULT, siteWeight(state.startPage), false));
+        mDomain.setTextAppearance(siteAppearance(state.startPage));
         // No Reload on the Island (#1463): the page menu and pull to refresh reload. Stop takes New
         // tab's place while a page loads (#1682), so the Island never changes width for a load; New
         // tab is in the page menu meanwhile.
@@ -237,7 +236,7 @@ public class IslandView extends LinearLayout {
         mNotice.applyStyle(style);
         GradientDrawable surface = new GradientDrawable();
         surface.setColor(style.raised);
-        // 17 at any height, the desktop Island's resting corners (#1682), never a capsule.
+        // The same at any height, the desktop Island's resting corners (#1682), never a capsule.
         surface.setCornerRadius(getResources().getDimension(R.dimen.blanc_island_corner_radius));
         surface.setStroke(
                 getResources().getDimensionPixelSize(R.dimen.blanc_island_border_width),
@@ -361,8 +360,8 @@ public class IslandView extends LinearLayout {
     }
 
     /** The site's weight: SemiBold, or regular for the Start Page's placeholder (#1472). */
-    static int siteWeight(boolean startPage) {
-        return startPage ? 400 : 600;
+    static int siteAppearance(boolean startPage) {
+        return startPage ? R.style.BlancTextBody : R.style.BlancTextAction;
     }
 
     /** The current page's load, for the line along the Island's outer edge (#1445). */

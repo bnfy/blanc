@@ -160,9 +160,10 @@
     <string name="blanc_ios_settings_working">Working</string>
     <string name="blanc_ios_settings_sync_help">Sync Favorites and supported settings with end-to-end encryption. History, private tabs, and wallpaper photos stay on this device.</string>
     <string name="blanc_ios_settings_pairing_help">On a device that already syncs, open Settings → Sync → Add another device. Enter its code here, or paste your recovery code.</string>
-    <string name="blanc_ios_settings_sync_off_title">Sync with your Blanc</string>
+    <string name="blanc_app_title">Blanc</string>
+    <string name="blanc_settings_sync_sync_setup_title">Set up Sync</string>
     <string name="blanc_ios_settings_sync_off_body">Bring your favorites, settings and open tabs from your computer.</string>
-    <string name="blanc_ios_settings_pair_with_blanc">Pair with your Blanc</string>
+    <string name="blanc_ios_settings_pair_with_blanc">Pair with desktop Blanc</string>
     <string name="blanc_ios_settings_other_ways">Other ways to join</string>
     <string name="blanc_ios_settings_enter_code">Enter a pairing code</string>
     <string name="blanc_ios_settings_use_passphrase">Use a sync name and passphrase</string>

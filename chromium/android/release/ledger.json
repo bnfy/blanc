@@ -232,6 +232,47 @@
           "source": "play-console"
         }
       ]
+    },
+    {
+      "versionCode": 17,
+      "versionName": "2.1.0",
+      "tag": "android-v2.1.0-17",
+      "commit": "855b60ef97bef59b99b2d32291e33f11e6827f18",
+      "state": "uploaded",
+      "date": "2026-12-30T14:19:57.136Z",
+      "note": "Signed bundle and network review verified. All 35 scenarios and the split install check passed on the Android 16 emulator. No physical phone test of this build.",
+      "published": [
+        {
+          "track": "production",
+          "status": "inProgress",
+          "fraction": 0.2,
+          "date": "2026-12-30T15:06:20.254Z",
+          "editId": "01106168003710459847"
+        },
+        {
+          "track": "production",
+          "status": "completed",
+          "date": "2026-12-30T15:11:42.385Z",
+          "editId": "11090800085170205434"
+        }
+      ]
+    },
+    {
+      "versionCode": 18,
+      "versionName": "2.1.1",
+      "tag": "android-v2.1.1-18",
+      "commit": "f3ac4e014e3f27f11be48372869f9c0e844d4d25",
+      "state": "uploaded",
+      "date": "2026-12-31T21:58:56.017Z",
+      "note": "Signed bundle and network review verified. All 35 scenarios and the split install check passed on the Android 16 emulator. The first upload failed at the commit and published nothing; the second went through. No physical phone test.",
+      "published": [
+        {
+          "track": "production",
+          "status": "completed",
+          "date": "2026-12-31T23:13:37.424Z",
+          "editId": "03711936269385846646"
+        }
+      ]
     }
   ]
 }

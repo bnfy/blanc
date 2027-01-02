@@ -35,7 +35,7 @@ entitlement on 2026-11-04).
 >
 > PAIR IN A FEW SECONDS
 > On your computer, open Blanc's Settings → Sync → Connect your iPhone. In
-> Blanc for iPhone, tap Pair with your Blanc and scan the code. You can also
+> Blanc for iPhone, tap Pair with desktop Blanc and scan the code. You can also
 > type a code or use a sync name and passphrase. Sync is end-to-end
 > encrypted: Blanc stores only data it can't read.
 >
@@ -76,6 +76,19 @@ entitlement on 2026-11-04).
 **Support URL:** https://blanc.day/support
 
 **Marketing URL:** https://blanc.day
+
+**What's New in 2.1.1** (release notes; owner-approved 2026-12-31)
+
+> • The Island is slightly bigger and easier to read over the Start Page artwork.
+> • One to three Start Page shortcuts are now centered.
+> • Sunrise Dark is no longer a separate app icon, because Sunrise already looks the same in Dark.
+
+**What's New in 2.1** (release notes; owner-approved 2026-12-30)
+
+> • Glance comes to iPhone. Hold a link and choose Open Link in Glance to read it in a card over the page you're on. Swipe the top of the card up to open it as a tab, or down to go back.
+> • Customize your Start Page with live previews of your changes.
+> • Find in Page now sits in the Island, and page zoom adjusts right where you are.
+> • Reader Mode, Favorites, History, Spaces, Site Protection and Settings have a refreshed look, and pages that can't load explain why more clearly.
 
 **What's New in 2.0** (release notes approved by the owner)
 

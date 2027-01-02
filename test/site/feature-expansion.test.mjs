@@ -2,6 +2,8 @@ import assert from 'node:assert/strict';
 import { after, before, test } from 'node:test';
 import { chromium, webkit } from 'playwright';
 import { createRequire } from 'node:module';
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 const { unzipSync } = createRequire(new URL('../../site/package.json', import.meta.url))('three/addons/libs/fflate.module.js');
 
 const baseURL = process.env.BLANC_SITE_URL || 'http://127.0.0.1:4322';
@@ -66,6 +68,25 @@ test('expanded pages load their images and fit 360, 768, and 1440 pixel viewport
           // 1440×900 captures, or 2× captures of the same frame (2880×1800).
           assert.ok(await img.evaluate(image => image.complete && [1440, 2880].includes(image.naturalWidth)), `${route}: capture loaded`);
         }
+        if (route === '/media') {
+          const header = await page.locator('.media-hero').boundingBox();
+          for (const phone of await page.locator('.media-handset').all()) {
+            const box = await phone.boundingBox();
+            assert.ok(box.y + box.height < header.y + header.height, 'phones clear the gallery divider');
+          }
+          await page.goto(baseURL + '/media#screenshots');
+          const gallery = page.locator('#assets-screens');
+          await gallery.waitFor({ state: 'visible' });
+          const previews = gallery.locator('.media-preview img');
+          assert.equal(await previews.count(), 7);
+          await previews.last().scrollIntoViewIfNeeded();
+          await previews.evaluateAll(images => Promise.all(images.map(img => img.decode())));
+          assert.ok(await previews.evaluateAll(images => images.every(img => {
+            const box = img.getBoundingClientRect();
+            return img.alt && box.width > 0 && box.left >= 0 && box.right <= innerWidth &&
+              Math.abs(box.width - box.height * img.naturalWidth / img.naturalHeight) < 1.5;
+          })), 'full screenshot previews retain their proportions');
+        }
         assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false, `${width}px ${route}: no horizontal overflow`);
       }
     }
@@ -114,8 +135,17 @@ test('feature hub reaches all sixteen guides and media kit downloads serve their
     // The browser ZIP includes the same originals as the individual links.
     // Mail and the Blanc 1 archive must stay out of the Blanc 2 kit.
     const zip = page.locator('main a[href$=".zip"][download]');
-    const archive = unzipSync(await (await context.request.get(new URL(await zip.getAttribute('href'), baseURL).href)).body());
-    assert.equal(Object.keys(archive).length, 24);
+    const bytes = await (await context.request.get(new URL(await zip.getAttribute('href'), baseURL).href)).body();
+    assert.ok(bytes.length <= 25 * 1024 * 1024, 'the ZIP fits the Cloudflare Pages asset limit');
+    const archive = unzipSync(bytes);
+    assert.equal(Object.keys(archive).length, 29);
+    const { captures, mobileCaptures } = JSON.parse(readFileSync(new URL('../../docs/website-blanc-2-media-claims.json', import.meta.url)));
+    for (const [name, hash] of Object.entries(captures)) {
+      assert.equal(createHash('sha256').update(archive[name]).digest('hex'), hash, name);
+    }
+    for (const [name, capture] of Object.entries(mobileCaptures.files)) {
+      assert.equal(createHash('sha256').update(archive[name]).digest('hex'), capture.sha256, name);
+    }
     assert.ok(archive['sunrise-2-light.png'] && archive['sunrise-2-dark.png']);
     assert.ok(!archive['ink-dock.png'] && !archive['blanc-2-cream-dock.png']);
     const sunrise = await (await context.request.get(baseURL + '/blanc-2/sunrise-2.svg')).text();
@@ -136,11 +166,15 @@ test('feature hub reaches all sixteen guides and media kit downloads serve their
     for (const button of await page.locator('.media-describe-card [data-copy]').all()) {
       assert.ok(copy.includes(await button.getAttribute('data-copy')));
     }
+    await page.locator('.media-screens a').first().click();
+    assert.ok(await page.locator('#assets-screens').isVisible());
+    assert.equal(new URL(page.url()).hash, '#screenshots');
     const groups = [
       ['island', 8, ['3656x336', '3656x336', '3720x3696', '3720x3696']],
       ['posters', 5, ['1080x1350', '1080x1350', '1080x1350', '2160x2700', '1200x630']],
       ['logos', 4, '3000x1200'], ['icons', 4, '1024x1024'],
-      ['screens', 2, '2740x1716'], ['mail', 4, '3000x759'],
+      ['screens', 7, ['1320x2868', '1320x2868', '1080x1920', '1080x1920', '2752x2064', '2740x1716', '2740x1716']],
+      ['mail', 4, '3000x759'],
     ];
     for (const [group, count, dimensions] of groups) {
       await page.locator('.media-heading label:has(input[value="' + group + '"])').click();

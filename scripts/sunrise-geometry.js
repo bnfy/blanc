@@ -1,7 +1,7 @@
 'use strict';
 
-// Approved Sunrise on the 1024-point Icon Composer canvas. Amber Glass uses a
-// 936-unit drawing grid for its sun and rays and a 180-unit grid for the water.
+// The original Sunrise uses a 936-unit grid for the sun and rays and a
+// 180-unit grid for the water, both mapped to the 1024-point canvas.
 const unit = 1024 / 936;
 const waterUnit = 1024 / 180;
 const cx = 512;

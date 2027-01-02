@@ -4,6 +4,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import {patchedChromiumFile} from './android-patched-file.mjs';
 
 const read = path => fs.readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
 const header = read('blanc/common/background_services.h');
@@ -51,4 +52,28 @@ test("android never shows Chrome's own toolbar or bottom bar", () => {
   assert.equal(strip.match(/^\+ +return ThemeUtils\.getBackgroundColor\(mActiveTab\);$/gm)?.length, 2);
   // The drawn copy of the toolbar in the page's layers, except on a Custom Tab.
   assert.match(read('patches/android/0138-android-no-toolbar-layer.patch'), /^\+ +if \(tab == null\n\+ +\|\| !tab\.isCustomTab\(\)$/m);
+});
+
+// A CachedFlag reads its compiled default on an install's first launch, before the list above is
+// cached, and that default can differ outside official builds: the bottom bar's was on there.
+test('no disabled feature is on by default before the list is cached', () => {
+  const features = [...added.match(/BLANC_DISABLED_FEATURES = \{([^}]*)\}/)[1].matchAll(/"([^"]+)"/g)].map(m => m[1]);
+  const list = patchedChromiumFile('chrome/browser/flags/android/java/src/org/chromium/chrome/browser/flags/ChromeFeatureList.java');
+  const names = new Map([...list.matchAll(/String (\w+) =\s*"([^"]+)";/g)].map(m => [m[2], m[1]]));
+  let cached = 0;
+  for (const feature of features) {
+    const flag = names.has(feature) && list.match(new RegExp(`newCachedFlag\\(\\s*${names.get(feature)},([^;]*)\\);`));
+    if (!flag) continue;
+    cached++;
+    assert.doesNotMatch(flag[1], /\btrue\b/, `${feature} is on until the list is cached`);
+  }
+  assert.ok(cached >= 1, 'AndroidBottomBar is a cached flag');
+});
+
+// The "No internet connection" strip's slide-in ended by snapping the hidden toolbar into view.
+test("Chrome's bars are never snapped into view while they're locked hidden", () => {
+  const manager = patchedChromiumFile('cc/input/browser_controls_offset_manager.cc');
+  const snap = manager.slice(manager.indexOf('void BrowserControlsOffsetManager::ApplySnapHint('));
+  const refusal = snap.search(/kShowingControls &&\s*permitted_state\(\) == BrowserControlsState::kHidden\) \{\s*return;/);
+  assert.ok(refusal > 0 && refusal < snap.indexOf('SetupAnimation('));
 });

@@ -3,11 +3,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
+import {execFileSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 import {devtoolsSocket, withPref, gridState, paletteRows, fixtureUrl, pageTitle, rawPixel} from '../tests/android/acceptance/support/parse.mjs';
 import {RUNNABLE} from '../tests/android/acceptance/cucumber.mjs';
 import {boundsAfter} from '../tests/android/tab-store.mjs';
+import {finishPendingSave} from '../tests/android/support/prefs-file.mjs';
 import {fixturePage} from '../tests/android/acceptance/support/fixture-server.mjs';
 
 const card = (title, selected = false) =>
@@ -63,6 +66,19 @@ test('palette rows are read from the list, above the field (Island at the bottom
   // At the top: actions, field, list. The rows shift down with the list.
   const shifted = rows.replace(/\[192,(\d+)\]\[990,(\d+)\]/g, (_, a, b) => `[192,${+a + 400}][990,${+b + 400}]`);
   assert.deepEqual(paletteRows(actions(0) + field(140) + scroll(600) + shifted), expected);
+});
+
+test('a typed result reads without its source and the ↵ on the row Enter opens', () => {
+  const text = t => `<node text="${t}" bounds="[0,0][1,1]" />`;
+  const xml = '<node class="android.widget.EditText" text="exa" bounds="[0,0][1,1]" />' + [
+    'news.example', 'Open tabs · news.example', '↵', 'docs.example', 'Favorites · https://docs.example/',
+    'old.example', 'History · https://old.example/', 'Search for “exa”', 'DuckDuckGo'].map(text).join('');
+  assert.deepEqual(paletteRows(xml).map(r => [r.kind, r.title, r.subtitle]), [
+    ['tab', 'news.example', 'news.example'],
+    ['favorite', 'docs.example', 'https://docs.example/'],
+    ['history', 'old.example', 'https://old.example/'],
+    ['tab', 'Search for “exa”', 'DuckDuckGo'],
+  ]);
 });
 
 test('a palette hint holding a double quote, which UI Automator quotes with \', still reads', () => {
@@ -136,4 +152,31 @@ test('a preference entry replaces an old one of that name, and lands in an empty
   const empty = "<?xml version='1.0' encoding='utf-8' standalone='yes' ?>\n<map />\n";
   assert.match(withPref(empty, entry, 'blanc.x'), /<map>\n    <int name="blanc\.x" value="2" \/>\n<\/map>/);
   assert.throws(() => withPref('', entry, 'blanc.x'), /preferences file/);
+});
+
+test('a settings save the app never finished is put back before an edit', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'blanc-prefs-')), file = path.join(dir, 'x_preferences.xml');
+  const shell = command => execFileSync('sh', ['-c', command], {encoding: 'utf8'});
+  try {
+    fs.writeFileSync(file, 'saved');
+    finishPendingSave(shell, file);
+    assert.equal(fs.readFileSync(file, 'utf8'), 'saved');
+    fs.writeFileSync(`${file}.bak`, 'saved');
+    fs.writeFileSync(file, 'half');
+    finishPendingSave(shell, file);
+    assert.equal(fs.readFileSync(file, 'utf8'), 'saved');
+    assert.equal(fs.existsSync(`${file}.bak`), false);
+  } finally { fs.rmSync(dir, {recursive: true}); }
+  let command = '';
+  finishPendingSave(c => { command = c; }, 'shared_prefs/x.xml', 'me.bnfy.blanc.dev');
+  assert.match(command, /^run-as me\.bnfy\.blanc\.dev sh -c '[^']+'$/);
+});
+
+test('every Android check that edits the settings file finishes a pending save first', () => {
+  const root = fileURLToPath(new URL('../tests/android/', import.meta.url));
+  const edits = fs.readdirSync(root, {recursive: true}).filter(name => name.endsWith('.mjs'))
+    .map(name => [name, fs.readFileSync(path.join(root, name), 'utf8')])
+    .filter(([, text]) => /cat > \$\{(PREFS|prefPath)\}|'push', local, prefs\b/.test(text));
+  assert.equal(edits.length, 8);
+  for (const [name, text] of edits) assert.match(text, /finishPendingSave\(command/, name);
 });

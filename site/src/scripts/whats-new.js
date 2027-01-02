@@ -117,8 +117,9 @@ if (root) {
   });
   for (const next of root.querySelectorAll('.wn-next')) {
     next.addEventListener('click', () => {
-      show(current + 1);
-      sections[current].querySelector('.wn-next')?.focus({ preventScroll: true });
+      show(next.hasAttribute('data-replay') ? INTRO : current + 1);
+      const view = current === INTRO ? intro : sections[current];
+      view.querySelector('.wn-next')?.focus({ preventScroll: true });
     });
   }
   for (const replay of root.querySelectorAll('.wn-replay')) {

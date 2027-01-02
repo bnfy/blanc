@@ -5,11 +5,17 @@
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 const status = document.querySelector('[data-media-status]');
 
-for (const link of document.querySelectorAll('.media-screens a')) {
-  link.addEventListener('click', () => {
-    document.querySelector('input[name="asset"][value="screens"]').checked = true;
-  });
+function showScreenshots() {
+  document.querySelector('input[name="asset"][value="screens"]').checked = true;
 }
+for (const link of document.querySelectorAll('.media-screens a')) {
+  link.addEventListener('click', showScreenshots);
+}
+function selectLinkedGallery() {
+  if (location.hash === '#screenshots') showScreenshots();
+}
+selectLinkedGallery();
+addEventListener('hashchange', selectLinkedGallery);
 
 /* ---------- copy ---------- */
 

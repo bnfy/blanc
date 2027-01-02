@@ -23,6 +23,20 @@ enum UITestSeed {
   /// `-BlancUITestTapPage`: sync off, one local page titled "tapped" once tapped.
   static var tapPage: Bool { ProcessInfo.processInfo.arguments.contains("-BlancUITestTapPage") }
   static let tapPageURL = URL(string: "data:text/html,%3Ctitle%3Eready%3C/title%3E%3Cbody%20style=%22height:100vh;margin:0%22%20onclick=%22document.title='tapped'%22%3E")!
+  /// Fail a local fixture after it settles so a cold content-blocker reload
+  /// can't clear the failure. No simulator network changes are needed.
+  static func loadError(for url: URL?) -> URLError? {
+    let args = ProcessInfo.processInfo.arguments
+    guard (tapPage && url == tapPageURL) || (glance && url?.host == "example.org") else { return nil }
+    let code: URLError.Code
+    if args.contains("-BlancUITestOffline") { code = .notConnectedToInternet }
+    else if args.contains("-BlancUITestTimeout") { code = .timedOut }
+    else { return nil }
+    let address = args.contains("-BlancUITestLocalRetry")
+      ? URL(string: "data:text/html,%3Ctitle%3ERecovered%3C/title%3E")!
+      : URL(string: "https://example.org/private?key=hidden")!
+    return URLError(code, userInfo: [NSURLErrorFailingURLErrorKey: address])
+  }
   /// `-BlancUITestStartPage`: sync off, one tab on the Start Page.
   static var startPage: Bool { ProcessInfo.processInfo.arguments.contains("-BlancUITestStartPage") }
   /// `-BlancUITestTwoTabs`: sync off, example.com (current) and example.org.
@@ -47,13 +61,6 @@ enum UITestSeed {
   /// The second of two tabs in a Glance card over the first (F34).
   static var glance: Bool { ProcessInfo.processInfo.arguments.contains("-BlancUITestGlance") }
   static var glanceLink: Bool { ProcessInfo.processInfo.arguments.contains("-BlancUITestGlanceLink") }
-  /// Freeze only the event document's clock. No launch URL can set this.
-  static var glanceEventClock: String? {
-    let args = ProcessInfo.processInfo.arguments
-    if args.contains("-BlancUITestGlanceTeaser") { return "Date.now = () => new Date(2027, 0, 18).getTime();\n" }
-    if args.contains("-BlancUITestGlanceLive") { return "Date.now = () => new Date(2027, 0, 19).getTime();\n" }
-    return nil
-  }
   static let glanceSourceHTML = """
     <title>Walking routes</title><meta name="viewport" content="width=device-width">
     <body style="font:18px -apple-system;margin:24px;background:#e5ede9;color:#1b3a32">

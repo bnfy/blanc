@@ -26,10 +26,39 @@ import WebKit
 
     func testAFailureNamesItsAddressAndReason() {
         let failure = LoadFailure.from(error(NSURLErrorNotConnectedToInternet, names: address))
-        XCTAssertEqual(failure, LoadFailure(url: address, reason: "It didn’t load.", isUnsupportedAddress: false))
+        XCTAssertEqual(failure, LoadFailure(url: address, reason: "It didn’t load.", isUnsupportedAddress: false, kind: .offline))
         XCTAssertEqual(LoadFailure.from(error(NSURLErrorTimedOut), requested: address)?.url, address,
                        "the address asked for, when the error names none")
         XCTAssertEqual(LoadFailure.from(error(NSURLErrorUnsupportedURL))?.isUnsupportedAddress, true)
+    }
+
+    func testOnlyAnOfflineDeviceGetsConnectionAdvice() {
+        XCTAssertEqual(LoadFailure.from(error(NSURLErrorNotConnectedToInternet))?.kind, .offline)
+        XCTAssertEqual(LoadFailure.from(error(NSURLErrorNotConnectedToInternet, domain: "WebKitErrorDomain"))?.kind, .page)
+        XCTAssertEqual(LoadFailure.from(error(NSURLErrorCannotFindHost))?.kind, .host)
+        XCTAssertEqual(LoadFailure.from(error(NSURLErrorTimedOut))?.kind, .timeout)
+        XCTAssertEqual(LoadFailure.from(error(NSURLErrorServerCertificateUntrusted))?.kind, .certificate)
+    }
+
+    func testGuidanceUsesTheBundledTranslationsAndKeepsOtherSystemMessages() {
+        for (code, key) in [(NSURLErrorNotConnectedToInternet, "error.offline.detail"),
+                            (NSURLErrorTimedOut, "error.timeout.detail"),
+                            (NSURLErrorCannotFindHost, "error.host.detail")] {
+            let text = SyncCopy.text(key)
+            XCTAssertNotEqual(text, key)
+            XCTAssertEqual(LoadFailure.from(error(code))?.detail, text)
+        }
+        XCTAssertEqual(LoadFailure.from(error(NSURLErrorServerCertificateUntrusted))?.detail, "It didn’t load.")
+    }
+
+    func testTheLabelOmitsCredentialsAndPathButRetryKeepsTheAddress() {
+        let url = URL(string: "https://user:pass@blanc.invalid/private?key=test#section")!
+        let failure = LoadFailure.from(error(NSURLErrorTimedOut), requested: url)
+        XCTAssertEqual(failure?.site, "blanc.invalid")
+        XCTAssertEqual(failure?.url, url)
+        for text in ["file:///private/document", "myapp://account", "data:text/plain,hello"] {
+            XCTAssertNil(LoadFailure.from(error(NSURLErrorTimedOut), requested: URL(string: text))?.site)
+        }
     }
 
     func testATabWithNoPageShowsTheFailure() {

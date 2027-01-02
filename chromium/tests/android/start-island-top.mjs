@@ -10,6 +10,7 @@ import {execFileSync} from 'node:child_process';
 import fs from 'node:fs';
 import {fileURLToPath} from 'node:url';
 import {hostPort} from './support/host-ports.mjs';
+import {finishPendingSave} from './support/prefs-file.mjs';
 
 const PACKAGE = 'me.bnfy.blanc.dev';
 const PREFS = `/data/data/${PACKAGE}/shared_prefs/${PACKAGE}_preferences.xml`;
@@ -120,6 +121,7 @@ export function problemsFor(side, {state, pill, date, customize, height}, wallpa
 
 function setPositionFile(value) {
   adb('shell', 'am', 'force-stop', PACKAGE);
+  finishPendingSave(command => adb('shell', command), PREFS, PACKAGE);
   const xml = adb('shell', 'run-as', PACKAGE, 'cat', PREFS).replace(/\s*<string name="blanc\.island_position">[^<]*<\/string>/, '');
   adb('shell', `run-as ${PACKAGE} sh -c 'cat > ${PREFS}' <<'EOF'\n${xml.replace('</map>', `    <string name="blanc.island_position">${value}</string>\n</map>`)}\nEOF`);
 }
@@ -208,7 +210,22 @@ async function main(argv) {
       const problems = [];
       if (sheet.gap > 40) problems.push(`the sheet stops ${Math.round(sheet.gap)} px above the bottom`);
       if (line.top < pill.bottom) problems.push(`the sheet's "${sheet.first}" (top ${line.top}) is under the Island (bottom ${pill.bottom})`);
-      await evaluate(`document.getElementById('customizePopover').hidePopover()`);
+      const editors = await evaluate(`(() => {
+        const find = selector => document.querySelector(selector);
+        const visible = selector => !!find(selector)?.offsetWidth;
+        const cover = '#customWallpaperCover';
+        if (!visible('.edit-wallpaper ' + cover) || !visible('#clockStyleOpen')) return 'missing previews';
+        find('.edit-wallpaper').click();
+        if (!visible('#wallpaperSourcePicker') || !visible('.customize-col-wallpaper ' + cover) ||
+            visible('#clockStyleOpen')) return 'wallpaper editor did not replace the previews';
+        find('.customize-head .clock-popover-back').click();
+        if (!visible('.edit-wallpaper ' + cover) || visible('#wallpaperSourcePicker')) return 'back lost the wallpaper';
+        find('#clockStyleOpen').click();
+        if (!visible('#clockPopover:popover-open') || visible('#clockStyles')) return 'expected the Android clock editor';
+        find('#clockPopover .customize-done').click();
+        return find(':popover-open') ? 'Done left the editor open' : 'closed';
+      })()`);
+      if (editors !== 'closed') problems.push(`Customize navigation: ${editors}`);
       return problems;
     });
     await run('moving it back lays the page out for the bottom again', async () => {

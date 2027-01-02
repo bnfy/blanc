@@ -19,9 +19,11 @@ import org.chromium.base.ContextUtils;
 import org.chromium.base.supplier.NullableObservableSupplier;
 import org.chromium.base.version_info.VersionInfo;
 import org.chromium.blanc.island.IslandPosition;
+import org.chromium.blanc.island.TopStrip;
 import org.chromium.blanc.settings.SettingsStore;
 import org.chromium.build.annotations.NullMarked;
 import org.chromium.build.annotations.Nullable;
+import org.chromium.chrome.browser.browser_controls.BrowserControlsStateProvider;
 import org.chromium.chrome.browser.tab.Tab;
 import org.chromium.chrome.browser.tab.TabObscuringHandler;
 import org.chromium.chrome.browser.tabmodel.TabModelSelector;
@@ -138,6 +140,7 @@ public final class ReaderCoordinator {
     private final NullableObservableSupplier<Tab> mActiveTab;
     private final TabModelSelector mSelector;
     private final @Nullable InsetObserver mInsets;
+    private final TopStrip mStrip;
     private final ReaderPreferences mPreferences;
     private final Callbacks mCallbacks;
     private final Handler mHandler = new Handler(Looper.getMainLooper());
@@ -175,6 +178,7 @@ public final class ReaderCoordinator {
             NullableObservableSupplier<Tab> activeTab,
             TabModelSelector selector,
             @Nullable InsetObserver insets,
+            BrowserControlsStateProvider controls,
             Callbacks callbacks) {
         mActivity = activity;
         mPages = pages;
@@ -231,6 +235,7 @@ public final class ReaderCoordinator {
                         }
                     }
                 };
+        mStrip = new TopStrip(controls, this::placeAll);
         if (mInsets != null) mInsets.addObserver(mInsetObserver);
         ContextUtils.getAppSharedPreferences()
                 .registerOnSharedPreferenceChangeListener(mPositionChanged);
@@ -321,6 +326,7 @@ public final class ReaderCoordinator {
         mBack.remove();
         mActiveTab.removeObserver(mTabChanged);
         mTabObserver.destroy();
+        mStrip.destroy();
         if (mInsets != null) mInsets.removeObserver(mInsetObserver);
         ContextUtils.getAppSharedPreferences()
                 .unregisterOnSharedPreferenceChangeListener(mPositionChanged);
@@ -529,6 +535,8 @@ public final class ReaderCoordinator {
                                         .getString(SettingsStore.POSITION_KEY, null))
                         == IslandPosition.TOP;
         float density = mActivity.getResources().getDisplayMetrics().density;
-        reader.bridge.setIsland(top, ISLAND_DP + (top ? 0 : Math.round(bar / density)));
+        // The strip lies over this view and moves an Island at the top down.
+        reader.bridge.setIsland(
+                top, ISLAND_DP + Math.round((top ? mStrip.height() : bar) / density));
     }
 }

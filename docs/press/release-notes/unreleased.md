@@ -21,6 +21,9 @@ since then are below as they're recorded.
   could read `2026-12-25T21:14:34.173Z`. It now reads December 25, 2026, in
   your own format.
 
+- **A long swipe goes back one page, not two.** If Blanc froze for a moment
+  while a page loaded, one swipe between pages could count twice.
+
 - **Two unused scripts that antivirus apps flagged are gone.** The uBlock
   Origin source files that come with Blanc included two scripts from other
   projects that Avast, AVG and Kaspersky warned about. Blanc never ran them.

@@ -108,7 +108,8 @@ final class SettingsPrivacyUITests: SettingsUITestCase {
         XCTAssertTrue(alert.appears(within: 5))
         capture("Native Settings — clear site data")
         alert.buttons["Clear cookies, cache & site data"].tap()
-        XCTAssertTrue(app.staticTexts["settings.clearSiteData.done"].appears(within: 5))
+        // WebKit does the clearing, which has taken over 5 seconds on a busy test Mac.
+        XCTAssertTrue(app.staticTexts["settings.clearSiteData.done"].appears(within: 30))
         // A second clear starts fresh: the old "Cleared." goes when it is asked for.
         tap("settings.clearSiteData")
         XCTAssertTrue(alert.appears(within: 5))
@@ -142,7 +143,7 @@ final class SettingsPrivacyUITests: SettingsUITestCase {
 
 /// Settings → Sync.
 final class SettingsSyncUITests: SettingsUITestCase {
-    /// Pair with your Blanc leads (design 2026-10-28 §7.1); a simulator has no
+    /// Pair with desktop Blanc leads (design 2026-10-28 §7.1); a simulator has no
     /// camera to scan with, so it lands on the code field with a hint. A code
     /// that fails leaves the form ready for another try.
     func testPairingRetriesAFailedCodeThenConnectsAndDisconnects() {
@@ -153,7 +154,7 @@ final class SettingsSyncUITests: SettingsUITestCase {
         XCTAssertFalse(field.exists, "other ways wait one level deeper")
         XCTAssertFalse(app.descendants(matching: .any)["settings.deviceName"].exists, "nothing of the connected state while Sync is off")
         XCTAssertFalse(app.buttons["settings.syncNow"].exists)
-        capture("Native Settings — Sync off, Pair with your Blanc")
+        capture("Native Settings — Sync off, Pair with desktop Blanc")
         pair.tap()
         XCTAssertTrue(field.appears(within: 5))
         XCTAssertTrue(app.staticTexts["Type the code shown on your computer."].exists)
@@ -307,8 +308,7 @@ final class SettingsNightlyUITests: SettingsUITestCase {
     }
     private func appIcon(_ id: String) -> XCUIElement { app.buttons["appIcon.\(id)"] }
     func testAppIconPicker() {
-        let ids = ["blanc-2", "sunrise", "sunrise-amber-glass", "sunrise-bronze", "sunrise-gold", "sunrise-dawn", "sunrise-dark", "sunrise-spectrum",
-                   "sunrise-amber"]
+        let ids = ["blanc-2", "sunrise"]
         launch(reset: true)
         open()
         tap("settings.appIcon")
@@ -322,17 +322,17 @@ final class SettingsNightlyUITests: SettingsUITestCase {
             if icon.isSelected { selected.append(id) }
         }
         XCTAssertEqual(selected, ["blanc-2"])
-        XCTAssertTrue(app.reveal(appIcon("sunrise-amber-glass")))
-        appIcon("sunrise-amber-glass").tap()
-        dismissIconChangedNotice("sunrise-amber-glass")
-        XCTAssertTrue(appIcon("sunrise-amber-glass").waitForSelection(timeout: 15))
+        XCTAssertTrue(app.reveal(appIcon("sunrise")))
+        appIcon("sunrise").tap()
+        dismissIconChangedNotice("sunrise")
+        XCTAssertTrue(appIcon("sunrise").waitForSelection(timeout: 15))
         app.terminate(); launch(reset: false)
         open(); tap("settings.appIcon")
-        XCTAssertTrue(appIcon("sunrise-amber-glass").waitForSelection(), "the choice survives a relaunch")
+        XCTAssertTrue(appIcon("sunrise").waitForSelection(), "the choice survives a relaunch")
         appIcon("blanc-2").tap()
         dismissIconChangedNotice("blanc-2")
         XCTAssertTrue(appIcon("blanc-2").waitForSelection(timeout: 15))
-        XCTAssertFalse(appIcon("sunrise-amber-glass").isSelected)
+        XCTAssertFalse(appIcon("sunrise").isSelected)
     }
 }
 

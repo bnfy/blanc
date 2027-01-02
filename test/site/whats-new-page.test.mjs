@@ -78,6 +78,8 @@ test('Explore starts the tour and a screenshot opens and closes from the keyboar
   assert.ok(await viewer.isVisible());
   assert.equal(await viewer.locator('img').getAttribute('src'), page138.highlights[0].media.src);
   assert.equal(await viewer.locator('img').getAttribute('alt'), page138.highlights[0].media.alt);
+  // The dialog clones the image. Its intrinsic size can still be zero when it opens.
+  await viewer.locator('img').evaluate(img => img.decode());
   for (const width of [1280, 390]) {
     await page.setViewportSize({ width, height: 800 });
     const enlarged = await viewer.locator('img').boundingBox();
@@ -325,5 +327,63 @@ for (const [label, platform, sees] of [['Windows', 'Win32', false], ['Linux', 'L
 test('?platform= overrides the detected platform for checking', async () => {
   const { context, page } = await open('/whats-new/1.39?platform=windows');
   assert.equal(await page.locator('#sunrise-gold').count(), 0);
+  await context.close();
+});
+
+test('2.0 is a self-paced upgrade tour that replays from the cover', async () => {
+  const { context, page, requests } = await open('/whats-new/2.0', { viewport: { width: 390, height: 844 } });
+  const chapters = ['island', 'start-page', 'extensions', 'split', 'mobile'];
+  const rail = page.locator('.wn-tiles');
+  assert.deepEqual(await rail.locator('button').evaluateAll(tiles => tiles.map(tile => tile.getAttribute('aria-controls'))), chapters);
+  assert.ok(await rail.evaluate(el => el.scrollWidth <= el.clientWidth), 'all chapters fit on a phone');
+  assert.ok(await page.locator('.tour-scene img').evaluateAll(images => images.every(img => img.naturalWidth > 0)));
+  const mac = page.locator('#start-page .tour-mac img');
+  assert.deepEqual(await mac.evaluateAll(images => images.map(img => new URL(img.currentSrc).pathname)), [
+    '/press/blanc-2/blanc-2-start-day.webp',
+    '/press/blanc-2/blanc-2-start-night.webp',
+  ], 'the day and night transition uses the Media Kit previews in order');
+  const split = page.locator('#split .tour-scene');
+  assert.match(await split.getAttribute('aria-label'), /Nodding Off.*Blanc Browser/);
+  assert.deepEqual(await split.locator('.tour-ipad img').evaluateAll(images => [...new Set(images.map(img => img.getAttribute('src')))]),
+    ['/press/blanc-2/blanc-2-ipad-split.webp'], 'both panels use the Media Kit preview');
+  const start = page.getByRole('button', { name: 'Take the tour' });
+  await start.focus();
+  for (const id of chapters) {
+    await page.keyboard.press('Enter');
+    assert.deepEqual(await visibleSections(page), [id]);
+    assert.equal(new URL(page.url()).hash, '#' + id);
+    assert.equal(await page.locator('.wn-tile[aria-current="true"]').getAttribute('aria-controls'), id);
+    assert.equal(await page.locator('.tour-scene:visible').evaluate(el => el.getAnimations({ subtree: true }).length), 0, 'reduced motion');
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  }
+  await page.keyboard.press('Enter');
+  assert.equal(new URL(page.url()).hash, '');
+  assert.ok(await start.evaluate(el => document.activeElement === el));
+  assert.equal(await page.locator('[data-consent], #consent, [data-newsletter-prompt]').count(), 0);
+  assert.ok(!requests.some(p => /site\.[^/]*\.js$|googletagmanager|gtag/.test(p)));
+  await context.close();
+});
+
+test('2.0 animates only the selected demonstration and opens the Island from the top', async () => {
+  const { context, page } = await open('/whats-new/2.0', { reducedMotion: 'no-preference' });
+  // Keep the keyframes available even on slow runners.
+  await page.addStyleTag({ content: '.tour-scene * { animation-play-state: paused !important; }' });
+  await page.locator('.wn-tile[aria-controls="island"]').click();
+  const clips = await page.locator('#island .tour-pins').evaluate(el => {
+    const animation = el.getAnimations().find(item => item.animationName === 'tour-open');
+    return animation.effect.getKeyframes().map(frame => frame.clipPath);
+  });
+  assert.match(clips[0], /^inset\(0(?:px)? 0(?:px)? 92%/);
+  await page.locator('.wn-tile[aria-controls="start-page"]').click();
+  assert.equal(await page.locator('#island').evaluate(el => el.getAnimations({ subtree: true }).length), 0);
+  assert.ok(await page.locator('.tour-night').evaluate(el => el.getAnimations().length > 0));
+  await context.close();
+});
+
+test('2.0 stays readable without scripting', async () => {
+  const { context, page } = await open('/whats-new/2.0', { javaScriptEnabled: false });
+  assert.deepEqual(await visibleSections(page), ['island', 'start-page', 'extensions', 'split', 'mobile']);
+  assert.equal(await page.locator('.wn-next:visible, .wn-rail:visible').count(), 0);
+  assert.equal(await page.locator('.wn-learn-more:visible').count(), 5);
   await context.close();
 });

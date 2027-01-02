@@ -62,6 +62,39 @@ hardware stays pending.
   automatic first profile as Default profile, and Settings' link rules with it. F60-2 still expected
   "open in Personal", which failed the Mac, Windows and Linux nights of January 1 on that one case. V43
   checks the new name and that the rule is still saved for the same profile. No app code changed.
+- **2026-12-31 — Android: quick dark mode changes no longer leave the window blank; in 2.1.1 (18).** Found in
+  the 2.1.1 checks as Split View losing its pages, but a single tab did it too (4 of 9 rounds of four
+  changes, half a second apart, on a busy build server). A memory dump of a stuck app showed the hold on
+  drawing belonged to an activity already destroyed. Patch 0142 brings Chrome 160's fix to 159.
+  `tests/android/split-view.mjs` repeats the changes on one tab, six times. Android lane: 42 patches,
+  87 files, 249 hunks.
+- **2026-12-31 — Android: an Island at the top no longer covers "No internet connection"; in 2.1.1 (18).** The
+  Island was placed below the status bar alone, over the strip's words. It now sits 10 dp below the strip,
+  moves with it as it slides in and out, and goes back once online. The open panel hangs below the strip
+  too, and Reader Mode leaves the strip's height more room at its top (`TopStrip`, patch 0141). Split
+  View takes only the Island's left and right edges, and the Start Page's own room starts at the page's
+  top, which the strip already moves, so neither changed. `tests/android/offline-bars.mjs` checks the
+  Island's place at the top and the open panel's. Android lane: 41 patches, 85 files, 238 hunks.
+- **2026-12-31 — Android: going offline no longer costs the page 56 dp; in 2.1.1 (18).** Starting offline, or
+  going offline later, left empty space for Chrome's hidden toolbar under the "No internet connection"
+  strip, and the page didn't get it back until Blanc was opened again, even once online. Blanc for Android
+  2.1.0 on Google Play has this too. The strip's slide-in changes the hidden bars' height, and when that
+  animation ended on a page at its top, the renderer snapped the bars fully into view though they are
+  locked hidden (`BrowserControlsOffsetManager::ApplySnapHint`); 0140 refuses that. A debug build's first
+  launch also had Chrome's bottom bar: 0102's list isn't cached yet then, and the flag's default was on
+  outside official builds, so release builds never had it. `tests/android/offline-bars.mjs`, in the A5c
+  gate, checks the page's height at both Island positions: first launch offline, back online, offline
+  later, second launch offline, and a long page scrolled back to its top. Android lane: 40 patches,
+  85 files, 235 hunks.
+- **2026-12-30 — Android: a slightly bigger Island, centered shortcuts and the Blanc 2 lockup in Settings;
+  unreleased.** The owner asked for the iPhone's changes of the same day here too. The closed Island is
+  50 dp tall instead of 44, its buttons 48 wide, its ends 7 and its corners 19
+  (`blanc_island_dimens.xml`); the split view's gap and the Start Page's room for the Island grew by the
+  same 6. One to three Start Page shortcuts sit centered, with and without the artwork, and a second row
+  starts at the first one's edge. The shared artwork's top edge no longer shows as a line across the sky.
+  Settings opens with the Blanc 2 lockup in place of the mark and name; TalkBack still reads "Blanc" and
+  the version. The welcome card and Settings → Sync say **Pair with desktop Blanc**. Android has no
+  Sunrise Dark icon to retire and no icon on its Start Page row.
 - **2026-12-29 — Android: a swipe down closes the open Island from anywhere, and Chrome's own bars never
   show; unreleased.** The owner reported both on a Pixel. The panel closed only from a drag that began on
   its address or button row; one from the list now closes it too, once the list is scrolled all the way

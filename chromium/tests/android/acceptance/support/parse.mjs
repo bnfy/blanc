@@ -45,7 +45,9 @@ export function gridState(xml) {
 // subtitle counts its tabs, a favorite's is its address and an open tab's is its host. They are the
 // texts inside the list (its ScrollView), which since #1693 sits above the field when the Island is
 // at the bottom and below it when the Island is at the top; a dump without a list reads what follows
-// the field.
+// the field. While typing, a result's subtitle starts with where it's from ("Favorites · https://…") and
+// the row Enter opens ends in a ↵ of its own; both are left out here.
+const SOURCE = /^(?:Spaces · )?(?:Private tab|Open tabs|Favorites|History) · /;
 export function paletteRows(xml) {
   const all = nodes(xml);
   const box = node => /\sbounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/.exec(node)?.slice(1).map(Number);
@@ -56,12 +58,12 @@ export function paletteRows(xml) {
     return b && b[0] >= list[0] && b[1] >= list[1] && b[2] <= list[2] && b[3] <= list[3];
   };
   const candidates = list ? all.filter((n, i) => i !== field && inList(n)) : all.slice(field + 1);
-  const texts = candidates.map(n => attr(n, 'text')).filter(t => t && t !== 'No matches');
+  const texts = candidates.map(n => attr(n, 'text')).filter(t => t && t !== 'No matches' && t !== '↵');
   const rows = [];
   for (let i = 0; i + 1 < texts.length; i += 2) {
-    const [title, subtitle] = [texts[i], texts[i + 1]];
+    const title = texts[i], from = SOURCE.exec(texts[i + 1])?.[0] ?? '', subtitle = texts[i + 1].slice(from.length);
     const kind = title.startsWith('/') ? 'command' : /^\d+ tabs?$/.test(subtitle) ? 'group'
-      : /^https?:\/\//.test(subtitle) ? 'favorite' : 'tab';
+      : from.endsWith('History · ') ? 'history' : /^https?:\/\//.test(subtitle) ? 'favorite' : 'tab';
     rows.push({kind, title, subtitle});
   }
   return rows;

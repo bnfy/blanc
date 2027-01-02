@@ -9,13 +9,13 @@
     <include android:id="@+id/blanc_sync_poster" layout="@layout/blanc_walkthrough_mark" />
 
     <TextView
+        style="@style/BlancTextDisplay"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:accessibilityHeading="true"
-        android:fontFamily="sans-serif-black"
         android:gravity="center"
         android:paddingTop="@dimen/blanc_walkthrough_line_gap"
-        android:text="@string/blanc_ios_settings_sync_off_title"
+        android:text="@string/blanc_settings_sync_sync_setup_title"
         android:textColor="?attr/colorOnSurface"
         android:textSize="@dimen/blanc_sync_title_size" />
 

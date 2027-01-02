@@ -1,0 +1,9 @@
+[Unit]
+Description=Blanc build server cleanup at 00:15 US Eastern, before the nightlies
+
+[Timer]
+OnCalendar=*-*-* 00:15:00 America/New_York
+Persistent=false
+
+[Install]
+WantedBy=timers.target

@@ -69,6 +69,7 @@ enum SettingsCopy {
         "connect": "settings.sync.switch.connect",
         "handle": "settings.sync.syncName",
         "cancel": "fill.setupEnable.cancelLabel",
+        "syncOffTitle": "settings.sync.syncSetupTitle",
         "syncNow": "settings.sync.syncNow",
         "pairDevice": "settings.sync.addAnotherDevice",
         "copyRecovery": "settings.sync.recovery.copy",
@@ -110,7 +111,7 @@ struct SettingsSheet: View {
                 }
         }
         .environment(\.dismissSettings, { dismiss() })
-        .blancFont(17)
+        .blancFont(17, role: .label)
         .tracking(0.17)
         .foregroundStyle(style.text)
         .tint(BrowserStyle.adaptiveText(visualTheme))
@@ -177,7 +178,7 @@ struct SettingsSheet: View {
                 // Customize, on the Start Page itself, as on Android.
                 Button { manager.customizeStartPage() } label: {
                     HStack(spacing: 10) {
-                        Image(icon: "sun.horizon")
+                        Image(icon: "house")
                             .font(.system(size: 18)).frame(width: 32, height: 32)
                             .foregroundStyle(style.accent)
                             .background(style.selection, in: RoundedRectangle(cornerRadius: 9))
@@ -207,12 +208,12 @@ struct SettingsSheet: View {
                 Button(SyncCopy.text("ios.welcome.showAgain")) { manager.replayWalkthrough() }
                     .accessibilityIdentifier("settings.showWelcome")
             } header: {
-                // The wordmark is About's header: the app's name once, in place of an "About" label
+                // The Blanc 2 lockup is About's header: the app's name once, in place of an "About" label
                 // above it (branding.md: no repeated logo).
-                Image("WordmarkHorizontal")
-                    .resizable().scaledToFit().frame(height: 26)
+                // Its drawing has room above and below the letters, so it needs no padding here.
+                Image("BlancTwoLockup")
+                    .resizable().scaledToFit().frame(height: 42)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.top, 8).padding(.bottom, 6)
                     .accessibilityLabel(SyncCopy.text("app.title"))
                     .accessibilityAddTraits(.isHeader)
             }
@@ -394,7 +395,7 @@ struct PrivacySettingsView: View {
                                 .accessibilityHidden(true)
                         }
                         VStack(alignment: .leading, spacing: 3) {
-                            Text(SettingsCopy.text("blocker")).blancDisplay(20, relativeTo: .headline)
+                            Text(SettingsCopy.text("blocker")).blancFont(20, role: .section, relativeTo: .headline)
                             Text(SettingsCopy.text(enabled ? "on" : "off"))
                                 .blancFont(14, semibold: true, relativeTo: .subheadline)
                                 .foregroundStyle(enabled ? style.accent : style.secondary)
@@ -430,7 +431,7 @@ struct PrivacySettingsView: View {
                 HStack {
                     SettingsHeader(SettingsCopy.text("exceptions"))
                     Text(exceptions.count, format: .number)
-                        .blancFont(13, semibold: true, relativeTo: .footnote)
+                        .blancFont(13, role: .count, relativeTo: .footnote)
                         .foregroundStyle(style.secondary)
                         .padding(.horizontal, 8).padding(.vertical, 3)
                         .background(style.selection, in: Capsule())
@@ -576,7 +577,7 @@ struct SettingsHeader: View {
     init(_ text: String) { self.text = text }
     var body: some View {
         Text(text)
-            .blancDisplay(18, relativeTo: .headline)
+            .blancFont(18, role: .section, relativeTo: .headline)
             .tracking(0)
             .textCase(nil)
             .foregroundStyle(BrowserStyle(scheme: scheme, visualTheme: visualTheme).text)

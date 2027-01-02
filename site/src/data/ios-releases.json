@@ -1,5 +1,147 @@
 [
   {
+    "tag": "ios-2.0",
+    "product": "ios",
+    "devices": [
+      "iphone",
+      "ipad"
+    ],
+    "version": "2.0",
+    "name": "2.0",
+    "publishedAt": "2026-12-27T17:00:00.000Z",
+    "humanDate": "December 27, 2026",
+    "machineDate": "2026-12-27",
+    "url": "https://apps.apple.com/app/id6828027794",
+    "anchor": "ios-2-0",
+    "compareUrl": null,
+    "sections": [
+      {
+        "heading": null,
+        "blocks": [
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "type": "text",
+                "value": "Reader Mode now shows article dates in a format that matches your language."
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "tag": "ios-1.3",
+    "product": "ios",
+    "devices": [
+      "iphone",
+      "ipad"
+    ],
+    "version": "1.3",
+    "name": "1.3",
+    "publishedAt": "2026-12-26T17:00:00.000Z",
+    "humanDate": "December 26, 2026",
+    "machineDate": "2026-12-26",
+    "url": "https://apps.apple.com/app/id6828027794",
+    "anchor": "ios-1-3",
+    "compareUrl": null,
+    "sections": [
+      {
+        "heading": null,
+        "blocks": [
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "type": "text",
+                "value": "The Start Page has a new look with the Kickturn wallpaper, a bolder clock and compact shortcut tiles. The orange 2 now appears in the Island. You can still choose your own wallpaper and clock style."
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "tag": "ios-1.2.1",
+    "product": "ios",
+    "devices": [
+      "iphone",
+      "ipad"
+    ],
+    "version": "1.2.1",
+    "name": "1.2.1",
+    "publishedAt": "2026-12-19T17:00:00.000Z",
+    "humanDate": "December 19, 2026",
+    "machineDate": "2026-12-19",
+    "url": "https://apps.apple.com/app/id6828027794",
+    "anchor": "ios-1-2-1",
+    "compareUrl": null,
+    "sections": [
+      {
+        "heading": null,
+        "blocks": [
+          {
+            "type": "list",
+            "items": [
+              {
+                "spans": [
+                  {
+                    "type": "text",
+                    "value": "Fixed a blank tab that could appear when opening a shopping link from another app with Blanc set as your default browser."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "text",
+                    "value": "Tapping the × in the address bar now clears the current address and keeps the keyboard open. We also removed the “No matches” message while you type."
+                  }
+                ],
+                "url": null
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "tag": "ios-1.2",
+    "product": "ios",
+    "devices": [
+      "iphone",
+      "ipad"
+    ],
+    "version": "1.2",
+    "name": "1.2",
+    "publishedAt": "2026-12-14T17:00:00.000Z",
+    "humanDate": "December 14, 2026",
+    "machineDate": "2026-12-14",
+    "url": "https://apps.apple.com/app/id6828027794",
+    "anchor": "ios-1-2",
+    "compareUrl": null,
+    "sections": [
+      {
+        "heading": null,
+        "blocks": [
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "type": "text",
+                "value": "Blanc has a new look: a new typeface, new icons, and eight themes to choose from in Settings, from Champagne to Midnight, in Light, Dark or matching your device. Settings is easier to read, and the page menu now says Allow Ads or Block Ads for the site you're on."
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
     "tag": "ios-1.1.1",
     "product": "ios",
     "devices": [

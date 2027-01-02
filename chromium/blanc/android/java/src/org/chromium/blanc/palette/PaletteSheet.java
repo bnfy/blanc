@@ -13,7 +13,6 @@ import android.content.res.Configuration;
 import android.content.res.Resources;
 import android.graphics.Color;
 import android.graphics.Rect;
-import android.graphics.Typeface;
 import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.GradientDrawable;
 import android.graphics.drawable.InsetDrawable;
@@ -103,6 +102,11 @@ public final class PaletteSheet extends Dialog {
     public interface Callbacks extends IslandNotice.Listener {
         /** Opens an address or search in the current tab. */
         void load(String url);
+
+        /** The height of the "No internet connection" strip above the page, in pixels; 0 without it. */
+        default int stripHeight() {
+            return 0;
+        }
 
         /** Opens an address in a new tab. */
         void openTab(String url);
@@ -272,6 +276,7 @@ public final class PaletteSheet extends Dialog {
         mField = new EditText(activity);
         mField.setSingleLine(true);
         mField.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_URI);
+        mField.setTextAppearance(R.style.BlancTextBody);
         // Never the keyboard's full-screen editor, which would hide the list in landscape.
         mField.setImeOptions(EditorInfo.IME_ACTION_GO | EditorInfo.IME_FLAG_NO_EXTRACT_UI
                 | EditorInfo.IME_FLAG_NO_FULLSCREEN);
@@ -478,7 +483,7 @@ public final class PaletteSheet extends Dialog {
         if (mAtTop) {
             // Hung from the top, it stays clear of the keyboard by giving up the list's height.
             int bottom = Math.max(keyboard, navigation) + dp(SheetPlacement.INSET);
-            lp.setMargins(dp(p.side), dp(p.top), dp(p.side), bottom);
+            lp.setMargins(dp(p.side), dp(p.top) + mCallbacks.stripHeight(), dp(p.side), bottom);
         } else {
             lp.setMargins(dp(p.side), 0, dp(p.side), dp(p.bottom));
         }
@@ -677,8 +682,7 @@ public final class PaletteSheet extends Dialog {
         toggle.addView(icon(R.drawable.blanc_palette_history, mStyle.text),
                 new LinearLayout.LayoutParams(dp(18), dp(18)));
         String heading = mActivity.getString(R.string.blanc_closed_header);
-        TextView title = text(heading, 14, mStyle.text);
-        title.setTypeface(Typeface.DEFAULT_BOLD);
+        TextView title = text(heading, 14, mStyle.text, R.style.BlancTextSection);
         title.setSingleLine(false);
         title.setPaddingRelative(dp(9), 0, dp(6), 0);
         toggle.addView(title, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
@@ -696,8 +700,7 @@ public final class PaletteSheet extends Dialog {
         });
         head.addView(toggle, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
         if (mClosedOpen) {
-            TextView clear = text(mActivity.getString(R.string.blanc_closed_clear), 12, mStyle.text);
-            clear.setTypeface(Typeface.DEFAULT_BOLD);
+            TextView clear = text(mActivity.getString(R.string.blanc_closed_clear), 12, mStyle.text, R.style.BlancTextAction);
             clear.setMinHeight(dp(48));
             clear.setMinWidth(dp(48));
             clear.setGravity(Gravity.CENTER);
@@ -832,8 +835,7 @@ public final class PaletteSheet extends Dialog {
             view.setMinimumHeight(dp(48));
             view.setBackground(TabAppearance.ripple(mStyle.text,
                     primary ? mStyle.raised : Color.TRANSPARENT, dp(14)));
-            TextView label = text(command, 14, primary ? mStyle.raised : mStyle.text);
-            label.setTypeface(Typeface.DEFAULT_BOLD);
+            TextView label = text(command, 14, primary ? mStyle.raised : mStyle.text, R.style.BlancTextAction);
             label.setTextDirection(View.TEXT_DIRECTION_LTR);
             label.setPadding(dp(10), dp(5), dp(10), dp(5));
             label.setBackground(TabAppearance.surface(
@@ -1015,8 +1017,7 @@ public final class PaletteSheet extends Dialog {
         LinearLayout view = new LinearLayout(mActivity);
         view.setGravity(Gravity.CENTER_VERTICAL);
         view.setPadding(dp(22), dp(10), dp(22), dp(8));
-        TextView label = text(title, 15, mStyle.text);
-        label.setTypeface(Typeface.DEFAULT_BOLD);
+        TextView label = text(title, 15, mStyle.text, R.style.BlancTextAction);
         view.addView(label, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
         view.addView(TabAppearance.count(mActivity, count, mStyle.text));
         view.setAccessibilityHeading(true);
@@ -1045,8 +1046,7 @@ public final class PaletteSheet extends Dialog {
         dotLp.setMarginStart(dp(12));
         dotLp.setMarginEnd(dp(18));
         view.addView(dot, dotLp);
-        TextView name = text(group.name, 14, mStyle.text);
-        name.setTypeface(Typeface.DEFAULT_BOLD);
+        TextView name = text(group.name, 14, mStyle.text, R.style.BlancTextSection);
         view.addView(name, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
         view.addView(TabAppearance.count(mActivity, count, mStyle.text));
         view.setForeground(TabAppearance.ripple(mStyle.text, Color.TRANSPARENT, dp(16)));
@@ -1177,6 +1177,7 @@ public final class PaletteSheet extends Dialog {
      */
     private TextView buildUrlPill() {
         TextView view = new TextView(mActivity);
+        view.setTextAppearance(R.style.BlancTextBody);
         view.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
         view.setTextColor(secondary());
         view.setSingleLine(true);
@@ -1258,8 +1259,8 @@ public final class PaletteSheet extends Dialog {
         LinearLayout words = new LinearLayout(mActivity);
         words.setOrientation(LinearLayout.VERTICAL);
         words.setPaddingRelative(dp(10), dp(6), 0, dp(6));
-        TextView label = text(title, 15, mStyle.text);
-        if (selected || received || device) label.setTypeface(Typeface.DEFAULT_BOLD);
+        TextView label = text(title, 15, mStyle.text,
+                selected || received || device ? R.style.BlancTextAction : R.style.BlancTextLabel);
         words.addView(label);
         if (!subtitle.isEmpty() && !subtitle.equals(title)) {
             TextView detail = text(subtitle, 12, secondary());
@@ -1294,7 +1295,12 @@ public final class PaletteSheet extends Dialog {
     }
 
     private TextView text(String value, int sp, int color) {
+        return text(value, sp, color, R.style.BlancTextBody);
+    }
+
+    private TextView text(String value, int sp, int color, int appearance) {
         TextView view = new TextView(mActivity);
+        view.setTextAppearance(appearance);
         view.setText(value);
         view.setTextSize(TypedValue.COMPLEX_UNIT_SP, sp);
         view.setTextColor(color);

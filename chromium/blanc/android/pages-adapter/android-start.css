@@ -8,7 +8,7 @@
    moves below it and the footer and sheets drop to the bottom edge it left, as on the iPhone. */
 html[data-platform="android"] {
   -webkit-text-size-adjust: 100%;
-  --android-island: 68px;
+  --android-island: 74px;
   --android-footer: 64px;
   /* The Island's room above the page and below it: the Island's height on its side, nothing on the
      other (android-start.js marks the side). */
@@ -70,18 +70,36 @@ html[data-platform="android"] body:not(:has(#clockPopover:popover-open)) .bb-blo
 }
 html[data-platform="android"] .billboard {
   /* The clock's bottom is measured from the page's top, this padding from Billboard's own top. */
-  padding-top: calc(var(--android-clock-top) + var(--android-clock-height, 100px) * var(--android-clock-fit, 1) / 2 + 56px
+  padding-top: calc(var(--android-clock-top) + var(--android-clock-height, 100px) * var(--android-clock-fit, 1) / 2 + var(--caption-offset, 56px)
     - var(--android-billboard-top, 0px));
   width: 100%;
 }
 html[data-platform="android"] .bb-favs {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  /* Four to a row. auto-fit drops the columns nothing fills, so one to three
+     shortcuts sit centered; a second row starts at the first one's edge. */
+  grid-template-columns: repeat(auto-fit, calc((100% - 25px) / 4));
+  justify-content: center;
   gap: 20px 8px;
   width: 100%;
   margin-top: 0;
 }
 html[data-platform="android"] .bb-favs:has(.empty) { display: flex; }
+/* The same over Kickturn, whose shared tiles have a set size: four of them are the row's width
+   (over newtab.js's inline six). */
+@media (max-width: 619.98px) {
+  html[data-platform="android"] body.ledger-body[data-kickturn] #bbFavorites:not(:has(.empty)) {
+    grid-template-columns: repeat(auto-fit, var(--mobile-tile));
+    max-width: calc(4 * var(--mobile-tile) + 3 * clamp(10px, 3.8vw, 22px) + 1px) !important;
+  }
+}
+/* The phone's artwork is a little taller than 16:9 (1672 x 941), so the shared fade, sized as 16:9,
+   left its top edge showing as a line across the sky. Cover it. */
+@media (max-aspect-ratio: 1) {
+  html[data-platform="android"] .start-wallpaper-layer[data-wallpaper-phase^="kickturn"] {
+    background-size: var(--crop) calc(var(--crop) * .5625 + 2px), var(--crop) auto;
+  }
+}
 html[data-platform="android"] .bb-site { width: 100%; display: block; min-width: 0; }
 html[data-platform="android"] .bb-fav .tile { width: 48px; height: 48px; }
 html[data-platform="android"] .bb-fav .label { max-width: 100%; font-size: 13px; }
@@ -298,7 +316,7 @@ html[data-platform="android"] body:has(#clockPopover:popover-open) .bb-clock-row
   transform: none;
 }
 html[data-platform="android"] body {
-  --android-clock-panel-top: max(40dvh, calc(28px + var(--android-island-above) + env(safe-area-inset-top, 0px)
+  --android-clock-panel-top: max(26dvh, calc(36px + var(--android-island-above) + env(safe-area-inset-top, 0px)
     + var(--android-clock-height, 100px)));
 }
 html[data-platform="android"] #clockPopover:popover-open {
@@ -332,4 +350,277 @@ html[data-platform="android"] .bb-clock[data-font="flex"] { letter-spacing: .01e
 
 html[data-platform="android"][data-visual-theme="golden"] .ledger-body[data-kickturn] {
   --kickturn-paint: light-dark(#f04a0a, #ff641f);
+}
+
+/* Private browsing uses the shared Start Page's solid clock artwork. Keep
+   the live date and the privacy note together, above any optional widgets. */
+html[data-platform="android"] .ledger-body[data-private-start] {
+  --kickturn-paint: var(--accent);
+  --extras-paper: var(--surface);
+  .bb-clock[data-font="allo"][data-style="solid"] {
+    font-size: min(26vw, 19dvh, 176px);
+    &.wide-time { font-size: min(24vw, 19dvh, 162px); }
+  }
+  --caption-offset: 12px;
+  padding-bottom: calc(var(--android-island-below) + var(--android-footer) + 16px + env(safe-area-inset-bottom, 0px));
+  #bbBlocked { display: none !important; }
+  .start-content { justify-content: flex-start; padding-bottom: 0; }
+  &:has(#clockPopover:popover-open) #privateCaption { visibility: hidden; }
+  #privateCaption {
+    display: grid;
+    width: 100%;
+    justify-items: center;
+    gap: clamp(14px, 2.6dvh, 24px);
+    text-align: center;
+    text-wrap: balance;
+    color: var(--secondary);
+    text-shadow: none;
+  }
+  #startDate { font-size: clamp(17px, 2.3dvh, 23px); letter-spacing: -.015em; }
+  #privateCaption #footerLeft { font-size: clamp(13px, 1.65dvh, 16px); }
+  #layoutFooter { justify-content: center; padding: 8px 16px; }
+  .footer-appearance { margin-inline: 0; }
+  #customizeButton { width: 48px; height: 48px; }
+  #customizePopover:popover-open { position-area: none; justify-self: auto; }
+}
+html[data-platform="android"]:is(:not([data-visual-theme]), [data-visual-theme="sunrise"], [data-visual-theme="champagne"], [data-visual-theme="golden"]) .ledger-body[data-private-start] {
+  --kickturn-paint: #ff641f;
+}
+
+/* The two previews lead to full-size editors. The original controls still
+   own persistence, accessibility state and changes from other open pages. */
+html[data-platform="android"] {
+  :is(#customizePopover, #clockPopover):popover-open {
+    --control: 48px;
+    --tile-bg: color-mix(in srgb, var(--text) 6%, transparent);
+    --on-ink: var(--surface-raised);
+    --selected-fill: var(--text);
+    border-radius: 28px;
+    padding: 12px 18px 18px;
+    color: var(--text);
+    font-size: 15px;
+    overflow-wrap: anywhere;
+    overscroll-behavior: contain;
+    background: var(--surface-raised);
+    box-shadow: 0 12px 48px rgb(0 0 0 / .2), inset 0 1px rgb(255 255 255 / .12);
+    :focus-visible { outline: 2px solid var(--text); outline-offset: -2px; }
+    .wallpaper-seg:not([hidden]), #wallpaperSourcePicker:not([hidden]) {
+      display: grid;
+      grid-auto-flow: column;
+      grid-auto-columns: minmax(0, 1fr);
+      border-radius: 24px;
+      background: var(--tile-bg);
+      padding: 3px;
+      width: 100%;
+      box-sizing: border-box;
+    }
+    .wallpaper-seg > button {
+      min-width: 0;
+      font-size: 14px;
+      padding: 4px;
+      white-space: normal;
+      text-wrap: balance;
+      min-height: var(--control);
+      border-radius: 22px;
+    }
+    .wallpaper-seg > button[aria-pressed="true"] {
+      background: var(--selected-fill);
+      color: var(--on-ink);
+    }
+  }
+  #customizePopover:popover-open { overflow: hidden; }
+  body.ledger-body:has(#customizePopover:popover-open) {
+    :is(.start-header, #privateCaption, #startDate, #bbFavorites, #bbWidgets, .bb-groups, .bb-blocked) {
+      visibility: hidden;
+    }
+  }
+  body.ledger-body:has(:is(#customizePopover, #clockPopover):popover-open) {
+    --preview-top: calc(var(--android-island-above) + env(safe-area-inset-top, 0px));
+    --preview-room: calc(100dvh - var(--preview-top) - var(--android-island-below) - env(safe-area-inset-bottom, 0px) - 8px - var(--customize-height, 72dvh));
+    .bb-clock-row {
+      position: fixed;
+      inset: calc(var(--preview-top) + var(--preview-room) / 2) 16px auto;
+      transform: translateY(-50%);
+      @media (max-height: 480px) { transform: translateY(-50%) scale(.4); }
+      @supports (transform: scale(calc(1px / 1px))) {
+        transform: translateY(-50%) scale(clamp(0, var(--preview-room) / var(--android-clock-height, 100px) * .62, 1));
+      }
+    }
+  }
+  #customizeCols { padding-block: 3px 5px; mask-image: none; }
+  .customize-head, #clockPopover .clock-popover-head {
+    flex: none;
+    display: grid;
+    grid-template-columns: var(--control) 1fr var(--control);
+    align-items: center;
+    gap: 6px;
+    margin: 0 0 12px;
+  }
+  .customize-head h2, #clockPopoverTitle {
+    grid-column: 2;
+    font: 700 20px/1.15 var(--font-text);
+    letter-spacing: -.02em;
+    text-align: center;
+    margin: 0;
+  }
+  .customize-done, .clock-popover-back:not([hidden]) {
+    display: grid;
+    place-items: center;
+    width: var(--control);
+    height: var(--control);
+    border-radius: 50%;
+    border: none;
+    padding: 0;
+    background: var(--tile-bg);
+    color: var(--text);
+  }
+  .customize-done { background: var(--selected-fill); color: var(--on-ink); }
+  .customize-done::before {
+    content: '';
+    width: 15px;
+    height: 8px;
+    border: solid currentColor;
+    border-width: 0 0 2.5px 2.5px;
+    transform: translateY(-2px) rotate(-45deg);
+  }
+  .customize-previews { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 12px; }
+  [data-private-start] .customize-previews { grid-template-columns: minmax(0,1fr); }
+  .customize-previews > button {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+    padding: 6px 6px 11px;
+    background: var(--tile-bg);
+    font: 620 15px/1.25 var(--font-text);
+    text-align: center;
+    color: var(--text);
+    border: none;
+    border-radius: 20px;
+    min-width: 0;
+  }
+  .customize-previews > button:active { background: var(--selected); }
+  .customize-previews .customize-clock-title { font: inherit; }
+  .customize-previews .customize-clock-chevron { display: none; }
+  #clockStyleSummary {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  #customizePopover .wallpaper-cover, #clockStyleSample {
+    width: 100%;
+    height: clamp(74px, 11dvh, 114px);
+    margin: 0;
+    border-radius: 15px;
+  }
+  #clockStyleSample { background: var(--surface-raised); }
+  #clockStyleSample > span { font-size: 46px; }
+  #customizePopover .wallpaper-cover[data-source="kickturn"] {
+    /* The desktop page hides the cover in favor of its own artwork picker. */
+    display: block !important;
+    background-image: url("start/start-page-kickturn.png");
+    background-position: center 63%;
+  }
+  body[data-wallpaper-phase="kickturn-night"] #customizePopover .wallpaper-cover[data-source="kickturn"] {
+    background-image: url("start/start-page-kickturn-night.png");
+  }
+  #customizeWidgetsLabel {
+    font: 660 17px/1.25 var(--font-text);
+    color: var(--text);
+    margin: 20px 0 8px;
+  }
+  #widgetSwitches { display: flex; flex-direction: column; gap: 0; }
+  .widget-tile, #customizePopover .wallpaper-toggle, #customizePopover .customize-row {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    box-sizing: border-box;
+    min-height: 56px;
+    padding: 6px 0;
+    gap: 12px;
+    color: var(--text);
+    font: 500 16px/1.25 var(--font-text);
+    margin: 0;
+  }
+  .widget-tile + .widget-tile, #customizePopover .customize-row, #kickturnOptions button + button {
+    border-top: 1px solid var(--border);
+  }
+  .widget-tile-name, .customize-row-label { white-space: normal; font: inherit; }
+  .widget-tile .widget-thumb { display: none; }
+  #clockPopover:popover-open #clockStyles { display: none; }
+  #customizePopover .wallpaper-toggle-track {
+    order: 1;
+    box-sizing: border-box;
+    width: 52px;
+    height: 32px;
+    border: 2px solid var(--text-dim);
+    background: var(--tile-bg);
+    &::after {
+      width: 16px;
+      height: 16px;
+      left: 6px;
+      top: 6px;
+      background: var(--text-dim);
+      box-shadow: none;
+    }
+  }
+  #customizePopover :is([aria-pressed="true"],[aria-checked="true"]) .wallpaper-toggle-track {
+    border-color: var(--selected-fill);
+    background: var(--selected-fill);
+    &::after { width: 24px; height: 24px; left: 22px; top: 2px; background: var(--on-ink); }
+  }
+  #shortcutStepper { align-items: center; height: var(--control); padding: 0; background: var(--tile-bg); }
+  #shortcutStepper button { width: var(--control); height: var(--control); min-height: var(--control); }
+  #shortcutCount { font-size: 17px; font-weight: 650; }
+  #shortcutsHint { font-size: 13px; line-height: 1.35; text-align: start; margin: 0; }
+  #customizePopover .customize-col-wallpaper { margin: 0; border: 0; padding: 0; }
+  #customizePopover .customize-col-wallpaper .wallpaper-cover {
+    height: clamp(100px, 18dvh, 200px);
+    margin-top: 12px;
+  }
+  #customizePopover #kickturnOptions { gap: 0; }
+  #customizePopover .wallpaper-line { flex-wrap: wrap; }
+  #customizePopover .wallpaper-line .wallpaper-seg { flex: 1 1 180px; }
+  #customizePopover .wallpaper-swatches {
+    display: grid;
+    grid-template-columns: repeat(8, minmax(0,1fr));
+    justify-items: center;
+    gap: 0;
+    padding: 6px 0;
+  }
+  #clockPopover .clock-font {
+    height: auto;
+    border-radius: 16px;
+    padding: 6px 3px;
+    border: 2px solid transparent;
+    background: var(--tile-bg);
+    &[aria-pressed="true"] { border-color: var(--text); }
+    &::after { content: attr(title); display: block; font: 550 13px/1.5 var(--font-text); }
+  }
+  #clockPopover .clock-slider-row { font-size: 14px; grid-template-columns: 5em minmax(0,1fr); }
+  #clockColors {
+    display: grid;
+    grid-template-columns: repeat(9, minmax(0,1fr));
+    justify-items: center;
+    align-items: center;
+    gap: 8px 0;
+    padding: 0;
+  }
+  #clockColors .clock-swatch, #customizePopover .wallpaper-swatch {
+    min-width: 0;
+    min-height: 0;
+    width: min(76%, 34px);
+    height: auto;
+    aspect-ratio: 1;
+    position: relative;
+    &::after { content: ''; position: absolute; inset: -4px; }
+  }
+  @media (max-width: 369px) {
+    #clockColors { grid-template-columns: repeat(5, 1fr); gap: 12px 0; }
+    #customizePopover:popover-open #wallpaperSourcePicker:not([hidden]) { grid-template: auto auto / 1fr 1fr; grid-auto-flow: row; }
+  }
 }

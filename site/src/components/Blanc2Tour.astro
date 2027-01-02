@@ -1,0 +1,118 @@
+---
+import { installed, icon } from '../data/blanc-2-extensions.js';
+import { macCaptures, mobileCaptures } from '../data/media-kit.mjs';
+import '../styles/blanc-2/upgrade-tour.css';
+
+const { highlights } = Astro.props;
+const devices = [...macCaptures, ...Object.values(mobileCaptures)];
+const preview = (src: string) => devices.find(capture => capture.png === src)?.preview ?? src;
+const puzzle = 'M4 8Q4 6 6 6h5V5a3.4 3.4 0 1 1 6.8 0v1H23q2 0 2 2v5h1.2a3.35 3.35 0 0 1 0 6.7H25v6q0 2-2 2h-5a3.7 3.7 0 1 0-7.4 0H6q-2 0-2-2v-5.4a3.75 3.75 0 1 0 0-7.5Z';
+const chapters = {
+  island: { glyph: 'M9 9h14a7 7 0 0 1 0 14H9A7 7 0 0 1 9 9ZM8 16h.2m5 0h.2m5 0h5', link: 'Explore Spaces' },
+  'start-page': { glyph: 'M16 3a13 13 0 1 0 .01 0ZM16 9v7l5 3', link: 'Start Page guide' },
+  extensions: { glyph: puzzle, link: 'Watch the demo' },
+  split: { glyph: 'M7 5h18q4 0 4 4v14q0 4-4 4H7q-4 0-4-4V9q0-4 4-4ZM16 5v22', link: 'Try Glance' },
+  mobile: { glyph: 'M12 2h8q4 0 4 4v20q0 4-4 4h-8q-4 0-4-4V6q0-4 4-4ZM14 25h4', link: 'Get the apps' },
+};
+---
+
+<main id="main-content" class="wn tour" data-release="2.0">
+  <div class="wn-stage" aria-live="polite">
+    <section class="wn-intro" aria-labelledby="tour-welcome">
+      <div class="wn-cover-copy">
+        <h1 id="tour-welcome">Welcome to <img src="/blanc-2/Blanc-2.svg" alt="Blanc 2" width="600" height="240" /></h1>
+        <p>Coming from Blanc 1? Find your pins, try Chrome extensions and make the new Start Page yours.</p>
+        <button type="button" class="cta wn-next">Take the tour <span aria-hidden="true">→</span></button>
+      </div>
+      <div class="tour-scene tour-flight" aria-hidden="true">
+        <div class="tour-sun"></div>
+        <svg class="tour-trail" viewBox="0 0 660 520" fill="none" stroke="currentColor" stroke-linecap="round">
+          <path pathLength="1" d="M4 373C99 365 121 279 70 280C7 283 82 429 221 336" stroke-width="9"/>
+          <path pathLength="1" d="M16 387Q42 383 66 366" stroke-width="4"/>
+        </svg>
+        <div class="tour-skates">
+          <img src="/blanc-2/roller-skater.webp" fetchpriority="high" width="1536" height="1024" alt="" />
+          <svg class="tour-sparks" viewBox="0 0 72 60" fill="currentColor">
+            <path d="M3 43Q4 11 12 4Q21 -2 23 7L9 43Q3 50 3 43M21 44Q36 15 46 14Q57 15 51 24L24 48Q18 51 21 44M32 53Q59 37 66 43Q74 53 61 53L33 58Q27 57 32 53"/>
+          </svg>
+        </div>
+        <img class="tour-board" src="/blanc-2/Island.svg" width="914" height="84" alt="" />
+      </div>
+    </section>
+    {highlights.map(({ id, title, body, steps, learnMore, media }, index) => (
+      <section id={id} class="wn-highlight" aria-labelledby={id + '-heading'}>
+        <div class="wn-copy">
+          <h2 id={id + '-heading'}>{title.slice(0,-1)}<span>{title.slice(-1)}</span></h2>
+          <p>{body}</p>
+          {steps.map(step => <p>{step}</p>)}
+          <div class="wn-actions">
+            <button type="button" class="cta wn-next" data-replay={index === highlights.length - 1 || undefined}>{index === highlights.length - 1 ? 'Replay tour' : 'Next'} <span aria-hidden="true">{index === highlights.length - 1 ? '↻' : '→'}</span></button>
+            <a class="text-link wn-learn-more" href={learnMore}>{chapters[id].link} <span aria-hidden="true">↗</span></a>
+          </div>
+        </div>
+        <div class="tour-scene" role="img" aria-label={media.alt}>
+          <div class="tour-sun"></div>
+          {id === 'island' && (
+            <div class="tour-open">
+              <img class="tour-bar" src="/blanc-2/Island.svg" alt="" />
+              <img class="tour-pins" src={media.src} width={media.width} height={media.height} alt="" />
+              <span class="tour-tip" aria-hidden="true">Spaces</span>
+            </div>
+          )}
+          {id === 'start-page' && (
+            <div class="tour-mac">
+              <img src={preview(media.src)} width={media.width} height={media.height} alt="" />
+              <img class="tour-night" src={macCaptures[1].preview} alt="" />
+              <span class="tour-tip" aria-hidden="true">Customize</span>
+            </div>
+          )}
+          {id === 'extensions' && (
+            <div class="tour-tools" aria-hidden="true">
+              <div class="tour-toolbar">
+                <img src={media.src} width={media.width} height={media.height} alt="" />
+                <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="2.5"><path d={puzzle}/></svg>
+              </div>
+              <div class="tour-extensions">
+                <div><span>Discover</span><b>Installed</b></div>
+                {installed.map(([name, key]) => (
+                  <div class="tour-addon"><Fragment set:html={icon(key)} />{name}<span>›</span></div>
+                ))}
+              </div>
+            </div>
+          )}
+          {(id === 'extensions' || id === 'island') && (
+            <svg class="tour-cursor" viewBox="0 0 40 48" fill="#171511" stroke="white" stroke-width="2.5" stroke-linejoin="round">
+              <path d="M3 3L36 27L21 28L28 42L20 45L13 31L3 40Z"/>
+            </svg>
+          )}
+          {id === 'split' && (
+            <div class="tour-ipad">
+              <img src={preview(media.src)} width={media.width} height={media.height} alt="" />
+              <img class="tour-right" src={preview(media.src)} width={media.width} height={media.height} alt="" />
+            </div>
+          )}
+          {id === 'mobile' && (
+            <div class="tour-phones">
+              <img src={mobileCaptures.android.preview} width={mobileCaptures.android.width} height={mobileCaptures.android.height} alt="" />
+              <img src={preview(media.src)} width={media.width} height={media.height} alt="" />
+            </div>
+          )}
+        </div>
+      </section>
+    ))}
+  </div>
+  <div class="wn-rail">
+    <nav class="wn-tiles" aria-label="Tour chapters">
+      {highlights.map(({ id, tile }) => (
+        <button type="button" class="wn-tile" aria-controls={id} aria-label={tile} title={tile}>
+          <svg aria-hidden="true" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d={chapters[id].glyph}/></svg>
+          <span>{tile}</span>
+        </button>
+      ))}
+    </nav>
+    <div class="wn-arrows">
+      <button type="button" class="wn-arrow wn-arrow--prev" aria-label="Previous highlight"><span aria-hidden="true">←</span></button>
+      <button type="button" class="wn-arrow wn-arrow--next" aria-label="Next highlight"><span aria-hidden="true">→</span></button>
+    </div>
+  </div>
+</main>

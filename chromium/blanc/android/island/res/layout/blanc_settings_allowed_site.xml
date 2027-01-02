@@ -18,6 +18,7 @@
         android:tint="?attr/colorOnSurfaceVariant" />
 
     <TextView
+        style="@style/BlancTextLabel"
         android:id="@+id/blanc_allowed_host"
         android:layout_width="0dp"
         android:layout_height="wrap_content"

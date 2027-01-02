@@ -95,6 +95,38 @@ final class MobileStartPageTests: XCTestCase {
         return services
     }
 
+    func testPrivateStartPageKeepsGlassAndOnlyOneCaption() async throws {
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let services = try await startPageServices(in: directory)
+        _ = try services.startAppearance.writeClock(["newtabClockStyle": "glass"])
+        let manager = TabsManager(services: services)
+        manager.createTab(isPrivate: true)
+        let tab = try XCTUnwrap(manager.activeTab)
+        let web = tab.webView
+        XCTAssertFalse(web.configuration.websiteDataStore.isPersistent)
+        let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
+        let window = UIWindow(windowScene: scene)
+        let controller = UIViewController()
+        controller.view = web
+        window.rootViewController = controller
+        window.makeKeyAndVisible()
+        defer { window.isHidden = true }
+        for _ in 0..<100 {
+            if tab.nativeClock.isVisible, !web.isLoading { break }
+            try await Task.sleep(for: .milliseconds(100))
+        }
+        XCTAssertTrue(tab.nativeClock.isVisible)
+        let ready = try await web.evaluateJavaScript("""
+            document.body.hasAttribute('data-private-start') &&
+            document.querySelector('#privateCaption #startDate')?.textContent.length > 0 &&
+            document.querySelector('#privateCaption #footerLeft')?.textContent === blancI18n.t('hint.private') &&
+            !document.getElementById('bbBlocked').getClientRects().length &&
+            !document.getElementById('bbFavorites').getClientRects().length
+            """) as? Bool
+        XCTAssertEqual(ready, true)
+    }
+
     /// The desktop fork's Start Page, as the iPhone serves it: it loads with
     /// the phone layer, its Customize and Font & color save through
     /// `StartPageBridge`, Glass goes to the native Liquid Glass clock, and it
@@ -246,6 +278,9 @@ final class MobileStartPageTests: XCTestCase {
 
         // The wallpaper stays in the page's own storage, as in the fork.
         _ = try await webView.evaluateJavaScript("document.getElementById('customizePopover').showPopover()")
+        _ = try await webView.evaluateJavaScript("document.querySelector('.edit-wallpaper').click()")
+        let picker = try await webView.evaluateJavaScript("document.getElementById('colorWallpaperPick').offsetWidth") as? Int
+        XCTAssertGreaterThan(picker ?? 0, 0)
         _ = try await webView.evaluateJavaScript("document.getElementById('colorWallpaperPick').click()")
         try await Task.sleep(nanoseconds: 200_000_000)
         _ = try await webView.evaluateJavaScript("document.querySelector('[data-wallpaper-color-pick=sky]').click()")
@@ -254,7 +289,10 @@ final class MobileStartPageTests: XCTestCase {
         XCTAssertEqual(stored, "sky")
         // ...and native code keeps a copy for private pages.
         XCTAssertEqual(manager.services.startPage.preferences?.contains("\"sky\""), true)
-        _ = try await webView.evaluateJavaScript("document.getElementById('customizePopover').hidePopover()")
+        _ = try await webView.evaluateJavaScript("document.querySelector('.customize-head .clock-popover-back').click()")
+        let preview = try await webView.evaluateJavaScript("document.querySelector('.edit-wallpaper #customWallpaperCover').dataset.source") as? String
+        XCTAssertEqual(preview, "color")
+        _ = try await webView.evaluateJavaScript("document.querySelector('.customize-head .customize-done').click()")
 
         // Measured against the layout's own width (clientWidth), once it has the new width.
         // innerWidth follows the visual viewport, which iOS updates some time after the
@@ -282,6 +320,55 @@ final class MobileStartPageTests: XCTestCase {
         XCTAssertEqual(pageErrors, "[]")
         // The page's storage is the app's own: leave the next run the fork's defaults.
         _ = try await webView.evaluateJavaScript("localStorage.removeItem('blanc.prototype.start.preferences.v1'); true")
+    }
+
+    /// Shortcuts are centered, one to three of them included, at most four to a row on a phone, over
+    /// the Kickturn artwork and over any other wallpaper. A second row starts at the first one's edge.
+    func testShortcutRowsAreCentered() async throws {
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let manager = TabsManager(services: try await startPageServices(in: directory))
+        let webView = try XCTUnwrap(manager.activeTab?.webView)
+        let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
+        let window = UIWindow(windowScene: scene)
+        window.frame = CGRect(x: 0, y: 0, width: 390, height: 700)
+        let controller = UIViewController()
+        controller.view = webView
+        window.rootViewController = controller
+        window.makeKeyAndVisible()
+        defer { window.isHidden = true }
+        webView.frame = window.bounds
+        var ready = false
+        for _ in 0..<100 where !ready {
+            ready = (try? await webView.evaluateJavaScript(
+                "document.body?.classList.contains('layout-ready') === true && document.documentElement.clientWidth === 390") as? Bool) == true
+            if !ready { try await Task.sleep(for: .milliseconds(100)) }
+        }
+        XCTAssertTrue(ready)
+        // Laid out in one turn, so the page cannot redraw its own shortcuts in between.
+        let rows = try await webView.evaluateJavaScript("""
+            (() => {
+              const grid = document.getElementById('bbFavorites');
+              const found = [];
+              for (const kickturn of [true, false]) {
+                document.body.toggleAttribute('data-kickturn', kickturn);
+                for (const count of [1, 3, 4, 6]) {
+                  grid.hidden = false;
+                  grid.innerHTML = '<div class="bb-site"><a class="bb-fav"><span class="tile">e</span><span class="label">Example</span></a></div>'.repeat(count);
+                  const byTop = {};
+                  for (const site of grid.children) {
+                    const box = site.getBoundingClientRect();
+                    (byTop[Math.round(box.top)] ??= []).push(box);
+                  }
+                  const [first, second] = Object.values(byTop);
+                  found.push(first.length + (Math.abs((first[0].left + first.at(-1).right) / 2 - 195) < 1 ? '' : ' off center')
+                    + (second ? '+' + second.length + (Math.abs(second[0].left - first[0].left) < 1 ? '' : ' off edge') : ''));
+                }
+              }
+              return found.join(', ');
+            })()
+            """) as? String
+        XCTAssertEqual(rows, "1, 3, 4, 4+2, 1, 3, 4, 4+2")
     }
 
     /// While another address is still connecting, the Start Page stays on

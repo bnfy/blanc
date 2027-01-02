@@ -231,6 +231,18 @@ in the lane file in its place. Numbering starts at 0101.
   buttons above the Island. Chromium still supplies the localized diagnosis, details, reload and
   offline saving actions. Tap the disconnected plug to reveal the usual offline game. Embedded
   frames, chrome://dino and security warnings keep their own layouts.
+- `0140-android-locked-controls.patch`: Chrome's hidden bars stay hidden when the "No internet
+  connection" strip slides in. The page renderer ended the strip's animation by showing the whole
+  toolbar, which took 56 dp from the page until the next launch. `AndroidBottomBar` also defaults to
+  off in every build: a debug build's first launch, before 0102's list is cached, had Chrome's bottom bar.
+- `0141-android-island-below-strip.patch`: an Island at the top, its open panel and Reader Mode's top
+  margin clear the "No internet connection" strip, whose height comes from Chrome's browser controls
+  (`TopStrip`).
+- `0142-android-rebuild-draw-lock.patch`: Chrome 160's fix for a window that stays blank. Chrome holds a
+  rebuilt window's drawing until its first frame is ready. When the window was rebuilt again first, by two
+  quick dark mode changes, the old activity's hold stayed on the window and nothing released it. An
+  activity now removes its own holds when it's destroyed, and a rebuild's hold ends after two seconds.
+  Drop this patch when the lane moves to Chromium 160, which has the fix.
 
 A Chromium file dropped from the lane keeps its applied edits in an existing
 checkout: restore it with `git checkout` there. A Blanc file the source drops or

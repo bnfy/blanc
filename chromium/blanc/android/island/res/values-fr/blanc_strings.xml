@@ -160,9 +160,10 @@
     <string name="blanc_ios_settings_working">En cours</string>
     <string name="blanc_ios_settings_sync_help">Synchronisez les favoris et les réglages compatibles avec un chiffrement de bout en bout. L’historique, les onglets privés et les photos d’arrière-plan restent sur cet appareil.</string>
     <string name="blanc_ios_settings_pairing_help">Sur un appareil déjà synchronisé, ouvrez Réglages → Synchronisation → Ajouter un autre appareil. Saisissez son code ici ou collez votre code de récupération.</string>
-    <string name="blanc_ios_settings_sync_off_title">Synchroniser avec votre Blanc</string>
+    <string name="blanc_app_title">Blanc</string>
+    <string name="blanc_settings_sync_sync_setup_title">Configurer la synchronisation</string>
     <string name="blanc_ios_settings_sync_off_body">Récupérez vos favoris, réglages et onglets ouverts depuis votre ordinateur.</string>
-    <string name="blanc_ios_settings_pair_with_blanc">Jumeler avec votre Blanc</string>
+    <string name="blanc_ios_settings_pair_with_blanc">Jumeler avec Blanc sur ordinateur</string>
     <string name="blanc_ios_settings_other_ways">Autres façons de rejoindre</string>
     <string name="blanc_ios_settings_enter_code">Saisir un code de jumelage</string>
     <string name="blanc_ios_settings_use_passphrase">Utiliser un nom de synchronisation et une phrase secrète</string>

@@ -13,6 +13,8 @@ import android.app.Dialog;
 import android.content.ClipboardManager;
 import android.graphics.drawable.GradientDrawable;
 import android.view.View;
+import android.view.ViewGroup;
+import android.view.WindowInsets;
 import android.view.accessibility.AccessibilityNodeInfo;
 import android.view.inputmethod.EditorInfo;
 import android.widget.GridLayout;
@@ -28,6 +30,7 @@ import org.robolectric.shadows.ShadowLooper;
 
 import org.chromium.base.ContextUtils;
 import org.chromium.blanc.settings.SettingsDestination;
+import org.chromium.blanc.settings.SettingsStore;
 import org.chromium.base.test.BaseRobolectricTestRunner;
 import org.chromium.blanc.island.IslandNotice;
 import org.chromium.blanc.palette.PaletteSheet;
@@ -57,10 +60,16 @@ public class PaletteSheetTest {
     private String mB;
     private String mC;
 
+    private int mStripHeight;
     private boolean mReaderAvailable;
     private boolean mReaderActive;
     private final PaletteSheet.Callbacks mCallbacks =
             new PaletteSheet.Callbacks() {
+                @Override
+                public int stripHeight() {
+                    return mStripHeight;
+                }
+
                 @Override
                 public void load(String url) {
                     mLoaded.add(url);
@@ -522,6 +531,8 @@ public class PaletteSheetTest {
         PaletteSheet sheet = show();
         assertEquals(PaletteSheet.RowKind.HEADING, sheet.rows().get(0).kind);
         TextView pill = sheet.urlPill();
+        assertEquals("'clig' 0, 'calt' 0", pill.getFontFeatureSettings());
+        assertEquals(pill.getFontFeatureSettings(), sheet.field().getFontFeatureSettings());
         assertEquals(View.VISIBLE, pill.getVisibility());
         assertEquals("https://example.com/", pill.getText().toString());
         assertNull("a long address fades, not an ellipsis", pill.getEllipsize());
@@ -573,6 +584,25 @@ public class PaletteSheetTest {
         assertTrue(sheet.newTabButton() instanceof android.widget.ImageButton);
         assertEquals("New tab", sheet.newTabButton().getContentDescription().toString());
         assertFalse(sheet.atTop());
+    }
+
+    // The "No internet connection" strip runs along the top of the page: the sheet hangs below it.
+    @Test
+    public void atTheTopItHangsBelowTheOfflineStrip() {
+        ContextUtils.getAppSharedPreferences()
+                .edit()
+                .putString(SettingsStore.POSITION_KEY, "top")
+                .commit();
+        int without = topMargin(show());
+        mStripHeight = 63;
+        assertEquals(without + 63, topMargin(show()));
+    }
+
+    private static int topMargin(PaletteSheet sheet) {
+        assertTrue(sheet.atTop());
+        View root = sheet.root();
+        ((View) root.getParent()).dispatchApplyWindowInsets(new WindowInsets.Builder().build());
+        return ((ViewGroup.MarginLayoutParams) root.getLayoutParams()).topMargin;
     }
 
     // On its side with the keyboard up, a phone leaves the sheet about 142dp: the actions step aside so

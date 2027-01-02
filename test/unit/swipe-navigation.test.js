@@ -7,7 +7,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 
-const { GESTURE_GAP_MS, createSwipeGate, readSwipePreferences, swipeNavigationAction } = require('../../src/main/swipe-navigation');
+const { GESTURE_GAP_MS, SETTLE_MS, createSwipeGate, readSwipePreferences, swipeNavigationAction } = require('../../src/main/swipe-navigation');
 
 const read = (file) => fs.readFileSync(path.join(__dirname, '../..', file), 'utf8');
 
@@ -34,24 +34,43 @@ test('a Mac with two-finger page swipes turned off does not navigate', () => {
   assert.equal(swipeNavigationAction('left', { platform: 'linux', swipeBetweenPages: '0' }), 'back');
 });
 
-test('one gesture navigates once, however long it keeps scrolling', () => {
-  const gate = createSwipeGate(1000);
+test('one gesture navigates once, however long it keeps scrolling', (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const gate = createSwipeGate();
   assert.equal(gate.take(), true);
   // The Mac keeps scrolling after the fingers lift; the page it lands on
   // reports that as another swipe.
-  for (let at = 1016; at < 3000; at += 16) gate.wheel(at);
-  assert.equal(gate.take(), false);
+  for (let i = 0; i < 120; i += 1) {
+    t.mock.timers.tick(16);
+    gate.wheel();
+    assert.equal(gate.take(), false);
+  }
   // A pause ends the gesture: the next swipe counts.
-  gate.wheel(3000 + GESTURE_GAP_MS);
+  t.mock.timers.tick(GESTURE_GAP_MS);
+  t.mock.timers.tick(SETTLE_MS);
   assert.equal(gate.take(), true);
   assert.equal(gate.take(), false);
 });
 
-test('a gate made during the first swipe lets that swipe through but not its tail', () => {
-  const gate = createSwipeGate(5000);
-  gate.wheel(5010);
+test('a swipe still counts after a pause with no wheel events in between', (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const gate = createSwipeGate();
   assert.equal(gate.take(), true);
-  gate.wheel(5100);
+  t.mock.timers.tick(GESTURE_GAP_MS);
+  t.mock.timers.tick(SETTLE_MS);
+  assert.equal(gate.take(), true);
+});
+
+test('main freezing for longer than a pause does not end the gesture', (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const gate = createSwipeGate();
+  assert.equal(gate.take(), true);
+  gate.wheel();
+  // Main comes back 300 ms later: the overdue timer runs first, then the
+  // wheel events that waited.
+  t.mock.timers.tick(GESTURE_GAP_MS);
+  gate.wheel();
+  t.mock.timers.tick(SETTLE_MS);
   assert.equal(gate.take(), false);
 });
 
@@ -246,6 +265,6 @@ test('main registers the preload for every browsing session and navigates only a
   assert.match(body, /!isVisiblePaneId\(owner, tab\.id\)/);
   assert.match(body, /readSwipePreferences\(systemPreferences, process\.platform\)/);
   assert.match(body, /if \(!swipeGateFor\(wc\)\.take\(\)\) return;/);
-  assert.match(main, /wc\.on\('input-event', \(_event, input\) => \{ if \(input\.type === 'mouseWheel'\) gate\.wheel\(Date\.now\(\)\); \}\);/);
+  assert.match(main, /wc\.on\('input-event', \(_event, input\) => \{ if \(input\.type === 'mouseWheel'\) gate\.wheel\(\); \}\);/);
   assert.match(main, /const SWIPE_NAVIGATION_CHANNEL = 'swipe-navigation:swipe';/);
 });

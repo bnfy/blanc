@@ -119,8 +119,6 @@
     <string name="ios_glance_intro_day">Jour</string>
     <string name="ios_glance_intro_night">Nuit</string>
     <string name="ios_glance_intro_heading">Découvrez Glance</string>
-    <string name="ios_glance_intro_coming">Dès le %1$s</string>
-    <string name="ios_glance_intro_teaser">Prévisualisez les liens sans quitter votre page. Revenez ici pour essayer Glance dans Blanc 2.</string>
     <string name="ios_glance_intro_scene">Consultez un lien sans quitter votre page. Essayez de passer du jour à la nuit.</string>
     <string name="ios_glance_intro_swipe_start">Posez le doigt sur « Glance » en haut de la carte avant chaque geste.</string>
     <string name="ios_glance_intro_up">Balayez vers le haut pour ouvrir dans un onglet</string>
@@ -1503,7 +1501,7 @@ Vous pouvez réessayer avec « %2$s » ou réinstaller depuis blanc.day.</stri
     <string name="settings_sync_sheet_spaces_question">Garder les Spaces et les groupes synchronisés avec cet appareil ?</string>
     <string name="settings_sync_sheet_done">Terminé</string>
     <string name="settings_sync_connect_iphone">Connecter votre iPhone</string>
-    <string name="settings_sync_sheet_scan_iphone">Sur votre iPhone, ouvrez Blanc et choisissez « Jumeler avec votre Blanc ». Visez ce code.</string>
+    <string name="settings_sync_sheet_scan_iphone">Sur votre iPhone, ouvrez Blanc et choisissez « Jumeler avec Blanc sur ordinateur ». Visez ce code.</string>
     <string name="settings_sync_sheet_or_type">Ou saisissez-le dans Réglages → Synchronisation :</string>
     <string name="settings_sync_sheet_start_body">Cela active la synchronisation sur ce Mac. Aucun nom ni phrase secrète n’est nécessaire.</string>
     <string name="settings_sync_sheet_start_body_generic">Cela active la synchronisation sur cet ordinateur. Aucun nom ni phrase secrète n’est nécessaire.</string>
@@ -2655,7 +2653,7 @@ Vous pouvez réessayer avec « %2$s » ou réinstaller depuis blanc.day.</stri
     <string name="ios_settings_pairing_help">Sur un appareil déjà synchronisé, ouvrez Réglages → Synchronisation → Ajouter un autre appareil. Saisissez son code ici ou collez votre code de récupération.</string>
     <string name="ios_settings_sync_off_title">Synchroniser avec votre Blanc</string>
     <string name="ios_settings_sync_off_body">Récupérez vos favoris, réglages et onglets ouverts depuis votre ordinateur.</string>
-    <string name="ios_settings_pair_with_blanc">Jumeler avec votre Blanc</string>
+    <string name="ios_settings_pair_with_blanc">Jumeler avec Blanc sur ordinateur</string>
     <string name="ios_settings_other_ways">Autres façons de rejoindre</string>
     <string name="ios_settings_enter_code">Saisir un code de jumelage</string>
     <string name="ios_settings_use_passphrase">Utiliser un nom de synchronisation et une phrase secrète</string>

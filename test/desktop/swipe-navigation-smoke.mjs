@@ -123,12 +123,15 @@ try {
     // the rest as another swipe, which main must not take.
     const historyIndex = () => electronApp.evaluate(({ webContents }, origin) => webContents.getAllWebContents()
       .filter((wc) => wc.getURL().startsWith(origin)).map((wc) => wc.navigationHistory.getActiveIndex()), base);
+    // Main freezes for 300 ms on the way, as it can while a page loads: longer
+    // than the pause that ends a swipe, but nobody lifted a finger.
     // Two more pages behind this one, so a second step would show.
     await go('/one');
     await go('/two');
     const [startIndex] = await historyIndex();
     await electronApp.evaluate(async (_, [tabId, dx]) => {
       for (let i = 0; i < 120; i += 1) {
+        if (i === 60) for (const until = Date.now() + 300; Date.now() < until;);
         globalThis.__blanc.sendMouseInput(tabId, { type: 'mouseWheel', x: 300, y: 150, deltaX: dx * (1 - i / 150), deltaY: 0, hasPreciseScrollingDeltas: true, canScroll: true });
         await new Promise((resolve) => setTimeout(resolve, 16));
       }

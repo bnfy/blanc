@@ -13,6 +13,7 @@ import data from '../../data/whats-new.json';
 import releases from '../../data/releases.json';
 import { pageDescription, publishedPages, validateWhatsNew } from '../../lib/whats-new.mjs';
 import '../../styles/whats-new.css';
+import Blanc2Tour from '../../components/Blanc2Tour.astro';
 
 export function getStaticPaths() {
   const errors = validateWhatsNew(data, releases, { requireEveryRelease: false, allowDrafts: import.meta.env.DEV });
@@ -40,6 +41,7 @@ const cover = entries.find(({ current, highlight: h }) => current && !h.platform
   </Blanc2Header>
   <Blanc2Footer slot="footer" measurementControls={false} />
 
+  {release === '2.0' ? <Blanc2Tour highlights={page.highlights} /> : (
   <main id="main-content" class="wn" data-release={release}>
     <div class="wn-stage" aria-live="polite">
       <section class="wn-intro" aria-labelledby="wn-intro-title">
@@ -87,5 +89,6 @@ const cover = entries.find(({ current, highlight: h }) => current && !h.platform
       <div class="wn-viewer-frame"></div>
     </dialog>
   </main>
+  )}
   <script src="../../scripts/whats-new.js"></script>
 </BaseLayout>

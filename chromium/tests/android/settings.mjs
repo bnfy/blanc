@@ -12,11 +12,12 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import {execFileSync} from 'node:child_process';
+import {finishPendingSave} from './support/prefs-file.mjs';
 
 const PACKAGE = 'me.bnfy.blanc.dev';
 const SETTINGS = `${PACKAGE}/org.chromium.chrome.browser.settings.SettingsActivity`;
-// In order, top to bottom, down the root.
-const ROWS = ['Blanc', 'Browsing', 'Search engine', 'Default browser',
+// In order, top to bottom, down the root, under the header.
+const ROWS = ['Browsing', 'Search engine', 'Default browser',
   'Autofill passwords', 'Choose password manager', 'Appearance', 'Theme', 'Island position', 'Text wrap',
   'Privacy', 'Blanc Blocker', 'Allowed sites', 'Clear cookies, cache & site data', 'Measure usage', 'Sync', 'More',
   'Site settings', 'Notifications', 'Downloads', 'Language', 'About', 'Version', 'Website', 'Privacy policy', 'Support',
@@ -102,6 +103,9 @@ function main(argv) {
     '-c', 'android.intent.category.APP_BROWSER', '-c', 'android.intent.category.PREFERENCE', '-p', PACKAGE);
   sleep(4);
   shot('root-top');
+  // The Blanc 2 lockup is a picture, so its name is a description, above every row.
+  const top = dump(), lockup = byDescription(top, 'Blanc'), first = bounds(top, 'Browsing');
+  check('the root opens with the Blanc 2 lockup', lockup && first && lockup.bottom <= first.top ? [] : ['no lockup above the rows']);
 
   // The root: every row in order, nothing from Chrome's Google side.
   const seen = [];
@@ -215,7 +219,7 @@ function main(argv) {
   if (!tapText('Not connected')) problems.push('no Sync row');
   else {
     sleep(1.5);
-    if (!texts(dump()).includes('Pair with your Blanc')) problems.push('the Sync sheet did not open');
+    if (!texts(dump()).includes('Pair with desktop Blanc')) problems.push('the Sync sheet did not open');
     adb('shell', 'input', 'keyevent', 'KEYCODE_BACK');
   }
   check('the Sync row opens the Sync sheet', problems);
@@ -278,7 +282,7 @@ function main(argv) {
   launch();
   problems = [];
   if (!viaPalette('blanc://settings#sync')) problems.push('no palette');
-  else if (!texts(dump()).includes('Pair with your Blanc')) problems.push('the Sync sheet did not open');
+  else if (!texts(dump()).includes('Pair with desktop Blanc')) problems.push('the Sync sheet did not open');
   check('blanc://settings#sync opens the Sync sheet', problems);
 
   launch();
@@ -361,6 +365,7 @@ function main(argv) {
   sleep(3);
   adb('shell', 'am', 'force-stop', PACKAGE);
   const prefs = `/data/data/${PACKAGE}/shared_prefs/${PACKAGE}_preferences.xml`;
+  finishPendingSave(command => adb('shell', command), prefs);
   const away = String(Date.now() - 5 * 3600 * 1000);
   // Chrome caches its return time from the launch before; an update from an older build still holds
   // its four hours (14400 s), so the check plants that too.

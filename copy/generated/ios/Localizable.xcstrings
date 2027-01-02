@@ -4741,90 +4741,6 @@
         }
       }
     },
-    "ios.glanceIntro.coming": {
-      "comment": "Heading before the Meet Glance event. {date} is the localized month and day, for example January 19.",
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Coming %1$@"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ab %1$@"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "A partir del %1$@"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dès le %1$@"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dal %1$@"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "A partir de %1$@"
-          }
-        }
-      }
-    },
-    "ios.glanceIntro.teaser": {
-      "comment": "Invitation to revisit this App Store event when the interactive introduction opens. Keep Glance and Blanc 2 unchanged.",
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Preview links without leaving your page. Come back here to try Glance in Blanc 2."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sieh dir Links an, ohne deine Seite zu verlassen. Komm dann zurück und probiere Glance in Blanc 2 aus."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Previsualiza enlaces sin salir de tu página. Vuelve aquí para probar Glance en Blanc 2."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Prévisualisez les liens sans quitter votre page. Revenez ici pour essayer Glance dans Blanc 2."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Visualizza un’anteprima dei link senza lasciare la pagina. Torna qui per provare Glance in Blanc 2."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Visualize links sem sair da página. Volte aqui para experimentar o Glance no Blanc 2."
-          }
-        }
-      }
-    },
     "ios.glanceIntro.scene": {
       "comment": "Invite the person to interact with the sample inside the live card.",
       "extractionState": "manual",
@@ -60284,37 +60200,37 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "On your iPhone, open Blanc and choose Pair with your Blanc. Point it at this code."
+            "value": "On your iPhone, open Blanc and choose Pair with desktop Blanc. Point it at this code."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Öffne Blanc auf deinem iPhone und wähle „Mit deinem Blanc koppeln“. Richte es auf diesen Code."
+            "value": "Öffne Blanc auf deinem iPhone und wähle „Mit Blanc auf dem Computer koppeln“. Richte es auf diesen Code."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "En tu iPhone, abre Blanc y elige «Vincular con tu Blanc». Apunta a este código."
+            "value": "En tu iPhone, abre Blanc y elige «Vincular con Blanc en el ordenador». Apunta a este código."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sur votre iPhone, ouvrez Blanc et choisissez « Jumeler avec votre Blanc ». Visez ce code."
+            "value": "Sur votre iPhone, ouvrez Blanc et choisissez « Jumeler avec Blanc sur ordinateur ». Visez ce code."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sull’iPhone apri Blanc e scegli “Abbina al tuo Blanc”. Inquadra questo codice."
+            "value": "Sull’iPhone apri Blanc e scegli “Abbina a Blanc sul computer”. Inquadra questo codice."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "No seu iPhone, abra o Blanc e escolha “Parear com seu Blanc”. Aponte para este código."
+            "value": "No seu iPhone, abra o Blanc e escolha “Parear com o Blanc no computador”. Aponte para este código."
           }
         }
       }
@@ -105206,43 +105122,43 @@
       }
     },
     "ios.settings.pairWithBlanc": {
-      "comment": "Native iOS Settings → Sync, off state: the main button; opens the camera to scan the computer's pairing code.",
+      "comment": "The main button on the phone's Welcome card and in Settings → Sync while Sync is off; opens the camera to scan the computer's pairing code. settings.sync.sheet.scanIphone names it on the computer.",
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pair with your Blanc"
+            "value": "Pair with desktop Blanc"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mit deinem Blanc koppeln"
+            "value": "Mit Blanc auf dem Computer koppeln"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vincular con tu Blanc"
+            "value": "Vincular con Blanc en el ordenador"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Jumeler avec votre Blanc"
+            "value": "Jumeler avec Blanc sur ordinateur"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Abbina al tuo Blanc"
+            "value": "Abbina a Blanc sul computer"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Parear com seu Blanc"
+            "value": "Parear com o Blanc no computador"
           }
         }
       }

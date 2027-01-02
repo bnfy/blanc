@@ -3,7 +3,7 @@ import AVFoundation
 import CoreImage
 @testable import Blanc
 
-/// Pair with your Blanc (design 2026-10-28 §7.1–§7.3): the camera is asked
+/// Pair with desktop Blanc (design 2026-10-28 §7.1–§7.3): the camera is asked
 /// for before anything reads whether scanning is available, a code joins
 /// once, and a link from outside Blanc asks before any network call.
 @MainActor final class PairScannerTests: XCTestCase {

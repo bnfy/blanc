@@ -119,8 +119,6 @@
     <string name="ios_glance_intro_day">Giorno</string>
     <string name="ios_glance_intro_night">Notte</string>
     <string name="ios_glance_intro_heading">Scopri Glance</string>
-    <string name="ios_glance_intro_coming">Dal %1$s</string>
-    <string name="ios_glance_intro_teaser">Visualizza un’anteprima dei link senza lasciare la pagina. Torna qui per provare Glance in Blanc 2.</string>
     <string name="ios_glance_intro_scene">Apri l’anteprima di un link senza lasciare la pagina. Prova a passare dal giorno alla notte.</string>
     <string name="ios_glance_intro_swipe_start">Inizia ogni gesto sulla parola “Glance” in alto nella scheda di anteprima.</string>
     <string name="ios_glance_intro_up">Scorri verso l’alto per aprire in una scheda</string>
@@ -1503,7 +1501,7 @@ Puoi riprovare con «%2$s» o reinstallare Blanc da blanc.day.</string>
     <string name="settings_sync_sheet_spaces_question">Mantenere Spaces e gruppi sincronizzati con questo dispositivo?</string>
     <string name="settings_sync_sheet_done">Fine</string>
     <string name="settings_sync_connect_iphone">Collega il tuo iPhone</string>
-    <string name="settings_sync_sheet_scan_iphone">Sull’iPhone apri Blanc e scegli “Abbina al tuo Blanc”. Inquadra questo codice.</string>
+    <string name="settings_sync_sheet_scan_iphone">Sull’iPhone apri Blanc e scegli “Abbina a Blanc sul computer”. Inquadra questo codice.</string>
     <string name="settings_sync_sheet_or_type">Oppure inseriscilo in Impostazioni → Sincronizzazione:</string>
     <string name="settings_sync_sheet_start_body">Così attivi la sincronizzazione su questo Mac. Non servono nome né passphrase.</string>
     <string name="settings_sync_sheet_start_body_generic">Così attivi la sincronizzazione su questo computer. Non servono nome né passphrase.</string>
@@ -2655,7 +2653,7 @@ Puoi riprovare con «%2$s» o reinstallare Blanc da blanc.day.</string>
     <string name="ios_settings_pairing_help">Su un dispositivo già sincronizzato, apri Impostazioni → Sincronizzazione → Aggiungi un altro dispositivo. Inserisci qui il suo codice o incolla il codice di recupero.</string>
     <string name="ios_settings_sync_off_title">Sincronizza con il tuo Blanc</string>
     <string name="ios_settings_sync_off_body">Porta qui preferiti, impostazioni e schede aperte dal computer.</string>
-    <string name="ios_settings_pair_with_blanc">Abbina al tuo Blanc</string>
+    <string name="ios_settings_pair_with_blanc">Abbina a Blanc sul computer</string>
     <string name="ios_settings_other_ways">Altri modi per unirti</string>
     <string name="ios_settings_enter_code">Inserisci un codice di abbinamento</string>
     <string name="ios_settings_use_passphrase">Usa nome e passphrase della sincronizzazione</string>

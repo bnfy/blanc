@@ -31,28 +31,13 @@ final class GlanceEventTests: XCTestCase {
         XCTAssertEqual(layout, "wide")
     }
 
-    /// Run the real page with a controllable clock. A detached WebKit view
-    /// normally reports itself as hidden, so simulate returning to the tab too.
-    func testLaunchInAnOpenCardAndOnReturnToAnExistingTab() async throws {
+    func testIntroIsInteractiveEvenBeforeTheFormerLaunchDate() async throws {
         let config = WKWebViewConfiguration()
         config.setURLSchemeHandler(BlancSchemeHandler(), forURLScheme: "blanc")
-        config.userContentController.addUserScript(WKUserScript(source: """
-            const midnight = new Date(2027, 0, 19).getTime();
-            let now = midnight - 1;
-            Date.now = () => now;
-            let hidden = false;
-            Object.defineProperty(document, 'hidden', {get: () => hidden});
-            let wake, delay;
-            const schedule = window.setTimeout.bind(window);
-            window.setTimeout = (callback, ms, ...args) => {
-              if (ms !== 1) return schedule(callback, ms, ...args);
-              wake = callback;
-              delay = ms;
-            };
-            function visible(selector) {
-              return document.querySelector(selector).getClientRects().length > 0;
-            }
-            """, injectionTime: .atDocumentStart, forMainFrameOnly: true))
+        // Pin only this test page to a date before the old teaser ended.
+        config.userContentController.addUserScript(WKUserScript(
+            source: "Date.now = () => new Date(2026, 11, 30).getTime();",
+            injectionTime: .atDocumentStart, forMainFrameOnly: true))
         let view = WKWebView(frame: CGRect(x: 0, y: 0, width: 390, height: 700), configuration: config)
         let finished = expectation(description: "The Glance page finished loading")
         let loaded = Loaded { finished.fulfill() }
@@ -65,27 +50,15 @@ final class GlanceEventTests: XCTestCase {
             return XCTFail("The Glance page did not finish loading in a minute")
         }
         withExtendedLifetime(loaded) {} // the web view holds its delegate weakly
-        let before = try await view.evaluateJavaScript("""
-            delay === 1 && visible('.teaser') && !visible('.intro') && !visible('#night')
-            """) as? Bool
-        XCTAssertEqual(before, true)
-        let atLaunch = try await view.evaluateJavaScript("""
-            now = midnight;
-            wake();
-            !visible('.teaser') && visible('.intro') && visible('#night')
-            """) as? Bool
-        XCTAssertEqual(atLaunch, true)
-        let resumed = try await view.evaluateJavaScript("""
+        let interactive = try await view.evaluateJavaScript("""
+            const visible = selector => document.querySelector(selector).getClientRects().length > 0;
+            const night = document.querySelector('#night');
+            const ready = visible('#night') && visible('.card') && !night.checked;
+            night.click();
             document.documentElement.dataset.presentation = 'tab';
-            now = midnight - 1;
-            hidden = true;
             document.dispatchEvent(new Event('visibilitychange'));
-            const wasTeaser = visible('.teaser') && !visible('.tab');
-            now = midnight + 1000;
-            hidden = false;
-            document.dispatchEvent(new Event('visibilitychange'));
-            wasTeaser && visible('.tab') && visible('#night') && !visible('.teaser')
+            ready && visible('.tab') && visible('#night') && night.checked
             """) as? Bool
-        XCTAssertEqual(resumed, true)
+        XCTAssertEqual(interactive, true)
     }
 }

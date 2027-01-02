@@ -275,8 +275,8 @@ mobile is a single full-screen surface with system insets.
   strip, its own always-on-top overlay view, and traffic-lights / window controls.
 - **Mobile:** a single surface; the island adapts to safe-area insets; no window
   controls; multi-window is a tablet/foldable consideration, not a phone one.
-- **iOS (2026-11-05, owner request, revised 2026-11-21):** the centered
-  44 pt Island fits its contents. Back leads, followed by Forward when available,
+- **iOS (2026-11-05, owner request, revised 2026-11-21 and 2026-12-30):** the centered
+  Island is 50 pt tall (44 pt before December 30) and fits its contents. Back leads, followed by Forward when available,
   the page menu icon, the site and New Tab, with no tab dots (owner,
   2026-11-21: not useful on a phone, where the sideways swipe moves the page).
   The menu shows the favicon, a globe if it has none, or Sunrise on a Blanc page.
@@ -428,6 +428,12 @@ with no desktop/Android equivalent.
 - **iOS (26+):** `.glassEffect(.regular.interactive, in: .capsule)` — the
   platform-native translucent material. Falls back to the token surface on
   iOS 17–25 via `#available(iOS 26, *)`.
+  The glass takes no custom tint or fill (owner, December 30, 2026; a private
+  tab's dark tint predates this). Where Kickturn's bright ramp hid the orange
+  mark, the Start Page shades the ramp behind the Island instead
+  (`ios-start.css`), and the closed Island is dark glass there by day too; the
+  open panel, over the light sky, keeps Blanc's own look. An iPhone on its
+  side has the sky behind the Island, so nothing is shaded there.
 - **Android:** token-defined surface (same as desktop). As built in A1
   (2026-11-04), it's the iPhone's pre-26 fallback (`IslandSurface.swift`): the
   raised fill, a 0.5 dp hairline and a soft shadow (Android's elevation shadow
@@ -913,28 +919,22 @@ themselves.
 
 - **Desktop (macOS):** five icons, `sunrise` standard, chosen in Settings →
   General → App icon and stored as the device-local `appIcon` setting.
-- **iOS:** Sunrise (`sunrise`) is the default (owner, 2026-12-12). Sunrise
-  Amber Glass was the default only in the first 1.1.1 build, which reached
-  TestFlight testers and was withdrawn from App Review.
-  The seven alternates are the Mac's other four icons, Sunrise Amber Glass,
-  Sunrise Bronze and Sunrise Dawn. Installations using the primary icon adopt
-  the new artwork on update. iOS keeps other alternate selections; that tester
-  build's `Sunrise` alternate name reads as the primary Sunrise.
-  Users choose an icon in Settings → Appearance → App icon. The picker calls
-  `setAlternateIconName` to apply it. iOS remembers the choice,
-  so there's no `appIcon` value in iPhone settings. The iPhone's Sunrise Gold
-  is drawn for the phone: the same cream glass Sunrise on gold, plus a
-  reflection under the water and separate glass pieces. Sunrise Bronze is
-  Sunrise turned inside out: a cream glass mark on a bronze tile, with a warm
-  glow behind the sun and its reflection in the water.
-- **Android:** not built.
+- **iPhone and iPad** use Sunrise 2 (`blanc-2`) as the primary icon.
+  Settings → Appearance → App icon also offers Sunrise, which darkens in Dark.
+  The picker and internal pages read the same catalog.
+  iOS stores the selection by alternate name.
+  If iOS reports a retired name, Settings shows Sunrise 2. Selecting it
+  explicitly clears the old name through `setAlternateIconName(nil)`.
+  Sunrise Dark was retired on December 30, 2026, because Sunrise draws the
+  same icon in Dark; whoever had it moves to Sunrise at the next launch.
+- **Android** uses the Sunrise 2 launcher icon.
 
-**Parity contract:** shared ids keep the same names and labels, no platform
-reuses a retired id, and every icon is free. The iOS-only identifiers
-`sunrise-amber-glass`, `sunrise-dawn` and `sunrise-bronze` stay in the iOS catalog.
+**Parity contract:** Shared identifiers keep their labels. Every icon is free.
+Retired identifiers stay reserved.
 
-**Status:** iPhone 1.1 shipped with Sunrise as the primary icon. Sunrise Amber
-Glass is the default for the next iOS release. Spec:
+**Blanc 2 change:** The iOS catalog retires Sunrise Amber, Sunrise Amber Glass,
+Sunrise Spectrum, Sunrise Gold, Sunrise Bronze and Sunrise Dawn.
+The original design is recorded in
 `docs/superpowers/specs/2026-10-29-ios-liquid-glass-app-icons-design.md`.
 
 ---

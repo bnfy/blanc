@@ -495,7 +495,7 @@ struct PaletteSheet: View {
                 // At the accessibility sizes one line held two words: the title
                 // takes two, and the site under it (often the same words) goes,
                 // so the rows above the keyboard still show more than a couple.
-                Text(title).blancFont(15, semibold: active).lineLimit(typeSize.isAccessibilitySize ? 2 : 1)
+                Text(title).blancFont(15, role: active ? .action : .label).lineLimit(typeSize.isAccessibilitySize ? 2 : 1)
                 if !typeSize.isAccessibilitySize {
                     Text(subtitle).blancFont(12, relativeTo: .caption).foregroundStyle(style.secondary).lineLimit(1)
                 }
@@ -627,7 +627,7 @@ struct PaletteSheet: View {
                                 // The dot sits in the tabs' icon column and the chevron in
                                 // their close column, so the block's contents line up.
                                 GroupDot(color: group.color, style: style).frame(width: 24).padding(.trailing, 2)
-                                Text(group.name).blancFont(13, semibold: true).lineLimit(typeSize.isAccessibilitySize ? 2 : 1)
+                                Text(group.name).blancFont(13, role: .section).lineLimit(typeSize.isAccessibilitySize ? 2 : 1)
                                 Spacer(minLength: 2)
                                 TabCountBadge(count: section.tabs.count, style: style)
                                 Image(icon: group.collapsed ? "chevron.right" : "chevron.down")
@@ -921,7 +921,7 @@ struct PaletteSheet: View {
                                 in: RoundedRectangle(cornerRadius: 11))
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(title).blancFont(15, semibold: highlighted)
+                    Text(title).blancFont(15, role: highlighted ? .action : .label)
                         .lineLimit(typeSize.isAccessibilitySize ? 2 : 1)
                     if let detail {
                         Text(detail).blancFont(12, relativeTo: .caption)

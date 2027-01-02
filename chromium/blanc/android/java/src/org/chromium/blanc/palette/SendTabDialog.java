@@ -6,7 +6,6 @@ import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.res.ColorStateList;
 import android.content.res.Configuration;
-import android.graphics.Typeface;
 import android.graphics.drawable.InsetDrawable;
 import android.net.Uri;
 import android.text.TextUtils;
@@ -69,13 +68,14 @@ public final class SendTabDialog {
         heading.setText(R.string.blanc_tab_menu_send_to_device);
         heading.setTextSize(22);
         heading.setTextColor(style.text);
-        heading.setTypeface(Typeface.create("sans-serif-black", Typeface.NORMAL));
+        heading.setTextAppearance(R.style.BlancTextSection);
         heading.setAccessibilityHeading(true);
         info.addView(heading);
 
         String host = Uri.parse(url).getHost();
         if (!TextUtils.isEmpty(host)) {
             TextView page = new TextView(activity);
+            page.setTextAppearance(R.style.BlancTextBody);
             page.setText(host);
             page.setSingleLine();
             page.setEllipsize(TextUtils.TruncateAt.MIDDLE);
@@ -91,7 +91,7 @@ public final class SendTabDialog {
                 TextView row = (TextView) super.getView(position, recycled, parent);
                 row.setTextColor(style.text);
                 row.setTextSize(16);
-                row.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+                row.setTextAppearance(R.style.BlancTextLabel);
                 row.setSingleLine(false);
                 row.setMaxLines(2);
                 row.setEllipsize(TextUtils.TruncateAt.END);

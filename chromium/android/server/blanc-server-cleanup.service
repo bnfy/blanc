@@ -1,0 +1,8 @@
+[Unit]
+Description=Blanc build server: remove old source copies and old nightlies' apps
+
+[Service]
+Type=oneshot
+ExecStart=%h/chromium-android/src/third_party/node/linux/node-linux-x64/bin/node %h/blanc-nightly/chromium/android/server/cleanup.mjs --delete
+Nice=19
+IOSchedulingClass=idle

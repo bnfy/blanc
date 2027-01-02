@@ -8,7 +8,7 @@
    drop to the bottom edge it left. */
 html[data-platform="ios"] {
   -webkit-text-size-adjust: 100%;
-  --ios-island: 60px;
+  --ios-island: 66px;
   --ios-footer: 64px;
   /* The Island's room above the page and below it: the Island's height on its side, nothing on the
      other (ios-start.js marks the side). */
@@ -60,6 +60,7 @@ html[data-platform="ios"] body:not(:has(#clockPopover:popover-open)) .bb-clock-r
   justify-content: center;
   margin: 0;
 }
+html[data-platform="ios"] body:not(:has(#clockPopover:popover-open)) #privateCaption,
 html[data-platform="ios"] body:not(:has(#clockPopover:popover-open)) .bb-blocked {
   position: absolute;
   /* Customize is a sheet here and the clock doesn't give way, so the line under it stays put. */
@@ -70,18 +71,61 @@ html[data-platform="ios"] body:not(:has(#clockPopover:popover-open)) .bb-blocked
 }
 html[data-platform="ios"] .billboard {
   /* The clock's bottom is measured from the page's top, this padding from Billboard's own top. */
-  padding-top: calc(var(--ios-clock-top) + var(--ios-clock-height, 100px) * var(--ios-clock-fit, 1) / 2 + 56px
+  padding-top: calc(var(--ios-clock-top) + var(--ios-clock-height, 100px) * var(--ios-clock-fit, 1) / 2 + var(--caption-offset, 56px)
     - var(--ios-billboard-top, 0px));
   width: 100%;
 }
 html[data-platform="ios"] .bb-favs {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  /* Four to a row. auto-fit drops the columns nothing fills, so one to three
+     shortcuts sit centered; a second row starts at the first one's edge. */
+  grid-template-columns: repeat(auto-fit, calc((100% - 25px) / 4));
+  justify-content: center;
   gap: 20px 8px;
   width: 100%;
   margin-top: 0;
 }
 html[data-platform="ios"] .bb-favs:has(.empty) { display: flex; }
+/* The same over Kickturn, whose shared tiles have a set size: four of them are the row's width
+   (over newtab.js's inline six). */
+@media (max-width: 619.98px) {
+  html[data-platform="ios"] body.ledger-body[data-kickturn] #bbFavorites:not(:has(.empty)) {
+    grid-template-columns: repeat(auto-fit, var(--mobile-tile));
+    max-width: calc(4 * var(--mobile-tile) + 3 * clamp(10px, 3.8vw, 22px) + 1px) !important;
+  }
+}
+/* The phone's artwork is a little taller than 16:9 (1672 x 941), so the shared fade, sized as 16:9,
+   left its top edge showing as a line across the sky. Cover it. */
+@media (max-aspect-ratio: 1) {
+  html[data-platform="ios"] .start-wallpaper-layer[data-wallpaper-phase^="kickturn"] {
+    background-size: var(--crop) calc(var(--crop) * .5625 + 2px), var(--crop) auto;
+  }
+}
+/* The Island is clear Liquid Glass, and Kickturn's ramp is as bright and orange as the mark drawn on
+   it. Shade the ramp behind the Island, as the artwork already shades it at its left; the mask
+   is the ramp's outline (in the strokes' 1672 x 940.5 crop), so the sky stays clean.
+   Only where the ramp reaches behind the Island: on a wide, short screen (an iPhone on its side) it
+   dips below, and the Island is over the sky. */
+@media (max-aspect-ratio: 1), (max-aspect-ratio: 16/9) and (min-height: 560px) {
+  html[data-platform="ios"]:not([data-island="top"]) .start-wallpaper-layer[data-wallpaper-phase^="kickturn"]::before {
+    --shade-top: calc(var(--ios-island-below) + env(safe-area-inset-bottom, 0px));
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, var(--shade, rgb(24 10 4 / .92)) var(--shade-top), transparent calc(var(--shade-top) + 120px));
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1672 940.5'%3E%3Cpath d='M0 681L88 697L176 713L264 727L352 741L440 754L528 767L616 778L704 788L792 795L880 800L968 803L1056 802L1144 798L1232 790L1320 776L1342 772L1364 767L1386 761L1408 755L1430 747L1452 737L1474 725L1496 708L1518 667L1540 627L1562 606L1584 589L1606 573L1628 558L1650 543L1672 529V941H0Z'/%3E%3C/svg%3E") right 54% / cover no-repeat;
+  }
+  /* The Island takes light or dark glass from the page's own color (TabModel.pageStyle), which the
+     artwork covers: dark, like the ramp under it. */
+  html[data-platform="ios"]:not([data-island="top"]) body.layout-ready[data-wallpaper-phase^="kickturn"] { background-color: #2b190b; }
+}
+html[data-platform="ios"] .start-wallpaper-layer[data-wallpaper-phase="kickturn-night"] { --shade: rgb(9 4 5 / .84); }
+@media (max-aspect-ratio: 1) {
+  html[data-platform="ios"]:not([data-island="top"]) .start-wallpaper-layer[data-wallpaper-phase^="kickturn"]::before {
+    mask-position: calc(100% + 2px) bottom; /* past the edge, whose last pixel it would miss */
+    mask-size: var(--crop) auto;
+  }
+}
 html[data-platform="ios"] .bb-site { width: 100%; display: block; min-width: 0; }
 html[data-platform="ios"] .bb-fav .tile { width: 48px; height: 48px; }
 html[data-platform="ios"] .bb-fav .label { max-width: 100%; font-size: 13px; }
@@ -191,7 +235,7 @@ html[data-platform="ios"] :is(.clock-slider, .wallpaper-fade) { min-height: 44px
 html[data-platform="ios"] :is(.clock-swatch, .wallpaper-swatch) { min-width: 34px; min-height: 34px; }
 
 /* Editing the clock: the clock itself moves to the top as the live preview, the sheet below it. */
-html[data-platform="ios"] body:has(#clockPopover:popover-open) :is(.start-header, .ledger-footer, .bb-blocked,
+html[data-platform="ios"] body:has(#clockPopover:popover-open) :is(.start-header, .ledger-footer, .bb-blocked, #privateCaption,
   .bb-favs, .bb-groups, .bb-widgets) { visibility: hidden; }
 html[data-platform="ios"] body:has(#clockPopover:popover-open) .bb-clock-row {
   position: fixed;
@@ -203,7 +247,7 @@ html[data-platform="ios"] body:has(#clockPopover:popover-open) .bb-clock-row {
   transform: none;
 }
 html[data-platform="ios"] body {
-  --ios-clock-panel-top: max(40dvh, calc(28px + var(--ios-island-above) + env(safe-area-inset-top, 0px)
+  --ios-clock-panel-top: max(26dvh, calc(36px + var(--ios-island-above) + env(safe-area-inset-top, 0px)
     + var(--ios-clock-height, 100px)));
 }
 html[data-platform="ios"] #clockPopover:popover-open {
@@ -264,3 +308,272 @@ html[data-platform="ios"] .wallpaper-toggle { display: flex; width: 100%; justif
 html[data-platform="ios"] .wallpaper-toggle-track { width: 51px; height: 31px; box-sizing: border-box; border-width: 1.5px; }
 html[data-platform="ios"] .wallpaper-toggle-track::after { left: 2px; top: 2px; width: 24px; height: 24px; }
 html[data-platform="ios"] .wallpaper-toggle[aria-pressed="true"] .wallpaper-toggle-track::after { left: 22px; }
+
+/* Private browsing uses the shared Start Page's solid clock artwork. Keep
+   the live date and the privacy note together, above any optional widgets. */
+html[data-platform="ios"] .ledger-body[data-private-start] {
+  --kickturn-paint: var(--accent);
+  --extras-paper: var(--surface);
+  .bb-clock[data-font="allo"][data-style="solid"] {
+    font-size: min(26vw, 19dvh, 176px);
+    &.wide-time { font-size: min(24vw, 19dvh, 162px); }
+  }
+  padding-bottom: calc(var(--ios-island-below) + var(--ios-footer) + 16px + env(safe-area-inset-bottom, 0px));
+  #bbBlocked { display: none !important; }
+  .start-content { justify-content: flex-start; padding-bottom: 0; }
+  #privateCaption {
+    display: grid;
+    justify-items: center;
+    gap: clamp(14px, 2.6dvh, 24px);
+    text-align: center;
+    text-wrap: balance;
+    color: var(--secondary);
+    text-shadow: none;
+  }
+  #startDate { font-size: clamp(17px, 2.3dvh, 23px); letter-spacing: -.015em; }
+  #privateCaption #footerLeft { font-size: clamp(13px, 1.65dvh, 16px); }
+  #layoutFooter { justify-content: center; padding: 8px 16px; }
+  .footer-appearance { margin-inline: 0; }
+  #customizeButton { width: 44px; height: 44px; }
+  #customizePopover:popover-open { position-area: none; justify-self: auto; }
+}
+html[data-platform="ios"]:is(:not([data-visual-theme]), [data-visual-theme="sunrise"], [data-visual-theme="champagne"], [data-visual-theme="golden"]) .ledger-body[data-private-start] {
+  --kickturn-paint: #ff641f;
+}
+
+/* The two previews lead to full-size editors. The original controls still
+   own persistence, accessibility state and changes from other open pages. */
+html[data-platform="ios"] {
+  :is(#customizePopover, #clockPopover):popover-open {
+    --control: 44px;
+    --tile-bg: color-mix(in srgb, var(--text) 6%, transparent);
+    --on-ink: var(--surface-raised);
+    --selected-fill: var(--text);
+    border-radius: 28px;
+    padding: 12px 18px 18px;
+    color: var(--text);
+    font-size: 15px;
+    overflow-wrap: anywhere;
+    overscroll-behavior: contain;
+    background: color-mix(in srgb, var(--surface-raised) 93%, transparent);
+    backdrop-filter: blur(28px) saturate(145%);
+    box-shadow: 0 12px 48px rgb(0 0 0 / .2), inset 0 1px rgb(255 255 255 / .12);
+    :focus-visible { outline: 2px solid var(--text); outline-offset: -2px; }
+    .wallpaper-seg:not([hidden]), #wallpaperSourcePicker:not([hidden]) {
+      display: grid;
+      grid-auto-flow: column;
+      grid-auto-columns: minmax(0, 1fr);
+      border-radius: 24px;
+      background: var(--tile-bg);
+      padding: 3px;
+      width: 100%;
+      box-sizing: border-box;
+    }
+    .wallpaper-seg > button {
+      min-width: 0;
+      font-size: 14px;
+      padding: 4px;
+      white-space: normal;
+      text-wrap: balance;
+      min-height: var(--control);
+      border-radius: 22px;
+    }
+    .wallpaper-seg > button[aria-pressed="true"] {
+      background: var(--selected-fill);
+      color: var(--on-ink);
+    }
+  }
+  #customizePopover:popover-open { overflow: hidden; }
+  body.ledger-body:has(#customizePopover:popover-open) {
+    :is(.start-header, #privateCaption, #startDate, #bbFavorites, #bbWidgets, .bb-groups, .bb-blocked) {
+      visibility: hidden;
+    }
+  }
+  body.ledger-body:has(:is(#customizePopover, #clockPopover):popover-open) {
+    --preview-top: calc(var(--ios-island-above) + env(safe-area-inset-top, 0px));
+    --preview-room: calc(100dvh - var(--preview-top) - var(--ios-island-below) - env(safe-area-inset-bottom, 0px) - 8px - var(--customize-height, 72dvh));
+    .bb-clock-row {
+      position: fixed;
+      inset: calc(var(--preview-top) + var(--preview-room) / 2) 16px auto;
+      transform: translateY(-50%);
+      @media (max-height: 480px) { transform: translateY(-50%) scale(.4); }
+      @supports (transform: scale(calc(1px / 1px))) {
+        transform: translateY(-50%) scale(clamp(0, var(--preview-room) / var(--ios-clock-height, 100px) * .62, 1));
+      }
+    }
+  }
+  #customizeCols { padding-block: 3px 5px; mask-image: none; }
+  .customize-head, #clockPopover .clock-popover-head {
+    flex: none;
+    display: grid;
+    grid-template-columns: var(--control) 1fr var(--control);
+    align-items: center;
+    gap: 6px;
+    margin: 0 0 12px;
+  }
+  .customize-head h2, #clockPopoverTitle {
+    grid-column: 2;
+    font: 700 20px/1.15 var(--font-text);
+    letter-spacing: -.02em;
+    text-align: center;
+    margin: 0;
+  }
+  .customize-done, .clock-popover-back:not([hidden]) {
+    display: grid;
+    place-items: center;
+    width: var(--control);
+    height: var(--control);
+    border-radius: 50%;
+    border: none;
+    padding: 0;
+    background: var(--tile-bg);
+    color: var(--text);
+  }
+  .customize-done { background: var(--selected-fill); color: var(--on-ink); }
+  .customize-done::before {
+    content: '';
+    width: 15px;
+    height: 8px;
+    border: solid currentColor;
+    border-width: 0 0 2.5px 2.5px;
+    transform: translateY(-2px) rotate(-45deg);
+  }
+  .customize-previews { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 12px; }
+  [data-private-start] .customize-previews { grid-template-columns: minmax(0,1fr); }
+  .customize-previews > button {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+    padding: 6px 6px 11px;
+    background: var(--tile-bg);
+    font: 620 15px/1.25 var(--font-text);
+    text-align: center;
+    color: var(--text);
+    border: none;
+    border-radius: 20px;
+    min-width: 0;
+  }
+  .customize-previews > button:active { background: var(--selected); }
+  .customize-previews .customize-clock-title { font: inherit; }
+  .customize-previews .customize-clock-chevron { display: none; }
+  #clockStyleSummary {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  #customizePopover .wallpaper-cover, #clockStyleSample {
+    width: 100%;
+    height: clamp(74px, 11dvh, 114px);
+    margin: 0;
+    border-radius: 15px;
+  }
+  #clockStyleSample { background: var(--surface-raised); }
+  #clockStyleSample > span { font-size: 46px; }
+  #customizePopover .wallpaper-cover[data-source="kickturn"] {
+    /* The desktop page hides the cover in favor of its own artwork picker. */
+    display: block !important;
+    background-image: url("start-page-kickturn.png");
+    background-position: center 63%;
+  }
+  body[data-wallpaper-phase="kickturn-night"] #customizePopover .wallpaper-cover[data-source="kickturn"] {
+    background-image: url("start-page-kickturn-night.png");
+  }
+  #customizeWidgetsLabel {
+    font: 660 17px/1.25 var(--font-text);
+    color: var(--text);
+    margin: 20px 0 8px;
+  }
+  #widgetSwitches { display: flex; flex-direction: column; gap: 0; }
+  .widget-tile, #customizePopover .wallpaper-toggle, #customizePopover .customize-row {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    box-sizing: border-box;
+    min-height: 56px;
+    padding: 6px 0;
+    gap: 12px;
+    color: var(--text);
+    font: 500 16px/1.25 var(--font-text);
+    margin: 0;
+  }
+  .widget-tile + .widget-tile, #customizePopover .customize-row, #kickturnOptions button + button {
+    border-top: 1px solid var(--border);
+  }
+  .widget-tile-name, .customize-row-label { white-space: normal; font: inherit; }
+  .widget-tile .widget-thumb { display: none; }
+  #customizePopover .wallpaper-toggle-track {
+    order: 1;
+    width: 51px;
+    height: 31px;
+    box-sizing: border-box;
+    background: color-mix(in srgb, var(--text) 20%, transparent);
+    border: 0;
+  }
+  #customizePopover .wallpaper-toggle-track::after {
+    width: 27px;
+    height: 27px;
+    left: 2px;
+    top: 2px;
+    background: white;
+    box-shadow: 0 1px 4px rgb(0 0 0 / .22);
+  }
+  #customizePopover :is([aria-pressed="true"],[aria-checked="true"]) .wallpaper-toggle-track {
+    background: var(--selected-fill);
+    &::after { left: 22px; background: var(--on-ink); }
+  }
+  #shortcutStepper { align-items: center; height: var(--control); padding: 0; background: var(--tile-bg); }
+  #shortcutStepper button { width: var(--control); height: var(--control); min-height: var(--control); }
+  #shortcutCount { font-size: 17px; font-weight: 650; }
+  #shortcutsHint { font-size: 13px; line-height: 1.35; text-align: start; margin: 0; }
+  #customizePopover .customize-col-wallpaper { margin: 0; border: 0; padding: 0; }
+  #customizePopover .customize-col-wallpaper .wallpaper-cover {
+    height: clamp(100px, 18dvh, 200px);
+    margin-top: 12px;
+  }
+  #customizePopover #kickturnOptions { gap: 0; }
+  #customizePopover .wallpaper-line { flex-wrap: wrap; }
+  #customizePopover .wallpaper-line .wallpaper-seg { flex: 1 1 180px; }
+  #customizePopover .wallpaper-swatches {
+    display: grid;
+    grid-template-columns: repeat(8, minmax(0,1fr));
+    justify-items: center;
+    gap: 0;
+    padding: 6px 0;
+  }
+  #clockPopover .clock-font {
+    height: auto;
+    border-radius: 16px;
+    padding: 6px 3px;
+    border: 2px solid transparent;
+    background: var(--tile-bg);
+    &[aria-pressed="true"] { border-color: var(--text); }
+    &::after { content: attr(title); display: block; font: 550 13px/1.5 var(--font-text); }
+  }
+  #clockPopover .clock-slider-row { font-size: 14px; grid-template-columns: 5em minmax(0,1fr); }
+  #clockColors {
+    display: grid;
+    grid-template-columns: repeat(9, minmax(0,1fr));
+    justify-items: center;
+    align-items: center;
+    gap: 8px 0;
+    padding: 0;
+  }
+  #clockColors .clock-swatch, #customizePopover .wallpaper-swatch {
+    min-width: 0;
+    min-height: 0;
+    width: min(76%, 34px);
+    height: auto;
+    aspect-ratio: 1;
+    position: relative;
+    &::after { content: ''; position: absolute; inset: -4px; }
+  }
+  @media (max-width: 369px) {
+    #clockColors { grid-template-columns: repeat(5, 1fr); gap: 12px 0; }
+    #customizePopover:popover-open #wallpaperSourcePicker:not([hidden]) { grid-template: auto auto / 1fr 1fr; grid-auto-flow: row; }
+  }
+}

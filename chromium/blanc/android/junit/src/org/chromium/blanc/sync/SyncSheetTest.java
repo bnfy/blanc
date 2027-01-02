@@ -158,7 +158,8 @@ public class SyncSheetTest {
     @Test
     public void offOffersPairingFirst() {
         open();
-        
+
+        assertTrue(shows(R.string.blanc_settings_sync_sync_setup_title));
         assertNotNull(action(R.string.blanc_ios_settings_pair_with_blanc));
         assertNotNull(action(R.string.blanc_ios_settings_other_ways));
         assertEquals(null, field(R.string.blanc_ios_settings_pairing_code));
@@ -330,6 +331,17 @@ public class SyncSheetTest {
         mCalls.clear();
         lookAgain();
         assertTrue(mCalls.toString(), mCalls.isEmpty());
+    }
+
+    @Test
+    @org.robolectric.annotation.GraphicsMode(org.robolectric.annotation.GraphicsMode.Mode.NATIVE)
+    public void pairingCodeUsesSpacedTabularDigits() {
+        showCode();
+        View sheet = ShadowDialog.getLatestDialog().getWindow().getDecorView();
+        TextView code = sheet.findViewWithTag("sync.pairingCode");
+        assertNotNull(code);
+        assertEquals("'clig' 0, 'calt' 0, 'tnum' 1, 'zero' 1", code.getFontFeatureSettings());
+        assertEquals(0.04f, code.getLetterSpacing(), 0.001f);
     }
 
     @Test

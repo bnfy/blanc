@@ -79,8 +79,8 @@ final class PagesBridge: NSObject, WKScriptMessageHandler {
     }
 
     /// The `{ settings, searchEngines, appIcons, capabilities }`
-    /// payload `settings.js` reads on load, built from the generated substrate so
-    /// values track `BlancSettingsDefaults`. `theme`/`searchEngine`/`adblockEnabled`
+    /// payload `settings.js` reads on load. Icons come from the native picker.
+    /// Other defaults track `BlancSettingsDefaults`. `theme`/`searchEngine`/`adblockEnabled`
     /// are parameterized so the live store can override the defaults;
     /// `capabilities` lists the features this platform actually implements, so
     /// `settings.js` hides the rest (iOS ships theme, search engine, blocker, Sync
@@ -88,7 +88,8 @@ final class PagesBridge: NSObject, WKScriptMessageHandler {
     private static func settingsBootstrap(
         theme: BlancThemePreference = BlancSettingsDefaults.theme,
         searchEngine: BlancSearchEngine = BlancSettingsDefaults.searchEngine,
-        adblockEnabled: Bool = BlancSettingsDefaults.adblockEnabled
+        adblockEnabled: Bool = BlancSettingsDefaults.adblockEnabled,
+        appIcon: AppIconChoice = .blancTwo
     ) -> JSONValue {
         let settings = JSONValue.object([
             ("theme", .string(theme.rawValue)),
@@ -96,16 +97,14 @@ final class PagesBridge: NSObject, WKScriptMessageHandler {
             ("adblockEnabled", .bool(adblockEnabled)),
             ("homePage", .string(BlancSettingsDefaults.homePage)),
             ("usagePing", .bool(BlancSettingsDefaults.usagePing)),
-            ("appIcon", .string(BlancSettingsDefaults.appIcon.rawValue)),
+            ("appIcon", .string(appIcon.rawValue)),
             ("adblockExceptions", .array([])),
             ("patronActive", .bool(false)),
             ("supporterActive", .bool(false)),
         ])
         let searchEngines = JSONValue.object(
             BlancSearchEngine.allCases.map { ($0.rawValue, .string($0.label)) })
-        // Patron unlocks nothing, so every icon is listed (desktop sends the
-        // same flat `appIcons` record).
-        let appIcons = JSONValue.object(BlancAppIcon.allCases.map { ($0.rawValue, .string($0.label)) })
+        let appIcons = JSONValue.object(AppIconChoice.allCases.map { ($0.rawValue, .string($0.label)) })
         return .object([
             ("settings", settings),
             ("searchEngines", searchEngines),
@@ -129,7 +128,8 @@ final class PagesBridge: NSObject, WKScriptMessageHandler {
         return Self.settingsBootstrap(
             theme: store.theme,
             searchEngine: store.searchEngine,
-            adblockEnabled: store.adblockEnabled
+            adblockEnabled: store.adblockEnabled,
+            appIcon: AppIconChoice.current(alternateIconName: UIApplication.shared.alternateIconName)
         )
     }
 
