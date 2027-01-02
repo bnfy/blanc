@@ -399,11 +399,17 @@ export const tabs={
  focusedWebContentsId:async w=>(await w.snapshot()).focusedTabId??null,
  async splitCornerTabs(w){
   const s=await w.snapshot();const split=(s.splits||[]).find(x=>x.tabIds.includes(s.activeTabId));if(!split)return [];
-  const rows=await w.hostEval(`[...document.querySelectorAll('#splitHeaders .split-pane-header')].map(pane=>{const r=pane.getBoundingClientRect();const title=pane.querySelector('.split-pane-title');
+  const read=()=>w.hostEval(`[...document.querySelectorAll('#splitHeaders .split-pane-header')].map(pane=>{const r=pane.getBoundingClientRect();const title=pane.querySelector('.split-pane-title');
    const headers=document.getElementById('splitHeaders'),float=document.getElementById('floatPill');
    const hz=Number(getComputedStyle(headers).zIndex)||0,fz=float?(Number(getComputedStyle(float).zIndex)||0):0;
    const belowFloat=!!float&&(hz<fz||(hz===fz&&!!(headers.compareDocumentPosition(float)&Node.DOCUMENT_POSITION_FOLLOWING)));
    return {belowFloat,bounds:{x:r.x,y:r.y,width:r.width,height:r.height},width:r.width,shown:r.width>0,site:title.hidden?'':title.textContent};})`);
+  // Moving focus resizes both corners in a layout that runs after the tab is
+  // active, so a read right then can still show the last pane's sizes. Give
+  // that a second; corners that stay wrong are returned as they are.
+  const active=split.tabIds.indexOf(s.activeTabId),settled=rows=>!rows[0]?.shown||!rows[1]?.shown||rows[active].width<rows[1-active].width;
+  let rows=await read();
+  for(const end=Date.now()+1000;!settled(rows)&&Date.now()<end;rows=await read())await new Promise(r=>setTimeout(r,16));
   return split.tabIds.map((id,i)=>({tabId:String(id),focused:id===s.activeTabId,...rows[i]}));
  },
  async clickSplitCorner(w,tabId,part){
