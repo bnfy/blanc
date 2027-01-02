@@ -324,9 +324,10 @@ diff --git a/chrome/browser/resources/signin/profile_picker/profile_picker_app.c
    #banner-right,
    #banner-left {
 diff --git a/chrome/browser/resources/signin/profile_picker/profile_picker_main_view.css b/chrome/browser/resources/signin/profile_picker/profile_picker_main_view.css
+index c430a13..b260145 100644
 --- a/chrome/browser/resources/signin/profile_picker/profile_picker_main_view.css
 +++ b/chrome/browser/resources/signin/profile_picker/profile_picker_main_view.css
-@@ -188,52 +188,59 @@
+@@ -188,52 +188,59 @@ cr-checkbox {
  }
  
  /* Keep Chromium's card dimensions and grid spacing for drag and keyboard moves. */
@@ -391,14 +392,13 @@ diff --git a/chrome/browser/resources/signin/profile_picker/profile_picker_main_
  
    #profilesWrapper {
 -    margin-inline: clamp(12px, 6vw, 100px);
--
--    /* Give the scrollable grid one full row in short windows. */
 +    margin-inline: clamp(8px, 5vw, 90px);
-+
+ 
+-    /* Give the scrollable grid one full row in short windows. */
      @media (max-height: 520px) {
        max-height: calc(var(--profile-item-height) + 2 * var(--profile-item-margin)
            + 2 * var(--profile-item-border-width));
-@@ -242,25 +249,52 @@
+@@ -242,25 +249,52 @@ cr-checkbox {
  
    .profile-item {
      border-radius: var(--blanc-radius);
@@ -444,9 +444,6 @@ diff --git a/chrome/browser/resources/signin/profile_picker/profile_picker_main_
    cr-icon[icon='profiles:add-custom'] {
 -    --iron-icon-fill-color: #ffda9a;
 -    --iron-icon-stroke-color: #231c11;
--  }
--
--  .profile-item:is(:focus-within, :hover) {
 +    --iron-icon-fill-color: var(--blanc-soft);
 +    --iron-icon-stroke-color: var(--blanc-action);
 +    translate: 0 -23px;
@@ -455,13 +452,14 @@ diff --git a/chrome/browser/resources/signin/profile_picker/profile_picker_main_
 +  .profile-item:hover:not([disabled]) {
 +    box-shadow: inset 0 0 0 1.5px var(--blanc-action),
 +        0 2px 4px var(--blanc-shadow);
-+  }
-+
+   }
+ 
+-  .profile-item:is(:focus-within, :hover) {
 +  .profile-item:focus-within {
      outline: 2px solid var(--blanc-focus);
      outline-offset: 1px;
    }
-@@ -270,10 +304,58 @@
+@@ -270,10 +304,64 @@ cr-checkbox {
      border: 1px solid var(--blanc-edge);
      border-radius: 100px;
      color: var(--blanc-ink);
@@ -473,7 +471,6 @@ diff --git a/chrome/browser/resources/signin/profile_picker/profile_picker_main_
    .footer.division-line {
      border-color: var(--blanc-edge);
    }
--}
 +
 +  @media (min-width: 410px) and (max-width: 800px) {
 +    #profilesContainer:has(> .profile-item:nth-child(4):last-child:not([hidden])) {
@@ -521,6 +518,12 @@ diff --git a/chrome/browser/resources/signin/profile_picker/profile_picker_main_
 +    }
 +  }
 +}
++
++/* Blanc: the picker with a switch for Show on startup, not a checkbox. */
++cr-toggle {
++  --cr-toggle-checked-bar-color: var(--blanc-focus);
++  --cr-toggle-checked-button-color: var(--blanc-card);
+ }
 diff --git a/chrome/browser/ui/webui/signin/profile_picker_handler.cc b/chrome/browser/ui/webui/signin/profile_picker_handler.cc
 --- a/chrome/browser/ui/webui/signin/profile_picker_handler.cc
 +++ b/chrome/browser/ui/webui/signin/profile_picker_handler.cc
