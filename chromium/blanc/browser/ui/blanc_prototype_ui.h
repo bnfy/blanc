@@ -187,6 +187,12 @@ bool IsPackagedBuild();
 bool IsIslandWindow(const BrowserWindowInterface* browser);
 // The never-shown window a profile's set-aside Space pages live in (F41).
 bool IsHoldWindow(BrowserWindowInterface* browser);
+// The window |contents|, a Settings page, belongs to: the one its sheet is
+// over, or its tab's. FindBrowserWithTab alone finds no window for the sheet.
+BrowserWindowInterface* SettingsWindow(content::WebContents* contents);
+// Opens |url| in a new tab of that window, closing the sheet. False without
+// a window.
+bool OpenFromSettings(content::WebContents* contents, const GURL& url);
 // What a window is to the quit rule (W2 A2): an ordinary Island window, a
 // mini window, a profile's hidden hold window, or anything else.
 enum class BrowserKind { kOrdinary, kMini, kHold, kOther };

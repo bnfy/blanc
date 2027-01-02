@@ -1648,7 +1648,8 @@ test('Group editor fits translated commands after resize and opens the group-bou
   assert.match(await overlay.locator('#workspaceSwitcher').innerText(), /Design inspiration/);
 });
 
-async function openTabActions(t, {locale = 'en', mode = 'light', width = 1120, height = 680, rail = false} = {}) {
+async function openTabActions(t, {locale = 'en', mode = 'light', width = 1120, height = 680, rail = false,
+    resting = false, fixture = {}, rules = {}} = {}) {
   const page = await open(t, '/host.html', {beforeLoad: async page => {
     await page.emulateMedia({colorScheme: mode});
     await page.setViewportSize({width, height});
@@ -1657,32 +1658,32 @@ async function openTabActions(t, {locale = 'en', mode = 'light', width = 1120, h
     const adapter = fs.readFileSync(new URL('adapter.js', assets), 'utf8');
     await page.route(origin + '/adapter.js', route => route.fulfill({contentType: 'text/javascript',
       body: adapter.replace("location.origin === 'chrome://blanc-prototype'", "location.origin === '" + origin + "'")}));
-    await page.addInitScript(({locale, rail}) => {
+    await page.addInitScript(({locale, rail, fixture, rules}) => {
       window.__blancUiLanguage = locale;
       if (rail) localStorage.setItem('blanc.prototype.tabLayout', 'vertical');
       window.desktopFixture = {...(rail && {tabLayout: 'vertical', verticalTabsWidth: 248}), spaceName: 'home', tabs: [
         {id: '1', title: 'Start Page', url: 'blanc://newtab/'},
         {id: '2', title: 'Design notes', url: 'https://studio.test/work?private=value', siteMuted: false, canSend: true},
         {id: '3', title: 'Photography', url: 'https://photos.test/'},
-      ]};
+      ], ...fixture};
       window.spaceReplies = {
         rail: 248,
-        batchTabsMenuState: {canMove: true, canPlace: true, canGroup: true, canCopy: true, canReload: true, canMutate: true, canQuiet: false},
+        batchTabsMenuState: {canMove: true, canPlace: true, canGroup: true, canCopy: true, canReload: true, canMutate: true, canQuiet: false, ...rules},
         startPinMenuState: {enabled: true, url: window.desktopFixture.tabs[1].url},
         spaceMeta: {meta: {order: ['home', 'reading'], items: {
           home: {name: 'Home', tabCount: 3}, reading: {name: 'Reading list', tabCount: 7},
         }}, elsewhere: [], held: []},
       };
-    }, {locale, rail});
+    }, {locale, rail, fixture, rules});
   }});
   await page.frameLocator('#strip').locator('#islandPill').waitFor();
   await page.evaluate(() => window.blancPrototypeEvent('nativeGlass', true));
-  if (!rail) await page.evaluate(() => window.BlancPrototypeHost.api.openIsland());
+  if (!rail && !resting) await page.evaluate(() => window.BlancPrototypeHost.api.openIsland());
   const overlay = page.frameLocator('#overlay');
   const row = rail ? page.frameLocator('#strip').locator('.vertical-tab-primary[data-tab-id="2"]')
     : overlay.locator('#islandList .tab-row[data-tab-id="2"]');
   const menu = overlay.locator('body > .prototype-tab-menu');
-  await row.waitFor();
+  if (!resting) await row.waitFor();
   return {page, overlay, row, menu};
 }
 
@@ -1755,6 +1756,109 @@ test('Tab menu follows the Vertical Tabs target into the overlay', async t => {
   assert.equal(bounds.x, overlay.x + 8);
   assert.ok(Math.abs(bounds.y - (box.y + 12)) < 2);
   await menu.getByRole('menuitem', {name: 'Open in Glance'}).waitFor();
+});
+
+// A window whose closed Island shows a pinned tile beside its folded group.
+const groupedTabs = {
+  activeTabId: '2',
+  groups: [{id: 'work', name: 'Work', collapsed: true, color: null}, {id: 'trip', name: 'Lisbon trip', collapsed: false, color: null}],
+  tabs: [
+    {id: '1', title: 'Mail', url: 'https://mail.test/', pinned: true},
+    {id: '2', title: 'Design notes', url: 'https://studio.test/work', groupId: 'work'},
+    {id: '3', title: 'Photography', url: 'https://photos.test/', groupId: 'work'},
+    {id: '4', title: 'Flights', url: 'https://flights.test/', groupId: 'trip'},
+  ],
+};
+async function recordGroupCalls(page) {
+  await page.evaluate(() => {
+    const send = window.chrome.send;
+    window.groupCalls = [];
+    window.chrome.send = (kind, [id, method, args]) => {
+      if (method === 'setTabGroup') window.groupCalls.push(args);
+      send(kind, [id, method, args]);
+    };
+  });
+}
+
+test('A closed Island icon opens the menu of its own tab, with or without a row in the panel', async t => {
+  const split = {...groupedTabs, groups: [], splits: [{id: 's', tabIds: ['2', '3'], focusedIndex: 0}],
+    tabs: groupedTabs.tabs.map(({groupId, ...tab}) => ['2', '3'].includes(tab.id) ? {...tab, splitId: 's'} : tab)};
+  for (const [name, fixture, id, site] of [
+    ['a pinned tile', groupedTabs, '1', 'mail.test'],
+    ['a tab in a folded group', groupedTabs, '3', 'photos.test'],
+    ['a split\'s second pane', split, '3', 'photos.test'],
+    ['an open tab', split, '4', 'flights.test'],
+  ]) await t.test(name, async t => {
+    const {page, menu} = await openTabActions(t, {resting: true, fixture});
+    await page.frameLocator('#strip').locator(`#islandPill .island-dot[data-tab-id="${id}"]`).click({button: 'right'});
+    await menu.waitFor();
+    assert.equal(await menu.locator('.prototype-tab-menu-header').first().textContent(), site);
+  });
+});
+
+test('The rest of the closed Island still opens the current tab\'s menu', async t => {
+  const {page, menu} = await openTabActions(t, {resting: true, fixture: groupedTabs});
+  await page.frameLocator('#strip').locator('#islandPill .pill-overflow').click({button: 'right'});
+  await menu.waitFor();
+  assert.equal(await menu.locator('.prototype-tab-menu-header').first().textContent(), 'studio.test');
+});
+
+test('Move to Group lists the window\'s groups and moves the clicked tab', async t => {
+  const {page, row, menu} = await openTabActions(t, {fixture: {...groupedTabs,
+    groups: groupedTabs.groups.map(group => ({...group, collapsed: false}))}});
+  await recordGroupCalls(page);
+  const openGroups = async () => {
+    await row.click({button: 'right'});
+    await menu.getByRole('menuitem', {name: 'Move to Group'}).click();
+  };
+  await openGroups();
+  assert.deepEqual(await menu.getByRole('menuitemradio').evaluateAll(rows =>
+    rows.map(row => [row.textContent, row.getAttribute('aria-checked'), row.disabled])),
+  [['Work', 'true', false], ['Lisbon trip', 'false', false]]);
+  await menu.getByRole('menuitem', {name: 'New Group…'}).waitFor();
+  await menu.getByRole('menuitemradio', {name: 'Lisbon trip'}).click();
+  await page.waitForFunction(() => window.groupCalls.length === 1);
+  await openGroups();
+  await menu.getByRole('menuitem', {name: 'Remove from Group'}).click();
+  await page.waitForFunction(() => window.groupCalls.length === 2);
+  assert.deepEqual(await page.evaluate(() => window.groupCalls), [[2, 'trip'], [2, null]]);
+  await openGroups();
+  await menu.getByRole('menuitem', {name: 'New Group…'}).click();
+  await page.waitForFunction(() => document.getElementById('overlay').contentDocument
+    .getElementById('addressInput').value.startsWith('/group'));
+});
+
+test('A pinned tile can join a group or start one, and a tab Blanc can\'t move cannot', async t => {
+  await t.test('pinned', async t => {
+    // Native answers canGroup: false for any pin, but groups one and keeps its pin.
+    const {page, menu} = await openTabActions(t, {resting: true, fixture: groupedTabs, rules: {canGroup: false}});
+    await recordGroupCalls(page);
+    await page.frameLocator('#strip').locator('#islandPill .mini-pin-tile').click({button: 'right'});
+    await menu.getByRole('menuitem', {name: 'Move to Group'}).click();
+    assert.equal(await menu.getByRole('menuitem', {name: 'Remove from Group'}).count(), 0);
+    assert.equal(await menu.getByRole('menuitem', {name: 'New Group…'}).isDisabled(), false);
+    await menu.getByRole('menuitemradio', {name: 'Work'}).click();
+    await page.waitForFunction(() => window.groupCalls.length === 1);
+    assert.deepEqual(await page.evaluate(() => window.groupCalls), [[1, 'work']]);
+  });
+  await t.test('private or recording', async t => {
+    const {menu, row} = await openTabActions(t, {fixture: {...groupedTabs, groups: [groupedTabs.groups[1]],
+      tabs: groupedTabs.tabs.map(tab => tab.groupId === 'work' ? {...tab, groupId: null, private: true} : tab)},
+      rules: {canGroup: false, canMove: false}});
+    await row.click({button: 'right'});
+    assert.equal(await menu.getByRole('menuitem', {name: 'Move to Group'}).isDisabled(), true);
+  });
+  await t.test('pinned with no groups yet', async t => {
+    const {page, menu, row} = await openTabActions(t, {fixture: {tabs: [
+      {id: '1', title: 'Start Page', url: 'blanc://newtab/'},
+      {id: '2', title: 'Mail', url: 'https://mail.test/', pinned: true}]}, rules: {canGroup: false}});
+    await row.click({button: 'right'});
+    await menu.getByRole('menuitem', {name: 'Move to Group'}).click();
+    assert.equal(await menu.getByRole('menuitemradio').count(), 0);
+    await menu.getByRole('menuitem', {name: 'New Group…'}).click();
+    await page.waitForFunction(() => document.getElementById('overlay').contentDocument
+      .getElementById('addressInput').value.startsWith('/group'));
+  });
 });
 
 // Match the two native pane layouts, including the 7px non-interactive

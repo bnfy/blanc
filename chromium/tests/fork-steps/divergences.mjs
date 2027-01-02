@@ -754,4 +754,15 @@ export const DIVERGENCES = new Map([
     const [row] = (await this.call('settingsLinkRoutes', 'state')).rows;
     assert.equal(row.label, 'Links to insecure.test open in Default profile');
   }}],
+  // V44 (2027-01-01): the tab menu groups a tab from Move to Group, as Electron
+  // Blanc's does, instead of New Group… and Ungroup Tab in the menu itself.
+  ['pin, mute, duplicate, and group-membership actions remain available through the Island or native menus', {divergence: 'V44', async run() {
+    const labels = await this.call('nativeMenuLabels');
+    for (const either of [['Duplicate Tab'], ['Pin Tab', 'Unpin Tab'], ['Mute Tab', 'Unmute Tab'], ['Move to Group']])
+      assert.ok(either.some((label) => labels.includes(label)), `${either.join(' or ')} in ${JSON.stringify(labels)}`);
+    const menu = this.frame('overlay').locator('body > .prototype-tab-menu');
+    await menu.locator('button[data-action="group"]:enabled').click();
+    await menu.locator('button[data-action="group-new"]:enabled').waitFor();
+    assert.equal(await menu.locator('button[data-action="group-new"]').textContent(), 'New Group…');
+  }}],
 ]);

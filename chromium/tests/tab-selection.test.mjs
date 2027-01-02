@@ -200,10 +200,17 @@ test('menu actions refuse a pruned or replaced selection visibly',async()=>{
  }
 });
 test('New Group binds the menu ids even for a one-member selection',async()=>{
- const ctx=actionHost(()=>({canGroup:true}));
+ // canGroup is false when a pin is selected; native groups pins all the same.
+ const ctx=actionHost(()=>({canMove:true,canGroup:false}));
  ctx.tabSelection.selectedTabIds=['b'];ctx.show=async(...args)=>ctx.shown=args;
  assert.equal(await ctx.action('batch-group-new',{selectedTabIds:['b']}),true);
  assert.deepEqual(plain(ctx.shown[3]),{beginGroupTabIds:['b']});
+});
+test('New Group refuses tabs Blanc can\'t move',async()=>{
+ const ctx=actionHost(()=>({canMove:false,canGroup:false}));
+ ctx.tabSelection.selectedTabIds=['b'];ctx.show=async(...args)=>ctx.shown=args;
+ assert.equal(await ctx.action('batch-group-new',{selectedTabIds:['b']}),false);
+ assert.equal(ctx.shown,undefined);
 });
 test('context-menu provenance survives refresh but ends on a selection gesture',()=>{
  const state={...selection.selectionState(['c'],'c',list),contextMenu:true};
