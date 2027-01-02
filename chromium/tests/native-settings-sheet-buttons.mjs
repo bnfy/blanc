@@ -8,6 +8,7 @@ import os from 'node:os';
 import path from 'node:path';
 import {NativeFixture} from './lib/fixture.mjs';
 import {waitFor} from './lib/cdp.mjs';
+import {jsLiteral} from './lib/js-literal.mjs';
 import {installDriver} from './lib/test-driver.mjs';
 import {createWorld} from './world.mjs';
 const [configFile, out] = process.argv.slice(2);
@@ -42,7 +43,7 @@ const check = async (name, route, press, lands) => {
   } catch (error) { result.errors.push(name + ': ' + String(error.stack || error).slice(0, 600)); process.exitCode = 1; }
 };
 const click = (pattern) => `const e=all('cr-link-row,cr-button,button').find(e=>e.offsetParent&&${pattern}.test((e.label||e.innerText||'').trim()));if(!e)return false;setTimeout(()=>e.click(),50);return true`;
-const send = (message, ...args) => `setTimeout(()=>chrome.send(${JSON.stringify(message)},${JSON.stringify(args)}),50);return true`;
+const send = (message, ...args) => `setTimeout(()=>chrome.send(${jsLiteral(message)},${jsLiteral(args)}),50);return true`;
 try {
   await f.launch(config, path.join(parent, 'fixture'), {testHooks: true, diskAssets: false});
   await installDriver(f.host); await w.reset();
