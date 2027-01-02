@@ -34,7 +34,11 @@ export function indexPage(html, path) {
       ? block.match(/<h2\b[^>]*>([\s\S]*?)<\/h2>/i)?.[1]
       : block.match(/<(summary|h2)\b[^>]*>([\s\S]*?)<\/\1>/i)?.[2];
     if (!id || !heading) return block;
-    documents.push({ url: `${path}#${id}`, title: plainText(heading), category, text: plainText(block) });
+    // Every release repeats its title, product and GitHub link, which no search needs.
+    const text = path === '/changelog'
+      ? block.replace(/<h2\b[^>]*>[\s\S]*?<\/h2>|<(span|p)\b[^>]*class="release-(?:product|links)"[^>]*>[\s\S]*?<\/\1>/gi, ' ')
+      : block;
+    documents.push({ url: `${path}#${id}`, title: plainText(heading), category, text: plainText(text) });
     return ' ';
   });
   // Guide titles already identify the feature. Start the snippet with its

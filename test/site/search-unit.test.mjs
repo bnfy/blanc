@@ -40,6 +40,14 @@ test('release search titles contain only the version while the preview remains s
   assert.match(release.text, /Glance/);
 });
 
+test('release search text leaves out the repeated title, product and GitHub link', async () => {
+  const { indexPage } = await import('../../site/scripts/search-index.mjs');
+  const html = '<main><article id="v2"><div class="release-meta"><time>January 2, 2027</time><span class="release-product">Blanc Beta</span></div><details><summary><h2>Blanc Beta 2</h2><span class="release-preview release-excerpt">Glance</span></summary><p class="release-para">View tabs.</p><p class="release-links"><a href="https://github.com/">GitHub release ↗</a></p></details></article></main>';
+  const [, release] = indexPage(html, '/changelog');
+  assert.equal(release.title, 'Blanc Beta 2');
+  assert.equal(release.text, 'January 2, 2027 Glance View tabs.');
+});
+
 test('development indexing reads only local canonical pages and shares production extraction', async () => {
   const { buildDevelopmentIndex, indexCanonicalPage } = await import('../../site/scripts/search-index.mjs');
   const html = '<link rel="canonical" href="https://blanc.day/support"><title>Support</title><main><details id="help"><summary>Help</summary>Answer</details></main>';

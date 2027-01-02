@@ -75,7 +75,8 @@ test('the Mail deep link and arrow keys select the correct panel and keep focus 
     await page.locator('#mail-tab').focus();
     for (const [key, expected] of [['ArrowRight', '#browser'], ['ArrowLeft', '#blanc-mail'], ['Home', '#browser'], ['End', '#blanc-mail']]) {
       await page.keyboard.press(key);
-      assert.equal(new URL(page.url()).hash, expected);
+      // page.url() can lag behind replaceState, so ask the page.
+      assert.equal(await page.evaluate(() => location.hash), expected);
       assert.equal(await page.locator('.product-tabs [role=tab]:focus').getAttribute('href'), expected);
       assert.equal(await page.locator('.product-panel:visible').getAttribute('id'), expected.slice(1));
     }
